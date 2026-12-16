@@ -1,0 +1,7 @@
+[workspace]
+members = ["rules", "game-api", "match-workflow", "local"]
+resolver = "3"
+
+[profile.release]
+lto = "thin"
+strip = true
