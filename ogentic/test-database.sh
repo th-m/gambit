@@ -33,6 +33,32 @@ for migration in supabase/migrations/*.sql; do
   run_sql < "$migration"
 done
 
+# Exercise a restored legacy deployment without keeping the test fixture.
+{
+  echo 'begin;'
+  cat <<'SQL'
+insert into auth.users(id,email) values ('dccf6cb1-cb40-4965-9bbb-e99711d257f8','legacy@example.invalid'),('eb841458-fc0f-4225-9795-7bbf94c1550f','legacy2@example.invalid');
+SQL
+  cat ogentic/isolate-legacy.sql
+  cat <<'SQL'
+set plpgsql.check_asserts=on;
+insert into auth.users(id,email) values ('abcffde1-d2b9-4050-a8d2-ffea5397da97','new@example.invalid');
+set role authenticated;
+select set_config('request.jwt.claim.sub','dccf6cb1-cb40-4965-9bbb-e99711d257f8',false);
+do $$begin assert (select count(*) from public.profiles)=2; assert gambit_preview.legacy_access(); end$$;
+select set_config('request.jwt.claim.sub','abcffde1-d2b9-4050-a8d2-ffea5397da97',false);
+do $$ begin
+  assert (select count(*) from public.profiles)=0;
+  assert not gambit_preview.legacy_access();
+  assert not has_table_privilege('authenticated','gambit_preview.legacy_members','SELECT');
+  assert (select count(*) from pg_policies where policyname='preview_fence' and permissive='RESTRICTIVE')=7;
+end $$;
+reset role;
+rollback;
+SQL
+} | run_sql > /dev/null
+echo 'Verified legacy account separation for restored projects.'
+
 run_sql <<'SQL'
 set plpgsql.check_asserts = on;
 insert into auth.users values
