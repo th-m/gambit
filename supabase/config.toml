@@ -1,0 +1,15 @@
+project_id = "gambit-preview"
+[api]
+enabled = true
+port = 54341
+schemas = ["public"]
+[db]
+port = 54342
+shadow_port = 54340
+major_version = 17
+[studio]
+enabled = false
+[auth]
+enabled = true
+site_url = "http://localhost:4317"
+additional_redirect_urls = ["http://127.0.0.1:4317"]

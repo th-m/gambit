@@ -1,0 +1,167 @@
+#!/usr/bin/env bash
+# Disposable PostgreSQL only. No network, published ports, external credentials or linked project.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+id=$(docker run -d --rm --network none -e POSTGRES_HOST_AUTH_METHOD=trust \
+  postgres:17.10-bookworm -c wal_level=logical)
+trap 'docker rm -f "$id" >/dev/null' EXIT
+for _ in {1..60}; do
+  if docker exec "$id" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1; then break; fi
+  sleep .25
+done
+run_sql() {
+  docker exec -i "$id" psql -X -q -U postgres -v ON_ERROR_STOP=1
+}
+
+run_sql <<'SQL'
+create role anon nologin;
+create role authenticated nologin;
+create role service_role nologin bypassrls;
+create schema auth;
+create table auth.users(id uuid primary key, email text);
+create function auth.uid() returns uuid language sql stable
+  return nullif(current_setting('request.jwt.claim.sub', true), '')::uuid;
+grant usage on schema auth to authenticated, anon, service_role;
+-- Model permissive defaults so missing revokes cannot hide behind a clean PostgreSQL install.
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+create publication supabase_realtime;
+SQL
+
+for migration in supabase/migrations/*.sql; do
+  echo "Checking $migration"
+  run_sql < "$migration"
+done
+
+# Exercise a restored legacy deployment without keeping the test fixture.
+{
+  echo 'begin;'
+  cat <<'SQL'
+insert into auth.users(id,email) values ('dccf6cb1-cb40-4965-9bbb-e99711d257f8','legacy@example.invalid'),('eb841458-fc0f-4225-9795-7bbf94c1550f','legacy2@example.invalid');
+SQL
+  cat ogentic/isolate-legacy.sql
+  cat <<'SQL'
+set plpgsql.check_asserts=on;
+insert into auth.users(id,email) values ('abcffde1-d2b9-4050-a8d2-ffea5397da97','new@example.invalid');
+set role authenticated;
+select set_config('request.jwt.claim.sub','dccf6cb1-cb40-4965-9bbb-e99711d257f8',false);
+do $$begin assert (select count(*) from public.profiles)=2; assert gambit_preview.legacy_access(); end$$;
+select set_config('request.jwt.claim.sub','abcffde1-d2b9-4050-a8d2-ffea5397da97',false);
+do $$ begin
+  assert (select count(*) from public.profiles)=0;
+  assert not gambit_preview.legacy_access();
+  assert not has_table_privilege('authenticated','gambit_preview.legacy_members','SELECT');
+  assert (select count(*) from pg_policies where policyname='preview_fence' and permissive='RESTRICTIVE')=7;
+end $$;
+reset role;
+rollback;
+SQL
+} | run_sql > /dev/null
+echo 'Verified legacy account separation for restored projects.'
+
+run_sql <<'SQL'
+set plpgsql.check_asserts = on;
+insert into auth.users values
+  ('253c52ca-61b6-4887-b86e-20176435115b', 'host@example.test'),
+  ('514d6b23-0bd6-4609-a45c-5824bd4afa24', 'guest@example.test'),
+  ('586ab1e8-d2a0-4b0b-bea2-ef7ab6b64b58', 'observer@example.test');
+
+do $$
+declare rpc oid; n int := 0;
+begin
+  for rpc in select oid from pg_proc where pronamespace = 'public'::regnamespace
+      and proname like 'preview_game_%' loop
+    n := n + 1;
+    assert has_function_privilege('service_role', rpc, 'execute');
+    assert not has_function_privilege('anon', rpc, 'execute');
+    assert not has_function_privilege('authenticated', rpc, 'execute');
+  end loop;
+  assert n = 6;
+  insert into gambit_preview.matches(code,state,revision) values ('Q2X9MT','{}',0);
+  delete from gambit_preview.matches where code='Q2X9MT';
+  begin
+    insert into gambit_preview.matches(code,state,revision) values ('Q2X9MTB','{}',0);
+    raise exception 'Accepted a seven character code';
+  exception when check_violation then null; end;
+  assert exists(select from pg_publication_tables where pubname='supabase_realtime'
+    and schemaname='public' and tablename='preview_revisions');
+  assert not exists(select from pg_publication_tables where schemaname='gambit_preview');
+end $$;
+
+set role service_role;
+do $$
+declare
+  host uuid := '253c52ca-61b6-4887-b86e-20176435115b';
+  guest uuid := '514d6b23-0bd6-4609-a45c-5824bd4afa24';
+  c jsonb := '{"type":"create","name":"Host"}';
+  j jsonb := '{"type":"join","name":"Guest"}';
+  created jsonb;
+  joined jsonb;
+  result jsonb;
+begin
+  for i in 1..12 loop assert public.preview_game_allow_join(guest); end loop;
+  assert not public.preview_game_allow_join(guest);
+  assert public.preview_game_allow_join(host);
+  created := public.preview_game_create('GAMBITAA',host,'c1',c,'{"code":"GAMBITAA","revision":0}');
+  assert created->>'status'='ok' and created->>'revision'='0';
+  assert public.preview_game_create('GAMBITBB',host,'c1',c,'{}') = created;
+  assert public.preview_game_get('GAMBITBB',null,null)->>'status'='missing';
+  assert public.preview_game_create('GAMBITBB',host,'c1','{}','{}')->>'status'='id-conflict';
+  assert public.preview_game_create('GAMBITAA',guest,'c2',c,'{}')->>'status'='code-conflict';
+  assert public.preview_game_wait('GAMBITAA',0,'wake-0');
+
+  joined := public.preview_game_submit('GAMBITAA',guest,'j1',j,0,'{"revision":1}',1,false,array[host,guest]);
+  assert joined->>'status'='ok' and joined->>'revision'='1' and joined->>'callbackId'='wake-0';
+  assert public.preview_game_submit('GAMBITAA',guest,'j1',j,0,'{}',1,false,array[host]) = joined;
+  assert public.preview_game_submit('GAMBITAA',guest,'j1','{}',1,'{}',2,false,array[host])->>'status'='id-conflict';
+  assert public.preview_game_submit('GAMBITAA',host,'s1','{}',0,'{}',1,false,array[host])->>'status'='stale';
+  assert public.preview_game_submit('GAMBITAA',host,'s1','{}',1,'{}',3,false,array[host])->>'status'='invalid-transition';
+  assert not public.preview_game_wait('GAMBITAA',0,'late-wake');
+
+  result := public.preview_game_advance('GAMBITAA',1,'{"revision":2,"phase":"leader"}',2,false);
+  assert result->>'status'='ok' and result->>'revision'='2' and result->>'callbackId' is null;
+  assert public.preview_game_advance('GAMBITAA',1,'{}',2,false)->>'status'='stale';
+  assert public.preview_game_get('GAMBITAA',guest,'j1')->'command'=j;
+  assert public.preview_game_get('GAMBITAA',host,'j1')->>'command' is null;
+end $$;
+
+set role anon;
+do $$
+begin
+  begin perform * from public.preview_revisions; raise exception 'Anonymous revision access';
+  exception when insufficient_privilege then null; end;
+end $$;
+
+set role authenticated;
+set request.jwt.claim.sub = '586ab1e8-d2a0-4b0b-bea2-ef7ab6b64b58';
+do $$
+begin
+  assert not exists(select from public.preview_revisions);
+  begin perform public.preview_game_get('GAMBITAA',null,null); raise exception 'Authenticated snapshot access';
+  exception when insufficient_privilege then null; end;
+end $$;
+
+set request.jwt.claim.sub = '514d6b23-0bd6-4609-a45c-5824bd4afa24';
+do $$
+begin
+  assert (select count(*) from public.preview_revisions)=1;
+  assert (select to_jsonb(r) from public.preview_revisions r)='{"code":"GAMBITAA","revision":2}'::jsonb;
+  begin perform * from gambit_preview.matches; raise exception 'Member access to private state';
+  exception when insufficient_privilege then null; end;
+  begin update public.preview_revisions set revision=100; raise exception 'Member revision update';
+  exception when insufficient_privilege then null; end;
+end $$;
+
+set role service_role;
+do $$
+begin
+  assert public.preview_game_submit('GAMBITAA', '514d6b23-0bd6-4609-a45c-5824bd4afa24', 'l1',
+    '{"type":"leave"}',2,'{"revision":3}',3,false,array['253c52ca-61b6-4887-b86e-20176435115b']::uuid[])->>'status'='ok';
+end $$;
+set role authenticated;
+do $$ begin assert not exists(select from public.preview_revisions); end $$;
+set request.jwt.claim.sub = '253c52ca-61b6-4887-b86e-20176435115b';
+do $$ begin assert (select revision from public.preview_revisions)=3; end $$;
+reset role;
+SQL
+echo "PostgreSQL preview migrations, duplicate commands, advancement and member isolation passed."

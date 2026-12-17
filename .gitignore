@@ -12,3 +12,11 @@
 
 # Netlify
 .netlify
+
+/preview/dist/
+/backend/target/
+/infra/cdk.out/
+/cdk.out/
+/test-results/
+/playwright-report/
+/supabase/.temp/
