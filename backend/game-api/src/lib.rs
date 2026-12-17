@@ -6,6 +6,13 @@ use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
+/// Only Supabase Auth's verified record may authorize a host.
+#[derive(Deserialize)]
+pub struct Actor {
+    pub id: Uuid,
+    pub is_anonymous: bool,
+}
+
 #[derive(Debug)]
 pub struct ServiceError(&'static str);
 
@@ -104,12 +111,7 @@ impl Supabase {
         &self,
         publishable_key: &str,
         access_token: &str,
-    ) -> Result<Option<String>, ServiceError> {
-        #[derive(Deserialize)]
-        struct User {
-            id: Uuid,
-        }
-
+    ) -> Result<Option<Actor>, ServiceError> {
         let url = self
             .base
             .join("auth/v1/user")
@@ -129,10 +131,10 @@ impl Supabase {
             return Err(ServiceError::new("Supabase Auth unavailable"));
         }
         let user = response
-            .json::<User>()
+            .json::<Actor>()
             .await
             .map_err(|_| ServiceError::new("Invalid Supabase Auth response"))?;
-        Ok(Some(user.id.to_string()))
+        Ok(Some(user))
     }
 
     pub async fn rpc<T: DeserializeOwned>(
@@ -190,6 +192,14 @@ pub fn invitation_code(value: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn guest_status_comes_only_from_the_verified_auth_user() {
+        let id = "74a8bd4a-b3fb-4476-b1ce-8d711bee3498";
+        let guest = json!({"id":id, "is_anonymous":true, "user_metadata":{"is_anonymous":false}});
+        assert!(serde_json::from_value::<Actor>(guest).unwrap().is_anonymous);
+        assert!(serde_json::from_value::<Actor>(json!({"id":id})).is_err());
+    }
 
     #[test]
     fn normalizes_invitation_codes_and_rejects_invalid_input() {

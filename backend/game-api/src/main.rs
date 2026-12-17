@@ -163,7 +163,7 @@ impl Api {
             })
             .map(|(_, token)| token)
             .ok_or_else(|| ApiError::new(StatusCode::UNAUTHORIZED, "Sign in to play"))?;
-        let actor = self
+        let user = self
             .store
             .actor(&self.publishable_key, token)
             .await?
@@ -184,7 +184,14 @@ impl Api {
             .and_then(Value::as_str)
             .ok_or_else(|| ApiError::bad("Command type is required"))?
             .to_owned();
+        let actor = user.id.to_string();
         if kind == "create" {
+            if user.is_anonymous {
+                return Err(ApiError::new(
+                    StatusCode::FORBIDDEN,
+                    "Sign in by email to host a game.",
+                ));
+            }
             return self.create(&actor, &id, &command).await;
         }
 
@@ -265,7 +272,8 @@ impl Api {
         command: &Value,
     ) -> Result<Value, ApiError> {
         // A parallel join can safely rebase on the winner's lobby revision. Other commands have an explicit expected revision.
-        for _ in 0..3 {
+        // Up to nine other seats may race to join a ten-player room.
+        for _ in 0..10 {
             let previous = self.store.load(code, Some((actor, id))).await?;
             if previous.status == "missing" {
                 return Err(ApiError::missing());

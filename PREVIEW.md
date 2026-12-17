@@ -17,9 +17,11 @@ The local launcher builds the SPA and serves the actual Rust rules with an in-me
 
 ## Joining a hosted game
 
-Sign in by email to host, enter your player name and choose **Create room**. Share the six-character code at the top of the lobby or use **Copy invite**. A player can enter the code on the home screen before signing in. The email link returns to that invitation so the player can choose a name and join. Enter the code before starting the match. Spaces, hyphens and lowercase are fine. Eight-character invitations still work. The API limits each authenticated player to 12 join attempts per minute. Only seated players can read the game.
+Sign in by email to host, enter your player name and choose **Create room**. Share the six-character code at the top of the lobby or use **Copy invite**. Guests enter the code on the home screen, choose a nickname and join without an email. The invite link skips the code field. Use the same browser to return to the same seat. Signing out or clearing browser storage loses guest access. Only a signed-in, non-guest user can create a game. Enter the code before starting the match. Spaces, hyphens and lowercase are fine. Eight-character invitations still work. The API limits each authenticated player to 12 join attempts per minute. Only seated players can read the game.
 
 Apply the short-code migration before deploying the new functions. It preserves existing rooms and adds a private counter per Auth identity. Keep the widened constraint on rollback while any short-code room exists.
+
+Apply the guest migration and deploy the guest-aware API before enabling anonymous sign-ins in Supabase Auth. Check the restored project's seven legacy policies first. Guest IDs must have no legacy profile and must not be able to host. Keep the anonymous signup and join limits in place. Review abuse protection and guest retention before a public release.
 
 ## Verify a candidate
 
@@ -33,7 +35,7 @@ bun --bun playwright install chromium
 bun run preview:test
 ```
 
-The database check uses disposable PostgreSQL 17 with Auth fixtures and no exposed port. Browser checks cover an invitation, host permissions, reconnection, a five-identity round with duplicate requests, a mobile solo game played through the UI and a mixed game. The mixed game uses two browser contexts and submits intermediate moves through the API. The [matrix](ogentic/acceptance.md) includes cases that require hosted credentials.
+The database check uses disposable PostgreSQL 17 with Auth fixtures and no exposed port. Browser checks cover an invitation, host permissions, reconnection, a five-identity round with duplicate requests, a mobile solo game, a mixed game and a complete game with eight independent players. Run just the eight-seat scenario with `bun run preview:test --grep 'eight players'`. It checks the private roles, reconnection, three full missions, the Assassin finale and all eight result screens. The mixed game uses two browser contexts and submits intermediate moves through the API. The [matrix](ogentic/acceptance.md) includes cases that require hosted credentials.
 
 ## Isolated AWS preview
 

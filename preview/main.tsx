@@ -65,8 +65,6 @@ function CodeField({ code, setCode }: { code: string; setCode: (value: string) =
 
 function SignIn() {
   const navigate = useNavigate();
-  const route = (useParams().code ?? "").toUpperCase();
-  const invitation = validCode(route) ? route : "";
   const [code, setCode] = useState("");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -86,10 +84,10 @@ function SignIn() {
     setError("");
     setNotice("");
     try {
-      const destination = invitation ? "/game/" + invitation : "/";
+      const destination = "/";
       const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: location.origin + destination } });
       if (error) throw error;
-      setNotice(invitation ? "Check your email for a link back to room " + invitation + "." : "Check your email for a sign-in link.");
+      setNotice("Check your email for a sign-in link.");
     } catch (error) {
       setError(errorMessage(error));
     } finally {
@@ -97,20 +95,18 @@ function SignIn() {
     }
   }
 
-  if (route && !invitation) return <Navigate to="/" replace />;
   return <Landing>
     <section className="panel entry-panel">
-      <div className="panel-heading"><Users size={20} aria-hidden="true" /><h2>{invitation ? "Join room " + invitation : "Join a game"}</h2></div>
-      {invitation ? <Link to="/" className="back-link"><ArrowLeft size={16} aria-hidden="true" />Use another code</Link> : <>
-        <form className="form-stack" onSubmit={continueToRoom}>
-          <CodeField code={code} setCode={setCode} />
-          <button className="button button-primary" data-testid="continue-room" type="submit">Continue<ArrowRight size={18} aria-hidden="true" /></button>
-        </form>
-        <div className="divider"><span>Or sign in to host</span></div>
-      </>}
+      <div className="panel-heading"><Users size={20} aria-hidden="true" /><h2>Join a game</h2></div>
+      <form className="form-stack" onSubmit={continueToRoom}>
+        <CodeField code={code} setCode={setCode} />
+        <button className="button button-primary" data-testid="continue-room" type="submit">Continue<ArrowRight size={18} aria-hidden="true" /></button>
+        <p className="subtle">Guests only need a code and a nickname.</p>
+      </form>
+      <div className="divider"><span>Or sign in to host</span></div>
       {supabase ? <form className="form-stack" onSubmit={(event) => void send(event)}>
         <label>Email address<input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-        <button className={invitation ? "button button-primary" : "button button-secondary"} type="submit" disabled={busy}>
+        <button className="button button-secondary" type="submit" disabled={busy}>
           <KeyRound size={18} aria-hidden="true" />{busy ? "Sending link…" : "Email me a sign-in link"}
         </button>
       </form> : <Alert message="Sign-in is unavailable because the game has no authentication configuration." />}
@@ -120,7 +116,15 @@ function SignIn() {
   </Landing>;
 }
 
-function EntryForm({ token, invitation, onJoined }: { token: string; invitation?: string; onJoined?: (view: View) => void }) {
+type EntryProps = {
+  token?: string;
+  invitation?: string;
+  guest?: boolean;
+  onGuestStart?: () => void;
+  onJoined?: (view: View) => void;
+};
+
+function EntryForm({ token, invitation, guest, onGuestStart, onJoined }: EntryProps) {
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [code, setCode] = useState(invitation ?? "");
@@ -135,7 +139,15 @@ function EntryForm({ token, invitation, onJoined }: { token: string; invitation?
     setBusy(type);
     setError("");
     try {
-      const view = await command(token, { type, name: displayName, ...(type === "join" && { code }) });
+      let accessToken = token;
+      if (!accessToken && type === "join" && invitation && supabase) {
+        onGuestStart?.();
+        const { data, error } = await supabase.auth.signInAnonymously();
+        if (error) throw error;
+        accessToken = data.session?.access_token;
+      }
+      if (!accessToken) throw new Error("Could not start a guest session. Please try again.");
+      const view = await command(accessToken, { type, name: displayName, ...(type === "join" && { code }) });
       if (view.code === invitation && onJoined) onJoined(view);
       else navigate("/game/" + view.code);
     } catch (error) {
@@ -147,9 +159,10 @@ function EntryForm({ token, invitation, onJoined }: { token: string; invitation?
     <div className="panel-heading"><Users size={20} aria-hidden="true" /><h2>{invitation ? "Join room " + invitation : "Take a seat"}</h2></div>
     <form className="form-stack" onSubmit={(event) => { event.preventDefault(); void enter("join"); }}>
       {!invitation && <CodeField code={code} setCode={setCode} />}
-      <label>Player name<input data-testid="player-name" maxLength={32} autoComplete="nickname" required value={name} placeholder="Enter your name" onChange={(event) => setName(event.target.value)} /></label>
+      <label>{guest ? "Nickname" : "Player name"}<input data-testid="player-name" maxLength={32} autoComplete="nickname" required value={name} placeholder={guest ? "Choose a nickname" : "Enter your name"} onChange={(event) => setName(event.target.value)} /></label>
       <button className="button button-primary" type="submit" data-testid="join-room" disabled={!!busy}>{busy === "join" ? "Joining room…" : "Join room"}<ArrowRight size={18} aria-hidden="true" /></button>
-      {!invitation && <>
+      {guest && <p className="subtle">{invitation ? "No email needed. Keep this browser signed in to return to your seat." : "To host, sign out and sign in with your email."}</p>}
+      {!invitation && !guest && <>
         <div className="divider"><span>Hosting instead?</span></div>
         <button className="button button-secondary" type="button" data-testid="create-room" disabled={!!busy} onClick={() => void enter("create")}>{busy === "create" ? "Creating room…" : "Create room"}</button>
       </>}
@@ -281,10 +294,26 @@ function Room({ token, code }: { token: string; code: string }) {
   </main>;
 }
 
-function RoomRoute({ token }: { token: string }) {
+function RoomRoute({ token, loading }: { token?: string; loading: boolean }) {
   const code = (useParams().code ?? "").toUpperCase();
   if (!validCode(code)) return <Navigate to="/" replace />;
-  return <Room key={code} token={token} code={code} />;
+  if (loading) return <Loading />;
+  return <RoomGate key={code} code={code} token={token} />;
+}
+
+function RoomGate({ code, token }: { code: string; token?: string }) {
+  // Auth publishes the new session before the join resolves. Keep the form
+  // mounted through both operations so failed joins can retry the same identity.
+  const [joining, setJoining] = useState(false);
+  if (token && !joining) return <Room token={token} code={code} />;
+  return <Landing>
+    <EntryForm token={token} invitation={code} guest onGuestStart={() => setJoining(true)} onJoined={() => setJoining(false)} />
+    <Link to="/" className="back-link change-code"><ArrowLeft size={16} aria-hidden="true" />Use another code</Link>
+  </Landing>;
+}
+
+function Loading() {
+  return <main className="site-width room-loading"><p className="subtle" role="status">Checking your sign-in…</p></main>;
 }
 
 function App() {
@@ -297,18 +326,17 @@ function App() {
     return () => data.subscription.unsubscribe();
   }, []);
   const token = identity ?? session?.access_token;
+  const loading = !!supabase && session === undefined;
+  const guest = session?.user.is_anonymous === true;
   return <>
     <Header signedIn={!!token} />
-    {token ? <Routes key={identity ?? session?.user.id}>
-      <Route path="/" element={<Landing><EntryForm token={token} /></Landing>} />
-      <Route path="/game/:code" element={<RoomRoute token={token} />} />
+    <Routes>
+      <Route path="/" element={loading ? <Loading /> : token
+        ? <Landing><EntryForm key={identity ?? session?.user.id} token={token} guest={guest} /></Landing>
+        : <SignIn />} />
+      <Route path="/game/:code" element={<RoomRoute token={token} loading={loading} />} />
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes> : supabase && session === undefined ? <main className="site-width room-loading"><p className="subtle" role="status">Checking your sign-in…</p></main>
-      : <Routes>
-        <Route path="/" element={<SignIn key="home" />} />
-        <Route path="/game/:code" element={<SignIn key="join" />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>}
+    </Routes>
   </>;
 }
 

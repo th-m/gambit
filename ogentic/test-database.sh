@@ -18,7 +18,7 @@ create role anon nologin;
 create role authenticated nologin;
 create role service_role nologin bypassrls;
 create schema auth;
-create table auth.users(id uuid primary key, email text);
+create table auth.users(id uuid primary key, email text, is_anonymous boolean default false);
 create function auth.uid() returns uuid language sql stable
   return nullif(current_setting('request.jwt.claim.sub', true), '')::uuid;
 grant usage on schema auth to authenticated, anon, service_role;
@@ -43,7 +43,19 @@ SQL
   cat <<'SQL'
 set plpgsql.check_asserts=on;
 insert into auth.users(id,email) values ('abcffde1-d2b9-4050-a8d2-ffea5397da97','new@example.invalid');
+insert into auth.users(id,email,is_anonymous)
+  values ('958c39bd-e2a2-44db-91b4-0544d72b9508',null,true);
+do $$ begin
+  assert not exists(select from public.profiles where id='958c39bd-e2a2-44db-91b4-0544d72b9508');
+  assert exists(select from public.profiles where id='abcffde1-d2b9-4050-a8d2-ffea5397da97');
+end $$;
 set role authenticated;
+select set_config('request.jwt.claim.sub','958c39bd-e2a2-44db-91b4-0544d72b9508',false);
+do $$ begin
+  assert not exists(select from public.profiles);
+  assert not gambit_preview.legacy_access();
+  assert not exists(select from public.preview_revisions);
+end $$;
 select set_config('request.jwt.claim.sub','dccf6cb1-cb40-4965-9bbb-e99711d257f8',false);
 do $$begin assert (select count(*) from public.profiles)=2; assert gambit_preview.legacy_access(); end$$;
 select set_config('request.jwt.claim.sub','abcffde1-d2b9-4050-a8d2-ffea5397da97',false);
@@ -61,7 +73,7 @@ echo 'Verified legacy account separation for restored projects.'
 
 run_sql <<'SQL'
 set plpgsql.check_asserts = on;
-insert into auth.users values
+insert into auth.users(id,email) values
   ('253c52ca-61b6-4887-b86e-20176435115b', 'host@example.test'),
   ('514d6b23-0bd6-4609-a45c-5824bd4afa24', 'guest@example.test'),
   ('586ab1e8-d2a0-4b0b-bea2-ef7ab6b64b58', 'observer@example.test');

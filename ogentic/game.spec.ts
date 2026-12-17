@@ -1,5 +1,6 @@
 import {test,expect,type Page} from "@playwright/test";
 import {randomUUID} from "node:crypto";
+import {playEight} from "./eight";
 
 const endpoint="http://127.0.0.1:4318/command";
 async function host(page:Page){
@@ -207,5 +208,19 @@ test("two browser identities and three bots finish a full match with the same re
     expect(errors).toEqual([]);
   } finally {
     await guest.close();
+  }
+});
+
+test("eight players join by room code and agree on a full game with no bots", async ({ browser, baseURL }) => {
+  test.setTimeout(300_000);
+  const pages: Page[] = [];
+  try {
+    for (let seat = 0; seat < 8; seat++) {
+      pages.push(await browser.newPage({viewport: {width: 390, height: 844}}));
+    }
+    const result = await playEight(pages, baseURL!, endpoint);
+    expect(result).toMatchObject({seats:8, bots:0, approvals:24, passes:11, teams:3, guesses:1});
+  } finally {
+    await Promise.all(pages.map(page => page.close()));
   }
 });
