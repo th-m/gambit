@@ -5,6 +5,8 @@
 .env
 .env.local
 .env.*.local
+client_secret*.json
+google-oauth-client.json
 
 # React Router
 /.react-router/
@@ -12,3 +14,11 @@
 
 # Netlify
 .netlify
+
+/preview/dist/
+/backend/target/
+/infra/cdk.out/
+/cdk.out/
+/test-results/
+/playwright-report/
+/supabase/.temp/

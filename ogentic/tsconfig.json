@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "types": [
+      "node",
+      "bun-types",
+      "vite/client"
+    ],
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "*.ts"
+  ]
+}

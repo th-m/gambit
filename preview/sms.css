@@ -1,0 +1,22 @@
+@import "./styles.css";
+
+.sms-page { max-width: 39rem; margin: 0 auto; padding: clamp(1.25rem, 5vw, 3rem) 0; }
+.sms-panel { padding: clamp(1.1rem, 5vw, 2.25rem); overflow-wrap: anywhere; }
+.sms-panel h1 { margin-top: .55rem; font: 500 clamp(2rem, 6vw, 2.8rem)/1.1 var(--display); letter-spacing: -.03em; }
+.sms-panel h2 { margin-top: 1.5rem; color: var(--gold); font: 600 1.3rem/1.2 var(--display); }
+.sms-panel p:not(.eyebrow) { margin: .65rem 0 0; line-height: 1.55; font-size: .96rem; }
+.sms-page a { color: var(--gold); text-underline-offset: .18em; }
+.sms-panel form { margin-top: 1.5rem; gap: 1rem; }
+.sms-consent { display: flex; gap: .75rem; align-items: flex-start; font-weight: 450; line-height: 1.55; font-size: .92rem; cursor: pointer; }
+.sms-consent input { flex: 0 0 1.18rem; width: 1.18rem; min-height: 1.18rem; margin: .15rem 0 0; accent-color: var(--gold); cursor: pointer; }
+.sms-nav { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; font-size: .92rem; }
+.sms-panel footer { margin-top: 1.25rem; border-top: 1px solid var(--line); padding-top: 1.25rem; }
+.sms-panel footer p.subtle { font-size: .84rem; }
+.sms-panel [hidden] { display: none; }
+.sms-panel [role=status] { margin-top: 1.3rem; }
+.sms-panel [role=status] .button { margin-top: 1.25rem; }
+
+#verify-code { margin-top: .5rem; }
+#verify-code .code-input { font-size: 1.5rem; letter-spacing: .35em; text-align: center; }
+#code-help { font-size: .9rem; line-height: 1.45; }
+#change-number { font-size: .92rem; }

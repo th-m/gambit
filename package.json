@@ -1,5 +1,5 @@
 {
-  "name": "",
+  "name": "gambit",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,12 @@
     "typecheck": "react-router typegen && tsc",
     "test": "vitest run",
     "test:watch": "vitest",
-    "validate": "npm run typecheck && npm run test"
+    "validate": "npm run typecheck && npm run test",
+    "preview:local": "bun --no-env-file ogentic/local.ts",
+    "preview:build": "bun --bun vite build --config preview/vite.config.ts",
+    "preview:check": "bun --bun tsc -p preview/tsconfig.json --noEmit && bun --bun tsc -p infra/tsconfig.json --noEmit && bun --bun tsc -p ogentic/tsconfig.json --noEmit",
+    "preview:synth": "bun infra/app.ts",
+    "preview:test": "bun --bun playwright test --config ogentic/playwright.config.ts"
   },
   "dependencies": {
     "@netlify/functions": "5.1.2",
@@ -34,14 +39,20 @@
   },
   "devDependencies": {
     "@mjackson/node-fetch-server": "0.7.0",
+    "@playwright/test": "1.66.0",
     "@react-router/dev": "^7.13.0",
     "@tailwindcss/vite": "^4.1.18",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/react": "^16.3.2",
     "@types/express": "^5.0.6",
+    "@types/node": "^22.0.0",
     "@types/react": "^19.2.9",
     "@types/react-dom": "^19.2.3",
     "autoprefixer": "^10.4.23",
+    "aws-cdk": "2.1151.0",
+    "aws-cdk-lib": "2.279.0",
+    "bun-types": "1.4.3",
+    "constructs": "10.8.1",
     "cross-env": "^10.1.0",
     "express": "^5.2.1",
     "jsdom": "^27.4.0",
