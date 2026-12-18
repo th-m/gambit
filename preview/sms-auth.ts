@@ -1,8 +1,9 @@
 import { consent, form, mobile, onRequest, resetRequest, send } from "./sms-form";
 
-// Vite enables Auth only for the network-isolated test build. No client
-// setting or server reply can turn a paused receipt into an OTP request.
-const offline = import.meta.env.GAMBIT_SMS_SIGN_IN;
+// The live server requests the code after recording consent. Only the isolated
+// fixture calls /otp from the client. Both verify a real Supabase session.
+const live = import.meta.env.GAMBIT_SMS_LIVE;
+const active = import.meta.env.GAMBIT_SMS_SIGN_IN;
 const endpoint = import.meta.env.GAMBIT_CONSENT_URL;
 let supabase: typeof import("./game").supabase = null;
 
@@ -12,11 +13,11 @@ async function recordConsent(phone: string) {
     method: "POST", credentials: "omit", cache: "no-store", redirect: "error",
     signal: AbortSignal.timeout(15_000),
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ requestId, accepted: true, disclosureVersion: "gambit-sms-2026-12-17-v1", phone }),
+    body: JSON.stringify({ requestId, accepted: true, disclosureVersion: live ? "gambit-sms-2026-12-18-v2" : "gambit-sms-2026-12-17-v1", phone }),
   });
   if (!response.ok) throw response;
   const receipt = await response.json();
-  if (receipt?.requestId !== requestId || receipt.delivery !== (offline ? "offline" : "paused")) {
+  if (receipt?.requestId !== requestId || receipt.delivery !== (live ? "requested" : active ? "offline" : "paused")) {
     throw Error("Invalid consent receipt");
   }
 }
@@ -51,9 +52,9 @@ function render() {
   verifyForm.hidden = !confirming;
   mobile.disabled = consent.disabled = busy;
   send.disabled = busy || !endpoint || seconds > 0;
-  send.textContent = busy && !confirming ? "Requesting code…" : seconds > 0 ? "Send code in " + seconds + "s" : offline ? "Send code" : "Try sending a code";
+  send.textContent = busy && !confirming ? "Requesting code…" : seconds > 0 ? "Send code in " + seconds + "s" : active ? "Send code" : "Try sending a code";
   change.disabled = busy;
-  verify.disabled = code.disabled = !offline || busy || seconds > 0;
+  verify.disabled = code.disabled = !active || busy || seconds > 0;
   verify.textContent = busy && confirming ? "Verifying…" : seconds > 0 ? "Try again in " + seconds + "s" : "Verify and sign in";
   if (seconds > 0) timer = window.setTimeout(render, 1000);
 }
@@ -82,7 +83,7 @@ function start() {
   clear();
   busy = false;
   if (!endpoint) return message("The SMS test is unavailable. Return to the game to sign in another way.");
-  if (offline) {
+  if (active) {
     if (!supabase) return message("Text sign-in is unavailable.");
     instructions.textContent = "Request a one-time sign-in code for your US mobile number.";
     hint.textContent = "We’ll create your account if this is your first time signing in with this number.";
@@ -95,7 +96,7 @@ function start() {
   try {
     // Auth needs local storage to carry the session back to the game.
     const probe = "gambit-auth-storage-probe";
-    if (offline) {
+    if (active) {
       localStorage.setItem(probe, "1");
       localStorage.removeItem(probe);
     }
@@ -112,13 +113,13 @@ function start() {
 
 // Check again before each operation in case a different tab joined a game.
 async function submit(phone: string, token?: string) {
-  if (busy || !endpoint || (!offline && (token !== undefined || phone !== "+12025550136"))) return;
+  if (busy || !endpoint || (!active && (token !== undefined || phone !== "+12025550136"))) return;
   const attempt = generation;
   busy = true;
   message();
   render();
   try {
-    if (offline) {
+    if (active) {
       const current = await supabase!.auth.getSession();
       if (generation !== attempt) return;
       if (current.error) throw current.error;
@@ -128,9 +129,13 @@ async function submit(phone: string, token?: string) {
       }
     }
     if (token === undefined) {
+      if (live && /55501\d\d$/.test(phone)) {
+        message("Enter your own US mobile number. The example number cannot receive texts.");
+        return;
+      }
       await recordConsent(phone);
       if (generation !== attempt) return;
-      if (offline) {
+      if (active && !live) {
         const { error } = await supabase!.auth.signInWithOtp({
           phone, options: { channel: "sms", shouldCreateUser: true },
         });
@@ -140,13 +145,13 @@ async function submit(phone: string, token?: string) {
       cooldown();
       recipient = phone;
       form.reset();
-      destination.textContent = offline ? "Enter the code sent to the number ending in " + phone.slice(-4) + "."
+      destination.textContent = active ? "Enter the code sent to the number ending in " + phone.slice(-4) + "."
         : "Test request recorded. Text delivery is paused. No code was sent or queued.";
     } else {
       const { data, error } = await supabase!.auth.verifyOtp({ phone, token, type: "sms" });
       if (generation !== attempt) return;
       if (error) throw error;
-      if (!data.session?.access_token || data.session.user.is_anonymous) throw Error();
+      if (!data.session?.access_token || data.session.user.is_anonymous || (live && data.session.user.phone?.replace(/^\+/, "") !== phone.slice(1))) throw Error();
       clear();
       location.replace("/");
     }
@@ -157,7 +162,7 @@ async function submit(phone: string, token?: string) {
       cooldown();
       if (token) verifyAt = requestAt;
       message("Too many attempts. Wait a minute before trying again.");
-    } else if (!offline) {
+    } else if (!active) {
       message("We couldn’t confirm the test request. No text was sent. Please try again.");
     } else if (token && (status === 400 || status === 403 || status === 422)) {
       message("That code is incorrect or expired. Try your latest code or request another.");
@@ -169,7 +174,7 @@ async function submit(phone: string, token?: string) {
     if (generation === attempt) {
       busy = false;
       render();
-      if (recipient) (offline ? code : destination).focus();
+      if (recipient) (active ? code : destination).focus();
     }
   }
 }
@@ -177,7 +182,7 @@ async function submit(phone: string, token?: string) {
 onRequest(phone => void submit(phone));
 verifyForm.addEventListener("submit", event => {
   event.preventDefault();
-  if (!offline || verify.disabled || !recipient || !verifyForm.reportValidity()) return;
+  if (!active || verify.disabled || !recipient || !verifyForm.reportValidity()) return;
   const token = code.value;
   code.value = "";
   void submit(recipient, token);
@@ -185,14 +190,14 @@ verifyForm.addEventListener("submit", event => {
 change.addEventListener("click", () => {
   const phone = recipient;
   start();
-  if (offline) mobile.value = phone;
+  if (active) mobile.value = phone;
   mobile.focus();
 });
 mobile.addEventListener("input", () => message());
 code.addEventListener("input", () => message());
 window.addEventListener("pagehide", clear);
 window.addEventListener("pageshow", event => { if (event.persisted) start(); });
-if (offline) {
+if (active) {
   void import("./game").then(game => {
     supabase = game.supabase;
     supabase?.auth.onAuthStateChange((_event, session) => {

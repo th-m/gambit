@@ -1,3 +1,4 @@
+import { ports } from "./ports";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -75,7 +76,7 @@ async function intercept(page: Page, out: string, useAuth: boolean) {
       // Only map the session issued in this test to a disposable Rust seat.
       const cmd = req.postDataJSON();
       if (cmd.type === "create") state.created = true;
-      const response = await fetch("http://127.0.0.1:4318/command", {
+      const response = await fetch(ports(4417).apiOrigin + "/command", {
         method: "POST", redirect: "error", body: JSON.stringify(cmd),
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + seat },
       });
@@ -332,5 +333,54 @@ test("hosted SMS test records only the fixture, never verifies or signs in", asy
   await expect(page.getByLabel("Six-digit code")).toBeDisabled();
   await expect(page.getByRole("button", { name: "Verify and sign in" })).toBeDisabled();
   expect(new Set(receipts).size).toBe(2);
+  expect(unexpected).toEqual([]);
+});
+
+test("live SMS bundle only requests via the consent API and verifies with the approved Auth origin", async ({page},info)=>{
+  const out = info.outputPath("active");
+  const api = "https://3hi60jiv99.execute-api.us-west-2.amazonaws.com";
+  const provider = "https://uhirywrobyjwnwcivocm.supabase.co";
+  const args = [...build.slice(0,-2),"--outDir",out];
+  expect(()=>execFileSync("bun", args, {env:{...env,GAMBIT_SMS_DELIVERY:"enabled"},stdio:"pipe"})).toThrow(/approved Gambit/);
+  execFileSync("bun",args,{env:{...env,GAMBIT_SMS_DELIVERY:"enabled",VITE_SUPABASE_URL:provider,VITE_API_URL:api},stdio:"pipe"});
+  const unexpected:string[]=[], calls:string[]=[];
+  const headers={"access-control-allow-origin":origin,"access-control-allow-methods":"POST,OPTIONS",
+    "access-control-allow-headers":"authorization,content-type,x-client-info,apikey,x-supabase-api-version"};
+  const phone="+12025552222";
+  // Intercept ALL traffic before opening the page. Neither a phone nor a real key leaves this browser.
+  await page.route("**/*",async route=>{
+    const r=route.request(),u=new URL(r.url());
+    if (u.origin===origin && r.method()==="GET") {
+      if (u.pathname==="/sms-preview") return route.fulfill({path:join(out,"sms-preview.html")});
+      if (u.pathname==="/") return route.fulfill({contentType:"text/html",body:"Verified"});
+      if (/^\/assets\/[\w.-]+$/.test(u.pathname)) return route.fulfill({path:join(out,u.pathname)});
+    }
+    if (r.method()==="OPTIONS") return route.fulfill({headers});
+    if (r.url()===api+"/sms/consent" && r.method()==="POST") {
+      const body=r.postDataJSON();
+      expect(body).toEqual({requestId:expect.any(String),accepted:true,phone,disclosureVersion:"gambit-sms-2026-12-18-v2"});
+      calls.push("request");
+      return route.fulfill({headers,json:{requestId:body.requestId,delivery:"requested"}});
+    }
+    if (u.origin===provider && u.pathname==="/auth/v1/verify" && r.method()==="POST") {
+      expect(r.postDataJSON()).toMatchObject({phone,token:valid,type:"sms"});
+      calls.push("verify");
+      return route.fulfill({headers,json:{access_token:"fixture-host",refresh_token:"fixture-refresh",
+        expires_in:3600,token_type:"bearer",user:{id:randomUUID(),phone:phone.slice(1),is_anonymous:false}}});
+    }
+    unexpected.push(r.method()+" "+u.pathname);
+    return route.abort();
+  });
+  await page.goto(origin+"/sms-preview");
+  await page.locator("#mobile").fill(phone);
+  const send=page.getByRole("button",{name:"Send code"});
+  await send.click();
+  expect(calls).toEqual([]);
+  await page.getByRole("checkbox").check();
+  await send.click();
+  await page.locator("#otp").fill(valid);
+  await page.getByRole("button",{name:"Verify and sign in"}).click();
+  await expect(page).toHaveURL(origin+"/");
+  expect(calls).toEqual(["request","verify"]);
   expect(unexpected).toEqual([]);
 });

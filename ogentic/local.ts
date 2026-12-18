@@ -4,7 +4,9 @@ import { setTimeout as sleep } from "node:timers/promises";
 // Run only from the preview checkout. Local identities and state never leave loopback.
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-const env = { ...process.env, VITE_API_URL: "http://127.0.0.1:4318", VITE_LOCAL_GAME: "true" };
+import { ports } from "./ports";
+const {web:port,apiOrigin} = ports(4317);
+const env = { ...process.env, GAMBIT_LOCAL_PORT: String(port), VITE_API_URL: apiOrigin, VITE_LOCAL_GAME: "true" };
 function run(cmd: string[]) {
   const result = spawnSync(cmd[0], cmd.slice(1), { env, stdio: "inherit" });
   if (result.status !== 0) throw new Error(cmd[0] + " failed");
@@ -39,11 +41,11 @@ process.once("SIGTERM", stop);
 try {
   for (let tries = 0; tries < 100; tries++) {
     if (api.exitCode !== null) throw Error("Local API could not start");
-    if ((await fetch("http://127.0.0.1:4318/health").catch(() => null))?.ok) break;
+    if ((await fetch(apiOrigin + "/health").catch(() => null))?.ok) break;
     await sleep(100);
   }
-  if (api.exitCode !== null || !(await fetch("http://127.0.0.1:4318/health")).ok) throw Error("Local API is unavailable");
-  web = spawn("bun",["--bun","vite","preview","--config","preview/vite.config.ts","--host","127.0.0.1","--port","4317","--strictPort"],
+  if (api.exitCode !== null || !(await fetch(apiOrigin + "/health")).ok) throw Error("Local API is unavailable");
+  web = spawn("bun",["--bun","vite","preview","--config","preview/vite.config.ts","--host","127.0.0.1","--port",String(port),"--strictPort"],
     { env, stdio: "inherit" });
   process.exitCode = await Promise.race([exited(web),apiExit]);
 } finally {

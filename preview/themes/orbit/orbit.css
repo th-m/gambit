@@ -1,0 +1,488 @@
+.world-orbit {
+  --ink: #eef3ff;
+  --muted: #b0c1e4;
+  --gold: #98ff89;
+  --gold-dark: #0c2127;
+  --line: #424d76;
+  --panel: #11162f;
+  --cyan: #92e7ff;
+  --red: #ff957d;
+  --display: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  color: var(--ink);
+  color-scheme: dark;
+  font-family: var(--display);
+  min-width: 0;
+}
+.world-orbit .orbit-stage {
+  container: orbit / inline-size;
+  min-width: 0;
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  background:
+    linear-gradient(#33427b33 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, #33427b33 1px, transparent 1px) 0 0 / 32px 32px, #0a0d1e;
+  box-shadow: 0 16px 54px #05061280;
+}
+.world-orbit :is(button, summary, a, select):focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+.world-orbit .orbit-bar {
+  display: flex;
+  gap: .6rem;
+  align-items: center;
+  flex-wrap: wrap;
+  background: var(--panel);
+  border-bottom: 2px solid var(--line);
+  padding: .42rem 2.5cqw;
+}
+.world-orbit .orbit-comms {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font: italic 900 1.1rem/1 var(--display);
+  letter-spacing: .065em;
+}
+.world-orbit .orbit-comms svg { color: var(--gold); width: 1.65rem; }
+.world-orbit .orbit-sound {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+  background: none;
+}
+.world-orbit .orbit-sound[aria-pressed=true] { color: var(--gold); }
+.world-orbit .orbit-sound:hover { border-color: currentColor; }
+.world-orbit :is(.score, .invite) {
+  min-width: 0;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  margin-inline: auto;
+}
+.world-orbit .invite { flex: 1; gap: .6rem; justify-content: center; }
+.world-orbit .invite > :first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .7rem;
+}
+.world-orbit .invite strong { margin: 0; font: 700 1.25rem/1.1 var(--display); color: var(--ink); }
+.world-orbit .invite .button { min-height: 44px; }
+.world-orbit .score { gap: 1.2rem; }
+.world-orbit .score-side { gap: .5rem; text-transform: uppercase; font-weight: 700; padding: 0; border: 0; }
+.world-orbit .score-side > div { gap: .4rem; }
+.world-orbit .score-side > svg { display: none; }
+.world-orbit .score-side strong { color: currentColor; font-weight: 500; }
+.world-orbit .score-good { color: var(--gold); }
+.world-orbit .score-evil { color: var(--red); }
+.world-orbit .score-dots i {
+  width: .56rem;
+  height: .94rem;
+  border-radius: 0;
+  transform: skew(-14deg);
+}
+.world-orbit .score-dot-filled { box-shadow: 0 0 .6rem currentColor; }
+.world-orbit .orbit-deck {
+  display: grid;
+  grid-template-columns: 47% minmax(0, 1fr);
+  gap: 2.6cqw;
+  padding: 2.6cqw;
+  align-items: start;
+}
+.world-orbit .orbit-station { display: grid; min-width: 0; gap: 1.65cqw; }
+.world-orbit .orbit-heading { display: flex; flex-direction: column; align-items: start; }
+.world-orbit .orbit-logo {
+  width: 91%;
+  max-width: 27rem;
+  margin: .78rem 0 .26rem;
+  color: #f4f3f5;
+  filter: drop-shadow(0 4px #6d3c9d);
+}
+.world-orbit .phase-banner, .world-orbit .phase-banner > div { display: contents; }
+.world-orbit .phase-banner::before, .world-orbit .phase-emblem { display: none; }
+.world-orbit .eyebrow {
+  font: 700 clamp(.7rem, 1.36cqw, .92rem)/1.2 var(--display);
+  color: var(--cyan);
+  letter-spacing: .09em;
+}
+.world-orbit .phase-banner .eyebrow { order: -1; }
+.world-orbit .phase-banner .eyebrow::before { content: "▸ "; color: var(--gold); }
+.world-orbit .phase-banner h1 {
+  font: 800 clamp(1.1rem, 1.9cqw, 1.4rem)/1.25 var(--display);
+  margin: .68rem 0 0;
+  letter-spacing: -.02em;
+}
+.world-orbit .phase-banner p:not(.eyebrow) {
+  margin-top: .25rem;
+  font: 500 clamp(.8rem, 1.38cqw, .98rem)/1.38 var(--display);
+  color: #cad8f6;
+}
+.world-orbit .phase-banner p.rejections { color: var(--red); }
+.world-orbit .orbit-scope { border: 1px solid #6c72a1; background: #151c39; }
+.world-orbit .orbit-scene {
+  background-position: center top;
+  background-size: 100% auto;
+  aspect-ratio: 2.32;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.world-orbit .orbit-scene::before, .world-orbit .orbit-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.world-orbit .orbit-scene::before {
+  background: repeating-linear-gradient(transparent 0 2px, #10102736 2px 3px);
+  box-shadow: inset 0 0 22px #090d3997, inset 0 0 0 2px #151c39;
+}
+.world-orbit .orbit-scene::after {
+  inset: 7px;
+  --mark: linear-gradient(#b7ffff, #b7ffff);
+  background:
+    var(--mark) left top / 12px 2px, var(--mark) left top / 2px 12px,
+    var(--mark) right top / 12px 2px, var(--mark) right top / 2px 12px,
+    var(--mark) left bottom / 12px 2px, var(--mark) left bottom / 2px 12px,
+    var(--mark) right bottom / 12px 2px, var(--mark) right bottom / 2px 12px;
+  background-repeat: no-repeat;
+}
+.world-orbit .orbit-scan {
+  position: absolute;
+  width: 100%;
+  height: 12%;
+  background: linear-gradient(transparent, #89e9ff47);
+  border-bottom: 1px solid #b7ffff;
+}
+.world-orbit .orbit-band {
+  display: flex;
+  align-items: center;
+  gap: .58rem;
+  padding: .42rem .6rem;
+  color: var(--cyan);
+  text-transform: uppercase;
+  font: 650 .72rem/1.3 var(--display);
+  letter-spacing: .09em;
+}
+.world-orbit .orbit-band i {
+  width: 1.25rem;
+  height: .8rem;
+  background: currentColor;
+  clip-path: polygon(0 80%,15% 80%,15% 100%,0 100%,0 80%,28% 80%,28% 55%,43% 55%,43% 100%,28% 100%,28% 80%,56% 80%,56% 27%,71% 27%,71% 100%,56% 100%,56% 80%,85% 80%,85% 0,100% 0,100% 100%,85% 100%,85% 80%);
+}
+.world-orbit .orbit-band::after {
+  content: "";
+  flex: 1;
+  height: .62rem;
+  background: repeating-linear-gradient(-60deg, #6272ac 0 3px, transparent 3px 6px);
+}
+.world-orbit :is([data-phase=final], [data-outcome=evil]) .orbit-band { color: var(--red); background: #3e162b; }
+.world-orbit [data-outcome=good] .orbit-band { color: var(--gold); background: #14303a; }
+.world-orbit [data-outcome=evil] .orbit-scene { filter: saturate(.55) brightness(.68); }
+.world-orbit .panel { border-radius: 0; box-shadow: none; }
+.world-orbit :is(.roster, .action-panel, .history) { padding: 0; border: none; background: none; gap: .78rem; }
+.world-orbit .panel-heading { color: #b1c5f8; gap: .45rem; }
+.world-orbit .panel-heading h2 {
+  font: 700 clamp(.86rem, 1.55cqw, 1.13rem)/1.15 var(--display);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.world-orbit .panel-heading svg { color: var(--cyan); }
+.world-orbit .seat-total { font-weight: 700; color: var(--gold); font-size: .97rem; }
+.world-orbit .roster { gap: 1.2cqw; }
+.world-orbit .seat-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1cqw;
+}
+.world-orbit .seat {
+  min-height: clamp(4.3rem, 9.9cqw, 7rem);
+  position: relative;
+  gap: 1cqw;
+  padding: .55cqw;
+  border: 1px solid var(--line);
+  border-left: 4px solid #566087;
+  border-radius: 0;
+  background: linear-gradient(115deg, #202a50, #13192e 85%);
+}
+.world-orbit .seat-avatar {
+  background: none;
+  width: 43%;
+  border-radius: 0;
+  box-shadow: 0 0 0 1px #7185ae53;
+  color: var(--cyan);
+}
+.world-orbit .orbit-suit { display: block; width: 100%; height: auto; }
+.world-orbit .seat-name { padding-block: .2rem; }
+.world-orbit .seat-name strong {
+  font: 750 clamp(.86rem, 1.72cqw, 1.16rem)/1.15 var(--display);
+  letter-spacing: -.02em;
+}
+.world-orbit .seat-name .you {
+  display: block;
+  margin: .14rem 0 0;
+  color: var(--gold);
+  font: 650 .72rem/1.22 var(--display);
+  text-transform: uppercase;
+}
+.world-orbit .seat-note { margin-top: .24rem; line-height: 1.28; }
+.world-orbit .seat::before {
+  content: "ID " attr(data-disguise);
+  position: absolute;
+  right: .45rem;
+  top: .3rem;
+  font: 500 clamp(.61rem,1cqw,.7rem)/1 var(--display);
+  color: var(--muted);
+  letter-spacing: .07em;
+}
+.world-orbit .seat:has(> .gold)::before, .world-orbit .seat-open::before { display: none; }
+.world-orbit .seat > .gold { position: absolute; top: .2rem; right: .25rem; color: #ffcf64; }
+.world-orbit .seat:has(> .gold) { border-color: #f8bd56; }
+.world-orbit .seat-self {
+  background: linear-gradient(105deg, #132f32, #14303a);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.world-orbit .seat-open {
+  background: #121932bb;
+  border: 1px dashed #59628b;
+  color: var(--muted);
+}
+.world-orbit .seat-open .seat-avatar {
+  font: 400 1.8rem/1 var(--display);
+  color: #788ab5;
+  background:
+    linear-gradient(#33427b33 1px, transparent 1px) 0 0 / 14px 14px,
+    linear-gradient(90deg, #33427b33 1px, transparent 1px) 0 0 / 14px 14px;
+}
+.world-orbit .seat-eliminated .seat-avatar { filter: grayscale(1) brightness(.7); }
+.world-orbit .seat:has(.unmasked) { align-items: flex-start; gap: .5rem; }
+.world-orbit .seat:has(.unmasked) .seat-avatar { width: 22%; }
+.world-orbit .seat:has(.unmasked) .seat-name { padding: 1.1rem 0 .25rem; }
+.world-orbit .unmasked summary { color: var(--cyan); }
+.world-orbit .seat:has(.unmasked[open]) { grid-column: 1 / -1; }
+.world-orbit .seat:has(.unmasked[open]) .seat-avatar { max-width: 5rem; }
+.world-orbit :is(.character-story, .unmasked p) { font-family: system-ui, sans-serif; color: #d2dffa; }
+.world-orbit .orbit-portrait { width: 100%; aspect-ratio: 1; display: block; background-repeat: no-repeat; border: 1px solid var(--cyan); }
+.world-orbit .role-card {
+  padding: 0;
+  border: 1px solid #465883;
+  background: #1b2548;
+}
+.world-orbit .role-card summary {
+  min-height: 44px;
+  padding: .5rem .7rem;
+  color: #bcefff;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  font: 650 .75rem/1.2 var(--display);
+}
+.world-orbit .role-card summary:hover { color: var(--gold); }
+.world-orbit .role-card[open] {
+  flex: 1 1 100%;
+  margin-bottom: .62rem;
+  padding: .36rem clamp(.72rem,3cqw,2rem) 1.1rem;
+  border-color: var(--cyan);
+  box-shadow: 5px 5px #361976;
+  background: linear-gradient(#171d3e, #0e1228 84%);
+}
+.world-orbit .role-card[open] summary { padding-inline: 0; color: var(--gold); }
+.world-orbit .role-detail { margin-top: 0; align-items: center; }
+.world-orbit .role-card .role-emblem { flex-basis: min(33%, 7.5rem); }
+.world-orbit .role-detail h2 { font-weight: 800; text-transform: uppercase; }
+.world-orbit .role-good { color: var(--gold); }
+.world-orbit .role-evil { color: var(--red); }
+.world-orbit .role-hints li { color: var(--cyan); }
+.world-orbit .private-cue, .world-orbit .vote-confirmed {
+  padding: .8rem 1rem;
+  border-radius: 0;
+  border: 1px solid var(--cyan);
+  border-left: 5px solid var(--cyan);
+  color: var(--ink);
+  background: linear-gradient(105deg, #112949, #131933);
+}
+.world-orbit .private-cue strong { color: var(--cyan); }
+.world-orbit .private-cue::before {
+  content: "";
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--cyan);
+  background: repeating-radial-gradient(circle, var(--cyan) 0 2px, transparent 2px 6px);
+  border-radius: 50%;
+  animation: orbit-ping .6s ease-out 2;
+}
+.world-orbit .vote-confirmed { border-color: var(--gold); }
+.world-orbit .history {
+  border-top: 1px solid var(--line);
+  padding: 1.2rem 2.6cqw;
+  background: #10162ee0;
+}
+.world-orbit .history li { color: #bac9ec; overflow-wrap: anywhere; }
+.world-orbit .history li:first-child { color: var(--ink); }
+.world-orbit .history li::before { content: ">"; color: var(--gold); background: none; transform: none; }
+
+/* Console actions */
+.world-orbit .button {
+  min-height: 44px;
+  border-radius: 0;
+  font-family: var(--display);
+}
+.world-orbit .button:not(.team-option) { text-transform: uppercase; letter-spacing: .04em; }
+.world-orbit .button-primary {
+  background: var(--gold);
+  color: var(--gold-dark);
+  border: 0;
+  box-shadow: inset 0 -4px #447852;
+  clip-path: polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+}
+.world-orbit .button-primary:hover:not(:disabled) { background: #b7ffb2; }
+.world-orbit .button-primary:focus-visible { box-shadow: inset 0 0 0 4px #12172b, inset 0 0 0 7px var(--gold); }
+.world-orbit .button-primary:disabled { color: #bec9e4; background: #394261; box-shadow: inset 0 -4px #22273f; opacity: 1; }
+.world-orbit .button-secondary { background: #1b2548; color: #bcefff; border-color: #465883; }
+.world-orbit .button-secondary:hover:not(:disabled) { background: #29365f; color: var(--ink); border-color: var(--cyan); }
+.world-orbit .button-risk { color: #ffd7d1; background: #621c39; border-color: var(--red); }
+.world-orbit .button-risk:hover:not(:disabled) { background: #81304c; border-color: var(--red); }
+.world-orbit .subtle { font: 450 .9rem/1.46 system-ui, sans-serif; }
+.world-orbit .form-stack, .world-orbit .host-start, .world-orbit .action-group { justify-items: stretch; min-width: 0; }
+.world-orbit select { background: #131934; color: var(--ink); border: 1px solid #7486b9; border-radius: 0; }
+.world-orbit .settings-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.world-orbit .settings-grid > label { min-width: 0; }
+.world-orbit .button-row > button { flex: 1 0 auto; }
+.world-orbit .world-option { border-radius: 0; color: var(--ink); border-color: var(--line); background: var(--panel); }
+.world-orbit .world-option input[type=radio] { accent-color: var(--gold); }
+.world-orbit .world-option:has(:checked) > span:last-child { background: var(--gold); color: var(--gold-dark); }
+.world-orbit .team-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .42rem; }
+.world-orbit .team-option {
+  position: relative;
+  justify-content: flex-start;
+  text-align: left;
+  padding: .23rem .35rem;
+  gap: .4rem;
+  color: var(--ink);
+  background: linear-gradient(105deg, #202a50, #13192e);
+}
+.world-orbit .team-option > svg { order: 1; margin-left: auto; }
+.world-orbit .team-option[aria-pressed=true], .world-orbit .team-option[aria-pressed=true]:hover:not(:disabled) {
+  color: var(--gold);
+  background: #14303a;
+  border-color: var(--gold);
+}
+.world-orbit .team-option[aria-pressed=true] .team-art { animation: orbit-lock .25s steps(5); }
+.world-orbit .orbit-ballot { display: flex; gap: .75rem; }
+.world-orbit .orbit-send {
+  --wave: var(--gold);
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .72rem;
+  padding: .86rem .48rem .95rem;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: var(--wave);
+  border: 1px solid var(--wave);
+  background: repeating-linear-gradient(transparent 0 3px,#07122855 3px 4px), #102b32;
+  box-shadow: inset 0 -4px #0b161f;
+  font: 800 clamp(.8rem,1.4cqw,.95rem)/1.25 var(--display);
+}
+.world-orbit .orbit-send.veto { --wave: #ffad9a; background-color: #381829; }
+.world-orbit .orbit-send svg { width: 100%; max-width: 10rem; }
+.world-orbit .orbit-send:disabled { cursor: wait; opacity: .7; }
+.world-orbit .orbit-send:where(:hover,:focus-visible):enabled {
+  color: var(--ink);
+  box-shadow: inset 0 -4px var(--wave), inset 0 0 20px color-mix(in srgb,var(--wave) 18%,transparent);
+}
+.world-orbit .orbit-pulse { transform-origin: center; color: var(--wave); }
+.world-orbit .orbit-send:where(:hover,:focus-visible):enabled .orbit-pulse {
+  animation: orbit-tune .72s steps(5) 2;
+}
+.world-orbit .orbit-send:active { box-shadow: inset 0 4px var(--wave); }
+@keyframes orbit-ping { from { box-shadow: 0 0 0 0 #92e7ff90; } to { box-shadow: 0 0 0 .5rem #92e7ff00; } }
+@keyframes orbit-lock { 0%,50% { filter: brightness(1.6); transform: translateX(3px); } 25%,100% { filter: none; transform: none; } }
+@keyframes orbit-tune { 0%,100% { transform: scaleY(1); } 30% { transform: scaleY(.23); } 67% { transform: scaleY(1.35); } }
+
+@container orbit (max-width: 950px) {
+  .world-orbit .seat { align-items: center; }
+  .world-orbit .seat::before { display: none; }
+  .world-orbit .seat > .gold { left: .25rem; top: .25rem; color: #171328; background: #ffcf64; padding: 2px; }
+  .world-orbit .seat:has(.unmasked) { padding: .48rem; display: block; }
+  .world-orbit .seat:has(.unmasked) .seat-avatar { float: left; width: 2.8rem; margin-right: .5rem; }
+  .world-orbit .seat:has(.unmasked) .seat-name { padding: 0; }
+  .world-orbit .unmasked { clear: both; padding-top: .26rem; }
+  .world-orbit .orbit-station { gap: .9rem; }
+}
+@container orbit (max-width: 736px) {
+  .world-orbit .orbit-bar { padding: .32rem 3cqw; gap: .42rem; }
+  .world-orbit .orbit-comms span { display: none; }
+  .world-orbit .score { gap: .72rem; }
+  .world-orbit .score-side { gap: .45rem; }
+  .world-orbit .score-dots i { width: 7px; height: 10px; }
+  .world-orbit .orbit-deck { grid-template-columns: minmax(0, 1fr); padding: 4cqw; gap: 1.1rem; }
+  .world-orbit .orbit-heading { display: grid; grid-template-columns: 44% minmax(0,1fr); align-items: center; gap: .24rem 3.5cqw; }
+  .world-orbit .orbit-logo { grid-column: 1; width: 100%; grid-row: 1/3; margin: 0; filter: drop-shadow(0 3px #6d3c9d); }
+  .world-orbit .phase-banner .eyebrow { grid-column: 2; grid-row: 1; font-size: clamp(.63rem, 2.45cqw, .78rem); }
+  .world-orbit .phase-banner h1 { grid-column: 2; grid-row: 2; font-size: clamp(.87rem, 3.7cqw, 1.1rem); margin: 0; }
+  .world-orbit .phase-banner p:not(.eyebrow) { grid-column: 1 / -1; font-size: clamp(.79rem, 2.75cqw, .94rem); }
+  .world-orbit .roster { gap: .7rem; }
+  .world-orbit .seat-list { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1.8cqw; }
+  .world-orbit .seat {
+    flex-direction: column;
+    justify-content: flex-start;
+    text-align: center;
+    padding: .18rem;
+    border-left-width: 1px;
+    border-bottom-width: 3px;
+    gap: .18rem;
+  }
+  .world-orbit .seat-open { justify-content: center; padding-bottom: .45rem; }
+  .world-orbit .seat-avatar { width: 100%; }
+  .world-orbit .seat-note { font-size: .68rem; }
+  .world-orbit .seat-name { width: 100%; }
+  .world-orbit .seat-name strong { font-size: clamp(.79rem, 3.4cqw, .98rem); }
+  .world-orbit .seat-list:has(.unmasked) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .world-orbit .seat:has(.unmasked) { text-align: left; }
+  .world-orbit .history { padding: 1rem 4cqw; }
+}
+@container orbit (max-width: 525px) {
+  .world-orbit .orbit-bar { gap: .28rem; }
+  .world-orbit .orbit-comms { display: none; }
+  .world-orbit .score { flex-direction: column; align-items: stretch; margin: 0 auto 0 0; gap: .26rem; }
+  .world-orbit .score-side { font-size: .68rem; line-height: 1; flex-wrap: nowrap; }
+  .world-orbit .score-dots { margin-left: auto; }
+  .world-orbit .orbit-bar .button { font-size: .71rem; padding-inline: .52rem; }
+  .world-orbit .role-card summary { font-size: .68rem; padding-inline: .44rem; gap: .32rem; }
+  .world-orbit .invite { justify-content: space-between; gap: .25rem; }
+  .world-orbit .invite strong { font-size: 1.04rem; }
+  .world-orbit .invite .eyebrow { font-size: .62rem; }
+  .world-orbit .orbit-band { font-size: .68rem; }
+  .world-orbit .orbit-ballot { gap: .55rem; }
+  .world-orbit .orbit-send { font-size: .76rem; }
+  .world-orbit .team-option { font-size: .8rem; }
+  .world-orbit .team-option .team-art { width: 1.85rem; }
+  .world-orbit .role-detail { display: grid; grid-template-columns: minmax(0,1fr); justify-items: start; }
+  .world-orbit .role-detail .role-emblem { width: 7rem; }
+}
+@container orbit (max-width: 334px) {
+  .world-orbit .role-card summary svg { display: none; }
+  .world-orbit .score-dots { display: none; }
+  .world-orbit .seat-list { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .world-orbit .seat-list:has(.unmasked) { grid-template-columns: minmax(0,1fr); }
+  .world-orbit .invite .button { font-size: .69rem; padding-inline: .32rem; }
+  .world-orbit .invite .button svg { display: none; }
+  .world-orbit .action-panel .settings-grid { grid-template-columns: minmax(0,1fr); }
+  .world-orbit .team-option { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .world-orbit *, .world-orbit *::before, .world-orbit *::after { animation: none !important; transition: none !important; }
+  .world-orbit .orbit-scan { display: none; }
+}

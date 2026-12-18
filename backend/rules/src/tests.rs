@@ -91,6 +91,136 @@ fn lobby_membership_controls_and_stable_seats() {
 }
 
 #[test]
+fn themes_are_host_lobby_settings_with_atomic_validation_and_replay() {
+    let mut g = lobby(5, "single", 2, 9);
+    assert_eq!(g.view_at(0)["theme"], "court");
+    let before = serde_json::to_value(&g).unwrap();
+    let lobby_players = g.view_at(0)["players"].clone();
+    for invalid in [
+        json!("unknown"),
+        json!("Court"),
+        json!(null),
+        json!(42),
+        json!({"spy":null}),
+    ] {
+        assert!(
+            submit_as(
+                &mut g,
+                0,
+                json!({"type":"settings","size":7,"mode":"double","theme":invalid})
+            )
+            .is_err()
+        );
+    }
+    assert!(submit_as(&mut g, 1, json!({"type":"settings","theme":"spy"})).is_err());
+    assert_eq!(serde_json::to_value(&g).unwrap(), before);
+    for theme in ["orbit", "bay", "court", "spy"] {
+        let command =
+            json!({"type":"settings","code":g.code,"id":theme,"revision":g.revision,"theme":theme});
+        let revision = g.revision;
+        g.submit("uid-0", &command).unwrap();
+        g = serde_json::from_value(serde_json::to_value(&g).unwrap()).unwrap();
+        g.submit("uid-0", &command).unwrap();
+        let mut stale = command.clone();
+        stale["id"] = json!("stale");
+        stale["theme"] = json!("court");
+        assert!(g.submit("uid-0", &stale).is_err());
+        assert_eq!(g.revision, revision + 1);
+        assert_eq!(g.view("uid-1").unwrap()["theme"], theme);
+        assert_eq!(g.view_at(0)["players"], lobby_players);
+    }
+    act(
+        &mut g,
+        0,
+        json!({"type":"settings","size":8,"mode":"final"}),
+    );
+    act(&mut g, 0, json!({"type":"start"}));
+    assert!(submit_as(&mut g, 0, json!({"type":"settings","theme":"bay"})).is_err());
+    assert_eq!(g.view_at(1)["theme"], "spy");
+    g.finish("evil", "fixture");
+    assert!(submit_as(&mut g, 0, json!({"type":"settings","theme":"bay"})).is_err());
+    assert_eq!(g.view_at(1)["theme"], "spy");
+}
+
+#[test]
+fn stable_disguises_survive_old_saves_lobby_churn_and_bot_fill() {
+    let mut saved = serde_json::to_value(lobby(10, "double", 6, 42)).unwrap();
+    saved.as_object_mut().unwrap().remove("theme");
+    for p in saved["players"].as_array_mut().unwrap() {
+        p.as_object_mut().unwrap().remove("disguise");
+    }
+    let mut g: Game = serde_json::from_value(saved).unwrap();
+    let initial = g.view("uid-5").unwrap();
+    assert_eq!(initial["theme"], "court");
+    assert_eq!(initial["players"][5]["disguise"], 6);
+    act(&mut g, 1, json!({"type":"leave"}));
+    act(
+        &mut g,
+        0,
+        json!({"type":"settings","size":5,"theme":"orbit"}),
+    );
+    g = serde_json::from_value(serde_json::to_value(&g).unwrap()).unwrap();
+    let resumed = g.view("uid-5").unwrap();
+    assert_eq!(resumed["me"], 4);
+    assert_eq!(resumed["players"][4], initial["players"][5]);
+    act(
+        &mut g,
+        0,
+        json!({"type":"settings","size":10,"theme":"bay"}),
+    );
+    act(
+        &mut g,
+        6,
+        json!({"type":"join","name":"Human 5","disguise":6}),
+    );
+    assert_eq!(g.view_at(0)["players"][5]["disguise"], 2);
+    let unchanged = g.view_at(0)["players"].clone();
+    act(&mut g, 0, json!({"type":"start"}));
+    g = serde_json::from_value(serde_json::to_value(&g).unwrap()).unwrap();
+    for i in 0..10 {
+        let v = g.view_at(i);
+        assert_eq!(v["theme"], "bay");
+        let mut ids = Vec::new();
+        for (j, p) in v["players"].as_array().unwrap().iter().enumerate() {
+            ids.push(p["disguise"].as_u64().unwrap());
+            if j < 6 {
+                assert_eq!(p["disguise"], unchanged[j]["disguise"]);
+            } else {
+                assert_eq!(p["bot"], true);
+            }
+            if i != j {
+                assert!(p.get("role").is_none() && p.get("team").is_none());
+            }
+        }
+        ids.sort_unstable();
+        assert_eq!(ids, (1..=10).collect::<Vec<_>>());
+    }
+    for invalid in [2, 11] {
+        let mut bad = serde_json::to_value(&g).unwrap();
+        bad["players"][0]["disguise"] = json!(invalid);
+        assert!(serde_json::from_value::<Game>(bad).is_err());
+    }
+}
+
+#[test]
+fn themes_and_disguises_do_not_change_the_deal_or_bot_decisions() {
+    let mut reference = lobby(10, "final", 1, 32);
+    act(&mut reference, 0, json!({"type":"start"}));
+    for theme in ["court", "orbit", "bay", "spy"] {
+        let mut g = lobby(10, "final", 1, 32);
+        act(&mut g, 0, json!({"type":"settings","theme":theme}));
+        act(&mut g, 0, json!({"type":"start"}));
+        assert_eq!((g.random, g.leader), (reference.random, reference.leader));
+        for (player, expected) in g.players.iter().zip(&reference.players) {
+            assert_eq!(
+                (player.role, player.disguise, player.vote),
+                (expected.role, expected.disguise, expected.vote)
+            );
+        }
+    }
+}
+
+#[test]
 fn every_size_has_the_right_deck_and_mission_table() {
     let sizes = [
         [2, 3, 2, 3, 3],

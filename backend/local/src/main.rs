@@ -96,10 +96,15 @@ async fn command(
 
 #[tokio::main]
 async fn main() {
+    let port = std::env::var("GAMBIT_LOCAL_PORT")
+        .unwrap_or_else(|_| "4317".into())
+        .parse::<u16>()
+        .expect("Invalid loopback port");
+    assert!((1024..65535).contains(&port));
     let cors = tower_http::cors::CorsLayer::new()
         .allow_origin([
-            "http://127.0.0.1:4317".parse().unwrap(),
-            "http://localhost:4317".parse().unwrap(),
+            format!("http://127.0.0.1:{port}").parse().unwrap(),
+            format!("http://localhost:{port}").parse().unwrap(),
         ])
         .allow_headers([
             axum::http::header::AUTHORIZATION,
@@ -111,7 +116,7 @@ async fn main() {
         .route("/health", axum::routing::get(|| async { "ok" }))
         .with_state(Db::default())
         .layer(cors);
-    let listener = tokio::net::TcpListener::bind(("127.0.0.1", 4318))
+    let listener = tokio::net::TcpListener::bind(("127.0.0.1", port + 1))
         .await
         .unwrap();
     axum::serve(listener, app).await.unwrap();

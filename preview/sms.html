@@ -19,10 +19,11 @@
   </header>
   <main class="site-width sms-page">
     <article class="panel sms-panel">
+      <p><a href="/sms-preview">Open text sign-in</a></p>
       <p class="eyebrow">Gambit · Preview</p>
       <h1>SMS sign-in</h1>
       <p id="instructions">Request a one-time code for your own phone. Guests can still <a href="/">join with a room code</a> and a nickname.</p>
-      <p class="subtle" id="preview">Delivery is off while we register. Try the form with (202) 555-0136. The number stays in this tab.</p>
+      <p class="subtle" id="preview">This is a demonstration only. Try the form with (202) 555-0136. The number stays in this tab.</p>
       <form id="request-code" class="form-stack" autocomplete="off" aria-describedby="preview">
         <label>US mobile number
           <input type="tel" id="mobile" autocomplete="off" inputmode="tel" placeholder="(202) 555-0136" required maxlength="18" />
@@ -32,7 +33,7 @@
           <span>I agree to receive one SMS from Gambit for each sign-in code I request. Message and data rates may apply. Reply <strong>HELP</strong> for help or <strong>STOP</strong> to opt out.</span>
         </label>
         <button type="submit" class="button button-primary" disabled>Send code</button>
-        <noscript>Enable JavaScript to try the form. Text delivery is currently off.</noscript>
+        <noscript>Enable JavaScript to try the form. This example sends no messages.</noscript>
       </form>
       <form id="verify-code" class="form-stack" hidden>
         <p id="destination"></p>

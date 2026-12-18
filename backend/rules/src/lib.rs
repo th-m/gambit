@@ -58,10 +58,22 @@ enum Mode {
     Final,
 }
 
+#[derive(Clone, Copy, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum Theme {
+    #[default]
+    Court,
+    Orbit,
+    Bay,
+    Spy,
+}
+
 #[derive(Clone, Serialize, Deserialize)]
 struct Player {
     actor: Option<String>,
     name: String,
+    #[serde(default)]
+    disguise: u8,
     alive: bool,
     role: Option<Role>,
     used: bool,
@@ -75,10 +87,11 @@ struct Player {
 }
 
 impl Player {
-    fn seat(actor: Option<String>, name: String) -> Self {
+    fn seat(actor: Option<String>, name: String, disguise: u8) -> Self {
         Self {
             actor,
             name,
+            disguise,
             alive: true,
             role: None,
             used: false,
@@ -91,6 +104,28 @@ impl Player {
     fn evil(&self) -> bool {
         self.role.is_some_and(Role::evil)
     }
+}
+
+// Public identities must survive a lobby removal, which shifts seat indexes.
+// Never consume the private role shuffle's randomness to assign them.
+fn free_disguise(players: &[Player]) -> Option<u8> {
+    (1..=10).find(|id| players.iter().all(|p| p.disguise != *id))
+}
+
+fn restore_players<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Player>, D::Error> {
+    use serde::de::Error;
+    let mut players = Vec::<Player>::deserialize(d)?;
+    for i in 0..players.len() {
+        let id = players[i].disguise;
+        if id == 0 {
+            // Fill pre-theme checkpoints before the first lobby mutation.
+            players[i].disguise =
+                free_disguise(&players).ok_or_else(|| D::Error::custom("No available disguise"))?;
+        } else if id > 10 || players[..i].iter().any(|p| p.disguise == id) {
+            return Err(D::Error::custom("Invalid or duplicate disguise"));
+        }
+    }
+    Ok(players)
 }
 
 #[derive(Default, Clone, Serialize, Deserialize)]
@@ -109,6 +144,9 @@ pub struct Game {
     phase: Phase,
     size: usize,
     mode: Mode,
+    #[serde(default)]
+    theme: Theme,
+    #[serde(deserialize_with = "restore_players")]
     players: Vec<Player>,
     leader: usize,
     round: usize,
@@ -155,7 +193,8 @@ impl Game {
             phase: Lobby,
             size: 5,
             mode: Mode::Single,
-            players: vec![Player::seat(Some(actor.into()), name(display_name)?)],
+            theme: Theme::default(),
+            players: vec![Player::seat(Some(actor.into()), name(display_name)?, 1)],
             leader: 0,
             round: 0,
             rejections: 0,
@@ -248,13 +287,17 @@ impl Game {
         }
     }
 
-    fn start(&mut self) {
+    fn start(&mut self) -> Result<(), String> {
         const NAMES: [&str; 10] = [
             "Ash", "Briar", "Cove", "Dusk", "Echo", "Flint", "Gale", "Haze", "Indigo", "Juniper",
         ];
         while self.players.len() < self.size {
-            self.players
-                .push(Player::seat(None, NAMES[self.players.len()].to_string()));
+            let disguise = free_disguise(&self.players).ok_or("No available disguise.")?;
+            self.players.push(Player::seat(
+                None,
+                NAMES[self.players.len()].to_string(),
+                disguise,
+            ));
         }
         let evil = [2, 2, 3, 3, 3, 4][self.size - 5];
         let good = self.size - evil;
@@ -279,6 +322,7 @@ impl Game {
             "Round 1 starts with {} holding the crown.",
             self.players[self.leader].name
         ));
+        Ok(())
     }
 
     fn has_final_guess(&self, i: usize) -> bool {
@@ -336,7 +380,8 @@ impl Game {
             .iter()
             .enumerate()
             .map(|(j, p)| {
-                let mut value = json!({"name":p.name,"bot":p.actor.is_none(),"alive":p.alive});
+                let mut value = json!({"name":p.name,"bot":p.actor.is_none(),"alive":p.alive,
+                    "disguise":p.disguise});
                 if let Some(role) = p.role {
                     if i == j || self.finished() {
                         value["role"] = json!(role);
@@ -353,7 +398,7 @@ impl Game {
             })
             .collect();
         let mut view = json!({"code": self.code, "revision":self.revision,"phase":self.phase,
-            "host":0,"me":i,"size":self.size,"mode":self.mode,"players":players,
+            "host":0,"me":i,"size":self.size,"mode":self.mode,"theme":self.theme,"players":players,
             "leader":self.leader,"round":self.round,"good":self.good,"evil":self.evil,
             "rejections":self.rejections,"missionSize":self.mission_size(),"team":self.team,
             "actions":self.actions(i),"log":self.log});
@@ -394,8 +439,9 @@ impl Game {
                 return Err("Already seated.".into());
             }
             let display_name = name(cmd["name"].as_str().ok_or("A name is required.")?)?;
+            let disguise = free_disguise(&self.players).ok_or("No available disguise.")?;
             self.players
-                .push(Player::seat(Some(actor.into()), display_name));
+                .push(Player::seat(Some(actor.into()), display_name, disguise));
         } else {
             let i = self.seat(actor)?;
             if !self.accepts_revision(actor, cmd) {
@@ -444,13 +490,21 @@ impl Game {
                     Some(value) => serde_json::from_value(value.clone())
                         .map_err(|_| "Invalid Assassin mode.")?,
                 };
+                let theme = match cmd.get("theme") {
+                    None => self.theme,
+                    Some(value) if value.is_string() => {
+                        serde_json::from_value(value.clone()).map_err(|_| "Invalid theme.")?
+                    }
+                    Some(_) => return Err("Invalid theme.".into()),
+                };
                 self.size = size;
                 self.mode = mode;
+                self.theme = theme;
             }
             "leave" => {
                 self.players.remove(i);
             }
-            "start" => self.start(),
+            "start" => self.start()?,
             "vote" => {
                 let vote = cmd["vote"].as_bool().ok_or("Vote must be true or false.")?;
                 if self.phase == Mission && !vote && !legal.contains(&"fail") {

@@ -2,8 +2,10 @@ import { createClient } from "@supabase/supabase-js";
 
 export type Phase = "lobby" | "leader" | "team" | "mission" | "final" | "finished";
 export type Mode = "single" | "double" | "final";
+export const themeIds = ["court", "orbit", "bay", "spy"] as const;
+export type Theme = typeof themeIds[number];
 type Side = "good" | "evil";
-export type Player = { name: string; bot: boolean; alive: boolean; role?: string; team?: Side; hint?: string };
+export type Player = { name: string; bot: boolean; alive: boolean; disguise: number; role?: string; team?: Side; hint?: string };
 export type View = {
   code: string;
   revision: number;
@@ -12,6 +14,7 @@ export type View = {
   me: number;
   size: number;
   mode: Mode;
+  theme: Theme;
   players: Player[];
   leader: number;
   round: number;
@@ -34,6 +37,7 @@ export type GameAction = {
   name?: string;
   size?: number;
   mode?: Mode;
+  theme?: Theme;
   vote?: boolean;
   seats?: number[];
   target?: number;
@@ -103,6 +107,11 @@ export async function command(token: string, action: GameAction, signal?: AbortS
   if (typeof value?.code !== "string" || !Number.isInteger(value.revision) || !Array.isArray(value.players) ||
     !Array.isArray(value.actions) || !Array.isArray(value.team) || !Array.isArray(value.log)) {
     throw new Error("The game server returned an invalid table.");
+  }
+  if (!themeIds.includes(value.theme) || value.players.some((player: Player) =>
+    !Number.isInteger(player?.disguise) || player.disguise < 1 || player.disguise > 10) ||
+    new Set(value.players.map((player: Player) => player.disguise)).size !== value.players.length) {
+    throw new Error("The game server returned an invalid theme or disguise.");
   }
   return value as View;
 }

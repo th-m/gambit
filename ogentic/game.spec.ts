@@ -1,8 +1,12 @@
+import { ports } from "./ports";
 import {test,expect,type Page} from "@playwright/test";
 import {randomUUID} from "node:crypto";
-import {playEight} from "./eight";
+import {checkPrivateCard, chooseTheme, playEight, themeNames} from "./eight";
+import type { Theme, View } from "../preview/game";
 
-const endpoint="http://127.0.0.1:4318/command";
+const themes = Object.keys(themeNames) as Theme[];
+
+const endpoint=ports(4417).apiOrigin + "/command";
 async function host(page:Page){
   await page.goto("/");
   await page.getByTestId("player-name").fill("Indigo");
@@ -38,6 +42,62 @@ test("a second identity joins by code, resumes, and cannot start for the host",a
     await expect(guest.getByRole("button",{name:"Approve leader"})).toBeVisible();
   } finally {await guest.close();}
 });
+test("host saves the lobby theme across reloads and a middle departure, then Start locks it", async ({ browser, page, request }) => {
+  const code = await host(page);
+  const guest = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const hostId = await page.evaluate(() => localStorage.getItem("gambit-test-seat")!);
+  const middle = randomUUID();
+  const send = (id: string, action: object) => request.post(endpoint, {
+    headers: { Authorization: "Bearer " + id }, data: { id: randomUUID(), code, ...action },
+  });
+  const read = async (): Promise<View> => (await send(hostId, { type: "view" })).json();
+  const picker = (theme: Theme) => page.locator(`[name="theme"][value="${theme}"]`);
+  const save = page.getByRole("button", { name: "Save settings", exact: true });
+  try {
+    await expect(picker("court")).toBeChecked();
+    await expect(page.getByTestId("start-game")).toBeEnabled();
+    for (const theme of themes) await expect(picker(theme)).toHaveAccessibleName(new RegExp(themeNames[theme]));
+    const initial = await read();
+    expect(initial.theme).toBe("court");
+    expect((await send(middle, {type: "join", name: "Blue"})).ok()).toBe(true);
+    await guest.goto("/game/" + code);
+    await guest.getByTestId("player-name").fill("Blue");
+    await guest.getByTestId("join-room").click();
+    await expect(guest.locator(".seat-self")).toBeVisible();
+    await expect(guest.locator('[name="theme"]')).toHaveCount(0);
+    await expect(page.locator(".seat-total")).toHaveText("3/5");
+    const joined = await read();
+    const disguise = joined.players[2].disguise;
+    const update = { type: "settings", theme: "spy", revision: joined.revision };
+    expect((await send(middle, update)).status()).toBe(400);
+    expect((await send(hostId, { ...update, revision: initial.revision })).status()).toBe(409);
+    expect((await send(hostId, { ...update, theme: "invalid" })).status()).toBe(400);
+    expect(await read()).toEqual(joined);
+    expect((await send(middle, { type: "leave", revision: joined.revision })).ok()).toBe(true);
+    await expect(page.locator(".seat-total")).toHaveText("2/5");
+    await expect(guest.locator(".seat-total")).toHaveText("2/5");
+    for (const theme of ["orbit", "bay", "court"] as const) {
+      await chooseTheme(page, theme);
+      await expect(page.getByTestId("start-game")).toBeDisabled();
+      await save.click();
+      await expect(guest.locator(`[data-theme="${theme}"] .seat-self`)).toHaveAttribute("data-disguise", String(disguise));
+      await page.reload();
+      await expect(picker(theme)).toBeChecked();
+      await expect(save).toBeDisabled();
+    }
+    await page.getByTestId("start-game").click();
+    await expect(page.getByRole("button", {name: "Approve leader"})).toBeVisible();
+    await expect(page.locator('[name="theme"]')).toHaveCount(0);
+    const started = await read();
+    expect(started.players[1].disguise).toBe(disguise);
+    expect(new Set(started.players.map(p => p.disguise)).size).toBe(5);
+    expect((await send(hostId, { ...update, revision: started.revision })).status()).toBe(400);
+    expect(await read()).toEqual(started);
+  } finally {
+    await guest.close();
+  }
+});
+
 test("5 isolated identities vote concurrently, with duplicate submission and no secret leakage",async({request})=>{
   const ids=Array.from({length:5},()=>randomUUID());
   const send=async(i:number,body:object,ok=true)=>{
@@ -88,13 +148,13 @@ test("5 isolated identities vote concurrently, with duplicate submission and no 
   for(let i=0;i<5;i++)expect(await view(i)).toMatchObject({good:1,evil:0,round:2});
 });
 
-test("solo game finishes from the mobile table using only player controls", async({page})=>{
+for (const theme of themes) test(`solo game finishes from the mobile table using only player controls – ${theme}`, async({page})=>{
   await page.setViewportSize({width:390,height:844});
   const errors:string[]=[];
   page.on("pageerror",e=>errors.push(e.message));
   page.on("response",res=>{if(res.status()>=400)errors.push(res.status()+" "+res.url());});
   await host(page);
-  const click=async(name:string)=>{
+  const click=async(name:string): Promise<View>=>{
     const next=page.waitForResponse(r=>r.url()===endpoint && r.request().method()==="POST" && r.request().postDataJSON()?.type!=="view");
     await page.getByRole("button",{name,exact:true}).click();
     const response=await next;
@@ -102,12 +162,24 @@ test("solo game finishes from the mobile table using only player controls", asyn
     return response.json();
   };
   await page.getByLabel("Assassin mode").selectOption("double");
-  await click("Save settings");
+  await chooseTheme(page, theme);
+  expect((await click("Save settings")).theme).toBe(theme);
   let state=await click("Start game");
-  expect(state.players.filter((p:{bot:boolean})=>p.bot)).toHaveLength(4);
+  await expect(page.locator(`[data-theme="${theme}"] .seat-self`)).toBeVisible();
+  await checkPrivateCard(page, state.players[state.me].role!);
+  expect(state.players.filter(p=>p.bot)).toHaveLength(4);
+  const disguises=state.players.map(p=>p.disguise);
+  expect(new Set(disguises).size).toBe(5);
   expect(state.mode).toBe("double");
   for(let step=0;step<65 && state.phase!=="finished";step++){
-    if(step===1)await page.reload();
+    expect(state.theme).toBe(theme);
+    expect(state.players.map(p=>p.disguise)).toEqual(disguises);
+    expect(state.players.some((p,i)=>i!==state.me && ("role" in p || "team" in p))).toBe(false);
+    if(step===1){
+      await page.reload();
+      await expect(page.locator(`[data-theme="${theme}"] .seat-self`)).toBeVisible();
+      await expect(page.locator(".role-detail")).toBeHidden();
+    }
     if(state.actions.includes("skip"))state=await click("Skip ability");
     else if(state.actions.includes("team")){
       for(let i=0;i<state.missionSize;i++)await page.locator(".team-option").nth(i).click();
@@ -120,10 +192,12 @@ test("solo game finishes from the mobile table using only player controls", asyn
   }
   await expect(page.getByRole("heading",{name:"Game complete"})).toBeVisible();
   expect(state.winner).toMatch(/^(good|evil)$/);
-  expect(state.players.every((p:{role:string})=>p.role)).toBe(true);
+  expect(state.theme).toBe(theme);
+  expect(state.players.map(p=>p.disguise)).toEqual(disguises);
+  expect(state.players.every(p=>p.role && p.team)).toBe(true);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   expect(errors).toEqual([]);
-  await page.screenshot({path:"test-results/solo-result.png",fullPage:true});
+  await page.screenshot({path:`test-results/solo-result-${theme}.png`,fullPage:true});
 });
 
 test("two browser identities and three bots finish a full match with the same reveal", async ({ browser, page, request }) => {
@@ -228,15 +302,15 @@ test("two browser identities and three bots finish a full match with the same re
   }
 });
 
-test("eight players join by room code and agree on a full game with no bots", async ({ browser, baseURL }) => {
+for (const theme of themes) test(`eight players join by room code and agree on a full game with no bots – ${theme}`, async ({ browser, baseURL }) => {
   test.setTimeout(300_000);
   const pages: Page[] = [];
   try {
     for (let seat = 0; seat < 8; seat++) {
       pages.push(await browser.newPage({viewport: {width: 390, height: 844}}));
     }
-    const result = await playEight(pages, baseURL!, endpoint);
-    expect(result).toMatchObject({seats:8, bots:0, approvals:24, passes:11, teams:3, guesses:1});
+    const result = await playEight(pages, baseURL!, endpoint, theme);
+    expect(result).toMatchObject({theme, seats:8, bots:0, approvals:24, passes:11, teams:3, guesses:1});
   } finally {
     await Promise.all(pages.map(page => page.close()));
   }

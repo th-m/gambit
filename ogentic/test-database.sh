@@ -10,7 +10,7 @@ for _ in {1..60}; do
   sleep .25
 done
 run_sql() {
-  docker exec -i "$id" psql -X -q -U postgres -v ON_ERROR_STOP=1
+  docker exec -i "$id" psql -X -q -U postgres -v ON_ERROR_STOP=1 "$@"
 }
 
 run_sql <<'SQL'
@@ -32,6 +32,15 @@ SQL
 
 for migration in supabase/migrations/*.sql; do
   echo "Checking $migration"
+  if [[ "$migration" == *_gambit_sms_hook.sql ]]; then
+    # This receipt could already have resulted in a native SMS.
+    run_sql <<'SQL'
+do $$ begin
+  assert public.preview_authorize_sms(gen_random_uuid(), 'gambit-sms-2026-12-18-v2',
+    '+12025552221', true, repeat('a',40)) = 'authorized';
+end $$;
+SQL
+  fi
   run_sql < "$migration"
 done
 
@@ -221,3 +230,87 @@ $$;
 rollback;
 SQL
 echo "SMS consent privacy, validation, deduplication, quotas and cleanup passed."
+
+run_sql <<'SQL'
+do $$
+declare
+  id uuid := gen_random_uuid();
+  rev text := repeat('d',40);
+  number text := '+12025552222';
+  version text := 'gambit-sms-2026-12-18-v2';
+begin
+  assert not has_function_privilege('anon','public.preview_authorize_sms(uuid,text,text,boolean,text)','execute');
+  assert not has_function_privilege('authenticated','public.preview_authorize_sms(uuid,text,text,boolean,text)','execute');
+  assert not has_table_privilege('service_role','gambit_preview.sms_requests','select,insert,update,delete');
+  assert public.preview_authorize_sms(id,version,number,false,rev) = 'rejected';
+  assert public.preview_authorize_sms(id,version,'+12025550136',true,rev) = 'rejected';
+  assert public.preview_authorize_sms(id,'gambit-sms-2026-12-17-v1',number,true,rev) = 'rejected';
+  assert public.preview_authorize_sms(id,version,number,true,rev) = 'authorized';
+  assert public.preview_authorize_sms(id,version,number,true,rev) = 'duplicate';
+  assert public.preview_authorize_sms(gen_random_uuid(),version,number,true,rev) = 'limited';
+  assert (select count(*) from gambit_preview.sms_requests where claim_eligible) = 1;
+end $$;
+SQL
+echo "Live SMS consent is service-only, fresh, rate limited and non-replayable."
+
+run_sql <<'SQL'
+begin;
+do $$
+declare
+  v text := 'gambit-sms-2026-12-18-v2';
+  rev text := repeat('d',40);
+  phone text := '+12025552222';
+  event uuid := gen_random_uuid();
+  r text;
+begin
+  foreach r in array array['anon', 'authenticated', 'service_role'] loop
+    assert not has_table_privilege(r,'gambit_preview.sms_hook_claims','select,insert,update,delete');
+    assert has_function_privilege(r,'public.preview_claim_sms(text,uuid,timestamptz)','execute')
+      = (r = 'service_role');
+  end loop;
+  assert (select count(*) from gambit_preview.sms_requests where not claim_eligible) = 1;
+  set local role service_role;
+  assert not public.preview_claim_sms('+12025552221',event,clock_timestamp()); -- pre-migration
+  assert not public.preview_claim_sms('+12025552223',event,clock_timestamp()); -- no consent
+  assert not public.preview_claim_sms('12025552222',event,clock_timestamp());
+  assert not public.preview_claim_sms(phone,null,clock_timestamp());
+  assert not public.preview_claim_sms(phone,event,null);
+  assert not public.preview_claim_sms(phone,event,clock_timestamp() + interval '2 seconds');
+  reset role;
+  assert not public.preview_claim_sms(phone,event,
+    (select recorded_at - interval '2 seconds' from gambit_preview.sms_requests where claim_eligible));
+  update gambit_preview.sms_requests set disclosure_version='obsolete' where claim_eligible;
+  assert not public.preview_claim_sms(phone,event,clock_timestamp());
+  update gambit_preview.sms_requests set disclosure_version=v where claim_eligible;
+  assert public.preview_claim_sms(phone,event,clock_timestamp());
+  assert not public.preview_claim_sms(phone,event,clock_timestamp());
+  assert not public.preview_claim_sms(phone,gen_random_uuid(),clock_timestamp());
+  -- A previously consumed event cannot claim a second receipt.
+  assert public.preview_authorize_sms(gen_random_uuid(),v,'+12025552224',true,rev) = 'authorized';
+  assert not public.preview_claim_sms('+12025552224',event,clock_timestamp());
+  assert (select count(*) from gambit_preview.sms_hook_claims) = 1;
+  update gambit_preview.sms_requests set recorded_at=clock_timestamp() - interval '31 seconds';
+  assert not public.preview_claim_sms('+12025552224',gen_random_uuid(),clock_timestamp());
+end $$;
+rollback;
+SQL
+
+# Race independent hook connections against the one fresh receipt. Hold each
+# transaction open briefly so the competing inserts also see it unclaimed.
+claim_once() {
+  run_sql -At <<'SQL'
+begin;
+set local role service_role;
+select public.preview_claim_sms('+12025552222',gen_random_uuid(),clock_timestamp());
+select pg_sleep(0.4);
+commit;
+SQL
+}
+claims=$(
+  for _ in {1..4}; do
+    claim_once &
+  done
+  wait
+)
+[[ "$(grep -cx t <<< "$claims")" == 1 && "$(grep -cx f <<< "$claims")" == 3 ]]
+echo "SMS hook blocked missing, expired, mismatched and replayed claims. One concurrent claim won."

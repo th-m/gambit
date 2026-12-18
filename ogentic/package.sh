@@ -28,7 +28,7 @@ docker run --rm --platform linux/arm64 \
     apk add --no-cache binutils cmake make g++
     export RUSTFLAGS="-C target-feature=+crt-static --remap-path-prefix=/source=backend"
     cargo build --locked --release --target aarch64-unknown-linux-musl -p game-api -p match-workflow
-    for name in game-api match-workflow; do
+    for name in game-api match-workflow sms-hook; do
       binary="$CARGO_TARGET_DIR/aarch64-unknown-linux-musl/release/$name"
       readelf -h "$binary" | grep -Eq "Machine:[[:space:]]*AArch64"
       if readelf -l "$binary" | grep -q "INTERP"; then
@@ -52,7 +52,7 @@ binaries, output = map(Path, argv[1:])
 with TemporaryDirectory(prefix=".gambit-package-", dir=output) as temporary:
     staging = Path(temporary)
     checksums = []
-    for name in ("game-api", "match-workflow"):
+    for name in ("game-api", "match-workflow", "sms-hook"):
         filename = f"{name}.zip"
         target = staging / filename
         bootstrap = ZipInfo("bootstrap", (1980, 1, 1, 0, 0, 0))
@@ -66,7 +66,7 @@ with TemporaryDirectory(prefix=".gambit-package-", dir=output) as temporary:
         digest = sha256(target.read_bytes()).digest()
         checksums.append(f"{digest.hex()}  {filename}\n")
         print(f"{filename} CodeSha256 {b64encode(digest).decode()}")
-    for name in ("game-api.zip", "match-workflow.zip"):
+    for name in ("game-api.zip", "match-workflow.zip", "sms-hook.zip"):
         (staging / name).replace(output / name)
     (staging / "SHA256SUMS").write_text("".join(checksums), encoding="ascii")
     (staging / "SHA256SUMS").replace(output / "SHA256SUMS")

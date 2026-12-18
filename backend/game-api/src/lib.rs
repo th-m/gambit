@@ -107,6 +107,26 @@ impl Supabase {
         })
     }
 
+    /// Do not retry a paid operation or propagate provider errors containing PII.
+    pub async fn request_sms(
+        &self,
+        publishable_key: &str,
+        phone: &str,
+    ) -> Result<u16, ServiceError> {
+        let url = self
+            .base
+            .join("auth/v1/otp")
+            .map_err(|_| ServiceError::new("Invalid Auth URL"))?;
+        self.http
+            .post(url)
+            .header("apikey", publishable_key)
+            .json(&json!({"phone":phone,"channel":"sms","create_user":true}))
+            .send()
+            .await
+            .map(|r| r.status().as_u16())
+            .map_err(|_| ServiceError::new("Text sign-in unavailable"))
+    }
+
     pub async fn actor(
         &self,
         publishable_key: &str,
