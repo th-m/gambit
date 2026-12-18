@@ -1,0 +1,35 @@
+{
+  "name": "gambit-preview",
+  "spa_fallback": "/index.html",
+  "deploy": {
+    "install": "npm ci --include=dev",
+    "build": "npm exec --yes --package=bun@$(cat .bun-version) -- bun --no-env-file ogentic/hosted-build.ts",
+    "output_directory": "preview/dist"
+  },
+  "routes": {
+    "/sms": {
+      "to": "/sms.html"
+    },
+    "/sms/": {
+      "to": "/sms.html"
+    },
+    "/sms-preview": {
+      "to": "/sms-preview.html"
+    },
+    "/sms-preview/": {
+      "to": "/sms-preview.html"
+    },
+    "/privacy": {
+      "to": "/privacy.html"
+    },
+    "/privacy/": {
+      "to": "/privacy.html"
+    },
+    "/sms-terms": {
+      "to": "/sms-terms.html"
+    },
+    "/sms-terms/": {
+      "to": "/sms-terms.html"
+    }
+  }
+}

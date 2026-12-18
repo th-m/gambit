@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; img-src 'self' data:" />
+  <title>SMS sign-in · Gambit</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/sms.css" />
+  <script type="module" src="/sms.ts"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-width header-inner">
+      <a href="/" class="brand" aria-label="Gambit home"><span class="mark" aria-hidden="true">⚔</span>Gambit</a>
+      <a href="/" class="subtle">Back to game</a>
+    </div>
+  </header>
+  <main class="site-width sms-page">
+    <article class="panel sms-panel">
+      <p class="eyebrow">Gambit · Preview</p>
+      <h1>SMS sign-in</h1>
+      <p id="instructions">Request a one-time code for your own phone. Guests can still <a href="/">join with a room code</a> and a nickname.</p>
+      <p class="subtle" id="preview">Delivery is off while we register. Try the form with (202) 555-0136. The number stays in this tab.</p>
+      <form id="request-code" class="form-stack" autocomplete="off" aria-describedby="preview">
+        <label>US mobile number
+          <input type="tel" id="mobile" autocomplete="off" inputmode="tel" placeholder="(202) 555-0136" required maxlength="18" />
+        </label>
+        <label class="sms-consent">
+          <input type="checkbox" required autocomplete="off" />
+          <span>I agree to receive one SMS from Gambit for each sign-in code I request. Message and data rates may apply. Reply <strong>HELP</strong> for help or <strong>STOP</strong> to opt out.</span>
+        </label>
+        <button type="submit" class="button button-primary" disabled>Send code</button>
+        <noscript>Enable JavaScript to try the form. Text delivery is currently off.</noscript>
+      </form>
+      <form id="verify-code" class="form-stack" hidden>
+        <p id="destination"></p>
+        <label>Six-digit code
+          <input id="otp" type="text" class="code-input" inputmode="numeric" autocomplete="one-time-code"
+            pattern="[0-9]{6}" maxlength="6" required aria-describedby="destination code-help" />
+        </label>
+        <span class="subtle" id="code-help">Use your latest code. Never share it with anyone.</span>
+        <button class="button button-primary">Verify and sign in</button>
+        <button type="button" class="button button-ghost" id="change-number">Change number or request another code</button>
+      </form>
+      <p id="sms-error" class="message error" role="alert" hidden></p>
+      <div id="result" role="status" tabindex="-1" hidden>
+        <h2>Request preview complete</h2>
+        <p>No text was sent. The number and consent were cleared. When SMS sign-in opens, you’ll receive one code for each request.</p>
+        <button type="button" class="button button-secondary">Try again</button>
+      </div>
+      <footer>
+        <nav class="sms-nav" aria-label="Gambit SMS">
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/sms-terms">SMS Terms</a>
+        </nav>
+        <p class="subtle">Operated by Thom Valadez · <a href="mailto:thomvaladez@gmail.com">thomvaladez@gmail.com</a></p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

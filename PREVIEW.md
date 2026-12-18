@@ -1,0 +1,74 @@
+# Gambit preview
+
+The serverless preview uses the static React Router app in `preview/` and Rust in `backend/`. The original Netlify entry point in `app/` remains separate. The [game contract](ogentic/contract.md) and [acceptance matrix](ogentic/acceptance.md) describe the preview.
+
+## Play on this computer
+
+Use npm for installation, Bun at the version in `.bun-version` and Rust 1.95 or newer on PATH. From this checkout run
+
+```sh
+npm ci --include=dev
+bun run preview:local
+```
+
+Open [the table](http://127.0.0.1:4317/). Enter a name and create a room. Choose 5–10 seats and the Assassin rule. For solo play start immediately. The game fills every open seat with a bot. For a second human, open another browser profile on the same computer and join by code before starting. Open the role card privately. Vote for a leader, choose a mission team when crowned and make the moves your seat offers.
+
+The local launcher builds the SPA and serves the actual Rust rules with an in-memory adapter on 127.0.0.1:4318. Each browser profile has a local seat ID. This mode skips hosted authentication and uses polling. Stop with Ctrl-C. Local rooms disappear on restart. Keep the two ports free for automated checks.
+
+## Joining a hosted game
+
+Choose **Sign in with Google** to host, enter your player name and choose **Create room**. The email fallback requires opening the link in the browser where you requested it. Choose **Try SMS sign-in** to exercise the server-recorded test using a fictional number while delivery is paused. Share the six-character code at the top of the lobby or use **Copy invite**. Guests enter the code on the home screen, choose a nickname and join without an email. The invite link skips the code field. Use the same browser to return to the same seat. Signing out or clearing browser storage loses guest access. Only a signed-in, non-guest user can create a game. Enter the code before starting the match. Spaces, hyphens and lowercase are fine. Eight-character invitations still work. The API limits each authenticated player to 12 join attempts per minute. Only seated players can read the game.
+
+Apply the short-code migration before deploying the new functions. It preserves existing rooms and adds a private counter per Auth identity. Keep the widened constraint on rollback while any short-code room exists.
+
+Apply the guest migration and deploy the guest-aware API before enabling anonymous sign-ins in Supabase Auth. Check the restored project's seven legacy policies first. Guest IDs must have no legacy profile and must not be able to host. Keep the anonymous signup and join limits in place. Review abuse protection and guest retention before a public release.
+
+The hosted sign-in control uses [Google’s official web button](https://developers.google.com/identity/branding-guidelines). Test it in a fresh browser with the deployed preview. Check that Google returns to the preview home, that **Create room** works after a refresh, and that cancelling still lets a guest enter a room code.
+
+## Exercise SMS without sending a text
+
+The `/sms` registration form stays on-device. The separate hosted `/sms-preview` flow accepts only the displayed fictional number. Each explicit request calls the Rust API at `POST /sms/consent`. It validates the origin, request UUID, consent version, number and acceptance. A service-only database function writes the server time, release, wording, purpose, page, keyed number fingerprint and paused status. No player identity, raw number, code or session is stored in the receipt. Replaying the same request ID is idempotent. The server accepts up to 30 new preview requests per minute and 500 per day across the demo. Each new request removes test records older than seven days.
+
+Apply the consent migration before updating the API and static site. Verify the public registration form still has `connect-src 'none'`, and that the test page can connect only to the consent endpoint. The only successful response is `paused`. It never creates an account, schedules a message or grants permission for a later send. Supabase phone sign-in must stay disabled on the project during registration.
+
+Only the Playwright build mode `sms-offline` permits the Auth exchange. It requires the test key and the reserved `.invalid` hosts in [the SMS tests](ogentic/sms-auth.spec.ts). The browser intercepts requests and blocks external connections. No test code is accepted by the app itself.
+
+Run `bun run preview:test --grep SMS` for consent, retries, throttling, session handling, room creation and sign-out. To play a match with real local Supabase Auth, keep ports 4317 and 4318 free and run
+
+```sh
+bash ogentic/test-sms.sh
+```
+
+The Docker check uses cached `postgres:17-alpine`, `public.ecr.aws/supabase/gotrue:v2.199.0` and `oven/bun:1.4.3` images. Set `GAMBIT_TEST_BUN_IMAGE` to use another local Bun 1.4.3 image. The containers share a network namespace with only loopback, publish no ports and are removed on exit. A fictional number and a six-digit test code are configured only in that temporary Auth instance. The test maps its verified user IDs to the local Rust server, checks seven separate anonymous sign-ins and compares all eight final game screens.
+
+Keep delivery off until the campaign and sender are approved. A future sending release needs a separate reviewed delivery path with fresh consent, recipient-specific abuse controls, updated notices and an approved Auth origin. Never replay test receipts. Verify carrier delivery separately with an authorized recipient. Never copy test OTP settings to a hosted project.
+
+## Verify a candidate
+
+```sh
+bun run preview:check
+bun run preview:build
+bun run preview:synth
+cargo test --locked --workspace --manifest-path backend/Cargo.toml
+bash ogentic/test-database.sh
+bun --bun playwright install chromium
+bun run preview:test
+```
+
+The database check uses disposable PostgreSQL 17 with Auth fixtures and no exposed port. Browser checks cover an invitation, host permissions, reconnection, a five-identity round with duplicate requests, a mobile solo game, a mixed game and a complete game with eight independent players. Run just the eight-seat scenario with `bun run preview:test --grep 'eight players'`. It checks the private roles, reconnection, three full missions, the Assassin finale and all eight result screens. The mixed game uses two browser contexts and submits intermediate moves through the API. The [matrix](ogentic/acceptance.md) includes cases that require hosted credentials.
+
+## Isolated AWS preview
+
+1. Use a reviewed, clean preview commit and an isolated Supabase project. Review the migration history before applying it. Confirm that only members see revision updates, that browsers cannot read private match state and that the preview revision table is in the Realtime publication. Configure the Google web client in Supabase Auth with the Supabase callback URI. Allow the exact preview origin with its trailing slash as the OAuth return URL. Keep the client secret in Supabase. The browser only needs the public project key. Use separate test identities.
+2. Run `bash ogentic/package.sh` with Docker and Python 3. Keep the printed ZIP digests and SHA256SUMS. Store both immutable ZIPs in the approved regional artifact bucket under `gambit/<commit>/game-api.zip` and `gambit/<commit>/match-workflow.zip`. The static ARM64 executables use the Lambda provided.al2023 runtime.
+3. Run `bun run preview:synth` and inspect the GambitPreview CloudFormation change set in the sandbox. Supply Release (the same Git SHA), ApiSha256 and WorkflowSha256 (base64), ArtifactBucket, PreviewOrigin, SupabaseUrl and PreviewSecretArn. The preview-only Secrets Manager JSON uses serviceRoleKey and publishableKey. Keep secret values out of the frontend and logs. Record both published versions and ApiEndpoint. The HTTP API accepts authenticated POST /command and the restricted POST /sms/consent.
+4. Configure Amplify with `amplify.jsonc`. Set VITE_API_URL to ApiEndpoint, VITE_SUPABASE_URL to SupabaseUrl and VITE_SUPABASE_ANON_KEY to the public key. Pin GAMBIT_RELEASE to the same commit when AWS_COMMIT_ID is unavailable. Leave VITE_LOCAL_GAME unset. Verify the SPA fallback with a direct request to a game URL and check /version.json against the commit.
+5. Play solo and with two real signed-in users. Check invitations, refresh, filtered responses and Realtime. Retry the same command and interrupt advancement. Confirm one accepted event and one result after replay. Verify bot decisions and timers while the local worker is offline. Retain redacted provider IDs, artifact hashes, commit, browser results and the preview URL in the run.
+
+The durable coordinator starts for active play. Callback waits back off when idle. A later notification can start one deterministic recovery execution after a confirmed failure or timeout. Intentional stops and pauses require operator review. Test this on AWS before calling the preview verified. For rollback, disable preview traffic and restore the last verified static artifact and compatible Lambda versions. Preserve the database and running matches for review. Production remains on hold.
+
+## Existing Gambit project
+
+The original schema permits any signed-in player to read historical profiles and game rows. For the dormant database with the reviewed legacy users, execute `ogentic/isolate-legacy.sql` **in the same transaction** after the preview migration and before creating preview users. Check the current user count and identities against the approved snapshot first. Skip this file on a new isolated project. It freezes legacy membership at migration time, preserves existing policies and adds restrictive checks to the seven original tables. New accounts can play only in the preview. The Auth trigger still creates their profile, which is hidden from legacy clients. The preview uses its own membership and names.
+
+To reverse the policy, first isolate the preview identities and ensure the original policies can safely apply. Drop only the seven preview_fence policies, then the legacy_access function and legacy_members snapshot. Keep the previews, original records and Auth users intact. Never open the original data to new accounts as a rollback shortcut.

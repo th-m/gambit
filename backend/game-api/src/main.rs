@@ -1,0 +1,428 @@
+mod sms;
+
+use std::sync::Arc;
+
+use aws_sdk_lambda::{
+    Client,
+    primitives::Blob,
+    types::{ExecutionStatus, InvocationType},
+};
+use gambit_rules::Game;
+use game_api::{ServiceError, Snapshot, Supabase, invitation_code, required_env};
+use lambda_http::{Body, Error, Request, Response, http::StatusCode, service_fn};
+use rand::{RngCore, rngs::OsRng};
+use serde_json::{Value, json};
+
+const MAX_COMMAND_BYTES: usize = 16 * 1024;
+
+struct Api {
+    store: Supabase,
+    publishable_key: String,
+    lambda: Client,
+    workflow: String,
+}
+
+struct ApiError {
+    status: StatusCode,
+    message: String,
+}
+
+impl ApiError {
+    fn new(status: StatusCode, message: impl Into<String>) -> Self {
+        Self {
+            status,
+            message: message.into(),
+        }
+    }
+
+    fn bad(message: impl Into<String>) -> Self {
+        Self::new(StatusCode::BAD_REQUEST, message)
+    }
+
+    fn missing() -> Self {
+        Self::new(StatusCode::NOT_FOUND, "Game not found")
+    }
+
+    fn conflict() -> Self {
+        Self::new(
+            StatusCode::CONFLICT,
+            "Game revision changed. Refresh and try again.",
+        )
+    }
+}
+
+impl From<ServiceError> for ApiError {
+    fn from(error: ServiceError) -> Self {
+        Self::new(StatusCode::SERVICE_UNAVAILABLE, error.to_string())
+    }
+}
+
+fn response(status: StatusCode, value: Value) -> Result<Response<Body>, Error> {
+    Ok(Response::builder()
+        .status(status)
+        .header("content-type", "application/json; charset=utf-8")
+        .header("cache-control", "no-store")
+        .body(Body::Text(value.to_string()))?)
+}
+
+fn recovery_needed(status: &ExecutionStatus) -> bool {
+    matches!(status, ExecutionStatus::Failed | ExecutionStatus::TimedOut)
+}
+
+impl Api {
+    async fn wake(&self, code: &str, callback_id: Option<&str>) -> Result<(), ApiError> {
+        if let Some(callback_id) = callback_id {
+            if self
+                .lambda
+                .send_durable_execution_callback_success()
+                .callback_id(callback_id)
+                .result(Blob::new(b"true".to_vec()))
+                .send()
+                .await
+                .is_ok()
+            {
+                return Ok(());
+            }
+        }
+
+        // A fixed name and payload make retries resolve to the same execution.
+        let payload = json!({ "code": code }).to_string();
+        let unavailable = || {
+            ApiError::new(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "The match workflow is unavailable. Retry the same command.",
+            )
+        };
+        // Reuse the original execution unless AWS confirms a failure or timeout.
+        // All concurrent senders choose the same single recovery name. A stopped
+        // or paused workflow must stay under operator control.
+        for suffix in ["", "-resume"] {
+            let invocation = self
+                .lambda
+                .invoke()
+                .function_name(&self.workflow)
+                .durable_execution_name(format!("gambit-{code}{suffix}"))
+                .invocation_type(InvocationType::Event)
+                .payload(Blob::new(payload.as_bytes().to_vec()))
+                .send()
+                .await
+                .map_err(|_| unavailable())?;
+            let arn = invocation.durable_execution_arn().ok_or_else(unavailable)?;
+            let execution = self
+                .lambda
+                .get_durable_execution()
+                .durable_execution_arn(arn)
+                .send()
+                .await
+                .map_err(|_| unavailable())?;
+            if recovery_needed(execution.status()) {
+                continue;
+            }
+            return match execution.status() {
+                ExecutionStatus::Running | ExecutionStatus::Succeeded => Ok(()),
+                _ => Err(unavailable()),
+            };
+        }
+        Err(unavailable())
+    }
+
+    async fn notify_match(
+        &self,
+        code: &str,
+        view: &Value,
+        callback_id: Option<&str>,
+    ) -> Result<(), ApiError> {
+        let playing = matches!(
+            view["phase"].as_str(),
+            Some("leader" | "team" | "mission" | "final")
+        );
+        if callback_id.is_some() || playing {
+            self.wake(code, callback_id).await?;
+        }
+        Ok(())
+    }
+
+    async fn command(&self, request: Request) -> Result<Value, ApiError> {
+        if request.uri().path() == "/sms/consent" {
+            return sms::record(&self.store, request).await;
+        }
+        if request.uri().path() != "/command" {
+            return Err(ApiError::new(StatusCode::NOT_FOUND, "Route not found"));
+        }
+        if request.method() != lambda_http::http::Method::POST {
+            return Err(ApiError::new(
+                StatusCode::METHOD_NOT_ALLOWED,
+                "Use POST /command",
+            ));
+        }
+
+        let token = request
+            .headers()
+            .get("authorization")
+            .and_then(|header| header.to_str().ok())
+            .and_then(|header| header.split_once(' '))
+            .filter(|(scheme, token)| {
+                scheme.eq_ignore_ascii_case("bearer")
+                    && !token.is_empty()
+                    && !token.contains(char::is_whitespace)
+            })
+            .map(|(_, token)| token)
+            .ok_or_else(|| ApiError::new(StatusCode::UNAUTHORIZED, "Sign in to play"))?;
+        let user = self
+            .store
+            .actor(&self.publishable_key, token)
+            .await?
+            .ok_or_else(|| ApiError::new(StatusCode::UNAUTHORIZED, "Sign in to play"))?;
+
+        let body: &[u8] = request.body().as_ref();
+        if body.len() > MAX_COMMAND_BYTES {
+            return Err(ApiError::new(
+                StatusCode::PAYLOAD_TOO_LARGE,
+                "Command is too large",
+            ));
+        }
+        let mut command: Value =
+            serde_json::from_slice(body).map_err(|_| ApiError::bad("Invalid command JSON"))?;
+        let id = command_id(&command)?.to_owned();
+        let kind = command
+            .get("type")
+            .and_then(Value::as_str)
+            .ok_or_else(|| ApiError::bad("Command type is required"))?
+            .to_owned();
+        let actor = user.id.to_string();
+        if kind == "create" {
+            if user.is_anonymous {
+                return Err(ApiError::new(
+                    StatusCode::FORBIDDEN,
+                    "Sign in with a host account to create a game.",
+                ));
+            }
+            return self.create(&actor, &id, &command).await;
+        }
+
+        let code = command
+            .get("code")
+            .and_then(Value::as_str)
+            .and_then(invitation_code)
+            .ok_or_else(|| ApiError::bad("Enter a valid invitation code"))?;
+        command["code"] = json!(code);
+        if kind == "view" {
+            let snapshot = self.store.load(&code, None).await?;
+            if snapshot.status == "missing" {
+                return Err(ApiError::missing());
+            }
+            return snapshot
+                .game()?
+                .view(&actor)
+                .map_err(|_| ApiError::missing());
+        }
+
+        if kind == "join"
+            && !self
+                .store
+                .rpc::<bool>("preview_game_allow_join", json!({ "p_actor": actor }))
+                .await?
+        {
+            return Err(ApiError::new(
+                StatusCode::TOO_MANY_REQUESTS,
+                "Too many join attempts. Wait a minute and try again.",
+            ));
+        }
+        self.submit(&code, &actor, &id, &kind, &command).await
+    }
+
+    async fn create(&self, actor: &str, id: &str, command: &Value) -> Result<Value, ApiError> {
+        let name = command
+            .get("name")
+            .and_then(Value::as_str)
+            .ok_or_else(|| ApiError::bad("A player name is required"))?;
+        for _ in 0..4 {
+            let (code, seed) = new_invitation();
+            let game = Game::create(&code, actor, name, seed).map_err(ApiError::bad)?;
+            let snapshot: Snapshot = self
+                .store
+                .rpc(
+                    "preview_game_create",
+                    json!({
+                        "p_code": code, "p_actor": actor, "p_command_id": id,
+                        "p_command": command, "p_state": game,
+                    }),
+                )
+                .await?;
+            match snapshot.status.as_str() {
+                "code-conflict" => continue,
+                "id-conflict" => {
+                    return Err(ApiError::new(
+                        StatusCode::CONFLICT,
+                        "Command ID was already used",
+                    ));
+                }
+                "ok" => {
+                    let game = snapshot.game()?;
+                    let view = game.view(actor).map_err(|_| ApiError::missing())?;
+                    return Ok(view);
+                }
+                _ => return Err(ServiceError::new("Unexpected game creation result").into()),
+            }
+        }
+        Err(ServiceError::new("Could not reserve an invitation code").into())
+    }
+
+    async fn submit(
+        &self,
+        code: &str,
+        actor: &str,
+        id: &str,
+        kind: &str,
+        command: &Value,
+    ) -> Result<Value, ApiError> {
+        // Reload on a racing write. A full table can have nine other ballots
+        // plus ability choices and bot advancement. Never rewrite the command:
+        // its original revision bounds the vote and its receipt guards replay.
+        for _ in 0..20 {
+            let previous = self.store.load(code, Some((actor, id))).await?;
+            if previous.status == "missing" {
+                return Err(ApiError::missing());
+            }
+            if let Some(receipt) = previous.command.as_ref() {
+                if receipt != command {
+                    return Err(ApiError::new(
+                        StatusCode::CONFLICT,
+                        "Command ID was already used",
+                    ));
+                }
+                let game = previous.game()?;
+                let view = private_view(game, actor, code, kind)?;
+                self.notify_match(code, &view, previous.callback_id.as_deref())
+                    .await?;
+                return Ok(view);
+            }
+
+            let mut game = previous.game()?.clone();
+            let revision = game.revision;
+            if kind != "join" {
+                game.view(actor).map_err(|_| ApiError::missing())?;
+                command
+                    .get("revision")
+                    .and_then(Value::as_u64)
+                    .ok_or_else(|| ApiError::bad("Expected revision is required"))?;
+                if !game.accepts_revision(actor, command) {
+                    return Err(ApiError::conflict());
+                }
+            }
+            game.submit(actor, command).map_err(ApiError::bad)?;
+            let snapshot: Snapshot = self
+                .store
+                .rpc(
+                    "preview_game_submit",
+                    json!({
+                        "p_code": code, "p_actor": actor, "p_command_id": id, "p_command": command,
+                        "p_from_revision": revision, "p_state": game, "p_revision": game.revision,
+                        "p_finished": game.finished(), "p_members": game.actors(),
+                    }),
+                )
+                .await?;
+            match snapshot.status.as_str() {
+                "stale" if matches!(kind, "join" | "vote") => continue,
+                "stale" => return Err(ApiError::conflict()),
+                "missing" => return Err(ApiError::missing()),
+                "finished" => return Err(ApiError::new(StatusCode::CONFLICT, "Game has finished")),
+                "id-conflict" => {
+                    return Err(ApiError::new(
+                        StatusCode::CONFLICT,
+                        "Command ID was already used",
+                    ));
+                }
+                "ok" => {
+                    let saved = snapshot.game()?;
+                    let view = private_view(saved, actor, code, kind)?;
+                    self.notify_match(code, &view, snapshot.callback_id.as_deref())
+                        .await?;
+                    return Ok(view);
+                }
+                _ => return Err(ServiceError::new("Unexpected game command result").into()),
+            }
+        }
+        Err(ApiError::conflict())
+    }
+}
+
+fn command_id(command: &Value) -> Result<&str, ApiError> {
+    command
+        .get("id")
+        .and_then(Value::as_str)
+        .filter(|id| {
+            !id.is_empty()
+                && id.len() <= 128
+                && id
+                    .bytes()
+                    .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
+        })
+        .ok_or_else(|| ApiError::bad("A valid command ID is required"))
+}
+
+fn new_invitation() -> (String, u64) {
+    let mut rng = OsRng;
+    let code = gambit_rules::room_code(rng.next_u32());
+    (code, rng.next_u64())
+}
+
+fn private_view(game: &Game, actor: &str, code: &str, kind: &str) -> Result<Value, ApiError> {
+    match game.view(actor) {
+        Ok(view) => Ok(view),
+        // A guest can leave a lobby and no longer has permission to see its state.
+        Err(_) if kind == "leave" => Ok(json!({
+            "code": code, "revision": game.revision, "phase": "lobby", "host": 0, "me": 0,
+            "size": 0, "mode": "single", "players": [], "leader": 0, "round": 0,
+            "good": 0, "evil": 0, "rejections": 0, "missionSize": 0, "team": [], "actions": [], "log": [],
+        })),
+        Err(_) => Err(ApiError::missing()),
+    }
+}
+
+#[tokio::main]
+async fn main() -> Result<(), Error> {
+    let store = Supabase::from_env()?;
+    let publishable_key = required_env("SUPABASE_PUBLISHABLE_KEY")?;
+    let workflow = required_env("GAMBIT_WORKFLOW_ARN")?;
+    let config = aws_config::load_defaults(aws_config::BehaviorVersion::latest()).await;
+    let api = Arc::new(Api {
+        store,
+        publishable_key,
+        lambda: Client::new(&config),
+        workflow,
+    });
+    lambda_http::run(service_fn(move |request| {
+        let api = api.clone();
+        async move {
+            match api.command(request).await {
+                Ok(view) => response(StatusCode::OK, view),
+                Err(error) => response(error.status, json!({ "error": error.message })),
+            }
+        }
+    }))
+    .await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn recovery_requires_confirmed_failure_or_timeout() {
+        use ExecutionStatus::*;
+        for status in [Failed, TimedOut] {
+            assert!(recovery_needed(&status));
+        }
+        for status in [Paused, Pausing, Stopped, Deleting, Running, Succeeded] {
+            assert!(!recovery_needed(&status));
+        }
+    }
+
+    #[test]
+    fn command_ids_accept_client_uuids_but_reject_unbounded_or_empty_inputs() {
+        assert!(command_id(&json!({"id":"e16b662b-92ff-4de5-9fba-0f042477397f"})).is_ok());
+        assert!(command_id(&json!({"id":""})).is_err());
+        assert!(command_id(&json!({"id":"r".repeat(129)})).is_err());
+    }
+}
