@@ -1,8 +1,11 @@
 import { createHash } from "node:crypto";
 import type { Locator, Page, Response } from "@playwright/test";
-import type { GameAction, View } from "../preview/game";
+import type { GameAction, Theme, View } from "../preview/game";
 
 const names = ["Adler", "Brook", "Coral", "Delta", "Elm", "Fjord", "Gold", "Heather"];
+export const themeNames = {
+  court: "The Velvet Court", orbit: "Dead Air", bay: "Bramble Bay", spy: "Secret Agents",
+} satisfies Record<Theme, string>;
 
 function check(ok: unknown, message: string): asserts ok {
   if (!ok) throw new Error(message);
@@ -12,14 +15,38 @@ function button(page: Page, name: string) {
   return page.getByRole("button", { name, exact: true });
 }
 
+export async function chooseTheme(page: Page, theme: Theme) {
+  const radio = page.locator(`[name="theme"][value="${theme}"]`);
+  await radio.waitFor({ state: "attached" });
+  const label = page.locator("label").filter({ has: radio });
+  if (!(await radio.isChecked())) {
+    await ((await label.count()) ? label : radio).click();
+  }
+  check(await radio.isChecked(), "Theme picker did not select the requested world");
+}
+
+export async function checkPrivateCard(page: Page, role: string) {
+  const toggle = page.locator(".role-card summary");
+  const detail = page.locator(".role-detail");
+  await toggle.waitFor();
+  check(!await detail.isVisible(), "Role visible before reveal");
+  await toggle.click();
+  await detail.waitFor();
+  check((await detail.locator("h2").textContent())?.trim() === role, "Incorrect personal role");
+  await toggle.click();
+  await detail.waitFor({ state: "hidden" });
+  check(!await page.locator(".role-hints").isVisible(), "Private hints remained open");
+}
+
 // Each page must have its own context. Only the host needs an existing session
 // on the hosted preview. Keep all credentials and private roles inside the test.
-export async function playEight(pages: Page[], origin: string, endpoint: string) {
+export async function playEight(pages: Page[], origin: string, endpoint: string, theme: Theme = "court") {
   check(pages.length === 8 && new Set(pages.map(p => p.context())).size === 8, "Need eight isolated browsers");
   const local = new URL(origin).protocol === "http:";
   const host = pages[0];
   const latest = new Map<number, View>();
   const roles = new Map<number, string>();
+  const disguises = new Map<number, number>();
   let fault = "";
   let code = "";
   let retries = 0;
@@ -32,6 +59,14 @@ export async function playEight(pages: Page[], origin: string, endpoint: string)
     }
     if (v.phase !== "finished" && v.players.some((p, i) => i !== seat && ("role" in p || "team" in p))) {
       fault = "A player received someone else's private role";
+    }
+    // Host lobby reads issued before Save can arrive late. Guests join only after Save.
+    if ((seat !== 0 || v.phase !== "lobby") && v.theme !== theme) fault = "Room theme changed";
+    if (new Set(v.players.map(p => p.disguise)).size !== v.players.length) fault = "Duplicate disguise";
+    for (const [i, p] of v.players.entries()) {
+      if (!Number.isInteger(p.disguise) || p.disguise < 1 || p.disguise > 10 ||
+          (disguises.has(i) && disguises.get(i) !== p.disguise)) fault = "Missing or unstable disguise";
+      disguises.set(i, p.disguise);
     }
     if (v.phase !== "lobby") {
       const own = v.players[seat];
@@ -91,7 +126,9 @@ export async function playEight(pages: Page[], origin: string, endpoint: string)
     "Host must see the issued short code");
   await host.getByLabel("Table size").selectOption("8");
   await host.getByLabel("Assassin mode").selectOption("final");
-  await move(0, "settings", button(host, "Save settings"));
+  await chooseTheme(host, theme);
+  const saved = await move(0, "settings", button(host, "Save settings"));
+  check(saved.theme === theme, "Theme was not saved");
 
   for (let i = 1; i < pages.length; i++) {
     const guest = pages[i];
@@ -101,17 +138,20 @@ export async function playEight(pages: Page[], origin: string, endpoint: string)
     await move(i, "join", guest.getByTestId("join-room"));
     await guest.getByRole("heading", { name: "Waiting for the host" }).waitFor();
     check(!(await guest.getByTestId("start-game").count()), "Guest received host controls");
+    check(!(await guest.locator('[name="theme"]').count()), "Guest received a theme picker");
   }
   await host.locator(".seat-total").filter({ hasText: "8/8" }).waitFor();
   await move(0, "start", host.getByTestId("start-game"));
   await waitFor(() => roles.size === 8, "eight private roles");
-  await Promise.all(pages.map(async page => {
+  await Promise.all(pages.map(async (page, seat) => {
     await button(page, "Approve leader").waitFor();
-    check(!await page.locator(".role-detail").isVisible(), "Role visible before reveal");
+    await page.locator(`[data-theme="${theme}"] .seat-self`).waitFor();
+    await checkPrivateCard(page, roles.get(seat)!);
   }));
   await pages[7].reload({ waitUntil: "domcontentloaded" });
   await button(pages[7], "Approve leader").waitFor();
   check((await pages[7].locator(".seat-self").innerText()).includes(names[7]), "Guest did not resume their seat");
+  check(!await pages[7].locator(".role-detail").isVisible(), "Private role opened on reconnect");
 
   // Only use moves currently offered to this seat. The hosted durable workflow
   // may publish a separate revision between the last ballot and the next phase.
@@ -130,10 +170,17 @@ export async function playEight(pages: Page[], origin: string, endpoint: string)
     const page = pages[me];
     if (actions.includes("skip")) {
       await move(me, "skip", button(page, "Skip ability"));
+    } else if (actions.includes("vote") && phase === "leader") {
+      // Wait until all eight browsers see this ballot, then cast their votes together.
+      await waitFor(() => pages.every((_, i) => {
+        const v = latest.get(i);
+        return v?.phase === "leader" && v.revision === actor.revision && v.actions.includes("vote");
+      }), "the same leader ballot on every device");
+      await Promise.all(pages.map((p, i) => move(i, "vote", button(p, "Approve leader"))));
+      approvals += pages.length;
     } else if (actions.includes("vote")) {
-      await move(me, "vote", button(page, phase === "leader" ? "Approve leader" : "Pass mission"));
-      if (phase === "leader") approvals++;
-      else passes++;
+      await move(me, "vote", button(page, "Pass mission"));
+      passes++;
     } else if (actions.includes("team")) {
       const start = [0, 3, 7][teams];
       check(missionSize === [3, 4, 4][teams], "Unexpected eight-player mission size");
@@ -155,14 +202,17 @@ export async function playEight(pages: Page[], origin: string, endpoint: string)
     result.players.filter(p => p.team === "evil").length === 3, "Unexpected team distribution");
   await Promise.all(pages.map(async (page, seat) => {
     const v = latest.get(seat)!;
-    check(v.winner === result.winner && v.reason === result.reason && v.revision === result.revision &&
+    check(v.theme === theme && v.winner === result.winner && v.reason === result.reason && v.revision === result.revision &&
       v.good === result.good && v.evil === result.evil && v.players.every((p, i) => p.role === roles.get(i) &&
-        p.team === result.players[i].team && p.alive === result.players[i].alive), "Players disagree on the reveal");
+        p.disguise === disguises.get(i) && p.team === result.players[i].team && p.alive === result.players[i].alive),
+        "Players disagree on the reveal");
     await page.getByRole("heading", { name: "Game complete" }).waitFor();
     const heading = result.winner === "good" ? "Good prevails" : "Evil prevails";
-    check(await page.locator(".phase-finished h1").innerText() === heading, "Incorrect winner displayed");
+    check(await page.locator(".phase-finished h1").isVisible() && await page.locator(".phase-finished h1").textContent() === heading, "Incorrect winner displayed");
+    const notes = await page.locator(".seat-list .seat-note").allTextContents();
+    check(v.players.every((p, i) => notes[i]?.includes(p.role!)), "Incomplete final role display");
   }));
   check(!fault, fault);
-  return { seats: roles.size, bots: 0, approvals, passes, teams, guesses, retries, winner: result.winner,
+  return { theme, seats: roles.size, bots: 0, approvals, passes, teams, guesses, retries, winner: result.winner,
     revision: result.revision, matchHash: createHash("sha256").update(code).digest("hex") };
 }

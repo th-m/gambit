@@ -29,9 +29,12 @@ if (result.status !== 0) process.exit(result.status ?? 1);
 const consent = env.VITE_API_URL!.replace(/\/$/, "") + "/sms/consent";
 const sms = readFileSync("preview/dist/sms-preview.html", "utf8");
 const registration = readFileSync("preview/dist/sms.html", "utf8");
+const live = env.GAMBIT_SMS_DELIVERY === "enabled";
+const connect = live ? consent + " " + env.VITE_SUPABASE_URL!.replace(/\/$/, "") + "/auth/v1/" : consent;
 if (!registration.includes("connect-src 'none'; form-action 'none'") ||
-    !sms.includes("connect-src " + consent + "; form-action 'none'") ||
-    !sms.includes('readonly value="(202) 555-0136"')) {
-  throw Error("SMS registration and delivery must remain isolated");
+    !sms.includes("connect-src " + connect + "; form-action 'none'") ||
+    sms.includes('readonly value="(202) 555-0136"') === live ||
+    sms.includes("Delivery paused") === live) {
+  throw Error("Unexpected SMS consent or authentication policy");
 }
-writeFileSync("preview/dist/version.json", JSON.stringify({ revision, environment: "preview" }) + "\n");
+writeFileSync("preview/dist/version.json", JSON.stringify({ revision, environment: "preview", sms: live ? "enabled" : "paused" }) + "\n");

@@ -1,7 +1,29 @@
-import { useState } from "react";
-import { Bot, Check, Copy, Crosshair, Crown, Eye, ScrollText, Shield, Swords, Users, X } from "lucide-react";
+import { lazy, Suspense, useState } from "react";
+import { Check, Copy, Crosshair, Crown, Eye, ScrollText, Shield, Swords, Users } from "lucide-react";
 import { Link } from "react-router";
-import type { GameAction, Mode, View } from "./game";
+import { themeIds, type GameAction, type Mode, type Theme, type View } from "./game";
+import type { World } from "./themes/shared";
+import { scenes } from "./themes/scenes";
+import "./themes/table.css";
+
+const titles: Record<Theme, string> = {
+  court: "The Velvet Court", orbit: "Dead Air", bay: "Bramble Bay", spy: "Secret Agents",
+};
+function WorldPicker({ selected, choose, busy }: { selected: Theme; choose: (next: Theme) => void; busy: boolean }) {
+  return <fieldset className="world-picker" disabled={busy}>
+    <legend>Game world</legend>
+    <div>{themeIds.map(id => <label key={id} className={"world-option pick-" + id}>
+      <input type="radio" name="theme" value={id} checked={selected === id} onChange={() => choose(id)} />
+      {id === "spy" ? <span className="spy-preview" aria-hidden="true"><Eye /></span>
+        : <img width="288" height="116" src={scenes[id]} alt="" />}
+      <span>{titles[id]}</span>
+    </label>)}</div>
+  </fieldset>;
+}
+function seatLabel(view: View, index: number) {
+  const player = view.players[index];
+  return player.name + (view.players.filter(p => p.name === player.name).length > 1 ? " · #" + (player.disguise ?? index + 1) : "");
+}
 
 type TableProps = { view: View; busy: boolean; onAction: (action: GameAction) => void };
 const modes: Record<Mode, string> = {
@@ -42,14 +64,14 @@ function Invite({ code }: { code: string }) {
   </div>;
 }
 
-function Roster({ view }: { view: View }) {
+function Roster({ view, world: { Disguise, Portrait, characters } }: { view: View; world: World }) {
   return <section className="panel roster">
-    <div className="panel-heading"><Users size={18} aria-hidden="true" /><h2>At the table</h2><span className="seat-total">{view.players.length}/{view.size}</span></div>
+    <div className="panel-heading"><Users size={18} aria-hidden="true" /><h2>{{court:"The assembly", orbit:"Crew manifest", bay:"In the harbor", spy:"Field agents"}[view.theme ?? "court"]}</h2><span className="seat-total">{view.players.length}/{view.size}</span></div>
     <ul className="seat-list">
-      {view.players.map((player, index) => <li key={index} className={`seat ${player.alive ? "" : "seat-eliminated"} ${index === view.me ? "seat-self" : ""}`}>
-        <span className="seat-avatar" aria-hidden="true">{player.bot ? <Bot size={18} /> : Array.from(player.name)[0]?.toUpperCase()}</span>
+      {view.players.map((player, index) => <li key={player.disguise ?? index} data-disguise={player.disguise ?? index+1} className={`seat ${player.alive ? "" : "seat-eliminated"} ${index === view.me ? "seat-self" : ""}`}>
+        <span className="seat-avatar" aria-hidden="true"><Disguise slot={player.disguise ?? index+1} /></span>
         <div className="seat-name">
-          <strong>{player.name}{index === view.me && <span className="you">You</span>}</strong>
+          <strong>{seatLabel(view,index)}{index === view.me && <span className="you">You</span>}</strong>
           <span className="seat-note">{[
             index === view.host && view.phase === "lobby" && "Host",
             index === view.leader && view.phase !== "lobby" && view.phase !== "finished" && "Leader",
@@ -58,6 +80,10 @@ function Roster({ view }: { view: View }) {
             !player.alive && "Eliminated",
             view.phase === "finished" && player.role,
           ].filter(Boolean).join(" · ")}</span>
+          {view.phase === "finished" && player.role && characters[player.role] && <details className="unmasked">
+            <summary><span className="cast-portrait"><Portrait role={player.role} /></span>{characters[player.role].name}</summary>
+            <p>{characters[player.role].story}</p>
+          </details>}
         </div>
         {view.phase !== "lobby" && index === view.leader && <Crown size={17} className="gold" aria-hidden="true" />}
       </li>)}
@@ -71,13 +97,15 @@ function Roster({ view }: { view: View }) {
 function LobbySettings({ view, busy, onAction }: TableProps) {
   const [size, setSize] = useState(view.size);
   const [mode, setMode] = useState(view.mode);
-  const dirty = size !== view.size || mode !== view.mode;
+  const [theme, setTheme] = useState<Theme>(view.theme ?? "court");
+  const dirty = size !== view.size || mode !== view.mode || theme !== (view.theme ?? "court");
   return <section className="panel action-panel">
     <div className="panel-heading"><Crown size={20} aria-hidden="true" /><h2>Host controls</h2></div>
     {view.actions.includes("settings") && <form className="form-stack" onSubmit={(event) => {
       event.preventDefault();
-      onAction({ type: "settings", size, mode });
+      onAction({ type: "settings", size, mode, theme });
     }}>
+      <WorldPicker selected={theme} choose={setTheme} busy={busy} />
       <div className="settings-grid">
         <label>Table size<select value={size} onChange={(event) => setSize(Number(event.target.value))} disabled={busy}>
           {[5, 6, 7, 8, 9, 10].filter((seats) => seats >= view.players.length).map((seats) => <option key={seats} value={seats}>{seats} seats</option>)}
@@ -103,11 +131,11 @@ function PersonTarget({ view, target, setTarget, includeSelf }: {
   return <label>Target<select value={target ?? ""} onChange={(event) => setTarget(Number(event.target.value))}>
     <option value="" disabled>Choose a player</option>
     {view.players.map((player, seat) => player.alive && (includeSelf || seat !== view.me) &&
-      <option key={seat} value={seat}>{player.name}{seat === view.me ? " (you)" : ""}</option>)}
+      <option key={seat} value={seat}>{seatLabel(view, seat)}{seat === view.me ? " (you)" : ""}</option>)}
   </select></label>;
 }
 
-function GameActions({ view, busy, onAction }: TableProps) {
+function GameActions({ view, busy, onAction, world: {Ballot, Disguise} }: TableProps & {world: World}) {
   const [team, setTeam] = useState<number[]>([]);
   const [target, setTarget] = useState<number>();
   const actions = new Set(view.actions);
@@ -140,19 +168,14 @@ function GameActions({ view, busy, onAction }: TableProps) {
           className="button button-secondary team-option" aria-pressed={selected.includes(seat)}
           disabled={busy || (selected.length >= view.missionSize && !selected.includes(seat))}
           onClick={() => setTeam((current) => current.includes(seat) ? current.filter((item) => item !== seat) : [...current, seat])}>
-          {selected.includes(seat) && <Check size={17} aria-hidden="true" />}{player.name}
+          <span className="team-art" aria-hidden="true"><Disguise slot={player.disguise ?? seat+1} /></span>
+          {selected.includes(seat) && <Check size={17} aria-hidden="true" />}{seatLabel(view,seat)}
         </button>)}
       </div>
       <button type="button" className="button button-primary" disabled={busy || selected.length !== view.missionSize}
         onClick={() => onAction({ type: "team", seats: selected })}>Send team</button>
     </div>}
-    {actions.has("vote") && <div className="button-row">
-      <button type="button" className="button button-primary" disabled={busy} onClick={() => onAction({ type: "vote", vote: true })}>
-        <Check size={18} aria-hidden="true" />{view.phase === "leader" ? "Approve leader" : "Pass mission"}
-      </button>
-      {(view.phase === "leader" || actions.has("fail")) && <button type="button" className="button button-risk" disabled={busy}
-        onClick={() => onAction({ type: "vote", vote: false })}><X size={18} aria-hidden="true" />{view.phase === "leader" ? "Reject leader" : "Fail mission"}</button>}
-    </div>}
+    {actions.has("vote") && <Ballot view={view} busy={busy} onAction={onAction} />}
     {actions.has("guess") && <div className="action-group">
       <p className="subtle">Choose the player you believe is the Seer.</p>
       <PersonTarget view={view} target={target} setTarget={setTarget} includeSelf={false} />
@@ -174,18 +197,19 @@ function Score({ view }: { view: View }) {
   </div>;
 }
 
-function Role({ view }: { view: View }) {
+function Role({ view, world: {Portrait, characters} }: { view: View; world: World }) {
   const player = view.players[view.me];
   if (!player?.role) return null;
   const marked = view.players.flatMap((seat, index) => seat.hint ? [{ seat, index }] : []);
   return <details className="panel role-card">
     <summary><Eye size={18} aria-hidden="true" />Reveal my role</summary>
     <div className="role-detail">
-      <div className="role-emblem" aria-hidden="true">{player.team === "evil" ? <Swords size={30} /> : <Shield size={30} />}</div>
-      <div><p className={`eyebrow role-${player.team}`}>{player.team}</p><h2>{player.role}</h2><p className="subtle">{roleDescriptions[player.role]}</p></div>
+      <div className="role-emblem" aria-hidden="true"><Portrait role={player.role} /></div>
+      <div><p className={`eyebrow role-${player.team}`}>{player.team}</p><h2>{player.role}</h2><strong className="character-name">{characters[player.role]?.name}</strong><p className="subtle">{roleDescriptions[player.role]}</p></div>
     </div>
+    <p className="character-story">{characters[player.role]?.story}</p>
     {!!marked.length && <ul className="role-hints" aria-label="Private information">
-      {marked.map(({ seat, index }) => <li key={index}><strong>{seat.name}</strong><span>{seat.hint}</span></li>)}
+      {marked.map(({ seat, index }) => <li key={index}><strong>{seatLabel(view,index)}</strong><span>{seat.hint}</span></li>)}
     </ul>}
   </details>;
 }
@@ -200,10 +224,10 @@ function History({ events }: { events: string[] }) {
 }
 
 function PhaseBanner({ view }: { view: View }) {
-  const leader = view.players[view.leader]?.name ?? "The nominated leader";
+  const leader = view.players[view.leader] ? seatLabel(view,view.leader) : "The nominated leader";
   const [headline, copy] = {
     lobby: ["Gather your party", "Share the invitation and wait for the host to start."],
-    leader: ["Put trust to a vote", `${leader} is up for the crown. Decide if they should lead this mission.`],
+    leader: ["Put trust to a vote", `${leader} is nominated. Decide if they should lead this mission.`],
     team: ["Assemble the team", `${leader} must choose ${view.missionSize} players for the mission.`],
     mission: ["The mission is underway", "Mission players submit their ballots in secret."],
     final: ["A final gambit", "The Assassin has one last chance to uncover the Seer."],
@@ -219,26 +243,38 @@ function PhaseBanner({ view }: { view: View }) {
   </div>;
 }
 
-export function Table({ view, busy, onAction }: TableProps) {
+function GameTable({ view, busy, onAction, world }: TableProps & { world: World }) {
+  const Stage = world.default;
   const lobby = view.phase === "lobby";
-  return <>
-    <div className="room-top"><PhaseBanner view={view} />{lobby ? <Invite code={view.code} /> : <Score view={view} />}</div>
-    <div className="table-layout">
-      <div className="table-play">
-        {lobby ? view.actions.includes("start") || view.actions.includes("settings")
-          ? <LobbySettings key={`${view.size}/${view.mode}`} view={view} busy={busy} onAction={onAction} />
-          : <section className="panel action-panel">
-            <div className="panel-heading"><Crown size={20} aria-hidden="true" /><h2>Waiting for the host</h2></div>
-            <p className="subtle">The host can start once everyone has joined. Any empty seats become bots.</p>
-            {view.actions.includes("leave") && <button type="button" className="button button-secondary" disabled={busy} onClick={() => onAction({ type: "leave" })}>Leave room</button>}
-          </section>
-          : <>
-            <GameActions key={`${view.round}/${view.phase}/${view.leader}`} view={view} busy={busy} onAction={onAction} />
-            <Role view={view} />
-          </>}
-        <History events={view.log} />
-      </div>
-      <Roster view={view} />
-    </div>
-  </>;
+  const props = { view, busy, onAction };
+  const controls = !lobby
+    ? <GameActions key={`${view.round}/${view.phase}/${view.leader}`} {...props} world={world} />
+    : view.actions.includes("start") || view.actions.includes("settings")
+      ? <LobbySettings key={`${view.size}/${view.mode}/${view.theme}`} {...props} />
+      : <section className="panel action-panel">
+        <div className="panel-heading"><Crown size={20} aria-hidden="true" /><h2>Waiting for the host</h2></div>
+        <p className="subtle">The host can start once everyone has joined. Any empty seats become bots.</p>
+        {view.actions.includes("leave") && <button type="button" className="button button-secondary" disabled={busy} onClick={() => onAction({ type: "leave" })}>Leave room</button>}
+      </section>;
+  return <Stage {...props} controls={controls} banner={<PhaseBanner view={view} />}
+    invite={lobby && <Invite code={view.code} />} score={!lobby && <Score view={view} />}
+    roleCard={!lobby && <Role key={view.phase} view={view} world={world} />}
+    roster={<Roster view={view} world={world} />} history={<History events={view.log} />} />;
+}
+
+function loadWorld(load: () => Promise<World>) {
+  return lazy(async () => {
+    const world = await load();
+    return { default: (props: TableProps) => <GameTable {...props} world={world} /> };
+  });
+}
+const worlds = {
+  court: loadWorld(() => import("./themes/court")),
+  orbit: loadWorld(() => import("./themes/orbit")),
+  bay: loadWorld(() => import("./themes/bay")),
+  spy: loadWorld(() => import("./themes/spy")),
+};
+export function Table(props: TableProps) {
+  const Active = worlds[props.view.theme] ?? worlds.court;
+  return <Suspense fallback={<p role="status">Opening the table…</p>}><Active {...props} /></Suspense>;
 }

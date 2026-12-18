@@ -144,7 +144,7 @@ impl Api {
 
     async fn command(&self, request: Request) -> Result<Value, ApiError> {
         if request.uri().path() == "/sms/consent" {
-            return sms::record(&self.store, request).await;
+            return sms::record(&self.store, &self.publishable_key, request).await;
         }
         if request.uri().path() != "/command" {
             return Err(ApiError::new(StatusCode::NOT_FOUND, "Route not found"));

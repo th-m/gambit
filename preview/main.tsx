@@ -230,6 +230,7 @@ function Room({ token, code }: { token: string; code: string }) {
   const [problem, setProblem] = useState("");
   const [connection, setConnection] = useState("");
   const [offeredSeat, setOfferedSeat] = useState(false);
+  const [voteRevision, setVoteRevision] = useState<number>();
   const [cue, setCue] = useState(false);
   const tokenRef = useRef(token);
   const phaseRef = useRef<View | undefined>(undefined);
@@ -310,7 +311,9 @@ function Room({ token, code }: { token: string; code: string }) {
         await leaveRoom(token, code, view.revision);
         navigate("/");
       } else {
-        publish(await command(token, { ...action, code, revision: view.revision }));
+        const next = await command(token, { ...action, code, revision: view.revision });
+        publish(next);
+        setVoteRevision(action.type === "vote" ? next.revision : undefined);
       }
     } catch (error) {
       if (error instanceof CommandError && (error.status === 409 || /stale|revision/i.test(error.message))) {
@@ -334,13 +337,14 @@ function Room({ token, code }: { token: string; code: string }) {
     </div>}
   </main>;
 
-  return <main className="site-width room">
+  return <main className={"site-width room world-" + (view.theme ?? "court")} data-theme={view.theme ?? "court"}>
     {connection && <Alert message={connection} />}
     {problem && <Alert message={problem} />}
     {cue && <div className="message private-cue" role="status">
       <span><strong>Private signal.</strong> The Tracker’s cue reached you.</span>
       <button type="button" className="button button-ghost" onClick={() => setCue(false)}>Dismiss</button>
     </div>}
+    {voteRevision === view.revision && <p className="vote-confirmed" role="status">Your ballot was accepted.</p>}
     <Table view={view} busy={busy} onAction={act} />
   </main>;
 }

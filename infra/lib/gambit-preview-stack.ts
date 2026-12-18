@@ -42,6 +42,9 @@ export class GambitPreviewStack extends Stack {
     const workflow=build("match-workflow",env,true);
     const api=build("game-api",{...env,
       GAMBIT_PREVIEW_ORIGIN:origin,
+      GAMBIT_SMS_DELIVERY:new CfnParameter(this,"SmsDelivery",{
+        type:"String",default:"paused",allowedValues:["paused","enabled"],
+      }).valueAsString,
       SUPABASE_PUBLISHABLE_KEY:secret.secretValueFromJson("publishableKey").unsafeUnwrap(),
       GAMBIT_WORKFLOW_ARN:workflow.version.functionArn
     });

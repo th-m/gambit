@@ -221,3 +221,25 @@ $$;
 rollback;
 SQL
 echo "SMS consent privacy, validation, deduplication, quotas and cleanup passed."
+
+run_sql <<'SQL'
+do $$
+declare
+  id uuid := gen_random_uuid();
+  rev text := repeat('d',40);
+  number text := '+12025552222';
+  version text := 'gambit-sms-2026-12-18-v2';
+begin
+  assert not has_function_privilege('anon','public.preview_authorize_sms(uuid,text,text,boolean,text)','execute');
+  assert not has_function_privilege('authenticated','public.preview_authorize_sms(uuid,text,text,boolean,text)','execute');
+  assert not has_table_privilege('service_role','gambit_preview.sms_requests','select,insert,update,delete');
+  assert public.preview_authorize_sms(id,version,number,false,rev) = 'rejected';
+  assert public.preview_authorize_sms(id,version,'+12025550136',true,rev) = 'rejected';
+  assert public.preview_authorize_sms(id,'gambit-sms-2026-12-17-v1',number,true,rev) = 'rejected';
+  assert public.preview_authorize_sms(id,version,number,true,rev) = 'authorized';
+  assert public.preview_authorize_sms(id,version,number,true,rev) = 'duplicate';
+  assert public.preview_authorize_sms(gen_random_uuid(),version,number,true,rev) = 'limited';
+  assert (select count(*) from gambit_preview.sms_requests) = 1;
+end $$;
+SQL
+echo "Live SMS consent is service-only, fresh, rate limited and non-replayable."

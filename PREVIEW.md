@@ -11,13 +11,13 @@ npm ci --include=dev
 bun run preview:local
 ```
 
-Open [the table](http://127.0.0.1:4317/). Enter a name and create a room. Choose 5–10 seats and the Assassin rule. For solo play start immediately. The game fills every open seat with a bot. For a second human, open another browser profile on the same computer and join by code before starting. Open the role card privately. Vote for a leader, choose a mission team when crowned and make the moves your seat offers.
+Open [the table](http://127.0.0.1:4317/). Enter a name and create a room. Choose 5–10 seats, the Assassin rule and a game world. The Velvet Court is selected initially. Dead Air, Bramble Bay and Secret Agents are available in the host’s lobby. Save settings to update all seats. Disguises persist when a neighbor leaves. Private roles and character biographies appear in the reveal card and become public at game end. For solo play start immediately. The game fills every open seat with a bot. For a second human, open another browser profile on the same computer and join by code before starting. Open the role card privately. Vote for a leader, choose a mission team when crowned and make the moves your seat offers.
 
-The local launcher builds the SPA and serves the actual Rust rules with an in-memory adapter on 127.0.0.1:4318. Each browser profile has a local seat ID. This mode skips hosted authentication and uses polling. Stop with Ctrl-C. Local rooms disappear on restart. Keep the two ports free for automated checks.
+The local launcher builds the SPA and serves the actual Rust rules with an in-memory adapter on 127.0.0.1:4318. Each browser profile has a local seat ID. This mode skips hosted authentication and uses polling. Stop with Ctrl-C. Local rooms disappear on restart. Playwright uses 4417 and 4418. Set GAMBIT_LOCAL_PORT to use another loopback pair. The second port must also be available.
 
 ## Joining a hosted game
 
-Choose **Sign in with Google** to host, enter your player name and choose **Create room**. The email fallback requires opening the link in the browser where you requested it. Choose **Try SMS sign-in** to exercise the server-recorded test using a fictional number while delivery is paused. Share the six-character code at the top of the lobby or use **Copy invite**. Guests enter the code on the home screen, choose a nickname and join without an email. The invite link skips the code field. Use the same browser to return to the same seat. Signing out or clearing browser storage loses guest access. Only a signed-in, non-guest user can create a game. Enter the code before starting the match. Spaces, hyphens and lowercase are fine. Eight-character invitations still work. The API limits each authenticated player to 12 join attempts per minute. Only seated players can read the game.
+Choose **Sign in with Google** to host, enter your player name and choose **Create room**. The email fallback requires opening the link in the browser where you requested it. Choose **Sign in by text** for a requested one-time code when enabled. **Try SMS sign-in** uses only the fictional fixture when paused. Share the six-character code at the top of the lobby or use **Copy invite**. Guests enter the code on the home screen, choose a nickname and join without an email. The invite link skips the code field. Use the same browser to return to the same seat. Signing out or clearing browser storage loses guest access. Only a signed-in, non-guest user can create a game. Enter the code before starting the match. Spaces, hyphens and lowercase are fine. Eight-character invitations still work. The API limits each authenticated player to 12 join attempts per minute. Only seated players can read the game.
 
 Apply the short-code migration before deploying the new functions. It preserves existing rooms and adds a private counter per Auth identity. Keep the widened constraint on rollback while any short-code room exists.
 
@@ -27,13 +27,13 @@ The hosted sign-in control uses [Google’s official web button](https://develop
 
 ## Exercise SMS without sending a text
 
-The `/sms` registration form stays on-device. The separate hosted `/sms-preview` flow accepts only the displayed fictional number. Each explicit request calls the Rust API at `POST /sms/consent`. It validates the origin, request UUID, consent version, number and acceptance. A service-only database function writes the server time, release, wording, purpose, page, keyed number fingerprint and paused status. No player identity, raw number, code or session is stored in the receipt. Replaying the same request ID is idempotent. The server accepts up to 30 new preview requests per minute and 500 per day across the demo. Each new request removes test records older than seven days.
+The `/sms` registration form stays on-device. When paused, the separate hosted `/sms-preview` flow accepts only the displayed fictional number. Each explicit request calls the Rust API at `POST /sms/consent`. It validates the origin, request UUID, consent version, number and acceptance. A service-only database function writes the server time, release, wording, purpose, page, keyed number fingerprint and paused status. No player identity, raw number, code or session is stored in the receipt. Replaying the same request ID is idempotent. The server accepts up to 30 new preview requests per minute and 500 per day across the demo. Each new request removes test records older than seven days.
 
-Apply the consent migration before updating the API and static site. Verify the public registration form still has `connect-src 'none'`, and that the test page can connect only to the consent endpoint. The only successful response is `paused`. It never creates an account, schedules a message or grants permission for a later send. Supabase phone sign-in must stay disabled on the project during registration.
+Apply the consent migration before updating the API and static site. Verify the public registration form still has `connect-src 'none'`, and that the test page can connect only to the consent endpoint. In paused mode the only successful response is `paused`. It never creates an account, schedules a message or grants permission for a later send. Supabase phone sign-in must stay disabled on the project during registration.
 
-Only the Playwright build mode `sms-offline` permits the Auth exchange. It requires the test key and the reserved `.invalid` hosts in [the SMS tests](ogentic/sms-auth.spec.ts). The browser intercepts requests and blocks external connections. No test code is accepted by the app itself.
+The Playwright build mode `sms-offline` tests the Auth exchange in isolation. It requires the test key and the reserved `.invalid` hosts in [the SMS tests](ogentic/sms-auth.spec.ts). The browser intercepts requests and blocks external connections. No test code is accepted by the app itself.
 
-Run `bun run preview:test --grep SMS` for consent, retries, throttling, session handling, room creation and sign-out. To play a match with real local Supabase Auth, keep ports 4317 and 4318 free and run
+Run `bun run preview:test --grep SMS` for consent, retries, throttling, session handling, room creation and sign-out. To play a match with real local Supabase Auth, keep ports 4417 and 4418 free and run
 
 ```sh
 bash ogentic/test-sms.sh
@@ -41,7 +41,15 @@ bash ogentic/test-sms.sh
 
 The Docker check uses cached `postgres:17-alpine`, `public.ecr.aws/supabase/gotrue:v2.199.0` and `oven/bun:1.4.3` images. Set `GAMBIT_TEST_BUN_IMAGE` to use another local Bun 1.4.3 image. The containers share a network namespace with only loopback, publish no ports and are removed on exit. A fictional number and a six-digit test code are configured only in that temporary Auth instance. The test maps its verified user IDs to the local Rust server, checks seven separate anonymous sign-ins and compares all eight final game screens.
 
-Keep delivery off until the campaign and sender are approved. A future sending release needs a separate reviewed delivery path with fresh consent, recipient-specific abuse controls, updated notices and an approved Auth origin. Never replay test receipts. Verify carrier delivery separately with an authorized recipient. Never copy test OTP settings to a hosted project.
+## Requested SMS on the approved preview
+
+Apply the sms_requests migration before enabling delivery. Never replay the paused receipts. The v2 RPC writes a keyed recipient fingerprint and disclosure in the private schema, refuses repeats and caps requests per recipient and across the preview. The Lambda makes one Auth call after authorization. An uncertain provider response consumes that request. The browser verifies the code with Supabase and requires a non-anonymous session for that number. No test OTP or auto-confirm is allowed on a hosted project.
+
+Check the Twilio campaign, linked sender, phone provider, template and native Auth quotas before release. Set CloudFormation SmsDelivery and the hosted build variable GAMBIT_SMS_DELIVERY to enabled for the approved preview only. Both default to paused. Disable the phone provider first for an emergency stop, then restore the paused API and site. Supabase exposes its own public OTP endpoint whenever phone sign-in is enabled. The game's consent and quotas cover its own endpoint. Use an enforced provider hook before opening registration beyond the private pilot. Keep Google and guest joins available.
+
+## Artwork releases
+
+The private, encrypted, versioned artwork archive is independent of the function package bucket. Upload and packaging sessions have separate object permissions. Read the source versions recorded in the private release manifest, check SHA-256, and prepare the WebP sheets, three thumbnails and isolated SVGs. Keep the original drawings in the archive. Preserve the expression mappings in [the cast record](preview/themes/spy/ARTWORK.md). Check in only web copies and their reviewed checksums in preview/themes. The Vite build checks them without AWS credentials, emits hashed WebPs and bundles the full agent cast behind the selected world's dynamic import. Refresh the private manifest with the commit, input pins, web paths, MIME types, digests and byte counts. Compare the deployed bytes before accepting a preview.
 
 ## Verify a candidate
 
