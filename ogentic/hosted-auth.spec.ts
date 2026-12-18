@@ -43,7 +43,12 @@ test("hosted Google sign-in exchanges PKCE, survives reload and signs out", asyn
         expect(args.get("code_challenge_method")?.toLowerCase()).toBe("s256");
         challenge = args.get("code_challenge")!;
         expect(challenge).toHaveLength(43);
-        return route.fulfill({ status: 302, headers: { location: origin + "/?code=test-return" } });
+        // Playwright only routes the first request in a redirect chain. Start
+        // a new navigation so Chromium keeps the callback inside the fixture.
+        return route.fulfill({
+          contentType: "text/html",
+          body: `<script>location.replace(${JSON.stringify(origin + "/?code=test-return")})</script>`,
+        });
       }
       if (url.pathname === "/auth/v1/token") {
         const body = req.postDataJSON();
