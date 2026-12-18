@@ -1,9 +1,11 @@
 import { App } from "aws-cdk-lib";
 import { Template } from "aws-cdk-lib/assertions";
 import { GambitPreviewStack } from "./lib/gambit-preview-stack";
+import { GambitSmsStack } from "./lib/gambit-sms-stack";
 
 const app = new App({ outdir:"infra/cdk.out", analyticsReporting:false });
 const stack = new GambitPreviewStack(app);
+const smsStack = new GambitSmsStack(app);
 const template = Template.fromStack(stack);
 template.resourceCountIs("AWS::Lambda::Function",2);
 template.resourceCountIs("AWS::Lambda::Version",2);
@@ -14,5 +16,12 @@ template.hasResourceProperties("AWS::Lambda::Function",{
 });
 template.hasResourceProperties("AWS::ApiGatewayV2::Route",{RouteKey:"POST /command"});
 template.hasResourceProperties("AWS::ApiGatewayV2::Route",{RouteKey:"POST /sms/consent"});
+const sms = Template.fromStack(smsStack);
+sms.resourceCountIs("AWS::Lambda::Function",1);
+sms.resourceCountIs("AWS::Lambda::Version",1);
+sms.resourceCountIs("AWS::ApiGatewayV2::Route",1);
+sms.hasResourceProperties("AWS::ApiGatewayV2::Route",{RouteKey:"POST /sms/hook"});
+sms.resourceCountIs("AWS::EC2::NatGateway",0);
+sms.resourceCountIs("AWS::ECS::Service",0);
 app.synth();
-console.log("Validated GambitPreview CDK stack");
+console.log("Validated GambitPreview and GambitPreviewSms CDK stacks");
