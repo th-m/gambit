@@ -5,7 +5,15 @@ export type Mode = "single" | "double" | "final";
 export const themeIds = ["court", "orbit", "bay", "spy"] as const;
 export type Theme = typeof themeIds[number];
 type Side = "good" | "evil";
-export type Player = { name: string; bot: boolean; alive: boolean; disguise: number; role?: string; team?: Side; hint?: string };
+export type Timers = { vote: number; team: number; action: number };
+export type Reservation = { id: number; name: string };
+export type WaitingPlayer = { member: number; name: string; requested?: number };
+export type Player = {
+  member?: number;
+  confirmed?: boolean;
+  requested?: number;
+  suggestion?: string;
+  name: string; bot: boolean; alive: boolean; disguise: number; role?: string; team?: Side; hint?: string };
 export type View = {
   code: string;
   revision: number;
@@ -24,6 +32,14 @@ export type View = {
   missionSize: number;
   team: number[];
   actions: string[];
+  // Older matches and saved final views have no lobby or timer fields.
+  reservations?: Reservation[];
+  waiters?: WaitingPlayer[];
+  meMember?: number;
+  timers?: Timers;
+  canStart?: boolean;
+  deadline?: number;
+  timeoutCount?: number;
   beep?: string;
   winner?: Side;
   reason?: string;
@@ -31,7 +47,11 @@ export type View = {
 };
 
 export type GameAction = {
-  type: "create" | "join" | "view" | "leave" | "settings" | "start" | "vote" | "team" | "ability" | "skip" | "guess";
+  type: "create" | "join" | "view" | "leave" | "settings" | "start" | "vote" | "team" | "ability" | "skip" | "guess"
+    | "confirm" | "suggest" | "reserve" | "release" | "request" | "withdraw" | "approve" | "deny" | "assign" | "remove" | "rejoin";
+  timers?: Timers;
+  member?: number;
+  reservation?: number;
   code?: string;
   revision?: number;
   name?: string;
@@ -79,7 +99,7 @@ export class CommandError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
 }
 
-async function sendCommand(token: string, action: GameAction, signal?: AbortSignal) {
+async function sendCommand(token: string, action: GameAction | { type: "active" }, signal?: AbortSignal) {
   const url = commandEndpoint();
   const body = JSON.stringify({ id: crypto.randomUUID(), ...action });
   const headers = { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
@@ -118,4 +138,15 @@ export async function command(token: string, action: GameAction, signal?: AbortS
 
 export async function leaveRoom(token: string, code: string, revision: number) {
   await sendCommand(token, { type: "leave", code, revision });
+}
+
+export type Membership = { code: string | null; rejoin?: string; expired?: boolean };
+
+export async function activeRoom(token: string, signal?: AbortSignal): Promise<Membership> {
+  const value = await sendCommand(token, { type: "active" }, signal);
+  const valid = (code: unknown) => typeof code === "string" && /^(?:[A-Z2-9]{6}|[A-Z2-9]{8})$/.test(code);
+  if (!value || (value.code !== null && !valid(value.code)) || (value.rejoin != null && !valid(value.rejoin))) {
+    throw new Error("Could not check your current room.");
+  }
+  return { code: value.code, rejoin: value.rejoin ?? undefined, expired: value.expired === true };
 }

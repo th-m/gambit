@@ -67,7 +67,6 @@ fn lobby_membership_controls_and_stable_seats() {
     for (i, cmd) in [
         (1, json!({"type":"start"})),
         (1, json!({"type":"settings","mode":"double"})),
-        (0, json!({"type":"leave"})),
         (0, json!({"type":"settings","size":11})),
         (0, json!({"type":"settings","size":4})),
         (0, json!({"type":"settings","mode":"always"})),
@@ -84,7 +83,11 @@ fn lobby_membership_controls_and_stable_seats() {
     act(&mut g, 0, json!({"type":"start"}));
     assert_eq!(g.actors(), vec!["uid-0", "uid-1"]);
     assert_eq!(g.view("uid-1").unwrap()["me"], 1);
-    assert!(submit_as(&mut g, 1, json!({"type":"leave"})).is_err());
+    act(&mut g, 1, json!({"type":"leave"}));
+    assert!(g.can_reclaim("uid-1"));
+    assert!(g.view("uid-1").is_err());
+    act(&mut g, 1, json!({"type":"rejoin"}));
+    assert_eq!(g.view("uid-1").unwrap()["me"], 1);
     assert!(submit_as(&mut g, 0, json!({"type":"settings","mode":"double"})).is_err());
     assert!(submit_as(&mut g, 2, json!({"type":"join","name":"Late"})).is_err());
     assert!(submit_as(&mut g, 2, json!({"type":"vote","vote":true})).is_err());
@@ -168,10 +171,11 @@ fn stable_disguises_survive_old_saves_lobby_churn_and_bot_fill() {
         0,
         json!({"type":"settings","size":10,"theme":"bay"}),
     );
+    assert!(submit_as(&mut g, 6, json!({"type":"join","name":"Human 5"})).is_err());
     act(
         &mut g,
         6,
-        json!({"type":"join","name":"Human 5","disguise":6}),
+        json!({"type":"join","name":"Human 6","disguise":6}),
     );
     assert_eq!(g.view_at(0)["players"][5]["disguise"], 2);
     let unchanged = g.view_at(0)["players"].clone();
@@ -699,3 +703,5 @@ fn solo_mixed_and_full_human_matches_finish_across_all_sizes_and_modes() {
     assert_eq!(winners.len(), 2);
     assert!(eliminated_solo);
 }
+
+mod lobby_changes;

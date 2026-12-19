@@ -3,13 +3,9 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 
-// Exercise the real SPA and Supabase client with a simulated provider.
-// The local game server bypasses sign-in, so build a separate hosted bundle
-// and keep every request inside this test, including OAuth and logout.
-test("hosted Google sign-in exchanges PKCE, survives reload and signs out", async ({ page }, info) => {
-  const origin = "https://gambit.invalid";
-  const auth = "https://auth.gambit.invalid";
-  const out = info.outputPath("hosted");
+const origin = "https://gambit.invalid";
+const auth = "https://auth.gambit.invalid";
+function buildHosted(out: string) {
   execFileSync("bun", ["--bun", "vite", "build", "--config", "preview/vite.config.ts", "--outDir", out], {
     env: {
       ...process.env, VITE_LOCAL_GAME: "false", VITE_API_URL: origin,
@@ -17,6 +13,14 @@ test("hosted Google sign-in exchanges PKCE, survives reload and signs out", asyn
     },
     stdio: "pipe",
   });
+}
+
+// Exercise the real SPA and Supabase client with a simulated provider.
+// The local game server bypasses sign-in, so build a separate hosted bundle
+// and keep every request inside this test, including OAuth and logout.
+test("hosted Google sign-in exchanges PKCE, survives reload and signs out", async ({ page }, info) => {
+  const out = info.outputPath("hosted");
+  buildHosted(out);
   const failures: string[] = [];
   page.on("pageerror", () => { failures.push("browser error"); });
   let challenge = "";
@@ -32,6 +36,10 @@ test("hosted Google sign-in exchanges PKCE, survives reload and signs out", asyn
       }
     }
     const headers = { "access-control-allow-origin": origin };
+    if (url.href === origin + "/command" && req.method() === "POST" &&
+        req.headers().authorization === "Bearer fixture-session" && req.postDataJSON().type === "active") {
+      return route.fulfill({ json: { code: null } });
+    }
     if (url.origin === auth) {
       if (req.method() === "OPTIONS") return route.fulfill({ headers: {
         ...headers, "access-control-allow-headers": "*", "access-control-allow-methods": "GET,POST",
@@ -81,6 +89,8 @@ test("hosted Google sign-in exchanges PKCE, survives reload and signs out", asyn
   const google = page.getByRole("button", { name: "Sign in with Google" });
   await google.click();
   await expect(page.getByTestId("create-room")).toBeVisible();
+  await expect(page.getByTestId("player-name")).toHaveCount(0);
+  await expect(page.locator(".lobby-notice")).toContainText("full sign-in");
   expect(exchanged).toBe(true);
   await expect(page).toHaveURL(origin + "/");
   await page.reload();
@@ -90,5 +100,83 @@ test("hosted Google sign-in exchanges PKCE, survives reload and signs out", asyn
   expect(loggedOut).toBe(true);
   await page.reload();
   await expect(google).toBeVisible();
+  expect(failures).toEqual([]);
+});
+
+test("restored accounts see editable local suggestions while the roster uses server labels", async ({ page }, info) => {
+  const out = info.outputPath("hosted");
+  buildHosted(out);
+  const failures: string[] = [];
+  let label = "";
+  let suggestion = "";
+  let revision = 1;
+  await page.routeWebSocket("**/*", socket => {
+    if (!socket.url().startsWith("wss://auth.gambit.invalid/realtime/")) failures.push("unexpected socket");
+  });
+  await page.route("**/*", route => {
+    const req = route.request();
+    const url = new URL(req.url());
+    if (url.origin === origin && req.method() === "GET") {
+      if (["/", "/game/HARBOR"].includes(url.pathname)) return route.fulfill({ path: join(out, "index.html") });
+      if (/^\/(assets\/[\w.-]+|google-sign-in\.svg)$/.test(url.pathname)) return route.fulfill({ path: join(out, url.pathname) });
+    }
+    if (url.href === origin + "/command" && req.headers().authorization === "Bearer fixture-session") {
+      const body = req.postDataJSON();
+      // The profile and unsaved draft must never be part of discovery or room reads.
+      if (Object.keys(body).some(key => !["id", "type", "code"].includes(key))) failures.push("extra request fields");
+      if (body.type === "active") return route.fulfill({ json: { code: "HARBOR" } });
+      if (body.type === "view" && body.code === "HARBOR") return route.fulfill({ json: {
+        code: body.code, revision, phase: "lobby", theme: "court", mode: "single", host: 0, me: 1, size: 5,
+        actions: ["leave"], team: [], log: [], reservations: [], waiters: [],
+        players: [
+          { name: "Alex", member: 1, disguise: 1, alive: true, bot: false, confirmed: true },
+          { name: suggestion || label, member: 2, disguise: 2, alive: true, bot: false, confirmed: false, suggestion },
+        ],
+      } });
+    }
+    failures.push(req.method() + " " + url.pathname);
+    return route.abort();
+  });
+  await page.goto(origin);
+  const confirmed = "2026-01-01T00:00:00Z";
+  async function restore(identity: object, contact: string) {
+    label = contact;
+    suggestion = "";
+    revision++;
+    await page.evaluate(user => localStorage.setItem("sb-auth-auth-token", JSON.stringify({
+      access_token: "fixture-session", refresh_token: "fixture-refresh", token_type: "bearer",
+      expires_at: Math.floor(Date.now() / 1000) + 3600, user,
+    })), { id: "member-" + revision, is_anonymous: false, ...identity });
+    await page.goto(origin);
+    await expect(page).toHaveURL(origin + "/game/HARBOR");
+    await expect(page.locator(".seat-self")).toContainText(label);
+  }
+  const editor = page.getByTestId("player-name");
+  const email = "robin@example.org";
+  await restore({ app_metadata: { provider: "google" }, user_metadata: { full_name: "Robin Vale" },
+    email, email_confirmed_at: confirmed }, email);
+  await expect(editor).toHaveValue("Robin Vale");
+  await expect(page.locator(".roster")).not.toContainText("Robin Vale");
+  await page.getByRole("button", { name: email, exact: true }).click();
+  await expect(editor).toHaveValue(email);
+  await editor.fill("Unsent");
+  suggestion = "Rory";
+  revision++;
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(page.locator(".seat-self")).toContainText("Rory");
+  await expect(editor).toHaveValue("Unsent");
+  await page.reload();
+  await expect(editor).toHaveValue("Rory");
+  await expect(page.locator(".roster")).not.toContainText(email);
+  for (const address of ["robin@another.invalid", "robin@an-unusually-long-domain.example.org", "a".repeat(40) + "@example.org"]) {
+    await restore({ email: address, email_confirmed_at: confirmed }, address);
+    await expect(editor).toHaveValue(address.split("@")[0].slice(0, 32));
+    if (address.length > 32) await expect(page.getByRole("button", { name: address })).toHaveCount(0);
+  }
+  await restore({ phone: "12025550136", phone_confirmed_at: confirmed }, "+12025550136");
+  await expect(editor).toHaveValue("+12025550136");
+  await restore({ email }, "Player #2");
+  await expect(editor).toHaveValue("");
+  await expect(page.locator(".seat-card")).not.toContainText(email);
   expect(failures).toEqual([]);
 });

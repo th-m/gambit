@@ -1,4 +1,4 @@
-use std::{env, fmt, time::Duration};
+use std::{collections::HashMap, env, fmt, time::Duration};
 
 use gambit_rules::Game;
 use reqwest::{Client, Url, redirect::Policy};
@@ -11,6 +11,40 @@ use uuid::Uuid;
 pub struct Actor {
     pub id: Uuid,
     pub is_anonymous: bool,
+    email: Option<String>,
+    phone: Option<String>,
+    email_confirmed_at: Option<String>,
+    phone_confirmed_at: Option<String>,
+}
+
+impl Actor {
+    /// Never accept fallback labels from a client or editable profile metadata.
+    /// With two verified methods Auth's original provider need not be the current
+    /// login method. Use a temporary player number rather than disclose the wrong one.
+    pub fn lobby_contact(&self) -> Option<String> {
+        if self.is_anonymous {
+            return None;
+        }
+        let verified = |contact: &Option<String>, confirmed: &Option<String>| {
+            contact
+                .as_ref()
+                .filter(|s| {
+                    confirmed.as_ref().is_some_and(|t| !t.is_empty())
+                        && !s.is_empty()
+                        && s.len() <= 512
+                        && !s.chars().any(char::is_control)
+                })
+                .cloned()
+        };
+        match (
+            verified(&self.email, &self.email_confirmed_at),
+            verified(&self.phone, &self.phone_confirmed_at),
+        ) {
+            (Some(email), None) => Some(email),
+            (None, Some(phone)) => Some(format!("+{}", phone.trim_start_matches('+'))),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Debug)]
@@ -54,6 +88,8 @@ pub struct Snapshot {
     pub finished: Option<bool>,
     pub callback_id: Option<String>,
     pub command: Option<Value>,
+    #[serde(default)]
+    pub labels: HashMap<String, String>,
 }
 
 impl Snapshot {
@@ -219,6 +255,31 @@ mod tests {
         let guest = json!({"id":id, "is_anonymous":true, "user_metadata":{"is_anonymous":false}});
         assert!(serde_json::from_value::<Actor>(guest).unwrap().is_anonymous);
         assert!(serde_json::from_value::<Actor>(json!({"id":id})).is_err());
+    }
+
+    #[test]
+    fn temporary_labels_require_one_unambiguous_verified_contact() {
+        fn contact(user: &Value) -> Option<String> {
+            serde_json::from_value::<Actor>(user.clone())
+                .unwrap()
+                .lobby_contact()
+        }
+        let mut user = json!({
+            "id":"74a8bd4a-b3fb-4476-b1ce-8d711bee3498", "is_anonymous":false,
+            "email":"maya.chen@neighborhoodgameclub.example", "phone":"12025550142",
+            "user_metadata":{"email":"wrong@example.com","email_verified":true}
+        });
+        assert_eq!(contact(&user), None);
+        user["email_confirmed_at"] = json!("2026-01-01T00:00:00Z");
+        assert_eq!(contact(&user).as_deref(), user["email"].as_str());
+        user["phone_confirmed_at"] = user["email_confirmed_at"].clone();
+        assert_eq!(contact(&user), None);
+        user["email"] = Value::Null;
+        assert_eq!(contact(&user).as_deref(), Some("+12025550142"));
+        user["phone"] = json!("+12025550142");
+        assert_eq!(contact(&user).as_deref(), Some("+12025550142"));
+        user["is_anonymous"] = json!(true);
+        assert_eq!(contact(&user), None);
     }
 
     #[test]

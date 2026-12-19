@@ -8,7 +8,7 @@ use aws_sdk_lambda::{
     types::{ExecutionStatus, InvocationType},
 };
 use gambit_rules::Game;
-use game_api::{ServiceError, Snapshot, Supabase, invitation_code, required_env};
+use game_api::{Actor, ServiceError, Snapshot, Supabase, invitation_code, required_env};
 use lambda_http::{Body, Error, Request, Response, http::StatusCode, service_fn};
 use rand::{RngCore, rngs::OsRng};
 use serde_json::{Value, json};
@@ -22,6 +22,7 @@ struct Api {
     workflow: String,
 }
 
+#[derive(Debug)]
 struct ApiError {
     status: StatusCode,
     message: String,
@@ -41,6 +42,20 @@ impl ApiError {
 
     fn missing() -> Self {
         Self::new(StatusCode::NOT_FOUND, "Game not found")
+    }
+
+    fn expired() -> Self {
+        Self::new(
+            StatusCode::NOT_FOUND,
+            "This lobby has expired. Create or join another room.",
+        )
+    }
+
+    fn active() -> Self {
+        Self::new(
+            StatusCode::CONFLICT,
+            "Return to your active room or leave it before joining another.",
+        )
     }
 
     fn conflict() -> Self {
@@ -129,14 +144,12 @@ impl Api {
     async fn notify_match(
         &self,
         code: &str,
-        view: &Value,
+        game: &Game,
         callback_id: Option<&str>,
     ) -> Result<(), ApiError> {
-        let playing = matches!(
-            view["phase"].as_str(),
-            Some("leader" | "team" | "mission" | "final")
-        );
-        if callback_id.is_some() || playing {
+        // A departing owner gets an empty response. Use the committed state to
+        // wake the workflow even if the last human intentionally left.
+        if callback_id.is_some() || (!game.is_lobby() && !game.finished()) {
             self.wake(code, callback_id).await?;
         }
         Ok(())
@@ -190,6 +203,12 @@ impl Api {
             .ok_or_else(|| ApiError::bad("Command type is required"))?
             .to_owned();
         let actor = user.id.to_string();
+        if kind == "active" {
+            return Ok(self
+                .store
+                .rpc("preview_game_active", json!({"p_actor":actor}))
+                .await?);
+        }
         if kind == "create" {
             if user.is_anonymous {
                 return Err(ApiError::new(
@@ -197,7 +216,7 @@ impl Api {
                     "Sign in with a host account to create a game.",
                 ));
             }
-            return self.create(&actor, &id, &command).await;
+            return self.create(&user, &id).await;
         }
 
         let code = command
@@ -208,16 +227,15 @@ impl Api {
         command["code"] = json!(code);
         if kind == "view" {
             let snapshot = self.store.load(&code, None).await?;
-            if snapshot.status == "missing" {
-                return Err(ApiError::missing());
-            }
-            return snapshot
-                .game()?
-                .view(&actor)
-                .map_err(|_| ApiError::missing());
+            return private_view(&snapshot, &actor, &code, &kind);
         }
 
-        if kind == "join"
+        if matches!(kind.as_str(), "join" | "rejoin") {
+            // Do not copy names, account details, claimed eligibility or
+            // unrelated fields into admission receipts from older clients.
+            command = admission(&kind, &id, Some(&code));
+        }
+        if matches!(kind.as_str(), "join" | "rejoin")
             && !self
                 .store
                 .rpc::<bool>("preview_game_allow_join", json!({ "p_actor": actor }))
@@ -228,24 +246,22 @@ impl Api {
                 "Too many join attempts. Wait a minute and try again.",
             ));
         }
-        self.submit(&code, &actor, &id, &kind, &command).await
+        self.submit(&code, &user, &id, &kind, &command).await
     }
 
-    async fn create(&self, actor: &str, id: &str, command: &Value) -> Result<Value, ApiError> {
-        let name = command
-            .get("name")
-            .and_then(Value::as_str)
-            .ok_or_else(|| ApiError::bad("A player name is required"))?;
+    async fn create(&self, user: &Actor, id: &str) -> Result<Value, ApiError> {
+        let actor = user.id.to_string();
+        let command = admission("create", id, None);
         for _ in 0..4 {
             let (code, seed) = new_invitation();
-            let game = Game::create(&code, actor, name, seed).map_err(ApiError::bad)?;
+            let game = Game::create_lobby(&code, &actor, seed).map_err(ApiError::bad)?;
             let snapshot: Snapshot = self
                 .store
                 .rpc(
                     "preview_game_create",
                     json!({
                         "p_code": code, "p_actor": actor, "p_command_id": id,
-                        "p_command": command, "p_state": game,
+                        "p_command": command, "p_state": game, "p_contact": user.lobby_contact(),
                     }),
                 )
                 .await?;
@@ -257,11 +273,9 @@ impl Api {
                         "Command ID was already used",
                     ));
                 }
-                "ok" => {
-                    let game = snapshot.game()?;
-                    let view = game.view(actor).map_err(|_| ApiError::missing())?;
-                    return Ok(view);
-                }
+                "ok" => return private_view(&snapshot, &actor, &code, "create"),
+                "active" => return Err(ApiError::active()),
+                "expired" => return Err(ApiError::expired()),
                 _ => return Err(ServiceError::new("Unexpected game creation result").into()),
             }
         }
@@ -271,16 +285,20 @@ impl Api {
     async fn submit(
         &self,
         code: &str,
-        actor: &str,
+        user: &Actor,
         id: &str,
         kind: &str,
         command: &Value,
     ) -> Result<Value, ApiError> {
+        let actor = &user.id.to_string();
         // Reload on a racing write. A full table can have nine other ballots
         // plus ability choices and bot advancement. Never rewrite the command:
         // its original revision bounds the vote and its receipt guards replay.
         for _ in 0..20 {
             let previous = self.store.load(code, Some((actor, id))).await?;
+            if previous.status == "expired" {
+                return Err(ApiError::expired());
+            }
             if previous.status == "missing" {
                 return Err(ApiError::missing());
             }
@@ -291,16 +309,15 @@ impl Api {
                         "Command ID was already used",
                     ));
                 }
-                let game = previous.game()?;
-                let view = private_view(game, actor, code, kind)?;
-                self.notify_match(code, &view, previous.callback_id.as_deref())
+                let view = private_view(&previous, actor, code, kind)?;
+                self.notify_match(code, previous.game()?, previous.callback_id.as_deref())
                     .await?;
                 return Ok(view);
             }
 
             let mut game = previous.game()?.clone();
             let revision = game.revision;
-            if kind != "join" {
+            if !matches!(kind, "join" | "rejoin") {
                 game.view(actor).map_err(|_| ApiError::missing())?;
                 command
                     .get("revision")
@@ -310,7 +327,9 @@ impl Api {
                     return Err(ApiError::conflict());
                 }
             }
-            game.submit(actor, command).map_err(ApiError::bad)?;
+            let now = chrono::Utc::now().timestamp_millis() as u64;
+            game.submit_at(actor, command, !user.is_anonymous, now)
+                .map_err(ApiError::bad)?;
             let snapshot: Snapshot = self
                 .store
                 .rpc(
@@ -319,11 +338,14 @@ impl Api {
                         "p_code": code, "p_actor": actor, "p_command_id": id, "p_command": command,
                         "p_from_revision": revision, "p_state": game, "p_revision": game.revision,
                         "p_finished": game.finished(), "p_members": game.actors(),
+                        "p_contact": if kind == "join" { user.lobby_contact() } else { None },
                     }),
                 )
                 .await?;
             match snapshot.status.as_str() {
-                "stale" if matches!(kind, "join" | "vote") => continue,
+                "active" => return Err(ApiError::active()),
+                "expired" => return Err(ApiError::expired()),
+                "stale" if matches!(kind, "join" | "rejoin" | "vote") => continue,
                 "stale" => return Err(ApiError::conflict()),
                 "missing" => return Err(ApiError::missing()),
                 "finished" => return Err(ApiError::new(StatusCode::CONFLICT, "Game has finished")),
@@ -334,9 +356,8 @@ impl Api {
                     ));
                 }
                 "ok" => {
-                    let saved = snapshot.game()?;
-                    let view = private_view(saved, actor, code, kind)?;
-                    self.notify_match(code, &view, snapshot.callback_id.as_deref())
+                    let view = private_view(&snapshot, actor, code, kind)?;
+                    self.notify_match(code, snapshot.game()?, snapshot.callback_id.as_deref())
                         .await?;
                     return Ok(view);
                 }
@@ -345,6 +366,14 @@ impl Api {
         }
         Err(ApiError::conflict())
     }
+}
+
+fn admission(kind: &str, id: &str, code: Option<&str>) -> Value {
+    let mut command = json!({"type":kind, "id":id});
+    if let Some(code) = code {
+        command["code"] = json!(code);
+    }
+    command
 }
 
 fn command_id(command: &Value) -> Result<&str, ApiError> {
@@ -367,17 +396,30 @@ fn new_invitation() -> (String, u64) {
     (code, rng.next_u64())
 }
 
-fn private_view(game: &Game, actor: &str, code: &str, kind: &str) -> Result<Value, ApiError> {
-    match game.view(actor) {
-        Ok(view) => Ok(view),
-        // A guest can leave a lobby and no longer has permission to see its state.
-        Err(_) if kind == "leave" => Ok(json!({
+fn private_view(
+    snapshot: &Snapshot,
+    actor: &str,
+    code: &str,
+    kind: &str,
+) -> Result<Value, ApiError> {
+    match snapshot.status.as_str() {
+        "expired" => return Err(ApiError::expired()),
+        "missing" => return Err(ApiError::missing()),
+        _ => {}
+    }
+    let game = snapshot.game()?;
+    if kind == "leave" {
+        return Ok(json!({
             "code": code, "revision": game.revision, "phase": "lobby", "host": 0, "me": 0,
             "size": 0, "mode": "single", "players": [], "leader": 0, "round": 0,
             "good": 0, "evil": 0, "rejections": 0, "missionSize": 0, "team": [], "actions": [], "log": [],
-        })),
-        Err(_) => Err(ApiError::missing()),
+        }));
     }
+    let mut view = game.view(actor).map_err(|_| ApiError::missing())?;
+    if game.is_lobby() {
+        game.decorate_lobby(&mut view, &snapshot.labels);
+    }
+    Ok(view)
 }
 
 #[tokio::main]
@@ -417,6 +459,77 @@ mod tests {
         for status in [Paused, Pausing, Stopped, Deleting, Running, Succeeded] {
             assert!(!recovery_needed(&status));
         }
+    }
+
+    #[test]
+    fn verified_labels_only_overlay_authorized_unconfirmed_lobby_rows() {
+        let code = "ROOMAA";
+        let email = "long.runner.name@example.invalid";
+        let phone = "+12025550199";
+        let mut game = Game::create_lobby(code, "runner", 1).unwrap();
+        let join = admission("join", "j", Some(code));
+        assert_eq!(join, json!({"type":"join","id":"j","code":code}));
+        game.submit_at("friend", &join, true, 1).unwrap();
+        // A snapshot may contain private labels. Neither the saved state nor
+        // the outgoing view should contain the internal identity map.
+        let snapshot = |game: &Game| -> Snapshot {
+            serde_json::from_value(json!({
+                "status":"ok", "revision":game.revision, "finished":false, "state":game,
+                "labels":{"runner":email, "friend":phone}
+            }))
+            .unwrap()
+        };
+        let view = |game: &Game| private_view(&snapshot(game), "runner", code, "view").unwrap();
+        let first = view(&game);
+        assert_eq!(first["players"][0]["name"], email);
+        assert_eq!(first["players"][1]["name"], phone);
+        assert!(first.get("labels").is_none());
+        let state = serde_json::to_string(&game).unwrap();
+        assert!(!state.contains(email) && !state.contains(phone));
+        assert_eq!(
+            private_view(&snapshot(&game), "stranger", code, "view")
+                .unwrap_err()
+                .status,
+            StatusCode::NOT_FOUND
+        );
+        let member = &first["players"][1]["member"];
+        game.submit_at(
+            "runner",
+            &json!({"id":"suggest","code":code,"type":"suggest","revision":game.revision,
+            "member":member, "name":"Friend"}),
+            true,
+            2,
+        )
+        .unwrap();
+        assert_eq!(view(&game)["players"][1]["name"], "Friend");
+        game.submit_at(
+            "runner",
+            &json!({"id":"confirm","code":code,"type":"confirm","revision":game.revision,
+            "name":"Host"}),
+            true,
+            3,
+        )
+        .unwrap();
+        let updated = view(&game);
+        assert_eq!(updated["players"][0]["name"], "Host");
+        assert!(!updated.to_string().contains(email) && !updated.to_string().contains(phone));
+        game.submit_at(
+            "friend",
+            &json!({"id":"leave","code":code,"type":"leave","revision":game.revision}),
+            true,
+            4,
+        )
+        .unwrap();
+        assert!(private_view(&snapshot(&game), "friend", code, "view").is_err());
+        let left = private_view(&snapshot(&game), "friend", code, "leave").unwrap();
+        assert_eq!(left["players"], json!([]));
+        let expired = serde_json::from_value(json!({"status":"expired"})).unwrap();
+        assert_eq!(
+            private_view(&expired, "runner", code, "view")
+                .unwrap_err()
+                .status,
+            StatusCode::NOT_FOUND
+        );
     }
 
     #[test]
