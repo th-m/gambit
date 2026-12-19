@@ -40,7 +40,7 @@ export async function checkPrivateCard(page: Page, role: string) {
 
 // Each page must have its own context. Only the host needs an existing session
 // on the hosted preview. Keep all credentials and private roles inside the test.
-export async function playEight(pages: Page[], origin: string, endpoint: string, theme: Theme = "court") {
+export async function playEight(pages: Page[], origin: string, endpoint: string, theme: Theme = "court", replayStart = false) {
   check(pages.length === 8 && new Set(pages.map(p => p.context())).size === 8, "Need eight isolated browsers");
   const local = new URL(origin).protocol === "http:";
   const host = pages[0];
@@ -53,7 +53,10 @@ export async function playEight(pages: Page[], origin: string, endpoint: string,
 
   // Check every player projection, including unsolicited Realtime refreshes.
   function observe(seat: number, v: View) {
-    if ((code && v.code !== code) || v.me !== seat || v.players[seat]?.name !== names[seat]) {
+    const waiting = seat === 7 && v.phase === "lobby" && v.me === -1;
+    if ((code && v.code !== code) || (waiting
+        ? v.players.length !== 0 || v.waiters?.length !== 1 || v.waiters[0].member !== v.meMember
+        : v.me !== seat || !v.players[seat] || (v.players[seat].confirmed !== false && v.players[seat].name !== names[seat]))) {
       fault = "Wrong room or seat";
       return;
     }
@@ -103,6 +106,17 @@ export async function playEight(pages: Page[], origin: string, endpoint: string,
     check(response.ok(), "Seat " + seat + " failed " + type + " with HTTP " + response.status());
     const view: View = await response.json();
     observe(seat, view);
+    if (type === "start" && replayStart) {
+      // Send the exact same command again. All eight seats must still be
+      // waiting for the same ballot. Do not persist the authenticated request.
+      const retry = await host.request.fetch(response.request(), { maxRedirects: 0 });
+      check(retry.ok(), "Start retry failed");
+      const replay: View = await retry.json();
+      check(replay.revision === view.revision && replay.phase === "leader" &&
+        replay.deadline === view.deadline, "Start retry changed the ballot");
+      observe(seat, replay);
+      await retry.dispose();
+    }
     check(!fault, fault);
     return view;
   }
@@ -120,26 +134,62 @@ export async function playEight(pages: Page[], origin: string, endpoint: string,
     });
     await page.goto(origin, { waitUntil: "domcontentloaded" });
   }));
-  await host.getByTestId("player-name").fill(names[0]);
   code = (await move(0, "create", host.getByTestId("create-room"))).code;
   check(/^[A-HJ-NP-Z2-9]{6}$/.test(code) && await host.getByTestId("room-code").innerText() === code,
     "Host must see the issued short code");
+  await host.getByTestId("player-name").fill(names[0]);
+  await move(0, "confirm", host.getByTestId("confirm-name"));
+  await host.getByTestId("timer-vote").fill("120");
+  await host.getByTestId("timer-action").fill("120");
+  await host.getByTestId("timer-team").fill("120");
   await host.getByLabel("Table size").selectOption("8");
   await host.getByLabel("Assassin mode").selectOption("final");
   await chooseTheme(host, theme);
   const saved = await move(0, "settings", button(host, "Save settings"));
-  check(saved.theme === theme, "Theme was not saved");
+  check(saved.theme === theme && saved.timers?.vote === 120, "Settings were not saved");
+  const sync = async (seat: number, revision: number) => {
+    await pages[seat].evaluate(() => window.dispatchEvent(new Event("focus")));
+    await waitFor(() => (latest.get(seat)?.revision ?? -1) >= revision, "lobby update");
+  };
 
   for (let i = 1; i < pages.length; i++) {
     const guest = pages[i];
+    if (i === 1 || i === 7) {
+      await sync(0, latest.get(i - 1)!.revision);
+      await host.getByTestId("reserve-name").fill(names[i]);
+      const reserved = await move(0, "reserve", host.getByTestId("reserve-seat"));
+      check(!reserved.canStart, "Reservation did not block start");
+    }
     await guest.getByTestId("invitation-code").fill(code.toLowerCase());
     if (!local) await guest.getByTestId("continue-room").click();
-    await guest.getByTestId("player-name").fill(names[i]);
-    await move(i, "join", guest.getByTestId("join-room"));
+    const joined = await move(i, "join", guest.getByTestId("join-room"));
+    check(!joined.canStart && joined.meMember != null, "Join skipped name confirmation");
+    if (i === 1 || i === 7) {
+      let assigned: View;
+      if (i === 1) {
+        await move(i, "request", guest.getByTestId("request-seat"));
+        await sync(0, latest.get(i)!.revision);
+        assigned = await move(0, "approve", host.getByTestId("approve-claim"));
+      } else {
+        check(joined.me === -1, "Full table did not limit the claimant's view");
+        await sync(0, joined.revision);
+        await host.getByTestId("assign-player").selectOption(String(joined.meMember));
+        assigned = await move(0, "assign", host.getByTestId("assign-seat"));
+      }
+      check(!assigned.canStart && assigned.players[i].member === joined.meMember, "Incorrect assignment");
+      await sync(i, assigned.revision);
+      await guest.getByTestId("player-name").waitFor();
+      check(await guest.getByTestId("player-name").inputValue() === names[i], "Missing host suggestion");
+    } else {
+      await guest.getByTestId("player-name").fill(names[i]);
+    }
+    await move(i, "confirm", guest.getByTestId("confirm-name"));
     await guest.getByRole("heading", { name: "Waiting for the host" }).waitFor();
     check(!(await guest.getByTestId("start-game").count()), "Guest received host controls");
     check(!(await guest.locator('[name="theme"]').count()), "Guest received a theme picker");
   }
+  await sync(0, latest.get(7)!.revision);
+  check(latest.get(0)!.canStart, "All names confirmed but table is blocked");
   await host.locator(".seat-total").filter({ hasText: "8/8" }).waitFor();
   await move(0, "start", host.getByTestId("start-game"));
   await waitFor(() => roles.size === 8, "eight private roles");
@@ -148,7 +198,7 @@ export async function playEight(pages: Page[], origin: string, endpoint: string,
     await page.locator(`[data-theme="${theme}"] .seat-self`).waitFor();
     await checkPrivateCard(page, roles.get(seat)!);
   }));
-  await pages[7].reload({ waitUntil: "domcontentloaded" });
+  await pages[7].goto(origin, { waitUntil: "domcontentloaded" });
   await button(pages[7], "Approve leader").waitFor();
   check((await pages[7].locator(".seat-self").innerText()).includes(names[7]), "Guest did not resume their seat");
   check(!await pages[7].locator(".role-detail").isVisible(), "Private role opened on reconnect");
@@ -162,7 +212,7 @@ export async function playEight(pages: Page[], origin: string, endpoint: string,
   for (let step = 0; !done() && step < 70; step++) {
     // The loopback app has polling only. Use its normal focus refresh to avoid
     // waiting an entire polling interval for every individual vote in CI.
-    if (local) await Promise.all(pages.map(page => page.evaluate(() => window.dispatchEvent(new Event("focus")))));
+    if (local || new URL(origin).hostname.endsWith(".invalid")) await Promise.all(pages.map(page => page.evaluate(() => window.dispatchEvent(new Event("focus")))));
     await waitFor(() => done() || !!next(), "a legal move or the final reveal");
     const actor = next();
     if (!actor) break;

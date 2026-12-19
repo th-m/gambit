@@ -72,6 +72,10 @@ async function intercept(page: Page, out: string, useAuth: boolean) {
       return route.fulfill({ json: { requestId: body.requestId, delivery: "offline" } });
     }
     const bearer = req.headers().authorization;
+    if (url.href === origin + "/command" && req.method() === "POST" &&
+        bearer === "Bearer guest-session" && req.postDataJSON().type === "active") {
+      return route.fulfill({ json: { code: null } });
+    }
     if (url.href === origin + "/command" && req.method() === "POST" && authorization && bearer === authorization) {
       // Only map the session issued in this test to a disposable Rust seat.
       const cmd = req.postDataJSON();
@@ -174,9 +178,13 @@ test("SMS host verifies a leading-zero code, reloads, creates a room and signs o
       await Promise.all(guests.map(guest => guest.close()));
     }
   } else {
-    await page.getByTestId("player-name").fill("Rowan");
     await page.getByTestId("create-room").click();
+    await page.getByTestId("player-name").fill("Rowan");
+    await page.getByTestId("confirm-name").click();
+    await expect(page.getByTestId("edit-name")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Host controls" })).toBeVisible();
+    await page.getByTestId("leave-room").click();
+    await expect(page.getByTestId("create-room")).toBeVisible();
   }
   expect(state.created).toBe(true);
   await page.goto(origin + "/sms-preview");
@@ -270,7 +278,8 @@ test("an existing guest seat cannot be replaced on the SMS page", async ({ page 
   })));
   await page.reload();
   await expect(page).toHaveURL(origin + "/");
-  await expect(page.getByLabel("Nickname")).toBeVisible();
+  await expect(page.getByTestId("invitation-code")).toBeVisible();
+  await expect(page.getByTestId("player-name")).toHaveCount(0);
   await expect(page.getByTestId("create-room")).toHaveCount(0);
   expect(calls).toEqual([]);
   expect(failures).toEqual([]);

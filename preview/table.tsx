@@ -1,7 +1,9 @@
-import { lazy, Suspense, useState } from "react";
-import { Check, Copy, Crosshair, Crown, Eye, ScrollText, Shield, Swords, Users } from "lucide-react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { Check, Clock, Copy, Crosshair, Crown, Eye, ScrollText, Shield, Swords, Users } from "lucide-react";
 import { Link } from "react-router";
-import { themeIds, type GameAction, type Mode, type Theme, type View } from "./game";
+import { themeIds, type Mode, type Theme, type View } from "./game";
+import type { User } from "@supabase/supabase-js";
+import { HostSeats, NameCard, type TableProps } from "./lobby";
 import type { World } from "./themes/shared";
 import { scenes } from "./themes/scenes";
 import "./themes/table.css";
@@ -25,7 +27,6 @@ function seatLabel(view: View, index: number) {
   return player.name + (view.players.filter(p => p.name === player.name).length > 1 ? " · #" + (player.disguise ?? index + 1) : "");
 }
 
-type TableProps = { view: View; busy: boolean; onAction: (action: GameAction) => void };
 const modes: Record<Mode, string> = {
   single: "One assassination attempt during play or at the finale.",
   double: "One assassination attempt during play and one at the finale.",
@@ -65,8 +66,10 @@ function Invite({ code }: { code: string }) {
 }
 
 function Roster({ view, world: { Disguise, Portrait, characters } }: { view: View; world: World }) {
+  const reservations = view.reservations ?? [];
+  const occupied = view.players.length + reservations.length;
   return <section className="panel roster">
-    <div className="panel-heading"><Users size={18} aria-hidden="true" /><h2>{{court:"The assembly", orbit:"Crew manifest", bay:"In the harbor", spy:"Field agents"}[view.theme ?? "court"]}</h2><span className="seat-total">{view.players.length}/{view.size}</span></div>
+    <div className="panel-heading"><Users size={18} aria-hidden="true" /><h2>{{court:"The assembly", orbit:"Crew manifest", bay:"In the harbor", spy:"Field agents"}[view.theme ?? "court"]}</h2><span className="seat-total">{occupied}/{view.size}</span></div>
     <ul className="seat-list">
       {view.players.map((player, index) => <li key={player.disguise ?? index} data-disguise={player.disguise ?? index+1} className={`seat ${player.alive ? "" : "seat-eliminated"} ${index === view.me ? "seat-self" : ""}`}>
         <span className="seat-avatar" aria-hidden="true"><Disguise slot={player.disguise ?? index+1} /></span>
@@ -76,6 +79,8 @@ function Roster({ view, world: { Disguise, Portrait, characters } }: { view: Vie
             index === view.host && view.phase === "lobby" && "Host",
             index === view.leader && view.phase !== "lobby" && view.phase !== "finished" && "Leader",
             view.team.includes(index) && "On mission",
+            view.phase === "lobby" && player.confirmed === false && (player.requested != null ? "Claim pending" : "Choosing a name"),
+            view.phase === "lobby" && player.confirmed && "Ready",
             player.bot && "Bot",
             !player.alive && "Eliminated",
             view.phase === "finished" && player.role,
@@ -87,7 +92,11 @@ function Roster({ view, world: { Disguise, Portrait, characters } }: { view: Vie
         </div>
         {view.phase !== "lobby" && index === view.leader && <Crown size={17} className="gold" aria-hidden="true" />}
       </li>)}
-      {view.phase === "lobby" && Array.from({ length: Math.max(0, view.size - view.players.length) }, (_, index) =>
+      {reservations.map(seat => <li className="seat seat-open seat-reserved" key={`reserved-${seat.id}`}>
+        <span className="seat-avatar" aria-hidden="true"><Users size={18} /></span>
+        <span className="seat-name"><strong>{seat.name}</strong><span className="seat-note">Reserved</span></span>
+      </li>)}
+      {view.phase === "lobby" && Array.from({ length: Math.max(0, view.size - occupied) }, (_, index) =>
         <li className="seat seat-open" key={`open-${index}`}><span className="seat-avatar" aria-hidden="true">+</span><span>Open seat</span></li>
       )}
     </ul>
@@ -98,31 +107,88 @@ function LobbySettings({ view, busy, onAction }: TableProps) {
   const [size, setSize] = useState(view.size);
   const [mode, setMode] = useState(view.mode);
   const [theme, setTheme] = useState<Theme>(view.theme ?? "court");
-  const dirty = size !== view.size || mode !== view.mode || theme !== (view.theme ?? "court");
+  const saved = view.timers ?? { vote: 30, team: 60, action: 30 };
+  const [inputs, setInputs] = useState({ vote: String(saved.vote), team: String(saved.team), action: String(saved.action) });
+  const timers = { vote: Number(inputs.vote), team: Number(inputs.team), action: Number(inputs.action) };
+  const clocks = { vote: "Voting", team: "Team", action: "Actions" } as const;
+  const dirty = size !== view.size || mode !== view.mode || theme !== (view.theme ?? "court")
+    || timers.vote !== saved.vote || timers.team !== saved.team || timers.action !== saved.action;
+  const reserved = view.reservations?.length ?? 0;
+  const occupied = view.players.length + reserved;
+  const pending = view.players.filter(player => player.confirmed === false).length;
+  const blocked = reserved ? "Assign or release the remaining reservations."
+    : pending ? `Waiting for ${pending} ${pending === 1 ? "player" : "players"} to confirm a name.`
+    : !view.actions.includes("start") || view.canStart === false ? "Waiting for the table to be ready."
+    : dirty ? "Save your settings before starting." : "";
   return <section className="panel action-panel">
     <div className="panel-heading"><Crown size={20} aria-hidden="true" /><h2>Host controls</h2></div>
-    {view.actions.includes("settings") && <form className="form-stack" onSubmit={(event) => {
+    {view.actions.includes("settings") && <form className="game-settings" onSubmit={(event) => {
       event.preventDefault();
-      onAction({ type: "settings", size, mode, theme });
+      onAction({ type: "settings", size: Math.max(size, occupied), mode, theme, timers });
     }}>
       <WorldPicker selected={theme} choose={setTheme} busy={busy} />
       <div className="settings-grid">
-        <label>Table size<select value={size} onChange={(event) => setSize(Number(event.target.value))} disabled={busy}>
-          {[5, 6, 7, 8, 9, 10].filter((seats) => seats >= view.players.length).map((seats) => <option key={seats} value={seats}>{seats} seats</option>)}
+        <label>Table size<select value={Math.max(size, occupied)} onChange={(event) => setSize(Number(event.target.value))} disabled={busy}>
+          {[5, 6, 7, 8, 9, 10].filter((seats) => seats >= occupied).map((seats) => <option key={seats} value={seats}>{seats} seats</option>)}
         </select></label>
         <label>Assassin mode<select value={mode} onChange={(event) => setMode(event.target.value as Mode)} disabled={busy}>
           <option value="single">Single</option><option value="double">Double</option><option value="final">Final only</option>
         </select></label>
       </div>
       <p className="subtle">{modes[mode]}</p>
+      <fieldset className="game-timers" disabled={busy}>
+        <legend>Timers · 5–300 seconds</legend>
+        <div>{(Object.keys(clocks) as Array<keyof typeof clocks>).map(key =>
+          <label key={key}>{clocks[key]}<input required type="number" inputMode="numeric" step={1} min={5} max={300}
+            data-testid={`timer-${key}`} value={inputs[key]} onChange={event => setInputs({ ...inputs, [key]: event.target.value })} /></label>)}</div>
+      </fieldset>
+      <p className="subtle">A bot handles only the move you miss.</p>
       <button type="submit" className="button button-secondary" disabled={busy || !dirty}>Save settings</button>
     </form>}
-    {view.actions.includes("start") && <div className="host-start">
-      <button type="button" data-testid="start-game" className="button button-primary" disabled={busy || dirty}
+    <div className="host-start">
+      <button type="button" data-testid="start-game" className="button button-primary" disabled={busy || !!blocked}
         onClick={() => onAction({ type: "start" })}><Swords size={18} aria-hidden="true" />Start game</button>
-      <p className="subtle">Empty seats fill with bots.</p>
-    </div>}
+      <p className="subtle" role="status">{blocked || "Empty seats fill with bots."}</p>
+    </div>
   </section>;
+}
+
+function ActionClock({ deadline, optional }: { deadline: number; optional: boolean }) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(timer);
+  }, []);
+  const seconds = Math.max(0, Math.ceil((deadline - now) / 1000));
+  return <div className="action-clock" data-testid="action-clock">
+    <Clock size={18} aria-hidden="true" />
+    <span role="timer">{seconds ? `${seconds}s left` : "Checking turn…"}</span>
+    <span className="subtle">{optional ? "Time out to skip this ability." : "A bot covers this move if time runs out."}</span>
+  </div>;
+}
+
+function LeaveGame({ busy, onAction }: TableProps) {
+  const [confirming, setConfirming] = useState(false);
+  return <div className="panel leave-game">
+    {confirming ? <>
+      <p>A bot will play as you until you rejoin. The game can finish while you’re away.</p>
+      <div className="button-row">
+        <button className="button button-secondary" disabled={busy} onClick={() => setConfirming(false)}>Stay</button>
+        <button className="button button-risk" data-testid="confirm-leave" disabled={busy}
+          onClick={() => onAction({ type: "leave" })}>Leave with a bot</button>
+      </div>
+    </> : <button className="button button-secondary" disabled={busy} data-testid="leave-game"
+      onClick={() => setConfirming(true)}>Leave game</button>}
+  </div>;
+}
+
+function LeaveRoom({ view, busy, onAction }: TableProps) {
+  return <div className="panel leave-game">
+    <p className="subtle">This lobby expires after two hours of inactivity.
+      {view.host === view.me && " Leaving passes hosting to another signed-in player or closes the room if no one can host."}</p>
+    <button data-testid="leave-room" className="button button-secondary" disabled={busy}
+      onClick={() => onAction({ type: "leave" })}>Leave room</button>
+  </div>;
 }
 
 function PersonTarget({ view, target, setTarget, includeSelf }: {
@@ -151,6 +217,7 @@ function GameActions({ view, busy, onAction, world: {Ballot, Disguise} }: TableP
   const selected = team.filter((seat) => view.players[seat]?.alive);
   return <section className="panel action-panel">
     <div className="panel-heading"><Swords size={20} aria-hidden="true" /><h2>Your move</h2></div>
+    {view.deadline != null && <ActionClock deadline={view.deadline} optional={actions.has("skip")} />}
     {(actions.has("ability") || actions.has("skip")) && <div className="action-group">
       <h3>Role ability</h3>
       {role && <p className="subtle">{roleDescriptions[role]}</p>}
@@ -226,7 +293,7 @@ function History({ events }: { events: string[] }) {
 function PhaseBanner({ view }: { view: View }) {
   const leader = view.players[view.leader] ? seatLabel(view,view.leader) : "The nominated leader";
   const [headline, copy] = {
-    lobby: ["Gather your party", "Share the invitation and wait for the host to start."],
+    lobby: ["Gather your party", view.me === view.host ? "Share your room code. Start once everyone confirms a name." : "Confirm your name, then wait for the host to start."],
     leader: ["Put trust to a vote", `${leader} is nominated. Decide if they should lead this mission.`],
     team: ["Assemble the team", `${leader} must choose ${view.missionSize} players for the mission.`],
     mission: ["The mission is underway", "Mission players submit their ballots in secret."],
@@ -244,17 +311,21 @@ function PhaseBanner({ view }: { view: View }) {
 }
 
 function GameTable({ view, busy, onAction, world }: TableProps & { world: World }) {
+  if (view.me < 0) return null;
   const Stage = world.default;
   const lobby = view.phase === "lobby";
   const props = { view, busy, onAction };
   const controls = !lobby
     ? <GameActions key={`${view.round}/${view.phase}/${view.leader}`} {...props} world={world} />
     : view.actions.includes("start") || view.actions.includes("settings")
-      ? <LobbySettings key={`${view.size}/${view.mode}/${view.theme}`} {...props} />
+      ? <div className="host-tools">
+        <LobbySettings key={`${view.size}/${view.mode}/${view.theme}/${JSON.stringify(view.timers)}`} {...props} />
+        <HostSeats {...props} />
+      </div>
       : <section className="panel action-panel">
         <div className="panel-heading"><Crown size={20} aria-hidden="true" /><h2>Waiting for the host</h2></div>
-        <p className="subtle">The host can start once everyone has joined. Any empty seats become bots.</p>
-        {view.actions.includes("leave") && <button type="button" className="button button-secondary" disabled={busy} onClick={() => onAction({ type: "leave" })}>Leave room</button>}
+        <p className="subtle">Everyone must confirm a name before play. Empty seats fill with bots.</p>
+        {view.timers && <p className="subtle">Voting {view.timers.vote}s · Team {view.timers.team}s · Actions {view.timers.action}s</p>}
       </section>;
   return <Stage {...props} controls={controls} banner={<PhaseBanner view={view} />}
     invite={lobby && <Invite code={view.code} />} score={!lobby && <Score view={view} />}
@@ -274,7 +345,20 @@ const worlds = {
   bay: loadWorld(() => import("./themes/bay")),
   spy: loadWorld(() => import("./themes/spy")),
 };
-export function Table(props: TableProps) {
-  const Active = worlds[props.view.theme] ?? worlds.court;
-  return <Suspense fallback={<p role="status">Opening the table…</p>}><Active {...props} /></Suspense>;
+export function Table({ user, ...props }: TableProps & { user?: User }) {
+  const { view } = props;
+  const Active = worlds[view.theme] ?? worlds.court;
+  const lobby = view.phase === "lobby";
+  const [acknowledged, setAcknowledged] = useState(0);
+  const missed = view.timeoutCount ?? 0;
+  return <>
+    {lobby && <NameCard user={user} {...props} />}
+    {missed > acknowledged && <div className="panel leave-game" role="status">
+      <p>A bot handled {missed - acknowledged === 1 ? "a missed move" : `${missed - acknowledged} missed moves`} for you. You still control your seat.</p>
+      <button className="button button-secondary" onClick={() => setAcknowledged(missed)}>Dismiss</button>
+    </div>}
+    <Suspense fallback={<p role="status">Opening the table…</p>}><Active {...props} /></Suspense>
+    {lobby && view.actions.includes("leave") && <LeaveRoom {...props} />}
+    {!lobby && view.phase !== "finished" && <LeaveGame {...props} />}
+  </>;
 }

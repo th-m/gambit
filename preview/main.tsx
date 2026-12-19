@@ -2,10 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { ArrowLeft, ArrowRight, CircleAlert, DoorOpen, KeyRound, MessageSquareText, Shield, Swords, Users } from "lucide-react";
-import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate, useParams } from "react-router";
+import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate, useParams, useLocation } from "react-router";
 import type { Session } from "@supabase/supabase-js";
-import { command, CommandError, leaveRoom, localGame, localIdentity, supabase } from "./game";
-import type { GameAction, View } from "./game";
+import { activeRoom, command, CommandError, leaveRoom, localGame, localIdentity, supabase } from "./game";
+import type { GameAction, Membership, View } from "./game";
 import { Table } from "./table";
 import "./styles.css";
 
@@ -171,21 +171,19 @@ type EntryProps = {
   token?: string;
   invitation?: string;
   guest?: boolean;
+  rejoin?: string;
   onGuestStart?: () => void;
   onJoined?: (view: View) => void;
 };
 
-function EntryForm({ token, invitation, guest, onGuestStart, onJoined }: EntryProps) {
+function EntryForm({ token, invitation, guest, onGuestStart, onJoined, rejoin }: EntryProps) {
   const navigate = useNavigate();
-  const [name, setName] = useState("");
   const [code, setCode] = useState(invitation ?? "");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
 
-  async function enter(type: "create" | "join") {
+  async function enter(type: "create" | "join" | "rejoin") {
     if (busy) return;
-    const displayName = name.trim();
-    if (!displayName) return setError("Enter a player name.");
     if (type === "join" && !validCode(code)) return setError("Check the room code with your host. It should have six or eight characters.");
     setBusy(type);
     setError("");
@@ -198,38 +196,76 @@ function EntryForm({ token, invitation, guest, onGuestStart, onJoined }: EntryPr
         accessToken = data.session?.access_token;
       }
       if (!accessToken) throw new Error("Could not start a guest session. Please try again.");
-      const view = await command(accessToken, { type, name: displayName, ...(type === "join" && { code }) });
+      const view = await command(accessToken, { type, code: type === "rejoin" ? rejoin : type === "join" ? code : undefined });
       if (view.code === invitation && onJoined) onJoined(view);
       else navigate("/game/" + view.code);
     } catch (error) {
       setError(errorMessage(error));
+      // A second tab may have joined before this one finished.
+      if (token && error instanceof CommandError && (error.status === 409 || /current room/i.test(error.message))) {
+        const active = await activeRoom(token).catch(() => null);
+        if (active?.code) navigate("/game/" + active.code, { replace: true });
+      }
       setBusy("");
     }
   }
   return <section className="panel entry-panel">
     <div className="panel-heading"><Users size={20} aria-hidden="true" /><h2>{invitation ? "Join room " + invitation : "Take a seat"}</h2></div>
-    <form className="form-stack" onSubmit={(event) => { event.preventDefault(); void enter("join"); }}>
+    {rejoin && <div className="return-seat">
+      <p>A bot is holding your seat in <strong>{rejoin}</strong>. Starting or joining another room gives up this seat.</p>
+      <button type="button" data-testid="rejoin-game" className="button button-primary" disabled={!!busy} onClick={() => void enter("rejoin")}>
+        {busy === "rejoin" ? "Returning…" : "Rejoin game"}
+      </button>
+    </div>}
+    {!guest && !localGame && <p className="subtle lobby-notice">Until you confirm a name, everyone in the lobby can see your full sign-in email or phone number unless the host assigns you a name. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>}
+    {(!invitation || invitation !== rejoin) && <form className="form-stack" onSubmit={(event) => { event.preventDefault(); void enter("join"); }}>
       {!invitation && <CodeField code={code} setCode={setCode} />}
-      <label>{guest ? "Nickname" : "Player name"}<input data-testid="player-name" maxLength={32} autoComplete="nickname" required value={name} placeholder={guest ? "Choose a nickname" : "Enter your name"} onChange={(event) => setName(event.target.value)} /></label>
       <button className="button button-primary" type="submit" data-testid="join-room" disabled={!!busy}>{busy === "join" ? "Joining room…" : "Join room"}<ArrowRight size={18} aria-hidden="true" /></button>
       {guest && <p className="subtle">{invitation ? "No email needed. Keep this browser signed in to return to your seat." : "To host, sign out of your guest seat and choose a host sign-in method."}</p>}
       {!invitation && !guest && <>
         <div className="divider"><span>Hosting instead?</span></div>
         <button className="button button-secondary" type="button" data-testid="create-room" disabled={!!busy} onClick={() => void enter("create")}>{busy === "create" ? "Creating room…" : "Create room"}</button>
       </>}
-    </form>
+    </form>}
     {error && <Alert message={error} />}
   </section>;
 }
 
-function Room({ token, code }: { token: string; code: string }) {
+function Home({ token, guest }: { token: string; guest: boolean }) {
+  const { state } = useLocation();
+  const [membership, setMembership] = useState<Membership>();
+  const [failure, setFailure] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    setFailure("");
+    activeRoom(token, controller.signal)
+      .then(result => { if (!controller.signal.aborted) setMembership(result); })
+      .catch(error => { if (!controller.signal.aborted) setFailure(errorMessage(error)); });
+    return () => controller.abort();
+  }, [token, attempt]);
+  if (membership?.code) return <Navigate to={"/game/" + membership.code} replace />;
+  if (!membership && !failure) return <Loading />;
+  return <Landing>
+    {membership?.expired || state?.expired
+      ? <p className="message" role="status">This lobby expired after two hours of inactivity. Choose another room.</p>
+      : state?.removed && <p className="message" role="status">Your seat is no longer available.</p>}
+    {failure ? <section className="panel entry-panel">
+      <Alert message={failure} />
+      <button className="button button-secondary" onClick={() => setAttempt(n => n+1)}>Check room again</button>
+    </section> : <EntryForm token={token} guest={guest} rejoin={membership?.rejoin} />}
+  </Landing>;
+}
+
+type RoomProps = { token: string; code: string; session?: Session | null };
+function Room({ token, code, session }: RoomProps) {
   const navigate = useNavigate();
   const [view, setView] = useState<View>();
   const [busy, setBusy] = useState(false);
   const submitting = useRef(false);
   const [problem, setProblem] = useState("");
   const [connection, setConnection] = useState("");
-  const [offeredSeat, setOfferedSeat] = useState(false);
+  const [offer, setOffer] = useState<Membership>();
   const [voteRevision, setVoteRevision] = useState<number>();
   const [cue, setCue] = useState(false);
   const tokenRef = useRef(token);
@@ -238,7 +274,7 @@ function Room({ token, code }: { token: string; code: string }) {
   phaseRef.current = view;
 
   const publish = useCallback((next: View) => {
-    setOfferedSeat(false);
+    setOffer(undefined);
     setView((previous) => previous && previous.revision > next.revision ? previous : next);
   }, []);
   const refresh = useCallback(async (signal?: AbortSignal) => {
@@ -249,13 +285,26 @@ function Room({ token, code }: { token: string; code: string }) {
       setConnection("");
     } catch (error) {
       if (signal?.aborted) return;
-      if (!phaseRef.current && error instanceof CommandError && [400, 403, 404].includes(error.status)) setOfferedSeat(true);
-      else setConnection(errorMessage(error));
+      if (error instanceof CommandError && [400, 403, 404, 410].includes(error.status)) {
+        const expired = error.status === 410 || /expired/i.test(error.message);
+        if (phaseRef.current || expired) {
+          navigate("/", { replace: true, state: { expired, removed: !expired } });
+          return;
+        }
+        // A different invitation must never displace a seat in another room.
+        try {
+          const active = await activeRoom(tokenRef.current, signal);
+          if (!signal?.aborted) setOffer(active);
+        } catch (e) {
+          if (!signal?.aborted) setConnection(errorMessage(e));
+        }
+      } else setConnection(errorMessage(error));
     }
-  }, [code, publish]);
+  }, [code, publish, navigate]);
 
   useEffect(() => {
     const controller = new AbortController();
+    if (offer) return;
     let connected = false;
     let inFlight = false;
     let shouldRefresh = false;
@@ -291,7 +340,15 @@ function Room({ token, code }: { token: string; code: string }) {
       window.clearInterval(poll);
       if (channel) void supabase?.removeChannel(channel);
     };
-  }, [code, refresh]);
+  }, [code, refresh, offer]);
+
+  useEffect(() => {
+    if (!view?.deadline) return;
+    // Only the server resolves timeouts. This refresh also works without Realtime.
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => void refresh(controller.signal), Math.max(0, view.deadline - Date.now()) + 600);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [view?.deadline, refresh]);
 
   useEffect(() => {
     const beep = view?.beep;
@@ -302,26 +359,28 @@ function Room({ token, code }: { token: string; code: string }) {
   }, [code, view?.beep]);
 
   async function act(action: GameAction) {
-    if (!view || submitting.current) return;
+    if (!view || submitting.current) return false;
     submitting.current = true;
     setBusy(true);
     setProblem("");
     try {
       if (action.type === "leave") {
         await leaveRoom(token, code, view.revision);
-        navigate("/");
+        navigate("/", { replace: true });
       } else {
         const next = await command(token, { ...action, code, revision: view.revision });
         publish(next);
         setVoteRevision(action.type === "vote" ? next.revision : undefined);
       }
+      return true;
     } catch (error) {
       if (error instanceof CommandError && (error.status === 409 || /stale|revision/i.test(error.message))) {
         await refresh();
-        setProblem("The table moved on. Review the current turn and try again.");
+        setProblem(view.phase === "lobby" ? "The lobby changed. Check the roster and try again." : "The table moved on. Review the current turn and try again.");
       } else {
         setProblem(errorMessage(error));
       }
+      return false;
     } finally {
       submitting.current = false;
       setBusy(false);
@@ -330,7 +389,11 @@ function Room({ token, code }: { token: string; code: string }) {
 
   if (!view) return <main className="site-width room-loading">
     <Link className="back-link" to="/"><ArrowLeft size={16} aria-hidden="true" />Back to home</Link>
-    {offeredSeat ? <EntryForm token={token} invitation={code} onJoined={publish} /> : <div className="panel entry-panel">
+    {offer?.code ? <div className="panel entry-panel">
+      <h1>You already have a seat</h1>
+      <p>Leave or finish your current game before joining another room.</p>
+      <Link className="button button-primary" to={"/game/" + offer.code}>Return to {offer.code}</Link>
+    </div> : offer ? <EntryForm token={token} invitation={code} guest={session?.user.is_anonymous} rejoin={offer.rejoin} onJoined={publish} /> : <div className="panel entry-panel">
       <h1>Room {code}</h1>
       {connection ? <><Alert message={connection} /><button type="button" className="button button-secondary" onClick={() => void refresh()}>Retry</button></>
         : <p className="subtle" role="status">Loading the table…</p>}
@@ -345,22 +408,22 @@ function Room({ token, code }: { token: string; code: string }) {
       <button type="button" className="button button-ghost" onClick={() => setCue(false)}>Dismiss</button>
     </div>}
     {voteRevision === view.revision && <p className="vote-confirmed" role="status">Your ballot was accepted.</p>}
-    <Table view={view} busy={busy} onAction={act} />
+    <Table view={view} busy={busy} onAction={act} user={session?.user} />
   </main>;
 }
 
-function RoomRoute({ token, loading }: { token?: string; loading: boolean }) {
+function RoomRoute({ token, loading, session }: { token?: string; loading: boolean; session?: Session | null }) {
   const code = (useParams().code ?? "").toUpperCase();
   if (!validCode(code)) return <Navigate to="/" replace />;
   if (loading) return <Loading />;
-  return <RoomGate key={code} code={code} token={token} />;
+  return <RoomGate key={code} code={code} token={token} session={session} />;
 }
 
-function RoomGate({ code, token }: { code: string; token?: string }) {
+function RoomGate({ code, token, session }: { code: string; token?: string; session?: Session | null }) {
   // Auth publishes the new session before the join resolves. Keep the form
   // mounted through both operations so failed joins can retry the same identity.
   const [joining, setJoining] = useState(false);
-  if (token && !joining) return <Room token={token} code={code} />;
+  if (token && !joining) return <Room key={session?.user.id} token={token} code={code} session={session} />;
   return <Landing>
     <EntryForm token={token} invitation={code} guest onGuestStart={() => setJoining(true)} onJoined={() => setJoining(false)} />
     <Link to="/" className="back-link change-code"><ArrowLeft size={16} aria-hidden="true" />Use another code</Link>
@@ -387,9 +450,9 @@ function App() {
     <Header signedIn={!!token} />
     <Routes>
       <Route path="/" element={loading ? <Loading /> : token
-        ? <Landing><EntryForm key={identity ?? session?.user.id} token={token} guest={guest} /></Landing>
+        ? <Home key={identity ?? session?.user.id} token={token} guest={guest} />
         : <SignIn />} />
-      <Route path="/game/:code" element={<RoomRoute token={token} loading={loading} />} />
+      <Route path="/game/:code" element={<RoomRoute token={token} loading={loading} session={session} />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   </>;

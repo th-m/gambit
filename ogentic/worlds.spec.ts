@@ -30,7 +30,7 @@ test("44 named stories and decoded portraits, 40 disguises and private ten-seat 
   await page.emulateMedia({ reducedMotion: "reduce" });
   const names = new Set<string>(), stories = new Set<string>(), art = new Set<string>(), masks = new Set<string>();
   let view: View;
-  await page.route("**/command", route => route.fulfill({ json: view }));
+  await page.route("**/command", route => route.fulfill({ json: route.request().postDataJSON()?.type === "active" ? {code:null} : view }));
   for (const theme of ["court", "orbit", "bay", "spy"] as const) {
     await test.step(theme, async () => {
       view = fixture(theme, "final");

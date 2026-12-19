@@ -7,12 +7,18 @@ import type { Theme, View } from "../preview/game";
 const themes = Object.keys(themeNames) as Theme[];
 
 const endpoint=ports(4417).apiOrigin + "/command";
+async function confirm(page: Page, name: string) {
+  await page.getByTestId("player-name").fill(name);
+  await page.getByTestId("confirm-name").click();
+  await expect(page.getByTestId("edit-name")).toBeVisible();
+}
 async function host(page:Page){
   await page.goto("/");
-  await page.getByTestId("player-name").fill("Indigo");
+  await expect(page.getByTestId("player-name")).toHaveCount(0);
   await page.getByTestId("create-room").click();
   await expect(page).toHaveURL(/\/game\/[A-Z0-9]+/);
-  await expect(page.getByTestId("start-game")).toBeVisible();
+  await expect(page.getByTestId("start-game")).toBeDisabled();
+  await confirm(page, "Indigo");
   const code = page.url().split("/").at(-1)!;
   expect(code).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);
   await expect(page.getByTestId("room-code")).toHaveText(code);
@@ -23,7 +29,7 @@ test("a second identity joins by code, resumes, and cannot start for the host",a
   const guest=await browser.newPage({viewport:{width:390,height:844}});
   try {
     await guest.goto("/");
-    await guest.getByTestId("player-name").fill("Saffron");
+    await expect(guest.getByTestId("player-name")).toHaveCount(0);
     const field = guest.getByTestId("invitation-code");
     await field.fill("BAD");
     await field.press("Enter");
@@ -31,14 +37,15 @@ test("a second identity joins by code, resumes, and cannot start for the host",a
     await field.fill(code.slice(0,3).toLowerCase() + " " + code.slice(3).toLowerCase());
     await field.press("Enter");
     await expect(guest).toHaveURL(page.url());
-    await guest.reload();
+    await confirm(guest, "Saffron");
+    await guest.goto("/");
     await expect(guest.getByText("Indigo",{exact:true}).first()).toBeVisible();
     await expect(guest.getByTestId("start-game")).toHaveCount(0);
     await expect(page.getByText("Saffron",{exact:true}).first()).toBeVisible();
     expect(await guest.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await page.getByTestId("start-game").click();
     await expect(guest.getByRole("button",{name:"Approve leader"})).toBeVisible();
-    await guest.reload();
+    await guest.goto("/");
     await expect(guest.getByRole("button",{name:"Approve leader"})).toBeVisible();
   } finally {await guest.close();}
 });
@@ -59,10 +66,14 @@ test("host saves the lobby theme across reloads and a middle departure, then Sta
     for (const theme of themes) await expect(picker(theme)).toHaveAccessibleName(new RegExp(themeNames[theme]));
     const initial = await read();
     expect(initial.theme).toBe("court");
-    expect((await send(middle, {type: "join", name: "Blue"})).ok()).toBe(true);
+    const seat = await (await send(middle, {type: "join"})).json();
+    expect((await send(middle, {type: "confirm", name: "Blue", revision:seat.revision})).ok()).toBe(true);
     await guest.goto("/game/" + code);
-    await guest.getByTestId("player-name").fill("Blue");
     await guest.getByTestId("join-room").click();
+    await guest.getByTestId("player-name").fill("Blue");
+    await expect(guest.getByRole("alert")).toContainText("taken");
+    await expect(guest.getByTestId("confirm-name")).toBeDisabled();
+    await confirm(guest,"Saffron");
     await expect(guest.locator(".seat-self")).toBeVisible();
     await expect(guest.locator('[name="theme"]')).toHaveCount(0);
     await expect(page.locator(".seat-total")).toHaveText("3/5");
@@ -105,9 +116,13 @@ test("5 isolated identities vote concurrently, with duplicate submission and no 
     expect(r.ok(),await r.text()).toBe(ok);
     return r.json();
   };
-  const {code}=await send(0,{type:"create",name:"Host"});
+  const {code,revision}=await send(0,{type:"create"});
+  await send(0,{type:"confirm",code,name:"Host",revision});
   await send(1,{type:"view",code},false);
-  for(let i=1;i<5;i++)await send(i,{type:"join",code,name:"Seat "+i});
+  for(let i=1;i<5;i++){
+    const seat=await send(i,{type:"join",code});
+    await send(i,{type:"confirm",code,name:"Seat "+i,revision:seat.revision});
+  }
   const view=(i:number)=>send(i,{type:"view",code});
   await send(1,{type:"start",code,revision:(await view(1)).revision},false);
   let latest=await send(0,{type:"start",code,revision:(await view(0)).revision});
@@ -208,10 +223,11 @@ test("two browser identities and three bots finish a full match with the same re
   for (const screen of screens) screen.on("pageerror", error => errors.push(error.message));
   try {
     await guest.goto("/");
-    await guest.getByTestId("player-name").fill("Saffron");
+    await expect(guest.getByTestId("player-name")).toHaveCount(0);
     await guest.getByTestId("invitation-code").fill(code);
     await guest.getByTestId("join-room").click();
     await expect(guest).toHaveURL(page.url());
+    await confirm(guest, "Saffron");
     await expect(page.getByText("Saffron", { exact: true }).first()).toBeVisible();
 
     // Reserve the Assassin for the finale so every deal plays at least three missions.
@@ -309,7 +325,7 @@ for (const theme of themes) test(`eight players join by room code and agree on a
     for (let seat = 0; seat < 8; seat++) {
       pages.push(await browser.newPage({viewport: {width: 390, height: 844}}));
     }
-    const result = await playEight(pages, baseURL!, endpoint, theme);
+    const result = await playEight(pages, baseURL!, endpoint, theme, true);
     expect(result).toMatchObject({theme, seats:8, bots:0, approvals:24, passes:11, teams:3, guesses:1});
   } finally {
     await Promise.all(pages.map(page => page.close()));

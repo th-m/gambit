@@ -13,6 +13,10 @@ pub fn room_code(entropy: u32) -> String {
 }
 
 mod bot;
+mod lobby;
+mod timing;
+use lobby::Reservation;
+use timing::Timers;
 #[cfg(test)]
 mod tests;
 
@@ -71,7 +75,25 @@ enum Theme {
 #[derive(Clone, Serialize, Deserialize)]
 struct Player {
     actor: Option<String>,
+    // A departing human's private ownership survives bot control. This is never
+    // part of the public projection or the active membership list.
+    #[serde(default)]
+    covered: Option<String>,
+    #[serde(default)]
+    member: u64,
+    #[serde(default)]
+    eligible_host: bool,
+    #[serde(default)]
+    requested: Option<u64>,
+    #[serde(default)]
+    suggestion: Option<String>,
+    // Only confirmed names are stored here. Contacts for temporary labels live
+    // outside the match. A saved pre-lobby-upgrade name is already confirmed.
     name: String,
+    #[serde(default)]
+    deadline: Option<u64>,
+    #[serde(default)]
+    timeout_count: u32,
     #[serde(default)]
     disguise: u8,
     alive: bool,
@@ -90,6 +112,13 @@ impl Player {
     fn seat(actor: Option<String>, name: String, disguise: u8) -> Self {
         Self {
             actor,
+            covered: None,
+            member: u64::from(disguise),
+            eligible_host: false,
+            requested: None,
+            suggestion: None,
+            deadline: None,
+            timeout_count: 0,
             name,
             disguise,
             alive: true,
@@ -116,6 +145,9 @@ fn restore_players<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Player>
     use serde::de::Error;
     let mut players = Vec::<Player>::deserialize(d)?;
     for i in 0..players.len() {
+        if players[i].member == 0 {
+            players[i].member = (i + 1) as u64;
+        }
         let id = players[i].disguise;
         if id == 0 {
             // Fill pre-theme checkpoints before the first lobby mutation.
@@ -148,6 +180,14 @@ pub struct Game {
     theme: Theme,
     #[serde(deserialize_with = "restore_players")]
     players: Vec<Player>,
+    #[serde(default = "original_host")]
+    host_member: u64,
+    #[serde(default)]
+    waiters: Vec<Player>,
+    #[serde(default)]
+    reservations: Vec<Reservation>,
+    #[serde(default)]
+    timers: Timers,
     leader: usize,
     round: usize,
     rejections: usize,
@@ -160,6 +200,10 @@ pub struct Game {
     // Bytes preserve all 64 bits through JSON consumers that use doubles.
     random: [u8; 8],
     receipts: Vec<(String, String, Value)>,
+}
+
+fn original_host() -> u64 {
+    1
 }
 
 fn name(s: &str) -> Result<String, String> {
@@ -179,6 +223,12 @@ fn index(value: &Value) -> Result<usize, String> {
 
 impl Game {
     pub fn create(code: &str, actor: &str, display_name: &str, seed: u64) -> Result<Self, String> {
+        let mut game = Self::create_lobby(code, actor, seed)?;
+        game.players[0].name = name(display_name)?;
+        Ok(game)
+    }
+
+    pub fn create_lobby(code: &str, actor: &str, seed: u64) -> Result<Self, String> {
         if actor.trim().is_empty()
             || code.is_empty()
             || !code
@@ -187,6 +237,8 @@ impl Game {
         {
             return Err("Invalid game code or actor.".into());
         }
+        let mut host = Player::seat(Some(actor.into()), String::new(), 1);
+        host.eligible_host = true;
         Ok(Self {
             revision: 0,
             code: code.into(),
@@ -194,7 +246,11 @@ impl Game {
             size: 5,
             mode: Mode::Single,
             theme: Theme::default(),
-            players: vec![Player::seat(Some(actor.into()), name(display_name)?, 1)],
+            players: vec![host],
+            host_member: original_host(),
+            reservations: Vec::new(),
+            waiters: Vec::new(),
+            timers: Timers::default(),
             leader: 0,
             round: 0,
             rejections: 0,
@@ -245,6 +301,7 @@ impl Game {
     pub fn actors(&self) -> Vec<String> {
         self.players
             .iter()
+            .chain(&self.waiters)
             .filter_map(|p| p.actor.clone())
             .collect()
     }
@@ -291,13 +348,25 @@ impl Game {
         const NAMES: [&str; 10] = [
             "Ash", "Briar", "Cove", "Dusk", "Echo", "Flint", "Gale", "Haze", "Indigo", "Juniper",
         ];
+        if !self.ready() {
+            return Err(
+                "Resolve reservations and confirm every player's unique name first.".into(),
+            );
+        }
+        // An unclaimed waiting request cannot follow a seat into active play.
+        self.waiters.clear();
         while self.players.len() < self.size {
             let disguise = free_disguise(&self.players).ok_or("No available disguise.")?;
-            self.players.push(Player::seat(
-                None,
-                NAMES[self.players.len()].to_string(),
-                disguise,
-            ));
+            let label = NAMES
+                .iter()
+                .find(|label| self.name_available(label, None))
+                .ok_or("No available bot name.")?;
+            let mut bot = Player::seat(None, label.to_string(), disguise);
+            bot.member = self.revision + 2 + self.players.len() as u64;
+            self.players.push(bot);
+        }
+        for p in &mut self.players {
+            p.suggestion = None;
         }
         let evil = [2, 2, 3, 3, 3, 4][self.size - 5];
         let good = self.size - evil;
@@ -353,7 +422,13 @@ impl Game {
             return vec!["ability", "skip"];
         }
         match self.phase {
-            Lobby if i == 0 => vec!["settings", "start"],
+            Lobby if p.member == self.host_member => {
+                let mut actions = vec!["settings", "leave"];
+                if self.ready() {
+                    actions.push("start");
+                }
+                actions
+            }
             Lobby => vec!["leave"],
             Leader if p.vote.is_none() => vec!["vote"],
             Team if self.leader == i && self.team.is_empty() => vec!["team"],
@@ -370,18 +445,26 @@ impl Game {
     }
 
     pub fn view(&self, actor: &str) -> Result<Value, String> {
+        if self.is_lobby() {
+            return self.lobby_view(actor);
+        }
         Ok(self.view_at(self.seat(actor)?))
     }
 
     fn view_at(&self, i: usize) -> Value {
         let me = &self.players[i];
+        if self.is_lobby() {
+            return self
+                .lobby_view(me.actor.as_deref().expect("human lobby seat"))
+                .expect("known member");
+        }
         let players: Vec<_> = self
             .players
             .iter()
             .enumerate()
             .map(|(j, p)| {
                 let mut value = json!({"name":p.name,"bot":p.actor.is_none(),"alive":p.alive,
-                    "disguise":p.disguise});
+                    "disguise":p.disguise, "member":p.member, "confirmed":!p.name.is_empty()});
                 if let Some(role) = p.role {
                     if i == j || self.finished() {
                         value["role"] = json!(role);
@@ -398,10 +481,15 @@ impl Game {
             })
             .collect();
         let mut view = json!({"code": self.code, "revision":self.revision,"phase":self.phase,
-            "host":0,"me":i,"size":self.size,"mode":self.mode,"theme":self.theme,"players":players,
+            "host":self.host_index(),"me":i, "meMember":me.member,
+            "timers":self.timers, "canStart":false, "reservations":[],"waiters":[],
+            "timeoutCount":me.timeout_count,"size":self.size,"mode":self.mode,"theme":self.theme,"players":players,
             "leader":self.leader,"round":self.round,"good":self.good,"evil":self.evil,
             "rejections":self.rejections,"missionSize":self.mission_size(),"team":self.team,
             "actions":self.actions(i),"log":self.log});
+        if let Some(deadline) = me.deadline {
+            view["deadline"] = json!(deadline);
+        }
         if let Some(id) = &me.beep {
             view["beep"] = json!(id);
         }
@@ -412,8 +500,30 @@ impl Game {
         view
     }
 
-    /// Commit one authenticated event. A durable caller persists before advance().
+    /// Compatibility entry point for the original named-seat fixtures.
     pub fn submit(&mut self, actor: &str, cmd: &Value) -> Result<(), String> {
+        self.apply_event(actor, cmd, None, 0)
+    }
+
+    /// Callers derive eligibility from verified authentication, never the JSON body.
+    /// Persist a successful submission before invoking advance_at.
+    pub fn submit_at(
+        &mut self,
+        actor: &str,
+        cmd: &Value,
+        eligible_host: bool,
+        now_ms: u64,
+    ) -> Result<(), String> {
+        self.apply_event(actor, cmd, Some(eligible_host), now_ms)
+    }
+
+    fn apply_event(
+        &mut self,
+        actor: &str,
+        cmd: &Value,
+        eligible_host: Option<bool>,
+        now_ms: u64,
+    ) -> Result<(), String> {
         if actor.trim().is_empty() || cmd["code"] != self.code {
             return Err("Wrong game or actor.".into());
         }
@@ -431,24 +541,41 @@ impl Game {
         if cmd.to_string().len() > 1024 {
             return Err("Command too large.".into());
         }
-        if cmd["type"] == "join" {
-            if self.phase != Lobby || self.players.len() >= self.size {
-                return Err("No open lobby seat.".into());
-            }
-            if self.seat(actor).is_ok() {
-                return Err("Already seated.".into());
-            }
-            let display_name = name(cmd["name"].as_str().ok_or("A name is required.")?)?;
-            let disguise = free_disguise(&self.players).ok_or("No available disguise.")?;
-            self.players
-                .push(Player::seat(Some(actor.into()), display_name, disguise));
+        if self.finished() {
+            return Err("Game has finished.".into());
+        }
+        let kind = cmd["type"].as_str().ok_or("Invalid command.")?;
+        if !matches!(kind, "join" | "rejoin") && !self.accepts_revision(actor, cmd) {
+            return Err("Stale revision. Refresh the game.".into());
+        }
+        if self.is_lobby() {
+            self.lobby_action(actor, kind, cmd, eligible_host)?;
+        } else if kind == "rejoin" {
+            let p = self
+                .players
+                .iter_mut()
+                .find(|p| p.covered.as_deref() == Some(actor))
+                .ok_or("No seat to reclaim.")?;
+            p.actor = p.covered.take();
+            p.vote_since = None;
         } else {
             let i = self.seat(actor)?;
-            if !self.accepts_revision(actor, cmd) {
-                return Err("Stale revision. Refresh the game.".into());
+            if kind == "leave" {
+                let p = &mut self.players[i];
+                p.covered = p.actor.take();
+                p.vote_since = None;
+            } else {
+                if self.players[i]
+                    .deadline
+                    .is_some_and(|deadline| now_ms >= deadline)
+                {
+                    return Err("That decision expired. Refresh the game.".into());
+                }
+                self.play(i, cmd)?;
+                self.players[i].deadline = None;
             }
-            self.play(i, cmd)?;
         }
+        self.refresh_deadlines(now_ms);
         self.commit_revision();
         self.receipts.push((actor.into(), id.into(), cmd.clone()));
         Ok(())
@@ -476,35 +603,6 @@ impl Game {
             return Err("Action unavailable for this seat or phase.".into());
         }
         match action {
-            "settings" => {
-                let size = if cmd.get("size").is_some() {
-                    index(&cmd["size"])?
-                } else {
-                    self.size
-                };
-                if !(5..=10).contains(&size) || size < self.players.len() {
-                    return Err("Choose 5–10 seats, including all players in the lobby.".into());
-                }
-                let mode = match cmd.get("mode") {
-                    None => self.mode,
-                    Some(value) => serde_json::from_value(value.clone())
-                        .map_err(|_| "Invalid Assassin mode.")?,
-                };
-                let theme = match cmd.get("theme") {
-                    None => self.theme,
-                    Some(value) if value.is_string() => {
-                        serde_json::from_value(value.clone()).map_err(|_| "Invalid theme.")?
-                    }
-                    Some(_) => return Err("Invalid theme.".into()),
-                };
-                self.size = size;
-                self.mode = mode;
-                self.theme = theme;
-            }
-            "leave" => {
-                self.players.remove(i);
-            }
-            "start" => self.start()?,
             "vote" => {
                 let vote = cmd["vote"].as_bool().ok_or("Vote must be true or false.")?;
                 if self.phase == Mission && !vote && !legal.contains(&"fail") {
@@ -579,37 +677,8 @@ impl Game {
         Ok(())
     }
 
-    /// Resolve eligible bots and automatic transitions until the next human input.
-    /// The bot policy receives only its own projected view, never the deck or ballots.
     pub fn advance(&mut self) -> Result<(), String> {
-        // Also handle a checkpoint saved while the previous rules deferred a strike.
-        let mut changed = self.resolve_strike();
-        // Even 10 players, 5 rounds, 3 proposals each and all abilities fit below 256 steps.
-        for _ in 0..512 {
-            if matches!(self.phase, Lobby | Finished) {
-                break;
-            }
-            if let Some(i) = (0..self.players.len())
-                .find(|&i| self.players[i].actor.is_none() && !self.actions(i).is_empty())
-            {
-                let decision = bot::decide(&self.view_at(i));
-                self.play(i, &decision)?;
-            } else if (0..self.players.len()).any(|i| !self.actions(i).is_empty()) {
-                break;
-            } else {
-                match self.phase {
-                    Leader => self.resolve_leader(),
-                    Team => self.phase = Mission,
-                    Mission => self.resolve_mission(),
-                    _ => return Err("No eligible player for this phase.".into()),
-                }
-            }
-            changed = true;
-        }
-        if changed {
-            self.commit_revision();
-        }
-        Ok(())
+        self.advance_at(0)
     }
 
     fn rotate(&mut self) {

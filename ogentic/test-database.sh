@@ -41,7 +41,19 @@ do $$ begin
 end $$;
 SQL
   fi
-  run_sql < "$migration"
+  if [[ "$migration" == *_gambit_lobby.sql ]]; then
+    run_sql <<'SQL'
+-- One existing active session and a previous result for that identity.
+do $$
+declare host uuid := 'ef1363f6-42b1-4967-9337-b6ad4221725c';
+begin
+  perform public.preview_game_create('OLDEND',host,'c1','{"type":"create"}','{"phase":"lobby"}');
+  perform public.preview_game_advance('OLDEND',0,'{"phase":"finished"}',1,true);
+  perform public.preview_game_create('OLDNEW',host,'c2','{"type":"create"}','{"phase":"lobby"}');
+end $$;
+SQL
+  fi
+  run_sql -1 -f - < "$migration"
 done
 
 # Exercise a restored legacy deployment without keeping the test fixture.
@@ -99,7 +111,7 @@ begin
     assert not has_function_privilege('anon', rpc, 'execute');
     assert not has_function_privilege('authenticated', rpc, 'execute');
   end loop;
-  assert n = 6;
+  assert n = 7;
   insert into gambit_preview.matches(code,state,revision) values ('Q2X9MT','{}',0);
   delete from gambit_preview.matches where code='Q2X9MT';
   begin
@@ -188,6 +200,27 @@ do $$ begin assert (select revision from public.preview_revisions)=3; end $$;
 reset role;
 SQL
 echo "PostgreSQL preview migrations, duplicate commands, advancement and member isolation passed."
+
+run_sql -1 -f - < ogentic/test-lobby.sql
+# Race two different room codes under the same account.
+create_once() {
+  run_sql -At -v code="$1" <<'SQL'
+begin;
+set local role service_role;
+select public.preview_game_create(:'code','dd752fcc-2a3e-4b84-a10e-3b343507b1ac',
+  :'code','{"type":"create"}','{"phase":"lobby"}')->>'status';
+select pg_sleep(0.25);
+commit;
+SQL
+}
+rooms=$(
+  create_once RACEAA &
+  create_once RACEBB &
+  wait
+)
+[[ "$(grep -cx ok <<< "$rooms")" == 1 && "$(grep -cx active <<< "$rooms")" == 1 ]]
+echo "Lobby recovery, privacy, expiry, bot takeover and concurrent admission passed."
+
 
 run_sql <<'SQL'
 begin;

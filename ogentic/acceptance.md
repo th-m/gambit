@@ -19,8 +19,8 @@ Verify each configured size, including bots. Mission columns give the required n
 
 | ID | Exercise | Expected player-visible outcome |
 |---|---|---|
-| G01 | Create, join and leave | Shareable uppercase code, host indicator and synchronized roster. Invalid, full and started games reject new joins. |
-| G02 | Configure and start | Only the host changes size or mode and starts. Sizes outside 5–10 are rejected. Empty seats become identified bots, including a solo host with four bots at size 5. |
+| G01 | Create, join and leave | Shareable uppercase code, host indicator and synchronized roster. Invalid codes, full lobbies without reservations and started games reject new joins. |
+| G02 | Configure and start | Only the host changes size, mode, theme or timers and starts once all names are confirmed. Sizes outside 5–10 are rejected. Empty seats become identified bots, including a solo host with four bots at size 5. |
 | G03 | Start multiple games | Roles are randomized with the configured team balance. Each player receives their own character, alignment and permitted information. |
 | G04 | Approve or reject the crown | Living players vote once. Submitted ballots show a waiting state. Approval opens team selection. Rejection rotates the crown and increments the visible rejection count. |
 | G05 | Reject three consecutive leaders | Evil gains exactly one point without a mission ballot. Rejections reset for the next round unless the game ends. Approval breaks the rejection streak. |
@@ -44,7 +44,7 @@ Verify each configured size, including bots. Mission columns give the required n
 
 ## Assassin settings and victory
 
-The contract names the three modes without defining their use budgets. The following mode rows use a proposed interpretation for QA, pending confirmation.
+Test each mode in a new game. The host selects the mode before starting.
 
 | ID | Setting or scenario | Expected player-visible outcome |
 |---|---|---|
@@ -56,6 +56,32 @@ The contract names the three modes without defining their use budgets. The follo
 | A06 | Good reaches three successes | Enter `final` only if an eligible Assassin has a remaining final opportunity. Otherwise Good wins immediately. |
 | A07 | Other terminal conditions | Three failed missions or a living Evil majority wins for Evil. Eliminating all Evil wins for Good. |
 | A08 | Finish and play again | All players see the same winner, reason and revealed roles. Further gameplay commands cannot change the result. Playing again starts with fresh scores, roles, statuses and ability allowances. |
+
+## Table setup and recovery
+
+| ID | Exercise | Expected outcome |
+|---|---|---|
+| L01 | Sign in with Google or SMS, then create or join. Join separately as a guest. | Only room choice and code entry precede lobby admission. The host and other players can see the new member before confirmation. Guests cannot create or inherit a room. |
+| L02 | Compare temporary labels as host, seated player, waiter and outsider. | Before entry, the UI discloses contact sharing. An unconfirmed row uses host suggestion, full unambiguous verified contact or numbered fallback, in order. Waiters cannot inspect the roster. No actor IDs or temporary contact labels in checkpoints, admission receipts, logs or Realtime. |
+| L03 | Suggest a name and edit it on the player's device. | Host suggestion comes first. Google name and email username are available when applicable. A long address can be shortened. A typed draft survives an unrelated update. The player confirms their own name. |
+| L04 | Attempt duplicate names with case and spacing differences. Edit an already confirmed name and start while editing. | Duplicates, blank names and invalid lengths fail without mutating the roster. The last confirmed name remains active. Starting locks all names. Bots avoid existing names. |
+| L05 | Reserve the last seat and invite two claimants. Request, withdraw, deny, request again and approve one. | Capacity includes reservations. Pending claimants cannot take a reserved seat without host approval. One claimant receives the seat and must confirm. Competing stale approvals fail. Displaced waiters no longer occupy an active game. |
+| L06 | Assign a reservation directly to a seated player or waiter. Release a different reservation. | Assignment preserves membership and suggests the reserved name. No duplicate seat. Release clears claims on that reservation. Open ordinary seats admit waiters in order. |
+| L07 | Attempt Start with pending names or reservations. Remove an unconfirmed player and reuse their position. | Start is unavailable and the server rejects it. Only the host can remove another unconfirmed member. A stale member ID cannot remove the replacement. Confirmed players stay. |
+| L08 | Intentionally leave as host with guests and eligible players present. Repeat without a successor. | Earliest eligible seated member without a pending claim inherits hosting. Settings and reservations persist. With no eligible successor the lobby closes for everyone. |
+| L09 | Race two admissions for the same identity, including a waiting membership. Reopen the browser with the same restored session. | At most one active room. Automatic recovery returns the correct lobby or match, seat and private state. A different account never inherits the seat. |
+| L10 | Keep reading an idle lobby past two hours. Repeat after a real roster change. | Reads and duplicate retries do not refresh expiry. A successful change restarts the two-hour interval. Expiry releases all members and blocks stale joins, views and retries. An in-progress game does not expire as an idle lobby. |
+
+## Server clock and substitute play
+
+| ID | Exercise | Expected outcome |
+|---|---|---|
+| T01 | Set each timer to 5 and 300 seconds. Try 4, 301, fractions, missing values, non-host edits and midgame edits. | Valid lobby settings persist. Invalid requests leave all settings unchanged. Defaults are 30 seconds per ballot, 60 for team choice and 30 for other actions. |
+| T02 | Disconnect while waiting for someone else, then while a decision is due. Repeat while still connected. | Disconnect alone changes no seat. At the server deadline the bot makes only the missed required decision. The owner keeps control and sees the missed count. Other players see no private timer or timeout count. |
+| T03 | Let an optional ability expire before a required action. | No power is spent. The subsequent action receives its full interval. Elimination cancels pending choices. |
+| T04 | Race votes from the same revision, then replay a timeout and submit a late ballot. | Continuous eligibility permits simultaneous votes. A submitted ballot stays fixed. Expired votes and votes from an earlier proposal fail. A repeated wakeup cannot change a result or extend a running timer. |
+| T05 | Intentionally leave during play and reclaim before and after a bot ballot. Attempt the same from another account. | Everyone sees the bot indicator. Only the owner may reclaim. Same role, disguise, name, ability budget and accepted ballots persist. No double vote, stale vote or deadline extension. Entering another room or reaching the result ends the reclaim right. |
+| T06 | Stop every client and advance only via scheduled wakeups. Restore an older checkpoint with no timers. | An unattended match reaches one result. Older open decisions receive one full interval on upgrade. Later wakeups retain absolute deadlines. |
 
 ## Browser and serverless verification
 

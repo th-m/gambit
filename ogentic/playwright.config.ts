@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 const chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const cwd=resolve(__dirname,"..");
 export default defineConfig({
-  testDir:".", testMatch:["**/game.spec.ts", "**/hosted-auth.spec.ts", "**/sms-auth.spec.ts", "**/worlds.spec.ts"], timeout:90000, workers:1,
+  testDir:".", testMatch:["**/lobby.spec.ts", "**/game.spec.ts", "**/hosted-auth.spec.ts", "**/sms-auth.spec.ts", "**/worlds.spec.ts"], timeout:90000, workers:1,
   outputDir:resolve(cwd,"test-results"),
   use:{baseURL:origin,trace:"retain-on-failure",screenshot:"only-on-failure",
     launchOptions:existsSync(chrome)?{executablePath:chrome}:{}},

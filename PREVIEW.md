@@ -11,19 +11,26 @@ npm ci --include=dev
 bun run preview:local
 ```
 
-Open [the table](http://127.0.0.1:4317/). Enter a name and create a room. Choose 5–10 seats, the Assassin rule and a game world. The Velvet Court is selected initially. Dead Air, Bramble Bay and Secret Agents are available in the host’s lobby. Save settings to update all seats. Disguises persist when a neighbor leaves. Private roles and character biographies appear in the reveal card and become public at game end. For solo play start immediately. The game fills every open seat with a bot. For a second human, open another browser profile on the same computer and join by code before starting. Open the role card privately. Vote for a leader, choose a mission team when crowned and make the moves your seat offers.
+Open [the table](http://127.0.0.1:4317/). Choose **Create room** first, then enter and confirm a name in the lobby. Choose 5–10 seats, the Assassin rule and a game world. The Velvet Court is selected initially. Dead Air, Bramble Bay and Secret Agents are available in the host’s lobby. Save settings to update all seats. Disguises persist when a neighbor leaves. Private roles and character biographies appear in the reveal card and become public at game end. For solo play, start once you confirm your name. The game fills every open seat with a bot. For a second human, open another browser profile on the same computer and join by code before starting. Open the role card privately. Vote for a leader, choose a mission team when crowned and make the moves your seat offers.
 
 The local launcher builds the SPA and serves the actual Rust rules with an in-memory adapter on 127.0.0.1:4318. Each browser profile has a local seat ID. This mode skips hosted authentication and uses polling. Stop with Ctrl-C. Local rooms disappear on restart. Playwright uses 4417 and 4418. Set GAMBIT_LOCAL_PORT to use another loopback pair. The second port must also be available.
 
 ## Joining a hosted game
 
-Choose **Sign in with Google** to host, enter your player name and choose **Create room**. The email fallback requires opening the link in the browser where you requested it. Choose **Sign in by text** for a requested one-time code when enabled. **Try SMS sign-in** uses only the fictional fixture when paused. Share the six-character code at the top of the lobby or use **Copy invite**. Guests enter the code on the home screen, choose a nickname and join without an email. The invite link skips the code field. Use the same browser to return to the same seat. Signing out or clearing browser storage loses guest access. Only a signed-in, non-guest user can create a game. Enter the code before starting the match. Spaces, hyphens and lowercase are fine. Eight-character invitations still work. The API limits each authenticated player to 12 join attempts per minute. Only seated players can read the game.
+Choose **Sign in with Google** to host, then **Create room**. The email fallback requires opening the link in the browser where you requested it. Choose **Sign in by text** for a requested one-time code when enabled. **Try SMS sign-in** uses only the fictional fixture when paused. Share the six-character code at the top of the lobby or use **Copy invite**. Guests enter the code on the home screen and join without an email. Everyone confirms their own public name inside the lobby. The invite link skips the code field. Use the same browser to return to the same seat. Signing out or clearing browser storage loses guest access. Only a signed-in, non-guest user can create a game. Enter the code before starting the match. Spaces, hyphens and lowercase are fine. Eight-character invitations still work. The API limits each authenticated player to 12 join attempts per minute. Only seated players can read the game.
 
 Apply the short-code migration before deploying the new functions. It preserves existing rooms and adds a private counter per Auth identity. Keep the widened constraint on rollback while any short-code room exists.
 
 Apply the guest migration and deploy the guest-aware API before enabling anonymous sign-ins in Supabase Auth. Check the restored project's seven legacy policies first. Guest IDs must have no legacy profile and must not be able to host. Keep the anonymous signup and join limits in place. Review abuse protection and guest retention before a public release.
 
 The hosted sign-in control uses [Google’s official web button](https://developers.google.com/identity/branding-guidelines). Test it in a fresh browser with the deployed preview. Check that Google returns to the preview home, that **Create room** works after a refresh, and that cancelling still lets a guest enter a room code.
+
+## Around the table
+
+- Share the room code only with your group. Until you confirm, seated players see your host-assigned name or the full verified sign-in email or phone number. Guests and accounts without an unambiguous verified contact get a temporary player number. Google profile names and email usernames are editable suggestions. Choose a unique name of at most 32 characters. Other players see your confirmed name in the game and its history.
+- As host, type a name for a connected player or reserve a seat for someone on the way. Reservations count against capacity. Approve requests or assign a seat directly. When every seat is occupied or reserved, the next arrival can still request a reservation without seeing the seated roster. Release unused reservations or remove an unconfirmed player. Start requires confirmed names, resolved claims and saved settings. An edit keeps the previous confirmation active until saved. Names and settings lock at Start.
+- Set the vote, team choice and character clocks separately from 5 to 300 seconds. Defaults are 30, 60 and 30. A missed required move gets one bot decision. Closing a tab leaves control with you. Reopen the home page with the same session to resume. A deliberate **Leave game** marks your seat as a bot until you rejoin. Joining another table ends the right to reclaim that seat.
+- Each player has one active room, including while waiting. **Leave lobby** frees your membership. If the host leaves, the next eligible signed-in player takes over. The lobby closes if nobody qualifies. After two hours without a change, a lobby expires even when tabs continue polling. The database checks expiry on access and clears expired memberships lazily.
 
 ## Exercise SMS without sending a text
 
@@ -86,6 +93,18 @@ The database check uses disposable PostgreSQL 17 with Auth fixtures and no expos
 5. Play solo and with two real signed-in users. Check invitations, refresh, filtered responses and Realtime. Retry the same command and interrupt advancement. Confirm one accepted event and one result after replay. Verify bot decisions and timers while the local worker is offline. Retain redacted provider IDs, artifact hashes, commit, browser results and the preview URL in the run.
 
 The durable coordinator starts for active play. Callback waits back off when idle. A later notification can start one deterministic recovery execution after a confirmed failure or timeout. Intentional stops and pauses require operator review. Test this on AWS before calling the preview verified. For rollback, disable preview traffic and restore the last verified static artifact and compatible Lambda versions. Preserve the database and running matches for review. Production remains on hold.
+
+## Lobby release and hosted verification
+
+Review and apply `supabase/migrations/20261219203802_gambit_lobby.sql` in a single transaction. Check for conflicting memberships and unfinished games first. The new wrappers accept old requests during rollout and reject writers that would erase new state. Drain old workflows before switching the version-specific callback permissions. Verify the seven legacy fences, the revision publication, service-only RPCs and PostgREST schema refresh. Preserve the separate SMS sender stack and current delivery mode. Deploy the API and workflow together, then the static site from the same commit. Keep old clients off new games if rolling back.
+
+For an approved, unoccupied sandbox test account with no active room, run the following from the matching clean checkout with Chrome installed.
+
+```sh
+GAMBIT_RELEASE=$(git rev-parse HEAD) bun --no-env-file ogentic/verify-preview.ts --sandbox
+```
+
+Use Google in the new window, then leave the browser open. The runner checks the preview manifest and uses seven isolated guest contexts. It tests both reservation paths, replays Start, compares all eight results, checks Realtime frames and exercises a second game with intentional departure, recovery and a missed deadline. Confirm completion in the matching Lambda workflow. For host handoff use a separate lobby with a second eligible signed-in account. Keep aggregate results only. Do not enable tracing or persist authenticated browser state.
 
 ## Existing Gambit project
 
