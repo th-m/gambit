@@ -1,0 +1,59 @@
+{
+  "baseSha": "7fd325c6434a88f4cf33bb953501e276461dfd18",
+  "digest": "851259a2b21c36f394450fe54d2390d2bdf89df11902d07eb9f1a446c2c0d9bd",
+  "format": "ogentic.harness.graph-export.v1",
+  "ontologyInputs": [],
+  "plannedSourceFiles": [],
+  "projectSlug": "gambit",
+  "repositoryId": "961238056",
+  "sourceFiles": [
+    {
+      "blobSha": "59f36b7372667092d1bff12afca2133bbd5d99c6",
+      "path": "backend/game-api/src/bin/sms-hook.rs"
+    },
+    {
+      "blobSha": "11d0c4eddeaff1cde20b9557f6ef6c5b40d26f47",
+      "path": "backend/game-api/src/main.rs"
+    },
+    {
+      "blobSha": "5b50417c55862426f0cc108b04d20ee181719e24",
+      "path": "backend/match-workflow/src/main.rs"
+    },
+    {
+      "blobSha": "664df3d2f870911b2c84336568381e7e29419e6e",
+      "path": "infra/lib/gambit-preview-stack.ts"
+    },
+    {
+      "blobSha": "d9937d2005c655a58f773765830a228e7ba94d2f",
+      "path": "infra/lib/gambit-production-sms-stack.ts"
+    },
+    {
+      "blobSha": "11021a98593efb74068c6144aa05b16f2dab900f",
+      "path": "infra/lib/gambit-production-stack.ts"
+    },
+    {
+      "blobSha": "029c919338eb61146272bcfd476835f77436282d",
+      "path": "infra/lib/gambit-sms-stack.ts"
+    },
+    {
+      "blobSha": "9d3caddf214bb307d22c013d8665f022a7a48167",
+      "path": "preview/main.tsx"
+    },
+    {
+      "blobSha": "149b2d9af51e41c5cac57d44d2ae75ed2eaf8dcf",
+      "path": "supabase/config.toml"
+    },
+    {
+      "blobSha": "16791cae28df74ff88da7d4e99786f7ed3c619f3",
+      "path": "supabase/migrations/20261218172000_gambit_sms_hook.sql"
+    },
+    {
+      "blobSha": "e561a3508989de7c64f96d3237b79bd9ece1df5b",
+      "path": "supabase/migrations/20261219203802_gambit_lobby.sql"
+    },
+    {
+      "blobSha": "53a5386986c45d32e13cdec7ed98cbf17958edf2",
+      "path": "technical-plan.md"
+    }
+  ]
+}
