@@ -272,11 +272,14 @@ test("SMS verification respects throttling even when tab storage is unavailable"
 
 test("an existing guest seat cannot be replaced on the SMS page", async ({ page }, info) => {
   const { calls, failures } = await setup(page, info);
-  await page.evaluate(() => localStorage.setItem("sb-auth-auth-token", JSON.stringify({
-    access_token: "guest-session", refresh_token: "guest-refresh", token_type: "bearer",
-    expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: "guest", is_anonymous: true },
-  })));
-  await page.reload();
+  // Restore before Auth initializes. Its redirect may replace the SMS page before load.
+  await page.addInitScript(() => {
+    if (location.pathname === "/sms-preview") localStorage.setItem("sb-auth-auth-token", JSON.stringify({
+      access_token: "guest-session", refresh_token: "guest-refresh", token_type: "bearer",
+      expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: "guest", is_anonymous: true },
+    }));
+  });
+  await page.evaluate(() => location.reload());
   await expect(page).toHaveURL(origin + "/");
   await expect(page.getByTestId("invitation-code")).toBeVisible();
   await expect(page.getByTestId("player-name")).toHaveCount(0);

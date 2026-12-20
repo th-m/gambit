@@ -150,7 +150,7 @@ function SignIn() {
         {import.meta.env.GAMBIT_CONSENT_URL && <a className="button button-secondary" href="/sms-preview">
           <MessageSquareText size={18} aria-hidden="true" />{import.meta.env.GAMBIT_SMS_SIGN_IN ? "Sign in by text" : "Try SMS sign-in"}
         </a>}
-        <details className="email-sign-in">
+        {import.meta.env.GAMBIT_EMAIL_SIGN_IN && <details className="email-sign-in">
           <summary>Use email instead</summary>
           <form className="form-stack" onSubmit={(event) => void send(event)}>
             <label>Email address<input type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
@@ -158,9 +158,11 @@ function SignIn() {
               <KeyRound size={18} aria-hidden="true" />{pending === "email" ? "Sending link…" : "Email me a sign-in link"}
             </button>
           </form>
-        </details>
+        </details>}
       </> : <Alert message="Sign-in is unavailable because the game has no authentication configuration." />}
-      {!import.meta.env.GAMBIT_CONSENT_URL && <a className="sms-preview-link subtle" href="/sms">Preview SMS sign-in</a>}
+      {!import.meta.env.GAMBIT_CONSENT_URL && <a className="sms-preview-link subtle" href="/sms">
+        {import.meta.env.GAMBIT_PRODUCTION_ORIGIN ? "SMS consent and terms" : "Preview SMS sign-in"}
+      </a>}
       {notice && <p className="message" role="status">{notice}</p>}
       {error && <Alert message={error} />}
     </section>
