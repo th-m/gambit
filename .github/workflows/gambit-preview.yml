@@ -1,4 +1,4 @@
-name: Gambit preview
+name: Gambit
 on:
   pull_request:
     branches: [main]
@@ -13,6 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -23,10 +24,15 @@ jobs:
         with:
           bun-version-file: .bun-version
       - run: npm ci --include=dev
+      - name: Verify managed graph exports
+        env:
+          GAMBIT_DIFF_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: bun --no-env-file --no-install ogentic/check-export.ts
       - name: Validate the application and deployment contract
         run: |
           bun run preview:check
           bun run preview:synth
+          bun --no-env-file infra/app.ts --production
           bun run preview:build
       - name: Compile the hosted preview with public fixtures
         env:

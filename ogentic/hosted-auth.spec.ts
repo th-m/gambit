@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { hostedTarget, preview, publicKey } from "./hosted-config";
 import { join } from "node:path";
 
 const origin = "https://gambit.invalid";
@@ -179,4 +181,68 @@ test("restored accounts see editable local suggestions while the roster uses ser
   await expect(editor).toHaveValue("");
   await expect(page.locator(".seat-card")).not.toContainText(email);
   expect(failures).toEqual([]);
+});
+
+const production = {
+  GAMBIT_ENVIRONMENT: "production", GAMBIT_RELEASE: "a".repeat(40),
+  GAMBIT_ORIGIN: "https://table.gambit.invalid", VITE_LOCAL_GAME: "false",
+  VITE_API_URL: "https://fixture.execute-api.us-west-2.amazonaws.com",
+  VITE_SUPABASE_URL: "https://abcdefghijklmnopqrst.supabase.co",
+  VITE_SUPABASE_ANON_KEY: "sb_publishable_fixture",
+};
+test("production build rejects preview targets, local seats, private keys and implicit live SMS", () => {
+  const { GAMBIT_ORIGIN, VITE_SUPABASE_URL } = production;
+  const target = hostedTarget(production);
+  expect(target).toMatchObject({ environment: "production", origin: GAMBIT_ORIGIN, sms: "paused" });
+  for (const override of [
+    { GAMBIT_ENVIRONMENT: "preview" }, { GAMBIT_RELEASE: "", AWS_COMMIT_ID: production.GAMBIT_RELEASE },
+    { GAMBIT_ORIGIN: "https://preview-d7cp--gambit-preview.amplify.app" },
+    { GAMBIT_ORIGIN: GAMBIT_ORIGIN + "/game" }, { VITE_LOCAL_GAME: "true" },
+    { VITE_API_URL: preview.api }, { VITE_SUPABASE_URL: preview.project + "/" },
+    { GAMBIT_SMS_DELIVERY: "enabled" }, { GAMBIT_SMS_DELIVERY: "enabled", GAMBIT_SMS_PRODUCTION_ORIGIN: origin },
+  ]) expect(() => hostedTarget({...production, ...override})).toThrow();
+  expect(() => publicKey("sb_secret_fixture", VITE_SUPABASE_URL)).toThrow();
+  const role = Buffer.from(JSON.stringify({role: "service_role", ref: "abcdefghijklmnopqrst"})).toString("base64url");
+  expect(() => publicKey("a." + role + ".b", VITE_SUPABASE_URL)).toThrow();
+});
+
+test("production defaults to Google and guest entry, with a public but inert SMS disclosure", async ({ page }, info) => {
+  const out = info.outputPath("production");
+  const { GAMBIT_ORIGIN: site, VITE_SUPABASE_URL: project } = production;
+  const build = (values: Record<string, string>) => execFileSync("bun",
+    ["--no-env-file", "--bun", "vite", "build", "--config", "preview/vite.config.ts", "--outDir", out],
+    { env: { ...process.env, ...production, AWS_COMMIT_ID: "", GAMBIT_EMAIL_SIGN_IN: "paused", ...values }, stdio: "pipe" });
+  build({GAMBIT_SMS_DELIVERY: "enabled", GAMBIT_SMS_PRODUCTION_ORIGIN: site});
+  expect(readFileSync(join(out, "sms-preview.html"), "utf8")).toContain("connect-src " +
+    production.VITE_API_URL + "/sms/consent " + project + "/auth/v1/; form-action 'none'");
+  build({GAMBIT_SMS_DELIVERY: "paused"});
+  const consent = readFileSync(join(out, "sms-preview.html"), "utf8");
+  expect(consent).toContain("connect-src 'none'; form-action 'none'");
+  expect(consent).not.toContain("<script");
+  const unexpected: string[] = [];
+  await page.route("**/*", route => {
+    const url = new URL(route.request().url());
+    if (url.origin === site && route.request().method() === "GET") {
+      if (url.pathname === "/") return route.fulfill({ path: join(out, "index.html") });
+      if (url.pathname === "/sms-preview") return route.fulfill({ path: join(out, "sms-preview.html") });
+      if (/^\/(assets\/[\w.-]+|google-sign-in\.svg)$/.test(url.pathname)) return route.fulfill({ path: join(out, url.pathname) });
+    }
+    if (url.origin === project && url.pathname === "/auth/v1/authorize" &&
+        url.searchParams.get("provider") === "google" && url.searchParams.get("redirect_to") === site + "/") {
+      return route.fulfill({contentType: "text/html", body: "Production OAuth fixture"});
+    }
+    unexpected.push(url.pathname);
+    return route.abort();
+  });
+  await page.goto(site + "/sms-preview");
+  await expect(page.getByRole("checkbox")).toBeDisabled();
+  await expect(page.locator("#request-code button")).toBeDisabled();
+  await expect(page.getByText(/Message and data rates may apply/)).toBeVisible();
+  await page.goto(site);
+  await expect(page.getByTestId("invitation-code")).toBeVisible();
+  await expect(page.locator('a[href="/sms-preview"], .email-sign-in')).toHaveCount(0);
+  await expect(page.getByRole("link", {name:"SMS consent and terms"})).toBeVisible();
+  await page.getByTestId("google-sign-in").click();
+  await expect(page.getByText("Production OAuth fixture")).toBeVisible();
+  expect(unexpected).toEqual([]);
 });

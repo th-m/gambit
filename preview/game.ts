@@ -68,7 +68,8 @@ export const localGame = import.meta.env.VITE_LOCAL_GAME === "true" && isLoopbac
 
 const projectUrl = import.meta.env.VITE_SUPABASE_URL;
 const publicKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-export const supabase = !localGame && projectUrl && publicKey ? createClient(projectUrl, publicKey, {
+const approvedOrigin = import.meta.env.GAMBIT_PRODUCTION_ORIGIN;
+export const supabase = (!approvedOrigin || location.origin === approvedOrigin) && !localGame && projectUrl && publicKey ? createClient(projectUrl, publicKey, {
   auth: { flowType: "pkce", detectSessionInUrl: !location.pathname.startsWith("/sms") },
 }) : null;
 
