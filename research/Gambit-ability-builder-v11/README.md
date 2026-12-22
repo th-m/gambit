@@ -17,8 +17,8 @@ The two rulesets keep separate drafts. All 100 characters, their artwork and cus
 | --- | --- |
 | Salem | Hidden trial cards decide allegiance. Accusations reveal them, and all current Witches share one night kill. |
 | BANG! | Secret identities, public characters, health, distance and an 80-card deck. Two Renegades compete at eight seats. |
-| Werewolf | Ultimate Werewolf by default. Miller’s Hollow is an edition choice. The Sheriff is optional. The Hedge Witch, Cupid and Changeling can join any lineup, and the Changeling needs Miller’s Hollow. |
-| Avalon | The leader proposes a full crew before the vote. Evil gets one guess at the Seer after three passes. |
+| Werewolf | Ultimate Werewolf by default. Miller’s Hollow is an edition choice. Any player can open a nomination, and another must second it. The Sheriff, a recruited Minion and simultaneous nominations are optional. The Hedge Witch, Cupid and Changeling can join any lineup, and the Changeling needs Miller’s Hollow. |
+| Avalon | The leader proposes a full crew before the vote. Evil gets one guess at the Seer after three passes. The leader can also choose the quest order, as an option. |
 | Secret Hitler | One finite deck, term limits, a failed-election tracker, presidential powers and a veto. |
 
 Setup shows the interaction diagram for the selected ruleset. In Salem and BANG!, characters are dealt at random unless you choose them.

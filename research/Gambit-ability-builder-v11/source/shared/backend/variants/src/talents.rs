@@ -724,8 +724,11 @@ impl Game {
     }
     fn apparent(&self, i: usize, t: usize) -> bool {
         // The pack's helper is a villager to every inspection.
-        let e =
-            self.players[t].evil && !(self.village.is_some() && self.players[t].role == "minion");
+        let helper = self
+            .village
+            .as_ref()
+            .is_some_and(|v| self.players[t].role == "minion" || v.recruit == Some(t));
+        let e = self.players[t].evil && !helper;
         if self.ledger.locks.contains(&i) {
             return e;
         }

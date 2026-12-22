@@ -35,7 +35,9 @@ function installFormats(){
  const secretDeal=(config=game)=>isReference(config)&&['hearing','marshal'].includes(config.mode)
  const rulesets={1:'Reference rules',0:'Gambit classic'}
  const newDesc={mission:'The captain proposes a full crew and everyone votes on it. Three passed missions leave Evil one guess at the Seer.',election:'Elect a captain and deputy. Enact orders from one shared deck and use the powers they unlock.',hunt:'The wolves agree on a victim each night. By day the village accuses players and votes.',hearing:'Accuse players to reveal their hidden trial cards. A Conspiracy passes those cards on, and allegiance with them.',marshal:'Characters are public and identities are secret. Play cards, take hits and outlast your enemies.'}
- const modules={mission:{lady:'Lantern · examine a player after missions 2 to 4',extraFail:'Saboteur’s extra Fail'},hunt:{sheriff:'Sheriff · a vote that counts twice'}}
+ const modules={mission:{lady:'Lantern · examine a player after missions 2 to 4',extraFail:'Saboteur’s extra Fail',anyOrder:'Free order · the captain also picks the mission'},hunt:{sheriff:'Sheriff · a vote that counts twice',recruit:'Recruited Minion · wolves pick one who keeps their role',together:'Simultaneous nominations · shorter days'}}
+ const ultimateOnly=['recruit','together']
+ const fits=(c,o)=>!!modules[c.mode]?.[o]&&(c.edition==='ultimate'||!ultimateOnly.includes(o))
  const editions={ultimate:'Ultimate · quiet first night, majority vote, wolves win at parity',millers:'Miller’s Hollow · nightly hunts, most votes, wolves must outlast everyone'}
  const newGoals={mission:['points'],election:['usurper','open','quiet'],hunt:['packGone','parity','goodGone'],hearing:['cleared','goodGone'],marshal:['marshalDown','outlawsGone']}
  const newGoalText={points:'Missions passed or failed',usurper:'Usurper elected deputy after Quiet orders',packGone:'Last wolf eliminated',parity:'Wolves equal everyone else',goodGone:'Nobody else is left',cleared:'Every Witch card revealed',marshalDown:'Marshal eliminated',outlawsGone:'Every Outlaw and Renegade eliminated'}
@@ -69,7 +71,7 @@ function installFormats(){
  const db=load(key,{drafts:{},copies:[],scores:[],sessions:[]})
  // Lovers was briefly an optional rule. Cupid is a character now.
  for(const c of [...Object.values(db.drafts),...db.copies.map(v=>v.config)])
-   if(c?.options)c.options=c.options.filter(o=>modules[c.mode]?.[o])
+   if(c?.options)c.options=c.options.filter(o=>fits(c,o))
  const persist=()=>{if(!save(key,db))notice='Browser storage full. Export this setup before leaving.'}
  // Earlier guides wrote classic drafts without a suffix. Keep them where they are.
  const slot=(m,n,rules)=>m+'-'+n+(rules===1?'-reference':'')
@@ -329,7 +331,7 @@ function installFormats(){
  function rulesPicker(){
    const picks=isReference()?[
      mode==='hunt'?menu('Edition','edition',editions,game.edition):'',
-     ...Object.entries(modules[mode]||{}).map(([k,label])=>check(label,'option.'+k,(game.options||[]).includes(k)))].join(''):''
+     ...Object.entries(modules[mode]||{}).filter(([k])=>fits(game,k)).map(([k,label])=>check(label,'option.'+k,(game.options||[]).includes(k)))].join(''):''
    return picks?section('<h4>Optional rules</h4>',row(picks)):''
  }
  function intro(){
@@ -372,7 +374,8 @@ function installFormats(){
    const edges=[],add=(from,action,to)=>edges.push(route([from,action,to]))
    const option=k=>(game.options||[]).includes(k),roles=over(),uses=r=>roles.includes(r)
    if(mode==='mission'){
-     add('Captain','Proposes the whole crew','Everyone votes')
+     add('Captain',option('anyOrder')?'Picks a mission and its crew':'Proposes the whole crew','Everyone votes')
+     if(option('anyOrder'))add('Two passed missions','Unlock the fifth','Next captain')
      add('Rejected crew','Captaincy moves on','Five in a row give Evil the game')
      add('Approved crew','Secret Pass or Fail','Mission result')
      add('Mission 4 with 7 or more seats','Two Fails needed','Failed mission')
@@ -395,10 +398,11 @@ function installFormats(){
      if(uses('seer'))add('Seer','Checks one player','Private side')
      if(uses('guardian'))add('Guardian','Protects one player','Hunt blocked')
      if(uses('minion'))add('Minion and wolves','Know each other','Seer sees the Minion as Good')
-     if(game.edition==='ultimate'){add('Accuser and second','Everyone votes','More than half eliminates')}
+     if(game.edition==='ultimate'){add(option('together')?'Everyone nominates at once':'Any player nominates',option('together')?'Two or more names':'Another player seconds','More than half eliminates');if(!option('together'))add('Spared player','Discussion goes on','Next nomination or nightfall')}
      else add('Everyone','Most votes','A tie spares everyone')
      add('Death','Role revealed',uses('hunter')?'Hunter may take a last shot':'Check for a winner')
-     if(option('sheriff'))add('Sheriff','Vote counts twice','Names an heir')
+     if(option('sheriff'))add('Sheriff','Vote counts twice',game.edition==='ultimate'?'Village elects the next one':'Names an heir')
+     if(option('recruit'))add('Wolves','Recruit a player on the first night','Minion who keeps their role')
      if(uses('changeling'))add('Changeling','Sees two spare roles','May become one of them')
      if(uses('cupid'))add('Cupid','Links two Lovers on the first night','If one dies, both die')
      if(uses('hedge-witch'))add('Hedge Witch','Learns the victim','One cure and one poison per game')
@@ -735,7 +739,7 @@ function installFormats(){
    p.equipment?.length&&'In play '+p.equipment.join(', ')].filter(Boolean).join(' · ')
  function tableFacts(v){
    const t=v.table,who=i=>v.players[i]?.name
-   return [mode==='mission'&&'Passed '+v.score.good,mode==='mission'&&'Failed '+v.score.evil,t.crewSize&&'Crew of '+t.crewSize,
+   return [mode==='mission'&&'Passed '+v.score.good,mode==='mission'&&'Failed '+v.score.evil,t.mission&&'Mission '+t.mission,t.board&&'Missions left '+(t.board.flatMap((d,i)=>d===null?[i+1]:[]).join(', ')||'none'),t.mission!==null&&t.crewSize&&'Crew of '+t.crewSize,
      t.rejections!=null&&'Rejected '+t.rejections+' of 5',t.open!=null&&'Open '+t.open,t.quiet!=null&&'Quiet '+t.quiet,
      t.failures!=null&&'Failed governments '+t.failures+' of 3',t.captain!=null&&'Captain '+who(t.captain),t.deputy!=null&&'Deputy '+who(t.deputy),
      t.crew?.length&&'Crew '+t.crew.map(who).join(', '),t.lantern!=null&&'Lantern '+who(t.lantern),t.sheriff!=null&&'Sheriff '+who(t.sheriff),
@@ -846,6 +850,7 @@ function installFormats(){
    else if(path==='ruleset')setRules(value)
    else if(path==='edition'){
      game.edition=value
+     if(game.options)game.options=game.options.filter(o=>fits(game,o))
      game.victory=['packGone',value==='millers'?'goodGone':'parity'].map(kind=>({kind,threshold:1,timing:'now'}))
      saveDraft()
    }else if(path.startsWith('option.')){

@@ -101,7 +101,12 @@ impl Game {
                 "crew" | "nominate" => 60 - foe,
                 "fire" | "betray" | "attack" | "suspect" | "target" => foe,
                 "bonus" => {
-                    if self.missions == 3 {
+                    if self
+                        .quest
+                        .as_ref()
+                        .map_or(self.missions, |_| self.quest_number())
+                        == 3
+                    {
                         80
                     } else {
                         0
@@ -263,7 +268,7 @@ impl Game {
         }
         if self.village.is_some() {
             return Some(match (self.step.as_str(), action) {
-                ("packVote", _) => common(t),
+                ("packVote" | "recruitVote", _) => common(t),
                 ("swap", "become") => {
                     let role = &self.village.as_ref()?.spares[t];
                     if role == "villager" { -20 } else { 10 }
@@ -283,8 +288,16 @@ impl Game {
                         -60
                     }
                 }
-                ("accusation" | "plurality", "vote") => {
+                ("floor" | "accusation" | "plurality", "vote") => {
                     foe.min(80) + if t == i { -200 } else { common(t) / 2 }
+                }
+                // Second a name this seat would have put forward itself.
+                ("seconding", "second") => {
+                    if clue(t).is_some_and(|e| e == me.evil) {
+                        -40
+                    } else {
+                        foe.min(80)
+                    }
                 }
                 ("lynch", "yes") => match self.suspect {
                     Some(x) if x == i => -60,
@@ -347,7 +360,10 @@ impl Game {
                 "claim" => 12,
                 "protect" => 50 - foe,
                 "recover" | "foresee" => 35,
-                "take" | "lift" | "swap" | "receive" | "inherit" => 10,
+                // Setting the next few draws is enough for a simple player.
+                "lift" => 10 - 20 * i32::from(self.court_picks() >= 5),
+                "bury" => -10,
+                "take" | "swap" | "receive" | "inherit" => 10,
                 _ => return None,
             });
         }

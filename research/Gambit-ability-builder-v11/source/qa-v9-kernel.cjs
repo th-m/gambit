@@ -36,8 +36,8 @@ for(const line of trace.trim().split('\n')){
    turn=run({op:'act',state:turn.state,n,seat,choice});actions++
  }
 }
-assert.equal(finished,17)
-console.log('Matched',actions,'choices and',8*(actions+finished),'seat views across seventeen games')
+assert.equal(finished,21)
+console.log('Matched',actions,'choices and',8*(actions+finished),'seat views across 21 games')
 for(const [rules,configs] of Object.entries(sets))for(const [mode,config] of Object.entries(configs)){
  let total=0
  for(let n=5;n<=10;n++)for(let seed=1;seed<=50;seed++){

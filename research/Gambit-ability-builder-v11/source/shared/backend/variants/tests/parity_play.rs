@@ -210,7 +210,14 @@ fn optional_editions_and_modules_also_finish() {
     let mut setups = vec![];
     for (mode, edition, options) in [
         ("mission", "", json!(["lady", "extraFail"])),
+        ("mission", "", json!(["anyOrder", "lady"])),
         ("hunt", "ultimate", json!(["sheriff"])),
+        (
+            "hunt",
+            "ultimate",
+            json!(["sheriff", "recruit", "together"]),
+        ),
+        ("hunt", "ultimate", json!(["recruit"])),
         ("hunt", "millers", json!([])),
         ("hunt", "millers", json!(["sheriff"])),
     ] {
@@ -227,7 +234,7 @@ fn optional_editions_and_modules_also_finish() {
         }
         setups.push(c);
     }
-    let mut night = setups[3].clone();
+    let mut night = setups.last().unwrap().clone();
     night["roles"] = json!([
         "seer",
         "hedge-witch",
@@ -252,6 +259,27 @@ fn optional_editions_and_modules_also_finish() {
                     String::new()
                 });
             }
+        }
+    }
+    parallel(jobs);
+}
+/// A simulated game must be the same game a table would see seat by seat, even
+/// where the first player to speak settles a step.
+#[test]
+fn simulated_games_match_the_same_deal_played_seat_by_seat() {
+    let mut jobs = vec![];
+    for mode in MODES {
+        for seed in 1..=12 {
+            jobs.push(move || {
+                let cfg = preset(mode);
+                let quick = autoplay(&cfg, names(8), seed).unwrap();
+                let mut g = deal(&cfg, 8, seed);
+                bots_until(&mut g, |g| g["winner"].is_string());
+                for k in ["winner", "reason", "round", "winners"] {
+                    assert_eq!(quick[k], g[k], "{mode} {seed} {k}");
+                }
+                String::new()
+            });
         }
     }
     parallel(jobs);

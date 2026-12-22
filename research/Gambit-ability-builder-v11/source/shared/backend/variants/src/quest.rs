@@ -8,6 +8,11 @@ pub(super) struct Quest {
     pub holders: Vec<usize>,
     pub examined: usize,
     pub results: Vec<bool>,
+    /// Which mission each result belongs to, and the one now under way.
+    #[serde(default)]
+    pub order: Vec<usize>,
+    #[serde(default)]
+    pub aim: Option<usize>,
 }
 impl Quest {
     pub fn new(token: usize) -> Self {
@@ -16,6 +21,8 @@ impl Quest {
             holders: vec![token],
             examined: 1,
             results: vec![],
+            order: vec![],
+            aim: None,
         }
     }
 }
@@ -35,7 +42,30 @@ impl Game {
     }
     pub(super) fn quest_size(&self) -> usize {
         let able = (0..self.players.len()).filter(|&i| self.able(i)).count();
-        CREWS[self.players.len() - 5][self.missions.min(4)].min(able)
+        CREWS[self.players.len() - 5][self.quest_number()].min(able)
+    }
+    /// The mission being crewed, counted from zero.
+    pub(super) fn quest_number(&self) -> usize {
+        let aim = self.quest.as_ref().and_then(|q| q.aim);
+        aim.unwrap_or(self.missions.min(4))
+    }
+    /// Missions the captain may choose. The fifth waits for two passes, unless
+    /// it is the only one left.
+    fn quests_open(&self) -> Vec<usize> {
+        let q = self.quest.as_ref().unwrap();
+        let mut open: Vec<_> = (0..5).filter(|k| !q.order.contains(k)).collect();
+        if open.len() > 1 && self.points[0] < 2 {
+            open.retain(|&k| k != 4)
+        }
+        open
+    }
+    /// Record the mission just played and return its printed number.
+    pub(super) fn quest_played(&mut self) -> usize {
+        let k = self.quest_number();
+        let q = self.data.quest.as_mut().unwrap();
+        q.order.push(k);
+        q.aim = None;
+        k + 1
     }
     pub(super) fn propose_crew(&mut self) {
         self.data.crew.clear();
@@ -47,7 +77,34 @@ impl Game {
         if !self.able(self.captain) {
             self.rotate(true)
         }
+        let open = self.quests_open();
+        if self.cfg.option("anyOrder") && !open.is_empty() {
+            self.data.quest.as_mut().unwrap().aim = None;
+            self.open("questPick", "team");
+            let options = open
+                .iter()
+                .map(|&k| {
+                    self.data.quest.as_mut().unwrap().aim = Some(k);
+                    let twice = if k == 3 && self.players.len() > 6 {
+                        ", needs two Fails"
+                    } else {
+                        ""
+                    };
+                    let label = format!("Mission {} · crew of {}{twice}", k + 1, self.quest_size());
+                    OptionItem::new(label, "aim", k)
+                })
+                .collect();
+            self.data.quest.as_mut().unwrap().aim = None;
+            return self.ask(self.captain, "Choose a mission to attempt", options);
+        }
         self.pick_crew()
+    }
+    fn quest_label(&self) -> String {
+        if self.cfg.option("anyOrder") {
+            format!("mission {}", self.quest_number() + 1)
+        } else {
+            "the mission".into()
+        }
     }
     fn pick_crew(&mut self) {
         let size = self.quest_size();
@@ -70,15 +127,16 @@ impl Game {
             return;
         }
         self.public(format!(
-            "{} proposes {}.",
+            "{} proposes {} for {}.",
             self.name(self.captain),
-            self.names(&self.crew)
+            self.names(&self.crew),
+            self.quest_label()
         ));
         self.crew_ballot();
     }
     fn crew_ballot(&mut self) {
         self.ballot(
-            format!("Send {} on the mission?", self.names(&self.crew)),
+            format!("Send {} on {}?", self.names(&self.crew), self.quest_label()),
             "crewVote",
             "Reject",
             "Approve",
@@ -124,6 +182,10 @@ impl Game {
     }
     pub(super) fn quest_step(&mut self, step: &str, a: &Answers) -> bool {
         match step {
+            "questPick" => {
+                self.data.quest.as_mut().unwrap().aim = Some(safe_one(a));
+                self.pick_crew()
+            }
             "crewPick" => {
                 self.data.crew.push(safe_one(a));
                 self.pick_crew()
@@ -248,6 +310,14 @@ impl Game {
         let q = self.quest.as_ref().unwrap();
         v["table"] = json!({"captain":self.captain,"crew":self.crew,"crewSize":self.quest_size(),
             "rejections":self.proposals,"results":q.results});
+        if self.cfg.option("anyOrder") {
+            let mut board = [None; 5];
+            for (&k, &passed) in q.order.iter().zip(&q.results) {
+                board[k] = Some(passed)
+            }
+            v["table"]["board"] = json!(board);
+            v["table"]["mission"] = json!(q.aim.map(|k| k + 1));
+        }
         if self.cfg.option("lady") {
             v["table"]["lantern"] = json!(q.token);
         }

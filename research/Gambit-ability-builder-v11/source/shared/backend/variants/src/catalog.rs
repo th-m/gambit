@@ -366,6 +366,9 @@ impl Config {
         if !self.offers(id) {
             return "Only reference Werewolf uses this character.";
         }
+        if id == "minion" && self.parity("hunt") && self.option("recruit") {
+            return "The wolves recruit their Minion here, so none is dealt.";
+        }
         if id == "changeling" {
             if self.edition != "millers" {
                 return "Choose Miller’s Hollow, the edition with this role.";

@@ -31,10 +31,10 @@ const rows: Record<string, Row> = {
   "Werewolf/villager": ["fixed", "Votes only. Roles are now revealed on death.", "deaths_reveal_roles_and_the_hunter_fires_last"],
   "Werewolf/seer": ["fixed", "Reads Wolf or not Wolf. A Minion reads as Good.", "the_seer_reads_wolves_only"],
   "Werewolf/hunter": ["fixed", "May take one player along on death, before victory is checked.", "a_hunter_can_turn_parity_into_a_village_win"],
-  "Werewolf/minion": ["fixed", "Knows the Wolves and never hunts. The Wolves also know the Minion, which is the printed alternate rule.", "the_pack_hunts_together_and_the_minion_never_does"],
+  "Werewolf/minion": ["fixed", "Knows the Wolves and never hunts. Dealt as a role, which is the printed alternate, or recruited by the Wolves on the first night as an Ultimate option. A recruit keeps their role and reads as Good.", "wolves_recruit_a_minion_who_keeps_their_role"],
   "Werewolf/guardian": ["fixed", "Never protects the same player twice in a row. May protect themself in Miller’s Hollow only.", "only_the_millers_guardian_may_protect_themself"],
   "Werewolf//Cupid and Lovers": ["fixed", "A dealt supporting role that links two players on the first night. Deaths are linked, a mixed couple wins alone, and Miller’s Lovers may not vote against each other.", "lovers_die_together_and_a_mixed_couple_wins_alone"],
-  "Werewolf//Sheriff": ["fixed", "Optional rule. Counts twice and names an heir. Ultimate’s Mayor is replaced by election instead.", "the_sheriff_counts_twice_and_names_an_heir"],
+  "Werewolf//Sheriff": ["fixed", "Optional rule. Counts twice. A dying Sheriff names an heir in Miller’s Hollow, and Ultimate holds a new election the next day.", "ultimate_elects_a_new_sheriff_instead_of_naming_an_heir"],
   "Werewolf//Thief": ["fixed", "Played by the new Changeling, in Miller’s Hollow only. Two Villagers join the deck, two cards are set aside, and two spare Wolves force the swap. Gambit’s own Thief is unrelated.", "the_changeling_may_keep_their_card_or_become_a_spare"],
   "Werewolf//Little Girl": ["unsupported", "Left out by decision. The role depends on physically peeking, so an online version would be a new design.", ""],
   "Salem/nightbinder": ["fixed", "Every current Witch votes on one shared night kill. Allegiance follows hidden trial cards, so this seat holds no fixed office.", "the_night_kill_survives_the_death_of_one_witch"],
@@ -46,7 +46,7 @@ const rows: Record<string, Row> = {
   "Salem/echo": ["fixed", "Uses the power of the nearest living player on the right.", "bound_fates_fall_together_and_the_echo_copies_its_right"],
   "Salem/unbound": ["fixed", "Ignores the Black Cat and linked deaths.", "bound_fates_fall_together_and_the_echo_copies_its_right"],
   "Salem/magistrate": ["fixed", "Needs one accusation fewer, only when playing an accusation.", "the_magistrates_discount_needs_an_accusation"],
-  "Salem/augur": ["fixed", "Reads the whole deck once and lifts up to five cards to the top. The reference allows any reordering.", "the_augur_reads_the_deck_alone_and_sets_the_next_draws"],
+  "Salem/augur": ["fixed", "Reads the whole deck once and may put it in any order, Night and Conspiracy included.", "the_augur_may_put_the_whole_deck_in_any_order"],
   "Salem/deflector": ["provisional", "A reveal also clears the accusations against them.", "reveals_trigger_the_deflector_and_the_gallery_clerk"],
   "Salem/inkreader": ["provisional", "Draws one extra card for each of their own revealed trial cards.", "drawing_powers_add_the_right_number_of_cards"],
   "Salem/twin-scribe": ["provisional", "Two accusations in one draw earn a third card. The bonus is automatic.", "drawing_powers_add_the_right_number_of_cards"],
@@ -63,7 +63,7 @@ const rows: Record<string, Row> = {
   "BANG!//Second Renegade (Dodge City)": ["fixed", "Two Renegades compete at eight seats. Only the survivor wins.", "two_renegades_compete_and_only_the_survivor_wins"],
   "BANG!/martyr": ["fixed", "Draws for each health lost, including a life a rescue gives back.", "a_rescued_life_still_counts_as_lost"],
   "BANG!/pickpocket": ["fixed", "Takes a card per health lost to someone else’s card. Losing their own duel takes nothing.", "losing_your_own_duel_credits_nobody"],
-  "BANG!/survivor": ["fixed", "Trades two cards for a health whenever they are asked to act, including on other turns. The reference also allows moments with no prompt.", "a_survivor_can_recover_during_another_players_turn"],
+  "BANG!/survivor": ["fixed", "Trades two cards for a health on any turn, including just before someone takes a card from their hand.", "a_survivor_may_recover_before_a_card_leaves_their_hand"],
 };
 for (const id of ["soldier", "gambler", "turncoat", "thief", "strategist", "fortune-teller", "recluse", "scavenger", "sniper", "executioner", "improviser", "inheritor", "gunslinger"])
   rows["BANG!/" + id] = ["fixed", "Runs the reference power directly.", "characters_keep_their_reference_powers"];
@@ -101,7 +101,7 @@ rule("Avalon", "Fourth quest", "Two Fails needed with seven or more players.", "
 rule("Avalon", "Fail cards", "Only Evil may play Fail.", "The Saboteur could add one.", "Only Evil may play Fail.", F, "only_evil_may_fail_and_the_assassin_cannot_shoot_on_a_mission");
 rule("Avalon", "Ending", "Three failures, or three passes and a wrong guess at Merlin.", "Leader deaths and trials could end the game.", "Reference endings only.", F, "three_passes_leave_one_guess_at_the_seer");
 rule("Avalon", "Lady of the Lake", "Optional. Checks one allegiance after quests two to four.", "Absent.", "Optional Lantern.", F, "the_lantern_passes_after_the_second_mission");
-rule("Avalon", "Targeting variant", "Optional. The leader may take quests in any order.", "Absent.", "Absent.", "unsupported", "");
+rule("Avalon", "Targeting variant", "Optional. The leader may take quests in any order, with the fifth after two passes.", "Absent.", "Optional. Reference behavior.", F, "the_captain_may_attempt_missions_in_any_order");
 rule("Secret Hitler", "Deck", "6 Liberal and 11 Fascist policies, reshuffled below three.", "Each order was an independent draw.", "One finite deck of 6 Open and 11 Quiet.", F, "orders_come_from_one_finite_deck");
 rule("Secret Hitler", "Targets", "5 Liberal or 6 Fascist policies.", "Four of either.", "5 Open or 6 Quiet.", F, "parties_and_the_deck_match_the_published_counts");
 rule("Secret Hitler", "Parties at nine seats", "Four Fascists.", "Three Evil.", "Four Evil.", F, "parties_and_the_deck_match_the_published_counts");
@@ -114,7 +114,7 @@ rule("Secret Hitler", "Discard privacy", "Discards are never revealed.", "Not mo
 rule("Werewolf", "Wolf count · Ultimate", "By table size.", "One Wolf at five seats, two at 6–8 and three at 9–10.", "One Wolf at 5–8 seats and two at 9–10.", F, "each_edition_deals_its_own_number_of_wolves", ultimate);
 rule("Werewolf", "Wolf count · Miller’s Hollow", "Two Wolves at 8–11 players.", "No such edition.", "Two at 8–10 seats. One at 5–7, which the booklet does not list.", "provisional", "each_edition_deals_its_own_number_of_wolves", pact);
 rule("Werewolf", "First night", "Ultimate has no kill. Miller’s Hollow does.", "Always a kill.", "Follows the edition.", F, "ultimate_starts_with_a_quiet_night_and_millers_does_not");
-rule("Werewolf", "Day vote · Ultimate", "A nomination, a second, then more than half. Nominations continue after an acquittal.", "Single absolute majority vote.", "Everyone nominates once at the same time. Each seconded player gets a vote, most-nominated first.", "intentional adaptation", "a_nominee_needs_a_second_and_more_than_half", ultimate);
+rule("Werewolf", "Day vote · Ultimate", "A nomination, a second, then more than half. Nominations continue after an acquittal.", "Single absolute majority vote.", "Reference behavior. Each player may nominate once a day, in place of the printed time limit. Simultaneous nominations are an option.", F, "a_nominee_needs_a_second_and_more_than_half", ultimate);
 rule("Werewolf", "Day vote · Miller’s Hollow", "Most votes. A tie spares everyone.", "Single absolute majority vote.", "Reference behavior.", F, "a_tied_plurality_spares_everyone_in_millers", pact);
 rule("Werewolf", "Wolf victory", "Ultimate at parity after any death. Miller’s Hollow when nobody else is left.", "Parity only after a day vote.", "Follows the edition.", F, "parity_ends_ultimate_but_not_millers");
 rule("Werewolf", "Witch’s two potions", "One healing and one poison potion per game.", "Absent. The Writ Bearer is only a loose match.", "Played by the new Hedge Witch, who learns the victim each night. Both potions may be used on one night, as Ultimate prints.", F, "the_hedge_witch_may_save_herself_and_poison_on_the_same_night", pact);

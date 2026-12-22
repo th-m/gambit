@@ -160,9 +160,9 @@ impl Config {
             }
             ("marshal", "scavenger") => turn("Take your first card from the top of the discards."),
             ("marshal", "sniper") => turn("You see everyone else one step closer."),
-            ("marshal", "survivor") => {
-                turn("Discard two cards to recover one health, even when a hit would be fatal.")
-            }
+            ("marshal", "survivor") => turn(
+                "Discard two cards to recover one health, even when a hit would be fatal or a card is about to be taken from you.",
+            ),
             ("marshal", "executioner") => turn("Your Warning shots need two dodges to avoid."),
             ("marshal", "improviser") => turn("Draw a card whenever your hand is empty."),
             ("marshal", "inheritor") => turn("Take every card held by a player who falls."),
@@ -199,7 +199,7 @@ impl Config {
                 turn("Your accusations reveal a trial card one point sooner.")
             }
             ("hearing", "augur") => {
-                turn("Once per game, look through the deck and choose its top five cards.")
+                turn("Once per game, look through the deck and put it in any order.")
             }
             ("hearing", "examiner") => turn("Play an Alibi as seven accusations."),
             ("hearing", "sanctuary") => (
@@ -325,12 +325,20 @@ impl Config {
             "Reference rules need the adaptive catalogue.",
         )?;
         let (phases, editions, options): (&[&str], &[&str], &[&str]) = match self.mode.as_str() {
-            "mission" => (&["council", "mission"], &[""], &["lady", "extraFail"]),
+            "mission" => (
+                &["council", "mission"],
+                &[""],
+                &["lady", "extraFail", "anyOrder"],
+            ),
             "election" => (&["election", "orders"], &[""], &[]),
             "hunt" => (
                 &["hunt", "investigate", "dawn", "vote"],
                 &["ultimate", "millers"],
-                &["sheriff"],
+                if self.edition == "millers" {
+                    &["sheriff"]
+                } else {
+                    &["sheriff", "recruit", "together"]
+                },
             ),
             "hearing" => (&["turn", "strike"], &[""], &[]),
             _ => (&["turn"], &[""], &[]),
@@ -658,8 +666,15 @@ impl Game {
         }
         self.winner.is_some()
     }
+    fn enlisted(&self, seat: usize) -> bool {
+        let v = self.village.as_ref();
+        v.is_some_and(|v| v.recruit == Some(seat))
+    }
     fn seat_objective(&self, seat: usize) -> String {
         let p = &self.players[seat];
+        if self.enlisted(seat) {
+            return self.cfg.objective_text("minion");
+        }
         match p.identity.as_str() {
             _ if self.tryal.is_some() => {
                 if p.evil {
@@ -719,6 +734,10 @@ impl Game {
     pub(super) fn reference_view(&self, seat: usize, v: &mut Value) {
         v["objective"] = json!(self.seat_objective(seat));
         v["rules"] = json!(1);
+        if self.enlisted(seat) {
+            v["character"]["alignment"] = json!("evil");
+            v["character"]["objective"] = v["objective"].clone()
+        }
         // Tells only this seat that its prompt is a formality.
         let p = &self.prompts[seat];
         if p.pending() && p.options[0].action == COVER {

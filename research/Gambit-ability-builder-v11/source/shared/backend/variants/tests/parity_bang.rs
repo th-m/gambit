@@ -530,3 +530,89 @@ fn characters_are_dealt_at_random_from_the_whole_set() {
         holder(&g, id);
     }
 }
+/// Seat 0 aims a hand-taking card at a wounded Survivor in seat 1.
+fn grabbed(name_: &str) -> (Value, usize) {
+    let mut g = powered("survivor", 1);
+    g["duel"]["health"][1] = json!(2);
+    let grab = card(&g, name_, 0);
+    let spare = [0, 1].map(|k| card(&g, "Swift horse", k));
+    hand(&mut g, 0, &[grab]);
+    hand(&mut g, 1, &spare);
+    menu(&mut g, 0);
+    let options = view(&g, 0)["options"].clone();
+    let at = options.as_array().unwrap().iter().position(|o| {
+        let o = o.as_str().unwrap();
+        o.contains(name_) && o.contains("Beck")
+    });
+    act(&mut g, 0, at.unwrap_or_else(|| panic!("{options}"))).unwrap();
+    (g, grab)
+}
+fn deck_name(g: &Value, effect: &str) -> String {
+    let deck = g["cfg"]["cards"]["deck"].as_array().unwrap();
+    deck.iter().find(|c| c["effect"] == effect).unwrap()["name"]
+        .as_str()
+        .unwrap()
+        .to_owned()
+}
+#[test]
+fn a_survivor_may_recover_before_a_card_leaves_their_hand() {
+    let base = plain(&FIVE);
+    for effect in ["panic", "strip"] {
+        let (g, _) = grabbed(&deck_name(&base, effect));
+        assert_eq!(pending(&g), [1], "{effect}");
+        assert_eq!(cards_in(&g, 1), 2, "nothing is taken yet");
+        // Both cards go to the recovery, so there is nothing left to take.
+        let mut saved = g.clone();
+        choose(&mut saved, 1, "Discard two cards");
+        choose(&mut saved, 1, "Swift horse");
+        choose(&mut saved, 1, "Swift horse");
+        assert_eq!(saved["duel"]["health"][1], 3);
+        assert_eq!((cards_in(&saved, 0), cards_in(&saved, 1)), (0, 0));
+        assert_eq!(saved["step"], "duelPlay");
+        // Declining hands one over and does not ask again.
+        let mut lost = g.clone();
+        choose(&mut lost, 1, "Let them");
+        assert_eq!(lost["duel"]["health"][1], 2);
+        assert_eq!(cards_in(&lost, 1), 1);
+        assert_eq!(cards_in(&lost, 0), usize::from(effect == "panic"));
+        assert_eq!(lost["step"], "duelPlay");
+    }
+}
+#[test]
+fn a_survivor_may_recover_before_a_thief_or_pickpocket_takes_a_card() {
+    let ready = |thief: &str| {
+        let mut g = powered("survivor", 1);
+        g["players"][0]["role"] = json!(thief);
+        g["duel"]["health"][1] = json!(2);
+        let spare = [0, 1].map(|k| card(&g, "Swift horse", k));
+        hand(&mut g, 1, &spare);
+        g
+    };
+    let mut g = ready("thief");
+    g["duel"]["seat"] = json!(4);
+    menu(&mut g, 4);
+    choose(&mut g, 4, "End your turn");
+    while !(g["step"] == "duelDraw" && pending(&g) == [0]) {
+        let i = pending(&g)[0];
+        act(&mut g, i, 0).unwrap();
+    }
+    let had = cards_in(&g, 0);
+    choose(&mut g, 0, "Beck");
+    assert_eq!(pending(&g), [1]);
+    choose(&mut g, 1, "Let them");
+    assert_eq!((cards_in(&g, 0), cards_in(&g, 1)), (had + 2, 1));
+    // The Survivor shoots a Pickpocket, who then takes from their hand.
+    let mut g = ready("pickpocket");
+    let shot = card(&g, "Warning shot", 0);
+    let spare = [0, 1].map(|k| card(&g, "Swift horse", k));
+    hand(&mut g, 1, &[shot, spare[0], spare[1]]);
+    menu(&mut g, 1);
+    choose(&mut g, 1, "Warning shot → Ada");
+    choose(&mut g, 0, "Take the hit");
+    assert_eq!(pending(&g), [1]);
+    choose(&mut g, 1, "Discard two cards");
+    choose(&mut g, 1, "Swift horse");
+    choose(&mut g, 1, "Swift horse");
+    assert_eq!(g["duel"]["health"][1], 3);
+    assert_eq!((cards_in(&g, 0), cards_in(&g, 1)), (0, 0));
+}

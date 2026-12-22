@@ -2,19 +2,19 @@
 
 [Report](REPORT.md) · [Matrix](matrix.csv)
 
-These checks passed on the final rules, built from commit 7eae671.
+These checks passed on the final rules, built from commit bbad0d0.
 
 | Area | Result |
 | --- | --- |
-| Shared rules | 130 Rust tests passed, 97 of them new parity tests. Clippy and formatting are clean. |
+| Shared rules | 144 Rust tests passed, 111 of them new parity tests. Clippy and formatting are clean. |
 | Classic unchanged | Golden replays recorded before any change still match at every table size, for every character and format. |
 | Reported draws | Both seeds reproduce under classic and reach a winner under reference rules. |
 | No dead ends | Random legal play, automatic play and expired timers finish in every format at 5–10 seats. |
-| Native and WebAssembly | 2,436 choices and 19,624 seat views matched over 17 games. A further 3,000 games finished in the browser engine. |
-| Native and multiplayer | An adapter test plays every preset with eight human seats under both rulesets. Decisions and private views match the engine. It ran in the 60 workspace tests that passed. One SMS test was skipped, as it needs its own script. |
+| Native and WebAssembly | 2,734 choices and 22,040 seat views matched over 21 games. A further 3,000 games finished in the browser engine. |
+| Native and multiplayer | An adapter test plays every preset with eight human seats under both rulesets. Decisions and private views match the engine. It ran in the 61 workspace tests that passed. One SMS test was skipped, as it needs its own script. |
 | Secret steps | Publicly identical games with different secrets look the same to outsiders, including room revisions and deadlines. Checked for every character in all five formats. |
 | Guide | 35 checks passed in desktop Chrome, including saves, replays and imports from v8–v10. |
-| Multiplayer browser | 47 tests passed in Chromium. The local database suite passed. |
+| Multiplayer browser | 48 tests passed in Chromium. The local database suite passed. |
 | Type check and builds | preview:check, preview:synth and preview:build passed. Nothing was deployed. |
 | Frozen evidence | Every checksum in the v10 guide and the parity study still matches. |
 

@@ -48,9 +48,17 @@ fn until(g: &mut Value, step: &str) {
                 .unwrap()
                 .iter()
                 .position(|o| {
-                    ["Accuse nobody", "Abstain", "Spare", "Hold", "Pass"]
-                        .iter()
-                        .any(|s| o.as_str().unwrap().contains(s))
+                    [
+                        "Accuse nobody",
+                        "Nominate nobody",
+                        "Do not second",
+                        "Abstain",
+                        "Spare",
+                        "Hold",
+                        "Pass",
+                    ]
+                    .iter()
+                    .any(|s| o.as_str().unwrap().contains(s))
                 })
                 .unwrap_or(0);
             act(g, i, passive).unwrap();
@@ -59,17 +67,11 @@ fn until(g: &mut Value, step: &str) {
     panic!("never reached {step}, stuck at {}", g["step"]);
 }
 fn vote_out(g: &mut Value, t: usize) {
-    until(g, "accusation");
-    let voters = pending(g);
-    let two: Vec<_> = voters.iter().copied().filter(|&i| i != t).take(2).collect();
-    for i in voters {
-        let label = if two.contains(&i) {
-            name(t)
-        } else {
-            "Accuse nobody".into()
-        };
-        choose(g, i, &label);
-    }
+    until(g, "floor");
+    let mut others = pending(g).into_iter().filter(|&i| i != t);
+    let (a, b) = (others.next().unwrap(), others.next().unwrap());
+    choose(g, a, &name(t));
+    choose(g, b, "Second");
     assert_eq!(g["step"], "lynch");
     everyone(g, "Eliminate");
 }
@@ -87,7 +89,7 @@ fn wolves_scale_with_the_table() {
 #[test]
 fn ultimate_starts_with_a_quiet_night_and_millers_does_not() {
     let mut g = deal(&setup(&EIGHT, "ultimate", &[]), 8, 7);
-    until(&mut g, "accusation");
+    until(&mut g, "floor");
     assert_eq!(g["round"], 1);
     assert!(
         g["players"]
@@ -145,6 +147,68 @@ fn the_kill_survives_the_death_of_any_wolf() {
 #[test]
 fn a_nominee_needs_a_second_and_more_than_half() {
     let mut g = deal(&setup(&EIGHT, "ultimate", &[]), 8, 7);
+    until(&mut g, "floor");
+    let t = seats(&g, "villager")[0];
+    let others: Vec<_> = pending(&g).into_iter().filter(|&i| i != t).collect();
+    // One name is enough to stop the discussion, whoever has answered so far.
+    choose(&mut g, others[0], "Nominate nobody");
+    choose(&mut g, others[1], &name(t));
+    assert_eq!(g["step"], "seconding");
+    assert!(public_log(&g).contains(&format!("{} nominates {}", name(others[1]), name(t))));
+    let asked = pending(&g);
+    assert!(!asked.contains(&others[1]) && !asked.contains(&t));
+    everyone(&mut g, "Do not second");
+    // Nobody seconded, so the day goes on without a vote.
+    assert_eq!(g["step"], "floor");
+    assert!(
+        !pending(&g).contains(&others[1]),
+        "one nomination each per day"
+    );
+    choose(&mut g, others[2], &name(t));
+    choose(&mut g, others[0], "Second");
+    assert_eq!(g["step"], "lynch");
+    for (k, i) in pending(&g).into_iter().enumerate() {
+        choose(&mut g, i, if k < 4 { "Eliminate" } else { "Spare" });
+    }
+    assert_eq!(
+        g["players"][t]["dead"], false,
+        "four of eight is not a majority"
+    );
+    // The day continues after an acquittal, and may still end in a death.
+    assert_eq!(g["step"], "floor");
+    choose(&mut g, others[3], &name(t));
+    choose(&mut g, others[0], "Second");
+    everyone(&mut g, "Eliminate");
+    assert_eq!(g["players"][t]["dead"], true);
+    assert_ne!(g["step"], "floor", "a death ends the day at once");
+}
+#[test]
+fn the_day_ends_when_nobody_else_nominates() {
+    let mut g = deal(&setup(&EIGHT, "ultimate", &[]), 8, 7);
+    for day in 1..=3 {
+        until(&mut g, "floor");
+        assert_eq!(g["round"], day);
+        let voters = pending(&g);
+        assert_eq!(
+            voters.len(),
+            g["players"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|p| p["dead"] == false)
+                .count()
+        );
+        everyone(&mut g, "Nominate nobody");
+        if g["winner"].is_string() {
+            return;
+        }
+        assert!(public_log(&g).contains("The day ends without an elimination"));
+    }
+}
+
+#[test]
+fn simultaneous_nominations_stay_available() {
+    let mut g = deal(&setup(&EIGHT, "ultimate", &["together"]), 8, 7);
     until(&mut g, "accusation");
     let t = seats(&g, "villager")[0];
     let mut first = true;
@@ -157,7 +221,7 @@ fn a_nominee_needs_a_second_and_more_than_half() {
         choose(&mut g, i, &label);
     }
     assert_ne!(g["step"], "lynch", "one accuser is not enough");
-    let mut g = deal(&setup(&EIGHT, "ultimate", &[]), 8, 7);
+    let mut g = deal(&setup(&EIGHT, "ultimate", &["together"]), 8, 7);
     until(&mut g, "accusation");
     let t_name = name(t);
     for (k, i) in pending(&g).into_iter().filter(|&i| i != t).enumerate() {
@@ -221,7 +285,7 @@ fn the_seer_reads_wolves_only() {
         }
         let seen = view(&g, seer)["log"].as_array().unwrap().len();
         choose(&mut g, seer, &name(t));
-        until(&mut g, "accusation");
+        until(&mut g, "floor");
         let log = view(&g, seer)["log"].clone();
         let fresh = json!(log.as_array().unwrap()[seen..]).to_string();
         assert!(
@@ -286,7 +350,7 @@ fn parity_ends_ultimate_but_not_millers() {
             g["players"][i]["dead"] = json!(!keep.contains(&i));
             g["prompts"][i] = json!({"title":"","options":[],"answer":null});
         }
-        g["step"] = json!(if over { "accusation" } else { "plurality" });
+        g["step"] = json!(if over { "floor" } else { "plurality" });
         for &i in &keep {
             g["prompts"][i] = json!({"title":"","answer":null,
                 "options":[{"label":"Abstain","action":"skip","target":0,"card":0}]});
@@ -390,8 +454,8 @@ fn a_guardian_who_passes_may_return_to_the_same_player() {
     let (s, t) = (seats(&g, "guardian")[0], seats(&g, "villager")[1]);
     choose(&mut g, s, &name(t));
     for again in [false, true] {
-        until(&mut g, "accusation");
-        everyone(&mut g, "Accuse nobody");
+        until(&mut g, "floor");
+        everyone(&mut g, "Nominate nobody");
         while !(g["step"] == "chosen" && pending(&g).contains(&s)) {
             let i = pending(&g)[0];
             act(&mut g, i, 0).unwrap();
@@ -413,6 +477,101 @@ fn each_edition_deals_its_own_number_of_wolves() {
             assert_eq!(seats(&g, "wolf").len(), wolves, "{edition} {n}");
         }
     }
+}
+
+#[test]
+fn ultimate_elects_a_new_sheriff_instead_of_naming_an_heir() {
+    let mut g = deal(&setup(&EIGHT, "ultimate", &["sheriff"]), 8, 7);
+    until(&mut g, "badge");
+    let t = seats(&g, "villager")[0];
+    everyone(&mut g, &name(t));
+    assert_eq!(view(&g, 0)["table"]["sheriff"], t);
+    vote_out(&mut g, t);
+    assert_eq!(g["players"][t]["dead"], true);
+    assert_ne!(g["step"], "successor");
+    assert!(view(&g, 0)["table"]["sheriff"].is_null());
+    until(&mut g, "badge");
+    assert_eq!(g["round"], 2);
+    let next = pending(&g)[0];
+    everyone(&mut g, &name(next));
+    assert_eq!(view(&g, 0)["table"]["sheriff"], next);
+}
+#[test]
+fn wolves_recruit_a_minion_who_keeps_their_role() {
+    let mut lineup = EIGHT;
+    lineup[5] = "villager";
+    let cfg = setup(&lineup, "ultimate", &["recruit"]);
+    let mut g = deal(&cfg, 8, 7);
+    until(&mut g, "recruitVote");
+    let (wolves, seer) = (seats(&g, "wolf"), seats(&g, "seer")[0]);
+    let other = seats(&g, "hunter")[0];
+    assert_eq!(acting(&g), wolves);
+    agree(&mut g, &name(seer));
+    let v = view(&g, seer);
+    assert_eq!((&v["side"], &v["role"]), (&json!("evil"), &json!("seer")));
+    assert_eq!(v["character"]["alignment"], "evil");
+    assert!(v["objective"].to_string().contains("pack"));
+    assert!(
+        !v["objective"]
+            .to_string()
+            .contains("Eliminate the whole pack")
+    );
+    for &w in &wolves {
+        assert!(v["log"].to_string().contains(&name(w)));
+        assert!(
+            view(&g, w)["log"]
+                .to_string()
+                .contains(&format!("{} is now your Minion", name(seer)))
+        );
+    }
+    for i in (0..8).filter(|i| *i != seer && !wolves.contains(i)) {
+        assert!(!view(&g, i)["log"].to_string().contains("Minion"));
+    }
+    // The role still works, the pack never grows, and it wins with the wolves.
+    until(&mut g, "packVote");
+    assert_eq!(acting(&g), wolves);
+    for i in (0..8).filter(|i| ![seer, other].contains(i) && !wolves.contains(i)) {
+        g["players"][i]["dead"] = json!(true);
+        g["prompts"][i] = json!({"title":"","options":[],"answer":null});
+    }
+    agree(&mut g, &name(other));
+    until(&mut g, "nothing");
+    assert_eq!(g["winner"], "evil");
+    assert!(g["winners"].as_array().unwrap().contains(&json!(seer)));
+}
+#[test]
+fn a_recruited_minion_reads_as_good() {
+    let mut lineup = EIGHT;
+    lineup[5] = "villager";
+    let mut g = deal(&setup(&lineup, "ultimate", &["recruit"]), 8, 7);
+    until(&mut g, "recruitVote");
+    let (t, seer) = (seats(&g, "villager")[0], seats(&g, "seer")[0]);
+    agree(&mut g, &name(t));
+    for _ in 0..40 {
+        if acting(&g).contains(&seer) && view(&g, seer)["options"].to_string().contains(&name(t)) {
+            break;
+        }
+        let i = pending(&g)[0];
+        act(&mut g, i, 0).unwrap();
+    }
+    let seen = view(&g, seer)["log"].as_array().unwrap().len();
+    choose(&mut g, seer, &name(t));
+    until(&mut g, "floor");
+    let log = view(&g, seer)["log"].clone();
+    let fresh = json!(log.as_array().unwrap()[seen..]).to_string();
+    assert!(fresh.contains("Good") && !fresh.contains("Evil"), "{fresh}");
+}
+#[test]
+fn ultimate_modules_stay_out_of_the_other_edition() {
+    let check = |roles: &[&str], edition, option| {
+        gambit_variants::validate(&setup(roles, edition, &[option]), 8)
+    };
+    for option in ["recruit", "together"] {
+        assert!(check(&[], "ultimate", option).is_ok());
+        assert!(check(&[], "millers", option).is_err());
+    }
+    // A dealt Minion is the printed alternate to recruiting one.
+    assert!(check(&EIGHT, "ultimate", "recruit").is_err());
 }
 
 // ---- Hedge Witch, Changeling and Cupid ----

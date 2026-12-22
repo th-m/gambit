@@ -10,11 +10,11 @@ The matrix covers 125 character comparisons and 45 format rules.
 
 | Outcome | Characters | Format rules |
 | --- | --- | --- |
-| Fixed | 47 | 35 |
+| Fixed | 47 | 37 |
 | Already matched | 5 | 2 |
-| Intentional adaptation | 64 | 4 |
+| Intentional adaptation | 64 | 3 |
 | Provisional, source not confirmed | 8 | 3 |
-| Unsupported | 1 | 1 |
+| Unsupported | 1 | 0 |
 
 Most of the 64 adaptations are loose thematic pairings from the earlier study. Those characters keep their own Gambit powers.
 
@@ -33,14 +33,13 @@ Both seeds still reproduce the draw under Gambit classic and reach a winner unde
 
 ## Decisions you made
 
-Reference rules are the default. Salem uses trial cards. Werewolf defaults to Ultimate Werewolf, with Miller’s Hollow selectable. It gained the Witch, Thief and Cupid, without the Little Girl. BANG! has two Renegades at eight seats.
+Reference rules are the default. Salem uses trial cards. Werewolf defaults to Ultimate Werewolf, with Miller’s Hollow selectable. It gained the Witch, Thief and Cupid, without the Little Girl. BANG! has two Renegades at eight seats. Ultimate Werewolf uses open nominations.
 
 ## Remaining differences
 
 ### Not built
 
 - Werewolf’s Little Girl, left out by your decision. The role relies on physical peeking.
-- Avalon’s variant that lets the leader choose the quest order.
 
 ### Not confirmed
 
@@ -61,10 +60,10 @@ Three supporting roles were added for Werewolf. Two printed names were already t
 ### Adapted for online play
 
 - The Changeling needs two Wolves in the lineup. With one, that Wolf could be set aside and nobody would hunt.
-- Ultimate Werewolf nominations happen at the same time, one per player.
-- The Sheriff option uses Miller’s heir rule in both editions. The Minion is dealt as a role, which is a printed alternate.
-- Witches and Wolves always vote in two rounds, which hides whether they agreed. Salem Witches who are still split get one of their own choices at random. The Augur can lift five cards, where the reference allows any order.
-- The BANG! Survivor can heal whenever they are prompted, though not in moments with no prompt.
+- Ultimate Werewolf sets a time limit for each day. Gambit gives each player one nomination a day instead. The day ends when nobody else wants to nominate.
+- Sheriffs are elected by most votes in both editions, where Ultimate nominates and votes as it does by day. A tie waits until the next day.
+- Witches and Wolves always vote in two rounds, which hides whether they agreed. Salem Witches who are still split get one of their own choices at random.
+- The BANG! Survivor is asked at each moment where healing could matter, rather than at any time.
 - BANG! at 9–10 seats extends the published ratio, as no such game is published.
 
 ### Known limits

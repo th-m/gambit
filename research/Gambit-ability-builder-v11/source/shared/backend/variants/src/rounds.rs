@@ -208,17 +208,17 @@ impl Game {
                 shots.push((i, choice.target));
             }
         }
+        let number = match self.quest {
+            Some(_) => self.quest_played(),
+            None => self.missions + 1,
+        };
         self.data.missions += 1;
         let table = if self.quest.is_some() {
             self.players.len()
         } else {
             self.live().len()
         };
-        let needed = if self.missions == 4 && table >= 7 {
-            2
-        } else {
-            1
-        };
+        let needed = if number == 4 && table >= 7 { 2 } else { 1 };
         self.data.ledger.altered = fail != self.ledger.adverse.len();
         if self.cast("fixer").is_some() {
             self.data.ledger.altered = fail > 0;
@@ -227,8 +227,7 @@ impl Game {
         self.data.ledger.outcome = fail >= needed;
         self.point(fail < needed);
         self.public(format!(
-            "Mission {} {} · {fail} Fail votes.",
-            self.missions,
+            "Mission {number} {} · {fail} Fail votes.",
             if fail < needed { "passed" } else { "failed" }
         ));
         self.data.evidence = fail > 0 || !self.active.is_empty();

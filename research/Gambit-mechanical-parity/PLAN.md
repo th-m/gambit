@@ -50,19 +50,18 @@ Tests compare publicly identical games with different secrets, in the engine and
 
 ## Stage 4 · Close the smaller rule gaps
 
-*Medium. Needs decision 3.*
+**Done**, except two Salem powers that need the card text from Stage 1.
 
-| Format | Now | Change |
-| --- | --- | --- |
-| Werewolf, Ultimate | Everyone nominates once, at the same time | Open nominations through the day, each needing a second |
-| Werewolf, Ultimate | A dying Sheriff names an heir, as in Miller’s Hollow | Hold a new election, as Ultimate’s Mayor rule says |
-| Werewolf, Ultimate | The Minion is dealt as a role, which is the printed alternate | Offer the standard version too, where Wolves recruit a player on the first night who keeps their role |
-| Salem | The Augur lifts up to five cards | Allow any order for the whole deck |
-| Salem | The Salvager’s losses are random, and the Twin Scribe’s bonus is automatic | Follow the card text from Stage 1 |
-| BANG! | The Survivor heals only when prompted | Offer the heal before any card is taken from their hand |
-| Avalon | Quests run in order | Add the optional variant that lets the leader choose |
+| Format | Change |
+| --- | --- |
+| Werewolf, Ultimate | Any player can nominate during the day and another must second. After an acquittal the day goes on. Simultaneous nominations are an option. |
+| Werewolf, Ultimate | When the Sheriff dies, the village elects a new one the next day. |
+| Werewolf, Ultimate | As an option, the Wolves recruit a Minion on the first night. The recruit keeps their role and still reads as Good. |
+| Salem | The Augur can put the whole deck in any order, with a shortcut that sends Night or the Conspiracy to the bottom. |
+| BANG! | The Survivor may heal before a card is taken from their hand. |
+| Avalon | As an option, the leader picks the quest. The fifth opens after two passes, and the fourth keeps its two-Fail rule. |
 
-Each change starts with a failing test. **Done when** the matching matrix rows read fixed.
+**Still waiting for Stage 1:** the Salvager’s losses are random, and the Twin Scribe’s bonus is automatic.
 
 ## Stage 5 · Second rulebook audit
 
@@ -85,11 +84,11 @@ Play at least one game of each format, plus eight-seat BANG! and Miller’s Holl
 
 ## Order
 
-Stages 2 and 3 are done. Stage 1 can start whenever the photos arrive, and Stage 4 is next. The Salvager and Twin Scribe changes in Stage 4 wait for Stage 1. Stages 5 and 6 come last.
+Stages 2 to 4 are done. Stage 1 can start whenever the photos arrive, and the Salvager and Twin Scribe changes wait for it. Stage 5 is next and Stage 6 comes last.
 
 ## Decisions for you
 
 1. **How far should Werewolf roles go?** Decided: the Witch, Thief and Cupid, and no further Ultimate roles for now.
 2. **Should the Little Girl exist online?** Decided: no.
-3. **Should Ultimate nominations be open or simultaneous?** I recommend open, to match the rulebook. It makes days longer, so keep simultaneous as a faster option.
+3. **Should Ultimate nominations be open or simultaneous?** Decided: open, with simultaneous as an option.
 4. **Should BANG! stay available at 9–10 seats?** I recommend keeping it, labeled as a Gambit extension.

@@ -19,6 +19,12 @@ pub(super) struct Village {
     pub poison: Option<Attack>,
     pub sheriff: Option<usize>,
     pub polled: usize,
+    /// Whether tonight's recruiting is over, and who joined the wolves.
+    pub enlisted: bool,
+    pub recruit: Option<usize>,
+    /// Who has used today's nomination, and who made the open one.
+    pub spoke: Vec<usize>,
+    pub proposer: usize,
 }
 
 impl Game {
@@ -97,6 +103,7 @@ impl Game {
         self.live()
             .into_iter()
             .filter(|&i| self.players[i].evil && role(&self.players[i].role))
+            .filter(|&i| self.village.as_ref().is_none_or(|v| v.recruit != Some(i)))
             .collect()
     }
     pub(super) fn pack_wakes(&mut self) {
@@ -122,11 +129,57 @@ impl Game {
             }
             return self.veil();
         }
+        if self.cfg.option("recruit") && !self.village.as_ref().unwrap().enlisted {
+            return self.recruit_ballot(None);
+        }
         if self.round == 1 && !self.millers() {
             self.public("The first night passes without a hunt.");
             return self.witch_wakes();
         }
         self.pack_ballot(None)
+    }
+    /// The standard Minion is picked by the wolves instead of being dealt.
+    fn recruit_ballot(&mut self, first: Option<&Answers>) {
+        let pack = self.pack();
+        let mut others = self.live();
+        others.retain(|i| !pack.contains(i));
+        self.group_vote(
+            &pack,
+            &others,
+            "recruit",
+            first,
+            ["recruitVote", "recruitSettle"],
+            "your Minion",
+        )
+    }
+    /// They must pick someone, so chance settles a second split vote.
+    fn recruit(&mut self, a: &Answers) {
+        self.town().enlisted = true;
+        if !a.is_empty() {
+            let t = a[self.data.random.pick(a.len())].1.target;
+            self.town().recruit = Some(t);
+            let p = &mut self.players[t];
+            (p.evil, p.independent) = (true, false);
+            let pack = self.pack();
+            for &w in &pack {
+                self.note(
+                    w,
+                    format!("{} is now your Minion and knows the pack.", self.name(t)),
+                );
+                self.players[w].clues.retain(|(x, _)| *x != t);
+                self.learn(w, t);
+                self.players[t].clues.retain(|(x, _)| *x != w);
+                self.learn(t, w)
+            }
+            self.note(
+                t,
+                format!(
+                    "The wolves made you their Minion. You keep your role but win with them · {}.",
+                    self.names(&pack)
+                ),
+            )
+        }
+        self.pack_wakes()
     }
     /// The pack always votes twice, so nobody outside learns whether it agreed.
     fn pack_ballot(&mut self, first: Option<&Answers>) {
@@ -247,6 +300,10 @@ impl Game {
             return;
         }
         self.public("Discuss the night before voting.");
+        if !self.millers() && !self.cfg.option("together") {
+            self.town().spoke.clear();
+            return self.open_floor();
+        }
         self.open(
             if self.millers() {
                 "plurality"
@@ -287,6 +344,65 @@ impl Game {
             )
         }
     }
+    /// Discussion stays open until a death, or until nobody wants to nominate.
+    /// Each player may nominate once a day, which stands in for a time limit.
+    fn open_floor(&mut self) {
+        let mut free = self.live();
+        free.retain(|i| !self.village.as_ref().unwrap().spoke.contains(i));
+        self.open("floor", "vote");
+        for i in free {
+            let mut others = self.live();
+            others.retain(|&t| t != i);
+            let mut options = vec![OptionItem::new("Nominate nobody", "skip", 0)];
+            options.extend(self.targets(&others, "vote"));
+            self.ask(i, "Nominate a player, or let the day end", options)
+        }
+    }
+    fn nominate_openly(&mut self, a: &Answers) {
+        let named: Vec<_> = a.iter().filter(|(_, o)| o.action != "skip").collect();
+        if named.is_empty() {
+            self.public("The day ends without an elimination.");
+            return self.goto("lock");
+        }
+        // A custom timer default can answer for several seats. Chance picks one.
+        let (i, o) = named[self.data.random.pick(named.len())].clone();
+        let t = o.target;
+        let v = self.town();
+        v.spoke.push(i);
+        v.proposer = i;
+        self.data.suspect = Some(t);
+        self.public(format!("{} nominates {}.", self.name(i), self.name(t)));
+        self.open("seconding", "vote");
+        for j in self.live().into_iter().filter(|&j| j != i && j != t) {
+            self.ask(
+                j,
+                format!("Second the nomination of {}?", self.name(t)),
+                vec![
+                    OptionItem::new("Do not second", "skip", 0),
+                    OptionItem::new(format!("Second against {}", self.name(t)), "second", t),
+                ],
+            )
+        }
+    }
+    fn seconded(&mut self, a: &Answers) {
+        let voices: Vec<_> = a.iter().filter(|(_, o)| o.action == "second").collect();
+        let t = self.data.suspect.take().unwrap();
+        if voices.is_empty() {
+            self.public(format!(
+                "Nobody seconds the nomination of {}.",
+                self.name(t)
+            ));
+            return self.open_floor();
+        }
+        let i = voices[self.data.random.pick(voices.len())].0;
+        self.public(format!(
+            "{} seconds. {} may answer.",
+            self.name(i),
+            self.name(t)
+        ));
+        self.town().nominees = vec![t];
+        self.next_nominee()
+    }
     fn weight(&self, i: usize) -> usize {
         1 + usize::from(self.village.as_ref().unwrap().sheriff == Some(i))
     }
@@ -321,6 +437,9 @@ impl Game {
                 "Eliminate",
             );
         }
+        if !self.cfg.option("together") {
+            return self.open_floor();
+        }
         self.public("The day ends without an elimination.");
         self.goto("lock")
     }
@@ -347,6 +466,10 @@ impl Game {
                 }
                 self.pack_wakes()
             }
+            "recruitVote" => self.recruit_ballot(Some(a)),
+            "recruitSettle" => self.recruit(a),
+            "floor" => self.nominate_openly(a),
+            "seconding" => self.seconded(a),
             "packVote" => self.pack_ballot(Some(a)),
             "packSettle" => self.pack_votes(a),
             "badge" => {
@@ -443,7 +566,11 @@ impl Game {
                 ..Default::default()
             })
         }
-        if self.village.as_ref().unwrap().sheriff == Some(t) {
+        let badge = self.village.as_ref().unwrap().sheriff == Some(t);
+        if badge && !self.millers() {
+            self.town().sheriff = None;
+            self.public("The village must elect a new Sheriff.")
+        } else if badge {
             self.data.errands.push(Errand {
                 kind: "badge".into(),
                 seat: t,
