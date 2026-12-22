@@ -350,7 +350,7 @@ test("hosted SMS test records only the fixture, never verifies or signs in", asy
 
 test("live SMS bundle only requests via the consent API and verifies with the approved Auth origin", async ({page},info)=>{
   const out = info.outputPath("active");
-  const api = "https://3hi60jiv99.execute-api.us-west-2.amazonaws.com";
+  const api = "https://5noyomm0v4.execute-api.us-west-2.amazonaws.com";
   const provider = "https://uhirywrobyjwnwcivocm.supabase.co";
   const args = [...build.slice(0,-2),"--outDir",out];
   expect(()=>execFileSync("bun", args, {env:{...env,GAMBIT_SMS_DELIVERY:"enabled"},stdio:"pipe"})).toThrow(/approved Gambit/);
