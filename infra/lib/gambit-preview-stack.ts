@@ -1,11 +1,13 @@
-import { CfnOutput, CfnParameter, Duration, RemovalPolicy, Stack, Tags,
+import { BootstraplessSynthesizer, CfnOutput, CfnParameter, Duration, RemovalPolicy, Stack, Tags,
   aws_apigatewayv2 as http, aws_apigatewayv2_integrations as integrations,
   aws_iam as iam, aws_lambda as lambda, aws_s3 as s3, aws_secretsmanager as secrets } from "aws-cdk-lib";
 import type { Construct } from "constructs";
+import { target } from "./target";
 
 export class GambitPreviewStack extends Stack {
   constructor(scope: Construct) {
-    super(scope,"GambitPreview");
+    // Packages come from S3 parameters, so the account needs no CDK bootstrap.
+    super(scope,"GambitPreview",{env:target,synthesizer:new BootstraplessSynthesizer()});
     Tags.of(this).add("Environment","preview");
     Tags.of(this).add("Project","gambit");
     const input=(name:string,allowedPattern:string)=>new CfnParameter(this,name,{
