@@ -196,9 +196,9 @@ impl Game {
                 self.fired(i);
                 self.public(format!("Evil names {} as the Seer.", self.name(t)));
                 if self.players[t].role == "seer" {
-                    self.finish("evil", "Evil identified the Seer after three missions")
+                    self.finish("evil", "Evil identified the Seer at the end")
                 } else {
-                    self.finish("good", "Three missions passed and the Seer stayed hidden")
+                    self.finish("good", "The missions passed and the Seer stayed hidden")
                 }
             }
             "lantern" => {
@@ -249,7 +249,7 @@ impl Game {
             debug_assert_eq!(good + evil, q.results.len());
         }
         if self.points[1] >= goal {
-            self.finish("evil", "Three missions failed");
+            self.finish("evil", "Enough missions failed");
             return true;
         }
         if self.points[0] >= goal {
@@ -260,10 +260,10 @@ impl Game {
                 .collect();
             let guesser = self.role("assassin").or(evil.first().copied());
             let Some(i) = guesser.filter(|_| self.cfg.uses("seer")) else {
-                self.finish("good", "Three missions passed");
+                self.finish("good", "Enough missions passed");
                 return true;
             };
-            self.public("Three missions passed. Evil has one guess at the Seer.");
+            self.public("Enough missions passed. Evil has one guess at the Seer.");
             let known: Vec<_> = self.players[i]
                 .clues
                 .iter()

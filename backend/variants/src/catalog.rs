@@ -586,6 +586,10 @@ impl Config {
             ability = "Preset effect replaced.".into();
             phase = &a.activate;
         }
+        if let Some(text) = self.corrected(id) {
+            ability = text;
+            adapted = true
+        }
         if let Some((when, text)) = self.reference_text(id) {
             (phase, ability, adapted) = (when, text.into(), false);
         }

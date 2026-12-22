@@ -144,28 +144,32 @@ impl Config {
                 turn("Play Warning shot as Sidestep, and Sidestep as Warning shot.")
             }
             ("marshal", "pickpocket") => turn(
-                "Three health. Take one card from the hand of whoever wounds you, for each health lost.",
+                "Three health, or four as the Marshal. Take one card from the hand of whoever wounds you, for each health lost.",
             ),
             ("marshal", "thief") => {
-                turn("Take your first card from another player’s hand instead of the deck.")
+                turn("You may take your first card from another player’s hand instead of the deck.")
             }
-            ("marshal", "strategist") => {
-                turn("Look at three cards at the start of your turn. Keep two and return one.")
-            }
+            ("marshal", "strategist") => turn(
+                "Look at three cards at the start of your turn. Keep two and put one back on top.",
+            ),
             ("marshal", "fortune-teller") => {
                 turn("Reveal two cards for every chance check and use the better one.")
             }
-            ("marshal", "recluse") => {
-                turn("Three health. Everyone sees you one step farther away.")
+            ("marshal", "recluse") => turn(
+                "Three health, or four as the Marshal. Everyone sees you one step farther away.",
+            ),
+            ("marshal", "scavenger") => {
+                turn("You may take your first card from the top of the discards.")
             }
-            ("marshal", "scavenger") => turn("Take your first card from the top of the discards."),
             ("marshal", "sniper") => turn("You see everyone else one step closer."),
             ("marshal", "survivor") => turn(
                 "Discard two cards to recover one health, even when a hit would be fatal or a card is about to be taken from you.",
             ),
             ("marshal", "executioner") => turn("Your Warning shots need two dodges to avoid."),
             ("marshal", "improviser") => turn("Draw a card whenever your hand is empty."),
-            ("marshal", "inheritor") => turn("Take every card held by a player who falls."),
+            ("marshal", "inheritor") => {
+                turn("Take every card a fallen player held or had in play.")
+            }
             ("marshal", "gunslinger") => turn("Play any number of Warning shots in your turn."),
             ("hearing", "deflector") => turn(
                 "When your accusation reveals a trial card, discard the accusations against you as well.",
@@ -189,15 +193,17 @@ impl Config {
             ("hearing", "echo") => {
                 turn("Use the ability of the nearest living player on your right.")
             }
-            ("hearing", "unbound") => turn("Ignore the Black Cat and Bound fates."),
+            ("hearing", "unbound") => turn(
+                "Ignore the Black Cat, and survive when a player bound to you dies. They still die with you.",
+            ),
             ("hearing", "gallery-clerk") => {
                 turn("Draw a card when accusations reveal another player’s trial card.")
             }
             ("hearing", "recycler") => turn("Twice per game, take two cards from the discards."),
             ("hearing", "salvager") => turn("Lose only half your hand to a Bonfire."),
-            ("hearing", "magistrate") => {
-                turn("Your accusations reveal a trial card one point sooner.")
-            }
+            ("hearing", "magistrate") => turn(
+                "Your accusations reveal a trial card one point sooner, or two against Good standing.",
+            ),
             ("hearing", "augur") => {
                 turn("Once per game, look through the deck and put it in any order.")
             }
@@ -209,11 +215,15 @@ impl Config {
             ("hunt", "hunter") => ("death", "When you die, you may take one player with you."),
             ("hunt", "wolf") => (
                 "hunt",
-                "Agree on one victim each night with the other wolves.",
+                if self.edition == "millers" {
+                    "Agree on one victim each night with the other wolves."
+                } else {
+                    "Agree on one victim with the other wolves every night after the first."
+                },
             ),
             ("hunt", "minion") => (
                 "deal",
-                "Know the wolves, who also know you. You do not hunt, and the Seer sees you as Good.",
+                "Know the wolves, who also know you. You hunt only if no wolf was dealt. A check of your side shows Good.",
             ),
             ("hunt", "hedge-witch") => (
                 "hunt",
@@ -225,21 +235,93 @@ impl Config {
             ),
             ("hunt", "cupid") => (
                 "hunt",
-                "On the first night, link two players as Lovers. You may choose yourself. If one dies, so does the other.",
+                if self.edition == "millers" {
+                    "On the first night, link two players as Lovers. You may choose yourself. If one dies, so does the other. They cannot vote against each other, and from opposite sides they win only as the last two."
+                } else {
+                    "On the first night, link two players as Lovers. You may choose yourself. If one dies, so does the other. From opposite sides they win only as the last two."
+                },
             ),
             ("mission", _) => (
                 "final",
-                "After three passed missions, name the Seer to win for Evil.",
+                "Once Good has passed enough missions, name the Seer to win for Evil.",
             ),
             ("election", _) => (
                 "election",
-                "Win if you are elected deputy once enough Quiet orders are in force. You lose if executed.",
+                "Win if you are elected deputy once enough Quiet orders are in force. You lose if executed. You know your allies only with five or six players.",
             ),
             _ => (
                 "passive",
                 "No extra power here. Your dealt identity decides your side and your goal.",
             ),
         })
+    }
+    /// Shared catalogue lines that promise more, or less, than these tables do.
+    pub(super) fn corrected(&self, id: &str) -> Option<String> {
+        if self.rules != 1 || self.separate_identity() {
+            return None;
+        }
+        let mode = self.mode.as_str();
+        Some(
+            match (mode, id) {
+                (_, "marshal" | "deputy" | "outlaw") => "No special power in this format.",
+                ("mission", "saboteur") if !self.option("extraFail") => {
+                    "Hide from the Seer at the deal."
+                }
+                ("mission" | "election", "phantom") if !self.uses("oracle") && !self.has_scans() => {
+                    "Without an Oracle, send one false trust message. The usual openers still see you."
+                }
+                ("mission" | "election", "censor") => {
+                    "After two adverse results, cancel one published vote and hold it again."
+                }
+                ("mission" | "election", "chancellor") => {
+                    "Once, make the next crew or government vote fail, whatever the count. It still counts as a rejection."
+                }
+                ("mission", "kingmaker") => {
+                    "After two favorable results, choose who leads after the next captain."
+                }
+                ("mission" | "election", "dissenter") => {
+                    "Once per game, on a tied vote or a one-vote rejection, privately learn whether Evil voted Yes."
+                }
+                ("mission", "unbound" | "recluse") => {
+                    "Only fellow participants may target you with a direct power."
+                }
+                ("mission", "hunter") => "Shield another player during a mission.",
+                ("mission" | "election", "wolf") => "Work with your Evil allies.",
+                (_, "renegade") if !self.independent(id) => {
+                    "Check whether a leader took part in the event."
+                }
+                ("election" | "hunt", "assassin") => {
+                    "One strike while this event is active. Accuracy falls by 20 points per round to 20%."
+                }
+                ("election", "bellkeeper") => {
+                    "Ring the death bell on the first Quiet order that officials enact. Nobody is eliminated."
+                }
+                ("hunt", "recluse" | "unbound") => {
+                    "Only your neighbors can check you. Anyone may still hunt you."
+                }
+                ("hunt", "second-chair") => {
+                    "When the first Good player falls, inherit their last private report. Without one, learn that they were Good."
+                }
+                ("hunt", "pardoner") => {
+                    "Spare one player who would be sentenced. Your role stays secret."
+                }
+                ("hunt", "eavesdropper") => {
+                    "Learn whether another player’s extra power gave them a report. The Seer’s nightly check does not count."
+                }
+                ("hunt", "stonewall" | "barrister") if self.edition == "millers" => {
+                    "No effect in this edition, where the most votes eliminate."
+                }
+                ("hunt", "guardian") if self.replacement(id).is_none() => {
+                    if self.edition == "millers" {
+                        "Protect any player each night, yourself included, but not the same one twice in a row."
+                    } else {
+                        "Protect another player each night, but not the same one twice in a row."
+                    }
+                }
+                _ => return None,
+            }
+            .into(),
+        )
     }
     pub fn reference_objective(&self, id: &str) -> String {
         if self.separate_identity() {
@@ -252,23 +334,38 @@ impl Config {
         }
         let good = self.allegiance(id) == "good";
         match (self.mode.as_str(), good) {
-            ("mission", true) => "Pass three missions and keep the Seer hidden.".into(),
-            ("mission", false) => {
-                "Fail three missions, have five crews rejected in a row, or name the Seer at the end."
-                    .into()
+            ("mission", good) => {
+                let n = self.goal("points").unwrap_or(3);
+                let n = ["", "one", "two", "three", "four", "five"]
+                    .get(n)
+                    .map_or(n.to_string(), |s| s.to_string());
+                let some = if n == "one" { "mission" } else { "missions" };
+                match (good, self.uses("seer") || self.roles.is_empty()) {
+                    (true, true) => format!("Pass {n} {some} and keep the Seer hidden."),
+                    (true, _) => format!("Pass {n} {some}."),
+                    (_, true) => format!(
+                        "Fail {n} {some}, have five crews rejected in a row, or name the Seer at the end."
+                    ),
+                    _ => format!("Fail {n} {some}, or have five crews rejected in a row."),
+                }
             }
             ("election", true) => format!(
                 "Enact {} Open orders or execute the Usurper.",
                 self.goal("open").unwrap_or(5)
             ),
-            ("election", false) => format!(
-                "Enact {} Quiet orders, or elect the Usurper as deputy after {}.",
-                self.goal("quiet").unwrap_or(6),
-                self.goal("usurper").unwrap_or(3)
-            ),
+            ("election", false) => {
+                let quiet = self.goal("quiet").unwrap_or(6);
+                match self.goal("usurper") {
+                    Some(n) => format!(
+                        "Enact {quiet} Quiet orders, or elect the Usurper as deputy after {n}."
+                    ),
+                    None => format!("Enact {quiet} Quiet orders."),
+                }
+            }
             (_, true) => "Eliminate the whole pack.".into(),
             _ if self.goal("parity").is_some() => {
-                "Survive until the pack equals everyone else.".into()
+                "Help the pack equal or outnumber everyone else. You win with them even if you die."
+                    .into()
             }
             _ => "Eliminate everyone outside the pack.".into(),
         }
@@ -686,8 +783,20 @@ impl Game {
     }
     fn seat_objective(&self, seat: usize) -> String {
         let p = &self.players[seat];
-        if self.enlisted(seat) {
-            return self.cfg.objective_text("minion");
+        if let Some(v) = &self.village {
+            let role = if self.enlisted(seat) {
+                "minion"
+            } else {
+                &p.role
+            };
+            let mut goal = self.cfg.objective_text(role);
+            // Said to both, so neither learns which side the other is on.
+            if v.lovers.contains(&seat) {
+                goal.push_str(
+                    " If your Lover is on the other side, you win only as the last two alive.",
+                )
+            }
+            return goal;
         }
         match p.identity.as_str() {
             _ if self.tryal.is_some() => {

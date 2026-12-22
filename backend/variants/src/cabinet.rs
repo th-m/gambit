@@ -211,9 +211,13 @@ impl Game {
         self.enact_order(quiet);
         self.data.ticket = false;
         self.renew_deck();
+        // A closing order is the last one its officials served on.
+        let officials = vec![self.captain, d];
+        let earlier = std::mem::replace(&mut self.data.ledger.former_group, officials);
         if self.check("now") {
             return;
         }
+        self.data.ledger.former_group = earlier;
         self.goto("lock");
         if quiet {
             self.grant_power()
