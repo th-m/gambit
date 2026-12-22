@@ -1,0 +1,5656 @@
+{
+  "version": 1,
+  "characters": [
+    {
+      "id": "oathkeeper",
+      "name": "Oathkeeper",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "start_information",
+          "event": "deal",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [
+            {
+              "method": "random",
+              "pool": "other_good",
+              "min": 1,
+              "max": 1
+            },
+            {
+              "method": "random",
+              "pool": "evil",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "information",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "report",
+              "value": "opposing_pair_unlabelled",
+              "audience": "holder",
+              "timing": "at_trigger",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "lamplighter",
+            "relation": "Clue",
+            "why": "If the Lamplighter checks one of the Oathkeeper’s two names, a true reading settles both sides."
+          },
+          {
+            "character": "surveyor",
+            "relation": "Clue",
+            "why": "If a name from the Oathkeeper’s pair is the only player on both teams, the Surveyor’s report settles both names."
+          },
+          {
+            "character": "cartographer",
+            "relation": "Clue",
+            "why": "The Cartographer can compare one of the Oathkeeper’s two names with a third teammate to extend the clue."
+          },
+          {
+            "character": "ash-regent",
+            "relation": "Pairing",
+            "why": "The Oathkeeper starts with two names on opposite sides. The Spy receives a private activity report after every mission."
+          }
+        ]
+      },
+      "card": {
+        "summary": "See two names in private. One is Good and one is Evil.",
+        "rule": "At deal, once. Try as leader opposite the Spy. Privately sees two other names in random order. Exactly one is Good and one Evil.",
+        "limits": "Neither is labeled. Pushing one suspect too hard may expose the Oathkeeper.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "standard-bearer",
+      "name": "Standard Bearer",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "start_information",
+          "event": "deal",
+          "seat": "any",
+          "unlock": null,
+          "requires": [
+            "own_leader_random",
+            "holder_is_not_leader"
+          ],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "information",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "report",
+              "value": "own_leader_name",
+              "audience": "holder",
+              "timing": "at_trigger",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "oracle",
+            "relation": "Alternative",
+            "why": "The Standard Bearer recognizes Good’s random leader. The Oracle searches for the Seer, who may have no leadership role."
+          },
+          {
+            "character": "villager",
+            "relation": "Pairing",
+            "why": "A Villager can claim to be the leader while the Standard Bearer quietly steers suspicion away from the real one."
+          },
+          {
+            "character": "chamberlain",
+            "relation": "Pairing",
+            "why": "With random leaders, the Standard Bearer knows whom to protect on Good and the Chamberlain knows whom to protect on Evil."
+          },
+          {
+            "character": "assassin",
+            "relation": "Caution",
+            "why": "If the Standard Bearer keeps defending the same friend, the Assassin may spot Good’s leader."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Learn the name of Good’s randomly chosen leader.",
+        "rule": "Recognize leader · automatic at the deal when Good’s leader is random. Privately sees the Good leader’s public name. Learns no character, office or list of other informed players. No action to take.",
+        "limits": "Steer suspicion away from a friend without showing whom you protect. An obvious defense can point the Assassin straight at them.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "seer",
+      "name": "Seer",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "start_information",
+          "event": "deal",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "information",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "report",
+              "value": "evil_names_visible_to_seer",
+              "audience": "holder",
+              "timing": "at_trigger",
+              "channel": "private_report",
+              "truth": "apparent",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "oracle",
+            "relation": "Required",
+            "why": "The Oracle needs the Seer in play. Without a Phantom, the Oracle learns the Seer’s identity. Warn the host at setup."
+          },
+          {
+            "character": "saboteur",
+            "relation": "Deception",
+            "why": "The Saboteur stays off the Seer’s opening list even when the Saboteur leads Evil."
+          },
+          {
+            "character": "phantom",
+            "relation": "Deception",
+            "why": "The Phantom poses as the Seer to the Oracle but still appears Evil on the Seer’s own list."
+          },
+          {
+            "character": "renegade",
+            "relation": "Clue",
+            "why": "A Seer can identify apparent Evil players. The Renegade can confirm that a mission included a leader. Neither clue alone identifies a leader’s seat."
+          }
+        ]
+      },
+      "card": {
+        "summary": "See who appears Evil at the deal. The Saboteur slips by.",
+        "rule": "At deal, once. Try as leader opposite the Saboteur. Privately sees the players who appear Evil. No role or leadership labels.",
+        "limits": "Saboteur is missing from the list. With no disguise in play this gives away the entire Evil team.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "oracle",
+      "name": "Oracle",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "start_information",
+          "event": "deal",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "information",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "report",
+              "value": "seer_candidates_unlabelled",
+              "audience": "holder",
+              "timing": "at_trigger",
+              "channel": "private_report",
+              "truth": "apparent",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [
+          "seer"
+        ],
+        "synergies": [
+          {
+            "character": "standard-bearer",
+            "relation": "Alternative",
+            "why": "The Standard Bearer recognizes Good’s random leader. The Oracle searches for the Seer, who may have no leadership role."
+          },
+          {
+            "character": "seer",
+            "relation": "Required",
+            "why": "The Oracle needs the Seer in play. Without a Phantom, the Oracle learns the Seer’s identity. Warn the host at setup."
+          },
+          {
+            "character": "phantom",
+            "relation": "Deception",
+            "why": "The Phantom looks like a second Seer to the Oracle. The Phantom gets no clue about the Oracle in return."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Spot the possible Seers. The Phantom can pass for the real one.",
+        "rule": "Requires the Seer. Privately see the Seer and the Phantom as two possible Seers. Neither name is marked as genuine.",
+        "limits": "The Phantom can earn your trust by claiming the role. Without a Phantom, you learn exactly who the Seer is.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "lamplighter",
+      "name": "Lamplighter",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "on",
+          "unlock": {
+            "track": "failures",
+            "atLeast": 2
+          },
+          "requires": [],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_mission_member",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "investigation",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "report",
+              "value": "apparent_side",
+              "audience": "holder",
+              "timing": "mission_reveal",
+              "channel": "private_report",
+              "truth": "apparent",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "oathkeeper",
+            "relation": "Clue",
+            "why": "If the Lamplighter checks one of the Oathkeeper’s two names, a true reading settles both sides."
+          },
+          {
+            "character": "cartographer",
+            "relation": "Alternative",
+            "why": "The Lamplighter reads one teammate’s apparent side. The Cartographer learns only whether two teammates match."
+          },
+          {
+            "character": "veilwright",
+            "relation": "Deception",
+            "why": "The Veilwright can make a teammate look like the opposite side if the Lamplighter checks them that reveal."
+          },
+          {
+            "character": "eavesdropper",
+            "relation": "Clue",
+            "why": "An Eavesdropper watching the Lamplighter can learn a report arrived. The subject and result stay private."
+          },
+          {
+            "character": "doorman",
+            "relation": "Clue",
+            "why": "The Lamplighter’s scan can trigger the Doorman’s first knock. The Lamplighter still gets a reading."
+          },
+          {
+            "character": "cardsharp",
+            "relation": "Clue",
+            "why": "A scan by the Lamplighter appears as Investigation on a winning wager. The scan result stays private."
+          },
+          {
+            "character": "opportunist",
+            "relation": "Alternative",
+            "why": "After two failures, the Lamplighter can check a teammate. The Opportunist can check anyone else after two wins by the opposing side."
+          }
+        ]
+      },
+      "card": {
+        "summary": "After two failures, inspect a teammate’s apparent side on a later mission.",
+        "rule": "After two failed missions, join a later mission and inspect one teammate. Use once. Privately learns that player’s apparent side at reveal.",
+        "limits": "Veilwright can invert the reading. A leader looks the same as anyone on their side.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "surveyor",
+      "name": "Surveyor",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "passive_information",
+          "event": "second_mission_reveal",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "information",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "report",
+              "value": "evil_on_both_teams",
+              "audience": "holder",
+              "timing": "at_trigger",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "oathkeeper",
+            "relation": "Clue",
+            "why": "If a name from the Oathkeeper’s pair is the only player on both teams, the Surveyor’s report settles both names."
+          },
+          {
+            "character": "night-clerk",
+            "relation": "Clue",
+            "why": "The Surveyor checks for a returning Evil teammate. The Night Clerk checks whether the same seat recorded two Fails."
+          },
+          {
+            "character": "fixer",
+            "relation": "Counter",
+            "why": "A perfect tally from the Fixer cannot hide a returning Evil teammate from the Surveyor."
+          },
+          {
+            "character": "smuggler",
+            "relation": "Counter",
+            "why": "The Smuggler can hide a Fail record, but the Surveyor still counts an Evil player on both teams."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Learn whether an Evil player served on both of the first two missions.",
+        "rule": "After the second mission played, automatic, once. Privately learns whether the first two teams shared an Evil player. Counts even a player who passed.",
+        "limits": "One overlap could expose that player. Two overlaps leave room for argument.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "archivist",
+      "name": "Archivist",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "off",
+          "unlock": null,
+          "requires": [
+            "prior_mission"
+          ],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "past_mission",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "investigation",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "report",
+              "value": "submitted_count_differs_from_public",
+              "audience": "holder",
+              "timing": "mission_reveal",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "informant",
+            "relation": "Alternative",
+            "why": "The Archivist compares an old tally with ballots. The Informant’s heir learns if anyone submitted Fail on one chosen mission."
+          },
+          {
+            "character": "saboteur",
+            "relation": "Clue",
+            "why": "The Saboteur can add a Fail without a ballot. The Archivist can spot the gap in the published total."
+          },
+          {
+            "character": "fixer",
+            "relation": "Counter",
+            "why": "If the Fixer erased a submitted Fail, the Archivist can detect the mismatch without learning who voted."
+          },
+          {
+            "character": "inspector",
+            "relation": "Pairing",
+            "why": "Compare a check of one submission with a later review of the tally."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Check if a past mission’s Fail tally differed from its original ballots.",
+        "rule": "Off the team, once. Pick a past mission. Privately learns whether the number of original Fail ballots differed from the published Fail total on that mission.",
+        "limits": "A difference can mean sabotage or a Fixer. Matching totals do not prove an honest team.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "writ-bearer",
+      "name": "Writ Bearer",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "on",
+          "unlock": null,
+          "requires": [
+            "round_1_to_4"
+          ],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_living",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "attack",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "notify",
+              "value": "warrant_warning",
+              "audience": "target",
+              "timing": "mission_reveal",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "recipient"
+            },
+            {
+              "op": "remember",
+              "value": "warrant_target",
+              "audience": "system",
+              "timing": "at_trigger",
+              "channel": "internal",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        },
+        {
+          "kind": "action",
+          "event": "next_mission_commit",
+          "seat": "any",
+          "unlock": null,
+          "requires": [
+            "warrant_active",
+            "target_alive"
+          ],
+          "targets": [
+            {
+              "method": "remembered",
+              "pool": "warrant_target",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [
+            "strike",
+            "pardon"
+          ],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "attack",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "strike",
+              "value": "direct",
+              "audience": "system",
+              "timing": "mission_reveal",
+              "channel": "internal",
+              "truth": "accurate",
+              "evidence": "none",
+              "if": "strike_chosen_and_unprotected"
+            },
+            {
+              "op": "clear",
+              "value": "warrant_target",
+              "audience": "system",
+              "timing": "at_trigger",
+              "channel": "internal",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "vigilante",
+            "relation": "Caution",
+            "why": "The Writ Bearer and Vigilante can kill two people in one reveal. Warn the host, but allow the pairing."
+          },
+          {
+            "character": "guardian",
+            "relation": "Counter",
+            "why": "The Guardian can block a real warrant by shielding the target on the mission after the Writ Bearer’s warning."
+          },
+          {
+            "character": "soldier",
+            "relation": "Counter",
+            "why": "The Soldier can survive the Writ Bearer’s execution if it is the Soldier’s first unblocked mission strike."
+          },
+          {
+            "character": "counterfeiter",
+            "relation": "Deception",
+            "why": "The Counterfeiter copies the Writ Bearer’s warning. Only a real warrant can kill, even when both warnings merge."
+          },
+          {
+            "character": "advocate",
+            "relation": "Caution",
+            "why": "The Advocate can delay a trial, but the Writ Bearer can still execute the warrant on the next mission."
+          },
+          {
+            "character": "cardsharp",
+            "relation": "Clue",
+            "why": "A real warrant or strike reads as Attack. An Evil forgery cannot appear on a list of Good actions."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Warn a suspect on one mission. Strike or pardon on the next.",
+        "rule": "On a mission in rounds 1–4, mark any other living player. On the next mission, strike or pardon from any seat. The target privately sees “A warrant bears your name.” An unprotected target dies at the next reveal if you strike.",
+        "limits": "Counterfeiter can fake the warning. A wrong strike can kill Good’s own leader. Earlier death of either player, timeout or end of play voids the warrant.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "vigilante",
+      "name": "Vigilante",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "on",
+          "unlock": null,
+          "requires": [],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_living",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": "one_shot"
+          },
+          "category": "attack",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "strike",
+              "value": "direct",
+              "audience": "system",
+              "timing": "mission_reveal",
+              "channel": "internal",
+              "truth": "accurate",
+              "evidence": "none",
+              "if": "not_protected"
+            }
+          ]
+        },
+        {
+          "kind": "action",
+          "event": "final",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_living",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": "one_shot"
+          },
+          "category": "attack",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "strike",
+              "value": "direct",
+              "audience": "system",
+              "timing": "final_reveal",
+              "channel": "internal",
+              "truth": "accurate",
+              "evidence": "none",
+              "if": "not_protected"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "writ-bearer",
+            "relation": "Caution",
+            "why": "The Writ Bearer and Vigilante can kill two people in one reveal. Warn the host, but allow the pairing."
+          },
+          {
+            "character": "guardian",
+            "relation": "Counter",
+            "why": "A Guardian shield can stop the Vigilante’s mission shot. The Vigilante still spends the shot."
+          },
+          {
+            "character": "ferryman",
+            "relation": "Caution",
+            "why": "The Ferryman can die in place of a teammate the Vigilante shot. The death notice names only the Ferryman’s player."
+          },
+          {
+            "character": "tracker",
+            "relation": "Caution",
+            "why": "The Vigilante’s mission shot resolves before the Tracker buzz. A player killed by the shot can still receive that buzz."
+          },
+          {
+            "character": "assassin",
+            "relation": "Pairing",
+            "why": "If both leaders die at one mission reveal, that mission decides. If both fall in the final, the overall score decides."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Take one shot on a mission or in the finale, even when Good leads.",
+        "rule": "Choose another living player while on a mission or save your shot for the final, whether Good leads or trails. On a mission, submit Pass independently. An unblocked shot kills the target, including in the final. A lone Evil leader death gives Good victory.",
+        "limits": "A wrong mission strike can kill Good’s leader. A shield can save the target but still costs the shot. Killing a bystander can trigger retaliation.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "guardian",
+      "name": "Guardian",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "any_living",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "protection",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "prevent",
+              "value": "direct_strikes_this_mission",
+              "audience": "system",
+              "timing": "at_trigger",
+              "channel": "internal",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "writ-bearer",
+            "relation": "Counter",
+            "why": "The Guardian can block a real warrant by shielding the target on the mission after the Writ Bearer’s warning."
+          },
+          {
+            "character": "vigilante",
+            "relation": "Counter",
+            "why": "A Guardian shield can stop the Vigilante’s mission shot. The Vigilante still spends the shot."
+          },
+          {
+            "character": "ferryman",
+            "relation": "Pairing",
+            "why": "The Guardian’s shield acts first. If it stops the strike, the Ferryman survives without needing to take anyone’s place."
+          },
+          {
+            "character": "assassin",
+            "relation": "Counter",
+            "why": "A Guardian shield can stop the Assassin’s mission strike while the Assassin’s independent Fail ballot still counts."
+          },
+          {
+            "character": "tailor",
+            "relation": "Clue",
+            "why": "The Tailor can detect a Guardian shield on either of two seats, even if nobody attacked the shielded player."
+          },
+          {
+            "character": "charmer",
+            "relation": "Protection",
+            "why": "The Guardian can keep the Charmer alive through a mission strike, or keep an uncharmed rival in play. The shield does not stop a charm."
+          },
+          {
+            "character": "cardsharp",
+            "relation": "Clue",
+            "why": "A Guardian shield reads as Protection. The Cardsharp learns no name and cannot tell whether a strike was blocked."
+          },
+          {
+            "character": "tail",
+            "relation": "Clue",
+            "why": "A shield reads as Protection even when nobody attacks. The Tail cannot see whom it covered."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Shield yourself or another player from direct strikes at this reveal.",
+        "rule": "Any mission, once. Shield one living player, including yourself. Stops direct strikes at that reveal. Death-triggered attacks bypass this shield. It expires before any trial. A save is silent, even to the Guardian.",
+        "limits": "No death could mean a shield, a bluff or a saved attempt.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "soldier",
+      "name": "Soldier",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "reaction",
+          "event": "unblocked_mission_strike",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "protection",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "prevent",
+              "value": "first_mission_hit",
+              "audience": "system",
+              "timing": "at_trigger",
+              "channel": "internal",
+              "truth": "accurate",
+              "evidence": "none"
+            },
+            {
+              "op": "notify",
+              "value": "survived",
+              "audience": "holder",
+              "timing": "at_trigger",
+              "channel": "pulse",
+              "truth": "accurate",
+              "evidence": "recipient"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "writ-bearer",
+            "relation": "Counter",
+            "why": "The Soldier can survive the Writ Bearer’s execution if it is the Soldier’s first unblocked mission strike."
+          },
+          {
+            "character": "ferryman",
+            "relation": "Alternative",
+            "why": "The Soldier survives a first mission hit automatically. The Ferryman chooses a teammate to save at the cost of a life."
+          },
+          {
+            "character": "glassblower",
+            "relation": "Clue",
+            "why": "The Soldier’s automatic survival alone cannot trigger the Glassblower’s glow. A chosen power is needed."
+          },
+          {
+            "character": "assassin",
+            "relation": "Counter",
+            "why": "The Soldier survives the first unblocked Assassin strike on a mission. Only the Soldier feels the pulse."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Survive your first unblocked mission strike and feel a private pulse.",
+        "rule": "First time an unblocked mission strike would kill you. Automatic, once. Survive it and privately feel one pulse. No attacker or target announcement.",
+        "limits": "A quiet reveal can look like a shield, a saved shot or a failed attempt.",
+        "evidence": "Your pulse proves an attack even though you survived."
+      }
+    },
+    {
+      "id": "ferryman",
+      "name": "Ferryman",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "on",
+          "unlock": null,
+          "requires": [],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_mission_member",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "protection",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "redirect",
+              "value": "lethal_strike_to_holder",
+              "audience": "system",
+              "timing": "mission_reveal",
+              "channel": "internal",
+              "truth": "accurate",
+              "evidence": "none",
+              "if": "target_would_die"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "vigilante",
+            "relation": "Caution",
+            "why": "The Ferryman can die in place of a teammate the Vigilante shot. The death notice names only the Ferryman’s player."
+          },
+          {
+            "character": "guardian",
+            "relation": "Pairing",
+            "why": "The Guardian’s shield acts first. If it stops the strike, the Ferryman survives without needing to take anyone’s place."
+          },
+          {
+            "character": "soldier",
+            "relation": "Alternative",
+            "why": "The Soldier survives a first mission hit automatically. The Ferryman chooses a teammate to save at the cost of a life."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Take a teammate’s place if a strike would kill them.",
+        "rule": "On a mission, once. Escort a teammate. Take that player’s place if a strike would kill them. A death names the Ferryman’s player alone.",
+        "limits": "A shield acts first. No second transfer. An apparent attack on the Ferryman may have been meant for someone else.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "locksmith",
+      "name": "Locksmith",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "off",
+          "unlock": null,
+          "requires": [],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_living",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "protection",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "prevent",
+              "value": "scan_distortion_this_mission",
+              "audience": "system",
+              "timing": "at_trigger",
+              "channel": "internal",
+              "truth": "accurate",
+              "evidence": "none"
+            },
+            {
+              "op": "report",
+              "value": "tampering_attempted",
+              "audience": "target",
+              "timing": "mission_reveal",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "positive_result"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "tracker",
+            "relation": "Caution",
+            "why": "The Locksmith can protect an investigation, but sealing a player’s reports cannot silence the Tracker’s buzz."
+          },
+          {
+            "character": "cartographer",
+            "relation": "Pairing",
+            "why": "The Locksmith can seal the Cartographer’s report so it shows a true match or mismatch despite a disguise."
+          },
+          {
+            "character": "veilwright",
+            "relation": "Counter",
+            "why": "When the Locksmith seals an investigator’s reports, the Veilwright’s disguise fails and the investigator learns of the attempt."
+          },
+          {
+            "character": "opportunist",
+            "relation": "Pairing",
+            "why": "Sealing the Opportunist’s report can keep a disguise from changing the answer."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Protect a player’s reports and alert them to attempts to change them.",
+        "rule": "Off the team, once. Seal another living player’s private reports for this reveal. The recipient learns whether anyone tried to change an investigation they received. Deliver its true result.",
+        "limits": "Reveals no culprit. Does not stop a strike, a tracking signal or a staged sound.",
+        "evidence": "A confirmed attempt to tamper with your report is evidence."
+      }
+    },
+    {
+      "id": "second-chair",
+      "name": "Second Chair",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "passive_information",
+          "event": "first_other_death",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "information",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "report",
+              "value": "fallen_good_last_clue_with_round",
+              "audience": "holder",
+              "timing": "at_trigger",
+              "channel": "private_report",
+              "truth": "inherited",
+              "evidence": "none",
+              "if": "good_investigator_fell",
+              "selection": "random_if_multiple"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "informant",
+            "relation": "Alternative",
+            "why": "The Informant picks an heir in advance. The Second Chair may inherit a dead Good investigator’s report automatically."
+          },
+          {
+            "character": "wakekeeper",
+            "relation": "Alternative",
+            "why": "At the first death, the Second Chair may inherit a clue. The Wakekeeper checks the dead for recorded Fails."
+          },
+          {
+            "character": "veilwright",
+            "relation": "Deception",
+            "why": "A false reading planted by the Veilwright can pass to the Second Chair along with the dead investigator’s clue."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Inherit a fallen Good investigator’s last clue, even if it was false.",
+        "rule": "At the first death of another player, automatically, once. If a Good investigator died, privately inherit their last clue with its round. If several died, draw one such report.",
+        "limits": "Copies a false reading too. The death and a missing report can leave the seat with no clue.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "tracker",
+      "name": "Tracker",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "on",
+          "unlock": null,
+          "requires": [],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_including_dead",
+              "min": 1,
+              "max": 1
+            },
+            {
+              "method": "random",
+              "pool": "opposite_of_target_including_dead",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "investigation",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "notify",
+              "value": "tracked",
+              "audience": "targets",
+              "timing": "after_result",
+              "channel": "vibrate_or_beep_and_message",
+              "truth": "accurate",
+              "evidence": "recipient"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "vigilante",
+            "relation": "Caution",
+            "why": "The Vigilante’s mission shot resolves before the Tracker buzz. A player killed by the shot can still receive that buzz."
+          },
+          {
+            "character": "locksmith",
+            "relation": "Caution",
+            "why": "The Locksmith can protect an investigation, but sealing a player’s reports cannot silence the Tracker’s buzz."
+          },
+          {
+            "character": "veilwright",
+            "relation": "Counter",
+            "why": "The Tracker pairs players from opposite original sides. The Veilwright cannot disguise anyone out of that pairing."
+          },
+          {
+            "character": "eavesdropper",
+            "relation": "Counter",
+            "why": "A Tracker buzz gives the Eavesdropper no evidence of an investigation, even when the watched player receives it."
+          },
+          {
+            "character": "judge",
+            "relation": "Evidence",
+            "why": "After the buzz, a living recipient can report it anonymously. Neither the tip nor the noise identifies a culprit."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Choose a player. Their phone and a rival’s buzz after the result.",
+        "rule": "While alive and on the mission, choose any other player by public name, including an eliminated player. The game draws a partner from the target’s opposing side. Everyone on that side has the same chance, including leaders, eliminated players and anyone off the mission. After Pass or Fail, both phones vibrate or play a beep.",
+        "limits": "Only the pair sees “You’ve been tracked.” Neither knows who was picked first. The Tracker receives no report.",
+        "evidence": "Living recipients can report the signal without revealing which player was chosen."
+      }
+    },
+    {
+      "id": "courier",
+      "name": "Courier",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "on",
+          "unlock": null,
+          "requires": [],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_living",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "communication",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "notify",
+              "value": "trust_note",
+              "audience": "target",
+              "timing": "mission_reveal",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "recipient"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "forger",
+            "relation": "Deception",
+            "why": "The Forger can send the Courier’s exact trust note. Neither version names the sender."
+          },
+          {
+            "character": "eavesdropper",
+            "relation": "Counter",
+            "why": "The Courier’s trust note does not count as an investigation for the Eavesdropper."
+          },
+          {
+            "character": "last-word",
+            "relation": "Alternative",
+            "why": "The Courier chooses who gets a note of trust. Last Word sends a made-up accusation to a random living Good player."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Send a private note of trust without signing your name.",
+        "rule": "On a mission, once. Pick another living player. Only that player sees “Someone on this mission trusts you.” No sender or alignment.",
+        "limits": "Players can lie about the note. Forger can imitate it.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "bellkeeper",
+      "name": "Dead Man’s Switch",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "reaction",
+          "event": "self_death",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "signal",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "notify",
+              "value": "death_bell",
+              "audience": "table",
+              "timing": "at_trigger",
+              "channel": "bell",
+              "truth": "accurate",
+              "evidence": "none",
+              "merge": "one_bell_per_reveal"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "mimic",
+            "relation": "Deception",
+            "why": "The Signal Spoofer can imitate the Dead Man’s Switch. Simultaneous bells merge. A bell without a death exposes the trick."
+          },
+          {
+            "character": "last-word",
+            "relation": "Alternative",
+            "why": "The Dead Man’s Switch sounds a bell for everyone when its holder dies. Last Word reaches only one living Good player."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Your death rings a bell. Can the table trust it?",
+        "rule": "When you die, your switch trips automatically. Everyone hears one low bell alongside the announcement of your death. Your role and side stay hidden.",
+        "limits": "A Signal Spoofer can play the same bell. The name on the notice is always true.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "informant",
+      "name": "Informant",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "on",
+          "unlock": null,
+          "requires": [],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_living",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "communication",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "remember",
+              "value": "heir_and_original_fail_presence",
+              "audience": "system",
+              "timing": "mission_reveal",
+              "channel": "internal",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        },
+        {
+          "kind": "reaction",
+          "event": "self_death",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "information",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "report",
+              "value": "original_fail_on_marked_mission",
+              "audience": "heir",
+              "timing": "at_trigger",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "none",
+              "if": "heir_alive"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "archivist",
+            "relation": "Alternative",
+            "why": "The Archivist compares an old tally with ballots. The Informant’s heir learns if anyone submitted Fail on one chosen mission."
+          },
+          {
+            "character": "second-chair",
+            "relation": "Alternative",
+            "why": "The Informant picks an heir in advance. The Second Chair may inherit a dead Good investigator’s report automatically."
+          },
+          {
+            "character": "fixer",
+            "relation": "Counter",
+            "why": "The Informant’s heir can learn that someone submitted Fail even after the Fixer published a perfect tally."
+          },
+          {
+            "character": "smuggler",
+            "relation": "Counter",
+            "why": "The Smuggler can hide a record, but the Informant’s sealed clue still counts the original Fail."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Your death tells your heir if anyone cast a Fail when you named them.",
+        "rule": "Once on a mission choose a living heir other than yourself. Release a sealed clue when you die. A living heir privately learns whether anyone submitted Fail on the mission where you chose them. No names.",
+        "limits": "Tests the original ballots. A Fixer may have changed the result. If the heir has died the message expires.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "glassblower",
+      "name": "Glassblower",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "off",
+          "unlock": null,
+          "requires": [],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "mission_member",
+              "min": 2,
+              "max": 2
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "investigation",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "notify",
+              "value": "either_target_acted",
+              "audience": "targets",
+              "timing": "mission_reveal",
+              "channel": "glow_and_message",
+              "truth": "accurate",
+              "evidence": "recipient",
+              "if": "any_target_acted"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "soldier",
+            "relation": "Clue",
+            "why": "The Soldier’s automatic survival alone cannot trigger the Glassblower’s glow. A chosen power is needed."
+          },
+          {
+            "character": "lookout",
+            "relation": "Alternative",
+            "why": "The Lookout privately checks the team for a chosen power. The Glassblower sends the clue to the two players checked."
+          },
+          {
+            "character": "crosswind",
+            "relation": "Alternative",
+            "why": "The Glassblower’s two subjects learn about this mission. Crosswind privately checks two players on the next mission."
+          },
+          {
+            "character": "cardsharp",
+            "relation": "Clue",
+            "why": "A Cardsharp wager is a chosen power, so it can trigger the Glassblower’s glow even though the Cardsharp must Pass."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Two mission players see an amber glow if either chose a power.",
+        "rule": "Off the team, once. Pick two members of the mission. If either used a voluntary power, both see the same brief amber glow and private message. Otherwise neither does.",
+        "limits": "Each can infer something about the other from their own choice. The Glassblower gets no report.",
+        "evidence": "A visible glow gives its recipients evidence of a voluntary action."
+      }
+    },
+    {
+      "id": "wakekeeper",
+      "name": "Wakekeeper",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "passive_information",
+          "event": "first_other_death",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "information",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "report",
+              "value": "any_victim_recorded_fail",
+              "audience": "holder",
+              "timing": "at_trigger",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "second-chair",
+            "relation": "Alternative",
+            "why": "At the first death, the Second Chair may inherit a clue. The Wakekeeper checks the dead for recorded Fails."
+          },
+          {
+            "character": "smuggler",
+            "relation": "Deception",
+            "why": "The Smuggler can hide a Fail from the Wakekeeper even when the ballot helped sink the mission."
+          },
+          {
+            "character": "undertaker",
+            "relation": "Pairing",
+            "why": "At the first death, the Wakekeeper checks for recorded Fails while the Undertaker checks for unused voluntary powers."
+          },
+          {
+            "character": "coroner",
+            "relation": "Alternative",
+            "why": "The Wakekeeper gets one private answer for the first deaths. The Coroner publicly checks one chosen victim."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Check the first deaths of others for a recorded Fail.",
+        "rule": "First death of another player, once automatically. Privately learns if the deceased ever had a recorded Fail, including this reveal. For simultaneous deaths get one combined yes or no.",
+        "limits": "A clean record can mean restraint or a Smuggler. Never identifies an individual ballot to the table.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "villager",
+      "name": "Villager",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "repeatable"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "standard-bearer",
+            "relation": "Pairing",
+            "why": "A Villager can claim to be the leader while the Standard Bearer quietly steers suspicion away from the real one."
+          },
+          {
+            "character": "minion",
+            "relation": "Pairing",
+            "why": "Villager and Minion are the repeatable plain roles. Both can Pass, but only the Minion can choose Fail."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Pass on missions and use the public record to test everyone’s stories.",
+        "rule": "Repeatable plain Good. No power. Knows own side and public history. Receives a private notice if chosen to lead. On a mission must Pass.",
+        "limits": "No unusual tell. Can claim a more valuable role to draw a strike.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "lookout",
+      "name": "Lookout",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "off",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 2,
+            "skipRounds": 1,
+            "sharedPool": null
+          },
+          "category": "investigation",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "report",
+              "value": "any_team_power",
+              "audience": "holder",
+              "timing": "mission_reveal",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "positive_result"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "glassblower",
+            "relation": "Alternative",
+            "why": "The Lookout privately checks the team for a chosen power. The Glassblower sends the clue to the two players checked."
+          },
+          {
+            "character": "crosswind",
+            "relation": "Alternative",
+            "why": "The Lookout checks the current team for action. Crosswind picks two players in advance and checks the next mission."
+          },
+          {
+            "character": "ash-regent",
+            "relation": "Clue",
+            "why": "The Lookout watches team members on both sides. The Spy detects any Good power, including a Lookout observing from the sidelines."
+          },
+          {
+            "character": "bookmaker",
+            "relation": "Pairing",
+            "why": "The Lookout learns if a teammate acted. A winning Bookmaker can tell one power from several."
+          },
+          {
+            "character": "detective",
+            "relation": "Clue",
+            "why": "The Detective hears about Evil powers anywhere. The Lookout can confirm whether someone on the mission acted, on either side."
+          },
+          {
+            "character": "judge",
+            "relation": "Evidence",
+            "why": "The Lookout’s positive report can support a tip. A report that everyone stayed quiet cannot."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Learn whether anyone on the mission chose to use a power.",
+        "rule": "Off the team, twice, with a whole round between uses. Privately learns if anyone on the mission chose a power. Skips, automatic reactions and ballots do not count.",
+        "limits": "A yes could be a Guardian or an Assassin. No count or name.",
+        "evidence": "A positive report confirms a mission team member acted."
+      }
+    },
+    {
+      "id": "crosswind",
+      "name": "Crosswind",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "any",
+          "unlock": null,
+          "requires": [
+            "round_1_or_2"
+          ],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_living",
+              "min": 2,
+              "max": 2
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "investigation",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "remember",
+              "value": "watched_pair",
+              "audience": "system",
+              "timing": "at_trigger",
+              "channel": "internal",
+              "truth": "accurate",
+              "evidence": "none"
+            },
+            {
+              "op": "report",
+              "value": "either_watched_player_acted",
+              "audience": "holder",
+              "timing": "next_mission_reveal",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "positive_result"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "glassblower",
+            "relation": "Alternative",
+            "why": "The Glassblower’s two subjects learn about this mission. Crosswind privately checks two players on the next mission."
+          },
+          {
+            "character": "lookout",
+            "relation": "Alternative",
+            "why": "The Lookout checks the current team for action. Crosswind picks two players in advance and checks the next mission."
+          },
+          {
+            "character": "sleuth",
+            "relation": "Alternative",
+            "why": "Crosswind looks ahead at two people. The Sleuth counts three people’s activity now."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Pick two players now to learn if either uses a power next mission.",
+        "rule": "In round 1 or 2, once from any seat. Pick two other living players. At the next mission privately learns if either chose a power on that later mission.",
+        "limits": "Both can wait. No count, identity or alignment is given.",
+        "evidence": "A positive report confirms an action on the later mission."
+      }
+    },
+    {
+      "id": "night-clerk",
+      "name": "Night Clerk",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "passive_information",
+          "event": "second_mission_reveal",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "information",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "report",
+              "value": "same_player_recorded_fail_twice",
+              "audience": "holder",
+              "timing": "at_trigger",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "positive_result"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "surveyor",
+            "relation": "Clue",
+            "why": "The Surveyor checks for a returning Evil teammate. The Night Clerk checks whether the same seat recorded two Fails."
+          },
+          {
+            "character": "saboteur",
+            "relation": "Clue",
+            "why": "The Saboteur’s bonus Fail has no seat, so it cannot give the Night Clerk a second recorded Fail for a player."
+          },
+          {
+            "character": "smuggler",
+            "relation": "Deception",
+            "why": "The Smuggler can hide one of two Fails and break the pattern the Night Clerk looks for."
+          },
+          {
+            "character": "coroner",
+            "relation": "Clue",
+            "why": "The Night Clerk checks for a repeat Fail. The Coroner can later check whether a dead suspect ever recorded even one."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Learn if the same seat recorded a Fail on both of the first two missions.",
+        "rule": "After two played missions, once automatically. Privately learns if one seat recorded a Fail in both missions. A bonus Fail has no seat.",
+        "limits": "A Smuggler may hide one record. A single overlapping seat would make a yes decisive.",
+        "evidence": "A repeat Fail proves that the second mission included sabotage."
+      }
+    },
+    {
+      "id": "dissenter",
+      "name": "Dissenter",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "passive_information",
+          "event": "first_captain_loss_by_one",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "information",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "report",
+              "value": "evil_approved_captain",
+              "audience": "holder",
+              "timing": "at_trigger",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "judge",
+            "relation": "Caution",
+            "why": "The Dissenter watches close captain votes. A Judge’s trial vote cannot trigger that clue."
+          },
+          {
+            "character": "herald",
+            "relation": "Pairing",
+            "why": "The Herald can get a prediction before a captain vote. A one-vote rejection may also give the Dissenter a private clue."
+          },
+          {
+            "character": "kingmaker",
+            "relation": "Clue",
+            "why": "A special nomination that loses by one vote can trigger the Dissenter’s clue."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Learn if Evil backed the first captain who lost by one vote.",
+        "rule": "The first time a proposed mission captain loses approval by one vote, automatic. Privately learns if any Evil player voted to approve. No name or count.",
+        "limits": "Evil can vote against an ally. An approved captain who later times out did not lose the vote, so that timeout gives no clue.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "cartographer",
+      "name": "Cartographer",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "on",
+          "unlock": {
+            "track": "successes",
+            "atLeast": 1
+          },
+          "requires": [],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_mission_member",
+              "min": 2,
+              "max": 2
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "investigation",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "report",
+              "value": "same_apparent_side",
+              "audience": "holder",
+              "timing": "mission_reveal",
+              "channel": "private_report",
+              "truth": "apparent",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "oathkeeper",
+            "relation": "Clue",
+            "why": "The Cartographer can compare one of the Oathkeeper’s two names with a third teammate to extend the clue."
+          },
+          {
+            "character": "lamplighter",
+            "relation": "Alternative",
+            "why": "The Lamplighter reads one teammate’s apparent side. The Cartographer learns only whether two teammates match."
+          },
+          {
+            "character": "locksmith",
+            "relation": "Pairing",
+            "why": "The Locksmith can seal the Cartographer’s report so it shows a true match or mismatch despite a disguise."
+          },
+          {
+            "character": "phantom",
+            "relation": "Counter",
+            "why": "The Phantom can fool the Oracle but still reads as Evil in the Cartographer’s ordinary comparison."
+          },
+          {
+            "character": "veilwright",
+            "relation": "Deception",
+            "why": "The Veilwright can flip one subject’s apparent side, turning a match into a mismatch for the Cartographer or vice versa."
+          }
+        ]
+      },
+      "card": {
+        "summary": "After one success, compare two teammates’ apparent sides on a later mission.",
+        "rule": "After one successful mission, join a later mission with at least two teammates. Choose two of them once. Privately learns whether their apparent alignments match this reveal.",
+        "limits": "Veilwright can alter one reading. Even an honest match does not say which side.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "ash-regent",
+      "name": "Spy",
+      "alignment": "evil",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_or_fail",
+      "powers": [
+        {
+          "kind": "passive_information",
+          "event": "mission_reveal",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": "each_event",
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "information",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "report",
+              "value": "any_opposing_power_at_table",
+              "audience": "holder",
+              "timing": "at_trigger",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "positive_result"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "oathkeeper",
+            "relation": "Pairing",
+            "why": "The Oathkeeper starts with two names on opposite sides. The Spy receives a private activity report after every mission."
+          },
+          {
+            "character": "lookout",
+            "relation": "Clue",
+            "why": "The Lookout watches team members on both sides. The Spy detects any Good power, including a Lookout observing from the sidelines."
+          },
+          {
+            "character": "detective",
+            "relation": "Pairing",
+            "why": "Both check every mission. The Detective watches Evil and the Spy watches Good. These automatic checks never set each other off."
+          },
+          {
+            "character": "judge",
+            "relation": "Evidence",
+            "why": "The Spy can anonymously report a Good mission power. A truthful tip can put an innocent suspect on trial."
+          },
+          {
+            "character": "double-agent",
+            "relation": "Caution",
+            "why": "The Spy checks Good every mission. The Double Agent can get a false reading on Good."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Every mission, find out if Good used a power anywhere at the table.",
+        "rule": "Automatically after each mission, even when you stayed behind. Privately learn whether any Good player chose a mission power, on or off the team. A yes lets you send an anonymous tip and nominate a suspect.",
+        "limits": "No names, counts or ability details. A Pass or Fail ballot alone never triggers this report. The Detective watches your side in return.",
+        "evidence": "A positive report proves a Good action, even on a passing mission."
+      }
+    },
+    {
+      "id": "chamberlain",
+      "name": "Chamberlain",
+      "alignment": "evil",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_or_fail",
+      "powers": [
+        {
+          "kind": "start_information",
+          "event": "deal",
+          "seat": "any",
+          "unlock": null,
+          "requires": [
+            "own_leader_random",
+            "holder_is_not_leader"
+          ],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "information",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "report",
+              "value": "own_leader_name",
+              "audience": "holder",
+              "timing": "at_trigger",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "standard-bearer",
+            "relation": "Pairing",
+            "why": "With random leaders, the Standard Bearer knows whom to protect on Good and the Chamberlain knows whom to protect on Evil."
+          },
+          {
+            "character": "minion",
+            "relation": "Pairing",
+            "why": "If a Minion becomes Evil’s random leader, the Chamberlain knows whom to protect even though the Minion sees no allies."
+          },
+          {
+            "character": "judge",
+            "relation": "Caution",
+            "why": "The Chamberlain can bluff in discussion. Knowing the leader never qualifies as evidence or unlocks a trial."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Learn the name of Evil’s randomly chosen leader.",
+        "rule": "Recognize leader · automatic at the deal when Evil’s leader is random. Privately identifies the Evil leader by public name. The ordinary ally list has no leadership labels. No active power.",
+        "limits": "Knowing the leader is intelligence. It cannot support a tip or a nomination. Bluffing about a leader is table talk. A separate Judge office still needs mission evidence.",
+        "evidence": "Knowing who leads Evil never authorizes a tip."
+      }
+    },
+    {
+      "id": "assassin",
+      "name": "Assassin",
+      "alignment": "evil",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_or_fail",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "on",
+          "unlock": null,
+          "requires": [
+            "mission_shot_enabled"
+          ],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_living",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": "assassin_host_setting"
+          },
+          "category": "attack",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "strike",
+              "value": "direct",
+              "audience": "system",
+              "timing": "mission_reveal",
+              "channel": "internal",
+              "truth": "accurate",
+              "evidence": "none",
+              "if": "not_protected"
+            }
+          ]
+        },
+        {
+          "kind": "action",
+          "event": "final",
+          "seat": "any",
+          "unlock": null,
+          "requires": [
+            "evil_trails",
+            "final_shot_available"
+          ],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_living",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": "assassin_host_setting"
+          },
+          "category": "attack",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "strike",
+              "value": "direct",
+              "audience": "system",
+              "timing": "final_reveal",
+              "channel": "internal",
+              "truth": "accurate",
+              "evidence": "none",
+              "if": "not_protected"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "standard-bearer",
+            "relation": "Caution",
+            "why": "If the Standard Bearer keeps defending the same friend, the Assassin may spot Good’s leader."
+          },
+          {
+            "character": "vigilante",
+            "relation": "Pairing",
+            "why": "If both leaders die at one mission reveal, that mission decides. If both fall in the final, the overall score decides."
+          },
+          {
+            "character": "guardian",
+            "relation": "Counter",
+            "why": "A Guardian shield can stop the Assassin’s mission strike while the Assassin’s independent Fail ballot still counts."
+          },
+          {
+            "character": "soldier",
+            "relation": "Counter",
+            "why": "The Soldier survives the first unblocked Assassin strike on a mission. Only the Soldier feels the pulse."
+          },
+          {
+            "character": "last-word",
+            "relation": "Caution",
+            "why": "If the Assassin kills Last Word by mistake, a living Good player still gets the false accusation."
+          },
+          {
+            "character": "renegade",
+            "relation": "Timing",
+            "why": "A final assassination can satisfy the Renegade’s leader condition. The Renegade still needs to survive with a success and a failure on their own missions."
+          },
+          {
+            "character": "tail",
+            "relation": "Clue",
+            "why": "An Assassin’s strike reads as Attack. An ordinary Fail alone looks quiet."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Strike on a mission or take a final shot if the host’s rules allow.",
+        "rule": "In mission modes, choose any other living player while on the team. For this playtest a saved final shot is available when Evil trails. An unblocked mission or final strike kills the target and triggers their death effects. Pass or Fail independently on a mission. A final hit on the Good leader wins for Evil if the Evil leader survives. If the Evil leader already died, the kills cancel and the mission score decides.",
+        "limits": "At setup the host allows one shot for the whole game, separate mission and final shots, or a final shot only. A wrong guess can kill an ally.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "saboteur",
+      "name": "Saboteur",
+      "alignment": "evil",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_or_fail",
+      "powers": [
+        {
+          "kind": "passive_modifier",
+          "event": "deal",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "information",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "hide",
+              "value": "holder_from_seer",
+              "audience": "seer",
+              "timing": "at_trigger",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        },
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "on",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "sabotage",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "add",
+              "value": "one_unattributed_fail",
+              "audience": "system",
+              "timing": "mission_reveal",
+              "channel": "internal",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "seer",
+            "relation": "Deception",
+            "why": "The Saboteur stays off the Seer’s opening list even when the Saboteur leads Evil."
+          },
+          {
+            "character": "archivist",
+            "relation": "Clue",
+            "why": "The Saboteur can add a Fail without a ballot. The Archivist can spot the gap in the published total."
+          },
+          {
+            "character": "night-clerk",
+            "relation": "Clue",
+            "why": "The Saboteur’s bonus Fail has no seat, so it cannot give the Night Clerk a second recorded Fail for a player."
+          },
+          {
+            "character": "fixer",
+            "relation": "Counter",
+            "why": "The Fixer erases the Saboteur’s extra Fail along with any ordinary Fail. Both powers can be spent on the same mission."
+          },
+          {
+            "character": "cardsharp",
+            "relation": "Caution",
+            "why": "A Saboteur bonus alone cannot unlock the Cardsharp’s report. Someone else must submit an ordinary Fail."
+          },
+          {
+            "character": "inspector",
+            "relation": "Counter",
+            "why": "An extra Fail gives the Inspector a yes even if the Saboteur played Pass."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Stay hidden from the Seer and add a Fail alongside your ballot.",
+        "rule": "On a mission, once. Hidden from the Seer at deal, even when leading Evil. Adds an extra Fail alongside the chosen ballot. The Seer misses the Saboteur.",
+        "limits": "The extra card can expose that the power fired. A Fixer can erase both Fails.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "fixer",
+      "name": "Fixer",
+      "alignment": "evil",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_or_fail",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "sabotage",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "override",
+              "value": "publish_zero_fails_preserve_originals",
+              "audience": "table",
+              "timing": "mission_reveal",
+              "channel": "public_notice",
+              "truth": "altered",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "surveyor",
+            "relation": "Counter",
+            "why": "A perfect tally from the Fixer cannot hide a returning Evil teammate from the Surveyor."
+          },
+          {
+            "character": "archivist",
+            "relation": "Counter",
+            "why": "If the Fixer erased a submitted Fail, the Archivist can detect the mismatch without learning who voted."
+          },
+          {
+            "character": "informant",
+            "relation": "Counter",
+            "why": "The Informant’s heir can learn that someone submitted Fail even after the Fixer published a perfect tally."
+          },
+          {
+            "character": "saboteur",
+            "relation": "Counter",
+            "why": "The Fixer erases the Saboteur’s extra Fail along with any ordinary Fail. Both powers can be spent on the same mission."
+          },
+          {
+            "character": "bookmaker",
+            "relation": "Clue",
+            "why": "The Bookmaker can win a bet on one submitted Fail even when the Fixer makes the published tally spotless."
+          },
+          {
+            "character": "renegade",
+            "relation": "Counter",
+            "why": "The Fixer can reverse what would have been a failed mission, depriving the Renegade of a needed failure. The final mission result counts."
+          },
+          {
+            "character": "detective",
+            "relation": "Clue",
+            "why": "The Detective detects an Evil action even when the Fixer makes the mission look clean. The report does not name the Fixer."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Turn every mission ballot into a Pass and erase any extra Fail.",
+        "rule": "From any seat, once. Rig the tally. All mission ballots count as Pass. Cancel any extra Fail. The original submissions remain available to powers that inspect them.",
+        "limits": "A spotless mission buys trust while costing Evil a point. A later clue can contradict it.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "minion",
+      "name": "Minion",
+      "alignment": "evil",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "repeatable"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_or_fail",
+      "powers": [],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "villager",
+            "relation": "Pairing",
+            "why": "Villager and Minion are the repeatable plain roles. Both can Pass, but only the Minion can choose Fail."
+          },
+          {
+            "character": "chamberlain",
+            "relation": "Pairing",
+            "why": "If a Minion becomes Evil’s random leader, the Chamberlain knows whom to protect even though the Minion sees no allies."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Pass or Fail on missions without a list of your Evil allies.",
+        "rule": "Repeatable plain Evil. No power. Sees own side and public history. Receives a private notice if chosen to lead. May Pass or Fail.",
+        "limits": "No ally list. Use the public vote totals to find allies without giving yourself away.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "cardsharp",
+      "name": "Cardsharp",
+      "alignment": "evil",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_or_fail",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "on",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "wager",
+          "ballot": "must_pass",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "report",
+              "value": "distinct_good_target_categories",
+              "audience": "holder",
+              "timing": "mission_reveal",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "confirmed_fail",
+              "if": "another_original_fail"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "glassblower",
+            "relation": "Clue",
+            "why": "A Cardsharp wager is a chosen power, so it can trigger the Glassblower’s glow even though the Cardsharp must Pass."
+          },
+          {
+            "character": "saboteur",
+            "relation": "Caution",
+            "why": "A Saboteur bonus alone cannot unlock the Cardsharp’s report. Someone else must submit an ordinary Fail."
+          },
+          {
+            "character": "bookmaker",
+            "relation": "Pairing",
+            "why": "The Cardsharp must Pass to wager on someone else’s Fail. The Bookmaker can bet on exactly one from off the team."
+          },
+          {
+            "character": "judge",
+            "relation": "Evidence",
+            "why": "A winning Cardsharp bet confirms another player submitted Fail. No record of the Cardsharp’s private categories reaches the Judge."
+          },
+          {
+            "character": "guardian",
+            "relation": "Clue",
+            "why": "A Guardian shield reads as Protection. The Cardsharp learns no name and cannot tell whether a strike was blocked."
+          },
+          {
+            "character": "lamplighter",
+            "relation": "Clue",
+            "why": "A scan by the Lamplighter appears as Investigation on a winning wager. The scan result stays private."
+          },
+          {
+            "character": "writ-bearer",
+            "relation": "Clue",
+            "why": "A real warrant or strike reads as Attack. An Evil forgery cannot appear on a list of Good actions."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Pass and bet on another Fail to see how Good targeted you.",
+        "rule": "On a mission, once. Commit to Pass and wager on another player submitting Fail. If someone else submits an ordinary Fail, learn which kinds of Good powers chose you. Your private report lists investigation, protection, attack, communication or charm, or says none. You can tip the Judge about the confirmed Fail.",
+        "limits": "Each category appears once. No names or counts. A warrant counts as an attack. A Tracker’s random partner was never chosen. A bonus Fail alone pays nothing.",
+        "evidence": "A winning bet proves a submitted Fail, even if nobody targeted you."
+      }
+    },
+    {
+      "id": "phantom",
+      "name": "Phantom",
+      "alignment": "evil",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_or_fail",
+      "powers": [
+        {
+          "kind": "passive_modifier",
+          "event": "deal",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "information",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "add",
+              "value": "holder_as_seer_candidate",
+              "audience": "oracle",
+              "timing": "at_trigger",
+              "channel": "private_report",
+              "truth": "decoy",
+              "evidence": "none",
+              "if": "oracle_present"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "seer",
+            "relation": "Deception",
+            "why": "The Phantom poses as the Seer to the Oracle but still appears Evil on the Seer’s own list."
+          },
+          {
+            "character": "oracle",
+            "relation": "Deception",
+            "why": "The Phantom looks like a second Seer to the Oracle. The Phantom gets no clue about the Oracle in return."
+          },
+          {
+            "character": "cartographer",
+            "relation": "Counter",
+            "why": "The Phantom can fool the Oracle but still reads as Evil in the Cartographer’s ordinary comparison."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Appear beside the real Seer in the Oracle’s private list.",
+        "rule": "Passive at the deal. Pair with Oracle and Seer. Appears beside the Seer in the Oracle’s list. Learns no extra name from that list.",
+        "limits": "The Oracle may defend the wrong person. Ordinary allegiance checks still see Evil.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "counterfeiter",
+      "name": "Counterfeiter",
+      "alignment": "evil",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_or_fail",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "any",
+          "unlock": null,
+          "requires": [
+            "round_1_to_4"
+          ],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_living",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "deception",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "notify",
+              "value": "warrant_warning",
+              "audience": "target",
+              "timing": "mission_reveal",
+              "channel": "private_report",
+              "truth": "decoy",
+              "evidence": "recipient"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "writ-bearer",
+            "relation": "Deception",
+            "why": "The Counterfeiter copies the Writ Bearer’s warning. Only a real warrant can kill, even when both warnings merge."
+          },
+          {
+            "character": "forger",
+            "relation": "Alternative",
+            "why": "The Counterfeiter fakes a warrant to frighten a target. The Forger copies a trust note to win one over."
+          },
+          {
+            "character": "tailor",
+            "relation": "Pairing",
+            "why": "The Counterfeiter can bait a shield with a false warrant. The Tailor can watch for a shield on the next mission."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Send a false warrant with the very same warning as a real one.",
+        "rule": "Any mission in rounds 1–4, once. Pick another living player. The target privately sees the exact warrant warning. It cannot be executed.",
+        "limits": "Duplicate warnings merge. Real and false warrants give the same message. Pair with Writ Bearer.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "mimic",
+      "name": "Signal Spoofer",
+      "alignment": "evil",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_or_fail",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "on",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "deception",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "notify",
+              "value": "death_bell",
+              "audience": "table",
+              "timing": "mission_reveal",
+              "channel": "bell",
+              "truth": "decoy",
+              "evidence": "public",
+              "merge": "one_bell_per_reveal"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "bellkeeper",
+            "relation": "Deception",
+            "why": "The Signal Spoofer can imitate the Dead Man’s Switch. Simultaneous bells merge. A bell without a death exposes the trick."
+          },
+          {
+            "character": "undertaker",
+            "relation": "Counter",
+            "why": "The Signal Spoofer’s toll alone cannot trigger the Undertaker’s report. It takes a real elimination."
+          },
+          {
+            "character": "coroner",
+            "relation": "Counter",
+            "why": "A false toll from the Signal Spoofer cannot give the Coroner a victim to examine. A real death is required."
+          },
+          {
+            "character": "judge",
+            "relation": "Evidence",
+            "why": "A public bell without a death still proves a signal was staged. The Judge can open a case without knowing who sent it."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Fake the switch’s bell. Only a real death produces a name.",
+        "rule": "Once while on a mission, queue a false bell before the result. Play the exact sound of the Dead Man’s Switch. If the real switch trips at that reveal, everyone hears just one bell.",
+        "limits": "The death notice always tells the truth. Ring the bell without a death and the table has public evidence of a mission action.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "veilwright",
+      "name": "Veilwright",
+      "alignment": "evil",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_or_fail",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "any_living",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "deception",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "invert",
+              "value": "target_apparent_side_for_scans",
+              "audience": "system",
+              "timing": "mission_reveal",
+              "channel": "internal",
+              "truth": "altered",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "lamplighter",
+            "relation": "Deception",
+            "why": "The Veilwright can make a teammate look like the opposite side if the Lamplighter checks them that reveal."
+          },
+          {
+            "character": "locksmith",
+            "relation": "Counter",
+            "why": "When the Locksmith seals an investigator’s reports, the Veilwright’s disguise fails and the investigator learns of the attempt."
+          },
+          {
+            "character": "second-chair",
+            "relation": "Deception",
+            "why": "A false reading planted by the Veilwright can pass to the Second Chair along with the dead investigator’s clue."
+          },
+          {
+            "character": "tracker",
+            "relation": "Counter",
+            "why": "The Tracker pairs players from opposite original sides. The Veilwright cannot disguise anyone out of that pairing."
+          },
+          {
+            "character": "cartographer",
+            "relation": "Deception",
+            "why": "The Veilwright can flip one subject’s apparent side, turning a match into a mismatch for the Cartographer or vice versa."
+          },
+          {
+            "character": "opportunist",
+            "relation": "Counter",
+            "why": "A disguise on the chosen player can flip the Opportunist’s reading."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Flip one player’s apparent side for targeted scans at this reveal.",
+        "rule": "Any mission, once. Pick a living player before reveal. Invert that player’s apparent side in this reveal’s targeted scans. No message to the subject.",
+        "limits": "Cannot change deal clues, real teams, the Tracker pair, or victory. An unused disguise is wasted.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "smuggler",
+      "name": "Smuggler",
+      "alignment": "evil",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_or_fail",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "on",
+          "unlock": null,
+          "requires": [
+            "submit_fail"
+          ],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "sabotage",
+          "ballot": "must_fail",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "hide",
+              "value": "own_fail_from_record_only",
+              "audience": "system",
+              "timing": "mission_reveal",
+              "channel": "internal",
+              "truth": "altered",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "surveyor",
+            "relation": "Counter",
+            "why": "The Smuggler can hide a Fail record, but the Surveyor still counts an Evil player on both teams."
+          },
+          {
+            "character": "informant",
+            "relation": "Counter",
+            "why": "The Smuggler can hide a record, but the Informant’s sealed clue still counts the original Fail."
+          },
+          {
+            "character": "wakekeeper",
+            "relation": "Deception",
+            "why": "The Smuggler can hide a Fail from the Wakekeeper even when the ballot helped sink the mission."
+          },
+          {
+            "character": "night-clerk",
+            "relation": "Deception",
+            "why": "The Smuggler can hide one of two Fails and break the pattern the Night Clerk looks for."
+          },
+          {
+            "character": "inspector",
+            "relation": "Counter",
+            "why": "A Smuggler can alter the records, but the Inspector checks original submissions."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Hide your Fail from later records while it still counts on the mission.",
+        "rule": "On a mission, once, alongside your own Fail. Hide your Fail from later record checks. It still counts in the mission and in any inspection of original submissions.",
+        "limits": "Night Clerk and Wakekeeper can be fooled. The public tally stays true to the result.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "forger",
+      "name": "Forger",
+      "alignment": "evil",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_or_fail",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "on",
+          "unlock": null,
+          "requires": [],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_living",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "deception",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "notify",
+              "value": "trust_note",
+              "audience": "target",
+              "timing": "mission_reveal",
+              "channel": "private_report",
+              "truth": "decoy",
+              "evidence": "recipient"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "courier",
+            "relation": "Deception",
+            "why": "The Forger can send the Courier’s exact trust note. Neither version names the sender."
+          },
+          {
+            "character": "counterfeiter",
+            "relation": "Alternative",
+            "why": "The Counterfeiter fakes a warrant to frighten a target. The Forger copies a trust note to win one over."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Send a private note that copies the Courier’s message of trust.",
+        "rule": "On a mission, once. Choose another living player. Sends the Courier’s exact trust note to that player in private.",
+        "limits": "Requires a deal where the Courier is plausible. Neither message identifies the sender.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "eavesdropper",
+      "name": "Eavesdropper",
+      "alignment": "evil",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_or_fail",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "off",
+          "unlock": null,
+          "requires": [],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_living",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "investigation",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "report",
+              "value": "received_investigation_before_late_reports",
+              "audience": "holder",
+              "timing": "mission_reveal",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "confirmed_active_investigation"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "lamplighter",
+            "relation": "Clue",
+            "why": "An Eavesdropper watching the Lamplighter can learn a report arrived. The subject and result stay private."
+          },
+          {
+            "character": "tracker",
+            "relation": "Counter",
+            "why": "A Tracker buzz gives the Eavesdropper no evidence of an investigation, even when the watched player receives it."
+          },
+          {
+            "character": "courier",
+            "relation": "Counter",
+            "why": "The Courier’s trust note does not count as an investigation for the Eavesdropper."
+          },
+          {
+            "character": "doorman",
+            "relation": "Clue",
+            "why": "The Doorman hears a knock at the first inspection. An Eavesdropper watching the inspector can detect the report arriving."
+          },
+          {
+            "character": "wiretapper",
+            "relation": "Alternative",
+            "why": "Hearing a report and passing a tip to the court are two separate events."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Learn if a player received an investigation during mission resolution.",
+        "rule": "Off the mission, once. Pick a living player. Privately learn if your target received an investigation result by the time mission powers resolve. No text or sender.",
+        "limits": "The Inspector and Wiretapper report later and escape this check. A tracking buzz, warning or trust note never counts.",
+        "evidence": "Only a confirmed active check supplies evidence. A passive clue alone is insufficient."
+      }
+    },
+    {
+      "id": "doorman",
+      "name": "Doorman",
+      "alignment": "evil",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_or_fail",
+      "powers": [
+        {
+          "kind": "passive_information",
+          "event": "first_direct_scan",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "information",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "report",
+              "value": "inspection_attempt",
+              "audience": "holder",
+              "timing": "at_trigger",
+              "channel": "knock",
+              "truth": "accurate",
+              "evidence": "recipient"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "lamplighter",
+            "relation": "Clue",
+            "why": "The Lamplighter’s scan can trigger the Doorman’s first knock. The Lamplighter still gets a reading."
+          },
+          {
+            "character": "eavesdropper",
+            "relation": "Clue",
+            "why": "The Doorman hears a knock at the first inspection. An Eavesdropper watching the inspector can detect the report arriving."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Hear a private knock the first time someone inspects you directly.",
+        "rule": "First time another player inspects you directly, automatic, once. Receive a private knock at reveal. No inspector name. Their result still arrives.",
+        "limits": "A Veilwright can change what they saw. A deal clue does not trigger the knock.",
+        "evidence": "A knock confirms someone inspected you during this mission."
+      }
+    },
+    {
+      "id": "tailor",
+      "name": "Tailor",
+      "alignment": "evil",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_or_fail",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_living",
+              "min": 2,
+              "max": 2
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "investigation",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "report",
+              "value": "either_target_shielded",
+              "audience": "holder",
+              "timing": "mission_reveal",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "positive_result"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "guardian",
+            "relation": "Clue",
+            "why": "The Tailor can detect a Guardian shield on either of two seats, even if nobody attacked the shielded player."
+          },
+          {
+            "character": "counterfeiter",
+            "relation": "Pairing",
+            "why": "The Counterfeiter can bait a shield with a false warrant. The Tailor can watch for a shield on the next mission."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Check whether either of two other players received a shield at reveal.",
+        "rule": "Once from any seat. Select two other living players. Privately learn whether either received a shield that reveal. No beneficiary or source.",
+        "limits": "A shield may have been wasted. The answer says nothing about whom the attacker targeted.",
+        "evidence": "A shield detected on either player proves someone acted."
+      }
+    },
+    {
+      "id": "bookmaker",
+      "name": "Bookmaker",
+      "alignment": "evil",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_or_fail",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "off",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [
+            "exactly_one_original_fail",
+            "zero_or_multiple_original_fails"
+          ],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "wager",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "report",
+              "value": "team_power_count_capped_at_two",
+              "audience": "holder",
+              "timing": "mission_reveal",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "confirmed_fail_or_activity",
+              "if": "prediction_correct"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "lookout",
+            "relation": "Pairing",
+            "why": "The Lookout learns if a teammate acted. A winning Bookmaker can tell one power from several."
+          },
+          {
+            "character": "fixer",
+            "relation": "Clue",
+            "why": "The Bookmaker can win a bet on one submitted Fail even when the Fixer makes the published tally spotless."
+          },
+          {
+            "character": "cardsharp",
+            "relation": "Pairing",
+            "why": "The Cardsharp must Pass to wager on someone else’s Fail. The Bookmaker can bet on exactly one from off the team."
+          },
+          {
+            "character": "herald",
+            "relation": "Clue",
+            "why": "The Herald compares a prediction with the public outcome. The Bookmaker bets privately on the original Fail count."
+          },
+          {
+            "character": "judge",
+            "relation": "Evidence",
+            "why": "A verified Fail or a positive activity count can start a case, even if the Fixer concealed the Fail."
+          },
+          {
+            "character": "wiretapper",
+            "relation": "Counter",
+            "why": "An anonymous Bookmaker tip can still register on a wiretap. Its contents stay secret."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Win a wager and send verified evidence to the Judge, even on a clean tally.",
+        "rule": "Once off the team, predict whether exactly one original Fail will be submitted. If correct, privately learn how many mission members chose a power (0, 1 or 2+). If your bet proves a Fail or your report confirms activity, you may tip the Judge anonymously and add one suspect.",
+        "limits": "A hidden Fail still counts. Winning a bet against exactly one Fail with zero powers detected proves nothing. A tip never certifies your suspect’s guilt.",
+        "evidence": "A verified Fail or a positive activity count can start a case, even if the Fixer concealed the Fail."
+      }
+    },
+    {
+      "id": "undertaker",
+      "name": "Undertaker",
+      "alignment": "evil",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_or_fail",
+      "powers": [
+        {
+          "kind": "passive_information",
+          "event": "first_elimination",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "information",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "report",
+              "value": "any_victim_had_unused_action",
+              "audience": "holder",
+              "timing": "at_trigger",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "wakekeeper",
+            "relation": "Pairing",
+            "why": "At the first death, the Wakekeeper checks for recorded Fails while the Undertaker checks for unused voluntary powers."
+          },
+          {
+            "character": "mimic",
+            "relation": "Counter",
+            "why": "The Signal Spoofer’s toll alone cannot trigger the Undertaker’s report. It takes a real elimination."
+          }
+        ]
+      },
+      "card": {
+        "summary": "At the first death, learn if anyone fell with an unused voluntary power.",
+        "rule": "At the first real elimination, automatic, once. Privately learns if anyone who died had an unused voluntary power after all choices resolved.",
+        "limits": "An unused charge can belong to either side. No role or leader marker is exposed.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "last-word",
+      "name": "Last Word",
+      "alignment": "evil",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_or_fail",
+      "powers": [
+        {
+          "kind": "reaction",
+          "event": "self_death",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "deception",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "notify",
+              "value": "suspected_by_fallen_player",
+              "audience": "random_living_good",
+              "timing": "at_trigger",
+              "channel": "glow_and_message",
+              "truth": "decoy",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "courier",
+            "relation": "Alternative",
+            "why": "The Courier chooses who gets a note of trust. Last Word sends a made-up accusation to a random living Good player."
+          },
+          {
+            "character": "bellkeeper",
+            "relation": "Alternative",
+            "why": "The Dead Man’s Switch sounds a bell for everyone when its holder dies. Last Word reaches only one living Good player."
+          },
+          {
+            "character": "assassin",
+            "relation": "Caution",
+            "why": "If the Assassin kills Last Word by mistake, a living Good player still gets the false accusation."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Your death sends a false accusation to a random living Good player.",
+        "rule": "On your death, once automatically. One random living Good player privately sees “A fallen player suspected you.” A soft glow accompanies it.",
+        "limits": "The accusation is invented. It cannot use the Tracker’s message or sound. A recipient might decide to keep quiet.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "judge",
+      "name": "Judge",
+      "alignment": "either",
+      "identity": {
+        "slot": "character_or_office",
+        "reveal": "on_public_use",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "by_assigned_side",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "after_signals",
+          "seat": "any",
+          "unlock": null,
+          "requires": [
+            "credible_evidence",
+            "trial_slot_available"
+          ],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_living",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [
+            "single_ballot",
+            "separate_votes"
+          ],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "office",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "open_trial",
+              "value": "living_voters_strict_majority",
+              "audience": "table",
+              "timing": "after_signals",
+              "channel": "public_notice",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "tracker",
+            "relation": "Evidence",
+            "why": "After the buzz, a living recipient can report it anonymously. Neither the tip nor the noise identifies a culprit."
+          },
+          {
+            "character": "dissenter",
+            "relation": "Caution",
+            "why": "The Dissenter watches close captain votes. A Judge’s trial vote cannot trigger that clue."
+          },
+          {
+            "character": "chamberlain",
+            "relation": "Caution",
+            "why": "The Chamberlain can bluff in discussion. Knowing the leader never qualifies as evidence or unlocks a trial."
+          },
+          {
+            "character": "advocate",
+            "relation": "Counter",
+            "why": "The Advocate can delay the whole case. At the next mission only the surviving suspects return."
+          },
+          {
+            "character": "pardoner",
+            "relation": "Counter",
+            "why": "A Pardoner can spare one other convicted suspect. Separate votes can still sentence others."
+          },
+          {
+            "character": "charmer",
+            "relation": "Caution",
+            "why": "A trial can remove the last uncharmed player or the Charmer. An uncharmed suspect who survives a vote still counts against the personal goal."
+          },
+          {
+            "character": "mimic",
+            "relation": "Evidence",
+            "why": "A public bell without a death still proves a signal was staged. The Judge can open a case without knowing who sent it."
+          },
+          {
+            "character": "bookmaker",
+            "relation": "Evidence",
+            "why": "A verified Fail or a positive activity count can start a case, even if the Fixer concealed the Fail."
+          },
+          {
+            "character": "detective",
+            "relation": "Evidence",
+            "why": "After detecting an Evil action, the Detective may send a verified tip and propose a suspect. Neither the witness nor the side is disclosed."
+          },
+          {
+            "character": "ash-regent",
+            "relation": "Evidence",
+            "why": "The Spy can anonymously report a Good mission power. A truthful tip can put an innocent suspect on trial."
+          },
+          {
+            "character": "cardsharp",
+            "relation": "Evidence",
+            "why": "A winning Cardsharp bet confirms another player submitted Fail. No record of the Cardsharp’s private categories reaches the Judge."
+          },
+          {
+            "character": "lookout",
+            "relation": "Evidence",
+            "why": "The Lookout’s positive report can support a tip. A report that everyone stayed quiet cannot."
+          },
+          {
+            "character": "sleuth",
+            "relation": "Evidence",
+            "why": "Even one active player among three can justify a tip. The count alone cannot identify the culprit."
+          },
+          {
+            "character": "tail",
+            "relation": "Evidence",
+            "why": "Each mission with a positive report can supply a fresh tip."
+          },
+          {
+            "character": "double-agent",
+            "relation": "Caution",
+            "why": "Neither half of the Double Agent’s report is reliable enough to justify a trial."
+          },
+          {
+            "character": "inspector",
+            "relation": "Evidence",
+            "why": "A confirmed Fail can reach the Judge anonymously before the trial opens."
+          },
+          {
+            "character": "special-prosecutor",
+            "relation": "Alternative",
+            "why": "A Judge and a Special Prosecutor share the limit of one trial per reveal."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Use mission evidence to open one trial. Choose how the table votes.",
+        "rule": "Once per game, after a mission result and signals, use public evidence, your own observation or an anonymous verified tip to open a trial. Name one other living player. Witnesses may each add a suspect anonymously. Hear the defenses and choose separate votes on each suspect or one ballot for the entire group.",
+        "limits": "Each sentence takes more than half of all living players. Single ballot allows only one choice per voter. Your name and office become public when you open the trial. Individual votes and sources stay private.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "advocate",
+      "name": "Advocate",
+      "alignment": "either",
+      "identity": {
+        "slot": "character_or_office",
+        "reveal": "on_public_use",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "by_assigned_side",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "trial_open",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "office",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "delay",
+              "value": "same_case_one_mission",
+              "audience": "table",
+              "timing": "at_trigger",
+              "channel": "public_notice",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "writ-bearer",
+            "relation": "Caution",
+            "why": "The Advocate can delay a trial, but the Writ Bearer can still execute the warrant on the next mission."
+          },
+          {
+            "character": "judge",
+            "relation": "Counter",
+            "why": "The Advocate can delay the whole case. At the next mission only the surviving suspects return."
+          },
+          {
+            "character": "pardoner",
+            "relation": "Alternative",
+            "why": "The Advocate delays a trial before voting. The Pardoner intervenes only if a vote would execute someone else."
+          },
+          {
+            "character": "special-prosecutor",
+            "relation": "Counter",
+            "why": "The Advocate can postpone a trial even when two failures supplied the grounds."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Pause a trial before the vote to give the accused one more mission.",
+        "rule": "Once, after a trial opens and before voting starts, demand a stay. The Advocate cannot initiate a trial. Delay the entire trial for one mission. Resume with the same voting rule and all surviving suspects if play continues. No new evidence is needed.",
+        "limits": "Buy time for an ally or postpone a decision until new clues arrive. Neither the warrant nor a private strike is canceled.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "pardoner",
+      "name": "Pardoner",
+      "alignment": "either",
+      "identity": {
+        "slot": "character_or_office",
+        "reveal": "on_successful_pardon",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "by_assigned_side",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "trial_vote",
+          "seat": "any",
+          "unlock": null,
+          "requires": [
+            "spend_only_on_success"
+          ],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_suspect",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "office",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "prevent",
+              "value": "one_execution",
+              "audience": "table",
+              "timing": "verdict",
+              "channel": "public_notice",
+              "truth": "accurate",
+              "evidence": "none",
+              "if": "chosen_suspect_sentenced"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "judge",
+            "relation": "Counter",
+            "why": "A Pardoner can spare one other convicted suspect. Separate votes can still sentence others."
+          },
+          {
+            "character": "advocate",
+            "relation": "Alternative",
+            "why": "The Advocate delays a trial before voting. The Pardoner intervenes only if a vote would execute someone else."
+          },
+          {
+            "character": "special-prosecutor",
+            "relation": "Counter",
+            "why": "The Pardoner can still spare another suspect sentenced in this trial."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Spare another player from execution without changing the vote totals.",
+        "rule": "Once per game during a trial, secretly offer to save one other suspect. Vote normally. If your chosen suspect is sentenced, reveal your name and title to spare them. Every other sentence stands. If your pick is spared by the vote, keep the power hidden and available.",
+        "limits": "Rescue an ally or earn the trust of someone on the other side. Only covers execution. Cannot save yourself, change the vote, block a direct or death-triggered strike or open a trial.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "herald",
+      "name": "Herald",
+      "alignment": "either",
+      "identity": {
+        "slot": "character_or_office",
+        "reveal": "on_public_use",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "by_assigned_side",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "before_captain_vote",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "any_living",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "office",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "request",
+              "value": "pass_fail_or_decline",
+              "audience": "table",
+              "timing": "at_trigger",
+              "channel": "public_notice",
+              "truth": "accurate",
+              "evidence": "none"
+            },
+            {
+              "op": "compare",
+              "value": "forecast_to_result",
+              "audience": "table",
+              "timing": "next_mission_reveal",
+              "channel": "public_notice",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "dissenter",
+            "relation": "Pairing",
+            "why": "The Herald can get a prediction before a captain vote. A one-vote rejection may also give the Dissenter a private clue."
+          },
+          {
+            "character": "bookmaker",
+            "relation": "Clue",
+            "why": "The Herald compares a prediction with the public outcome. The Bookmaker bets privately on the original Fail count."
+          },
+          {
+            "character": "kingmaker",
+            "relation": "Pairing",
+            "why": "Ask the handpicked candidate for a public prediction before the vote."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Ask someone to predict the next mission in public or decline.",
+        "rule": "Once before a captain vote, ask one living player for a public prediction about the next mission. The player chooses Pass, Fail or Decline. After the next mission, compare the prediction with the outcome.",
+        "limits": "Put pressure on a suspect or help an ally stage a persuasive correct prediction. The prediction never commits a ballot.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "coroner",
+      "name": "Coroner",
+      "alignment": "either",
+      "identity": {
+        "slot": "character_or_office",
+        "reveal": "on_public_use",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "by_assigned_side",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "after_elimination",
+          "seat": "any",
+          "unlock": null,
+          "requires": [
+            "before_final_shots"
+          ],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "victim",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "office",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "report",
+              "value": "victim_ever_recorded_fail",
+              "audience": "table",
+              "timing": "at_trigger",
+              "channel": "public_notice",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "wakekeeper",
+            "relation": "Alternative",
+            "why": "The Wakekeeper gets one private answer for the first deaths. The Coroner publicly checks one chosen victim."
+          },
+          {
+            "character": "night-clerk",
+            "relation": "Clue",
+            "why": "The Night Clerk checks for a repeat Fail. The Coroner can later check whether a dead suspect ever recorded even one."
+          },
+          {
+            "character": "mimic",
+            "relation": "Counter",
+            "why": "A false toll from the Signal Spoofer cannot give the Coroner a victim to examine. A real death is required."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Publicly report whether one victim ever recorded a Fail.",
+        "rule": "Once after a mission death or execution, examine one victim’s record before the final shots. Announce whether that player ever recorded a Fail. Keep the victim’s role, side and individual votes hidden.",
+        "limits": "Call a story into question or use a clean record to defend an ally who passed deliberately. The Smuggler can distort the record.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "charmer",
+      "name": "Charmer",
+      "alignment": "either",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "by_assigned_side",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_uncharmed_living",
+              "min": 1,
+              "max": 2
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": "each_event",
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "charm",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "notify",
+              "value": "charmed",
+              "audience": "targets",
+              "timing": "mission_reveal",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "recipient"
+            },
+            {
+              "op": "remember",
+              "value": "charmed_players",
+              "audience": "system",
+              "timing": "at_trigger",
+              "channel": "internal",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": {
+        "kind": "additional",
+        "allOf": [
+          "survive",
+          "other_survivor_exists",
+          "all_other_survivors_charmed"
+        ]
+      },
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "judge",
+            "relation": "Caution",
+            "why": "A trial can remove the last uncharmed player or the Charmer. An uncharmed suspect who survives a vote still counts against the personal goal."
+          },
+          {
+            "character": "guardian",
+            "relation": "Protection",
+            "why": "The Guardian can keep the Charmer alive through a mission strike, or keep an uncharmed rival in play. The shield does not stop a charm."
+          },
+          {
+            "character": "renegade",
+            "relation": "Personal goals",
+            "why": "Both need to survive. An uncharmed Renegade who survives can deny the Charmer a personal win, even when they share a side."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Charm up to two people per mission. Survive with every other survivor charmed.",
+        "rule": "From any seat, choose up to two other living players you have not charmed before. At the reveal each privately learns they were charmed. They learn neither your name nor your side. Charm changes no vote or allegiance.",
+        "limits": "Each uncharmed survivor costs you the personal win. A long game buys time, but sharing too many clues can give you away.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "renegade",
+      "name": "Renegade",
+      "alignment": "either",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "by_assigned_side",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "on",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "information",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "report",
+              "value": "leader_in_locked_team",
+              "audience": "holder",
+              "timing": "mission_reveal",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": {
+        "kind": "additional",
+        "allOf": [
+          "survive",
+          "served_on_pass",
+          "served_on_failure",
+          "leader_died"
+        ]
+      },
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "charmer",
+            "relation": "Personal goals",
+            "why": "Both need to survive. An uncharmed Renegade who survives can deny the Charmer a personal win, even when they share a side."
+          },
+          {
+            "character": "seer",
+            "relation": "Clue",
+            "why": "A Seer can identify apparent Evil players. The Renegade can confirm that a mission included a leader. Neither clue alone identifies a leader’s seat."
+          },
+          {
+            "character": "assassin",
+            "relation": "Timing",
+            "why": "A final assassination can satisfy the Renegade’s leader condition. The Renegade still needs to survive with a success and a failure on their own missions."
+          },
+          {
+            "character": "fixer",
+            "relation": "Counter",
+            "why": "The Fixer can reverse what would have been a failed mission, depriving the Renegade of a needed failure. The final mission result counts."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Look for a leader on your team. Survive a mixed mission record and a leader’s death.",
+        "rule": "Once, while on a mission, check whether either secret leader was on that team when choices locked. At reveal you receive a private yes or no. You learn no name, side or count. A leader killed during that reveal still counts.",
+        "limits": "A rejected captain gives no mission credit. The normal ballot rules still apply. On Good you must Pass, even if you need a failure.",
+        "evidence": "Learning that a leader was present never proves an action occurred."
+      }
+    },
+    {
+      "id": "detective",
+      "name": "Detective",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "passive_information",
+          "event": "mission_reveal",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": "each_event",
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "information",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "report",
+              "value": "any_opposing_power_at_table",
+              "audience": "holder",
+              "timing": "at_trigger",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "positive_result"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "ash-regent",
+            "relation": "Pairing",
+            "why": "Both check every mission. The Detective watches Evil and the Spy watches Good. These automatic checks never set each other off."
+          },
+          {
+            "character": "lookout",
+            "relation": "Clue",
+            "why": "The Detective hears about Evil powers anywhere. The Lookout can confirm whether someone on the mission acted, on either side."
+          },
+          {
+            "character": "fixer",
+            "relation": "Clue",
+            "why": "The Detective detects an Evil action even when the Fixer makes the mission look clean. The report does not name the Fixer."
+          },
+          {
+            "character": "judge",
+            "relation": "Evidence",
+            "why": "After detecting an Evil action, the Detective may send a verified tip and propose a suspect. Neither the witness nor the side is disclosed."
+          },
+          {
+            "character": "sleuth",
+            "relation": "Clue",
+            "why": "If the Detective hears silence from Evil, any activity the Sleuth counts came from Good."
+          },
+          {
+            "character": "double-agent",
+            "relation": "Caution",
+            "why": "The Detective’s automatic report can contradict a flipped answer about Evil activity."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Every mission, find out if Evil used a power anywhere at the table.",
+        "rule": "Automatically after each mission, even when you stayed behind. Privately learn whether any Evil player chose a mission power, on or off the team. A yes lets you send an anonymous tip and nominate a suspect.",
+        "limits": "No names, counts or ability details. An ordinary Fail alone gives no positive report. Automatic reports never trigger the Spy.",
+        "evidence": "A positive report proves an Evil action, including one from the sidelines."
+      }
+    },
+    {
+      "id": "sleuth",
+      "name": "Sleuth",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_living",
+              "min": 3,
+              "max": 3
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "investigation",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "report",
+              "value": "voluntary_user_count",
+              "audience": "holder",
+              "timing": "mission_reveal",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "positive_result"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "crosswind",
+            "relation": "Alternative",
+            "why": "Crosswind looks ahead at two people. The Sleuth counts three people’s activity now."
+          },
+          {
+            "character": "detective",
+            "relation": "Clue",
+            "why": "If the Detective hears silence from Evil, any activity the Sleuth counts came from Good."
+          },
+          {
+            "character": "tail",
+            "relation": "Pairing",
+            "why": "Use the Sleuth’s count to narrow the field, then follow one name across two missions."
+          },
+          {
+            "character": "judge",
+            "relation": "Evidence",
+            "why": "Even one active player among three can justify a tip. The count alone cannot identify the culprit."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Pick three people. Learn how many used a power this mission.",
+        "rule": "During any mission, on or off the team, choose three distinct living players other than yourself. You need all three. At reveal, privately learn how many of the three chose to use a mission power. Each person counts once, even if they used several powers.",
+        "limits": "You get a number from zero to three. Ordinary ballots and automatic effects never count. The report gives no names, teams or power details.",
+        "evidence": "Any count above zero lets you send a verified anonymous tip and add a suspect. It proves activity in the group."
+      }
+    },
+    {
+      "id": "tail",
+      "name": "Tail",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_living",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "investigation",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "report",
+              "value": "target_action_categories",
+              "audience": "holder",
+              "timing": "mission_reveal",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "positive_result"
+            },
+            {
+              "op": "report",
+              "value": "target_action_categories",
+              "audience": "holder",
+              "timing": "next_mission_reveal",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "positive_result"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "sleuth",
+            "relation": "Pairing",
+            "why": "Use the Sleuth’s count to narrow the field, then follow one name across two missions."
+          },
+          {
+            "character": "guardian",
+            "relation": "Clue",
+            "why": "A shield reads as Protection even when nobody attacks. The Tail cannot see whom it covered."
+          },
+          {
+            "character": "assassin",
+            "relation": "Clue",
+            "why": "An Assassin’s strike reads as Attack. An ordinary Fail alone looks quiet."
+          },
+          {
+            "character": "judge",
+            "relation": "Evidence",
+            "why": "Each mission with a positive report can supply a fresh tip."
+          },
+          {
+            "character": "wiretapper",
+            "relation": "Counter",
+            "why": "A Tail who passes evidence to the court can give away that they are a witness."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Follow one person for two missions. Learn the kinds of powers they use.",
+        "rule": "During any mission, on or off the team, choose one other living player to follow. At this reveal and the next played mission’s reveal, privately learn which categories of mission powers your target chose, such as Protection or Attack. You also learn when they stayed quiet.",
+        "limits": "No power names, targets, results or allegiance. A rejected captain never spends the second observation. You cannot change targets.",
+        "evidence": "Each report of voluntary activity can support an anonymous tip and a suspect nomination for that mission."
+      }
+    },
+    {
+      "id": "double-agent",
+      "name": "Double Agent",
+      "alignment": "either",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "by_assigned_side",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "investigation",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "report",
+              "value": "both_side_activity_excluding_self",
+              "audience": "holder",
+              "timing": "mission_reveal",
+              "channel": "private_report",
+              "truth": "possibly_inverted",
+              "evidence": "none",
+              "distortion": {
+                "chance": 0.5,
+                "flipOneOf": [
+                  "good",
+                  "evil"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "detective",
+            "relation": "Caution",
+            "why": "The Detective’s automatic report can contradict a flipped answer about Evil activity."
+          },
+          {
+            "character": "ash-regent",
+            "relation": "Caution",
+            "why": "The Spy checks Good every mission. The Double Agent can get a false reading on Good."
+          },
+          {
+            "character": "judge",
+            "relation": "Caution",
+            "why": "Neither half of the Double Agent’s report is reliable enough to justify a trial."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Check both sides for activity. One of your two answers may be false.",
+        "rule": "During any mission, on or off the team. You win with your assigned side and start without an ally list. Privately learn whether anyone else on Good used a voluntary power and whether anyone else on Evil did. Half the time both answers are accurate. Otherwise one randomly chosen answer flips.",
+        "limits": "You never learn whether a flip occurred. Your own check is excluded. Neither answer can support a verified tip or nomination.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "wiretapper",
+      "name": "Wiretapper",
+      "alignment": "evil",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_or_fail",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "any",
+          "unlock": null,
+          "requires": [],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_living",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "investigation",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "report",
+              "value": "target_sent_verified_tip",
+              "audience": "holder",
+              "timing": "after_tips",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "eavesdropper",
+            "relation": "Alternative",
+            "why": "Hearing a report and passing a tip to the court are two separate events."
+          },
+          {
+            "character": "bookmaker",
+            "relation": "Counter",
+            "why": "An anonymous Bookmaker tip can still register on a wiretap. Its contents stay secret."
+          },
+          {
+            "character": "tail",
+            "relation": "Counter",
+            "why": "A Tail who passes evidence to the court can give away that they are a witness."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Pick someone before the reveal. Find out if they sent a verified tip.",
+        "rule": "During any mission, on or off the team, secretly choose one other living player. After the tip window closes, privately learn whether that player submitted a verified tip about this mission.",
+        "limits": "You learn nothing about the evidence, the suspect or any other witness. A no can mean the witness stayed silent. This check never grants you a tip or nomination.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "inspector",
+      "name": "Inspector",
+      "alignment": "good",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "pass_only",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "failed_mission_reveal",
+          "seat": "any",
+          "unlock": {
+            "track": "failures",
+            "atLeast": 1
+          },
+          "requires": [],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_living_mission_member",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "investigation",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "report",
+              "value": "target_original_or_bonus_fail",
+              "audience": "holder",
+              "timing": "at_trigger",
+              "channel": "private_report",
+              "truth": "accurate",
+              "evidence": "positive_result"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "archivist",
+            "relation": "Pairing",
+            "why": "Compare a check of one submission with a later review of the tally."
+          },
+          {
+            "character": "saboteur",
+            "relation": "Counter",
+            "why": "An extra Fail gives the Inspector a yes even if the Saboteur played Pass."
+          },
+          {
+            "character": "smuggler",
+            "relation": "Counter",
+            "why": "A Smuggler can alter the records, but the Inspector checks original submissions."
+          },
+          {
+            "character": "judge",
+            "relation": "Evidence",
+            "why": "A confirmed Fail can reach the Judge anonymously before the trial opens."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Check whether one member of a failed mission contributed a Fail.",
+        "rule": "At the reveal of any failed mission, choose one other living member of that mission team. You may inspect even if you stayed behind. Privately learn whether that player submitted an original Fail or contributed an extra Fail as the Saboteur.",
+        "limits": "You get one yes or no. You cannot distinguish a ballot from an extra Fail. A no says nothing about allegiance.",
+        "evidence": "A yes supports an anonymous tip and a suspect nomination, even if a Smuggler later hides the Fail in the records."
+      }
+    },
+    {
+      "id": "special-prosecutor",
+      "name": "Special Prosecutor",
+      "alignment": "either",
+      "identity": {
+        "slot": "character_or_office",
+        "reveal": "on_public_use",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "by_assigned_side",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "after_signals",
+          "seat": "any",
+          "unlock": {
+            "track": "failures",
+            "atLeast": 2
+          },
+          "requires": [
+            "trial_slot_available",
+            "judge_has_priority",
+            "another_round_remaining"
+          ],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_living",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [
+            "single_ballot",
+            "separate_votes"
+          ],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "office",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "open_trial",
+              "value": "living_voters_strict_majority",
+              "audience": "table",
+              "timing": "after_signals",
+              "channel": "public_notice",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "judge",
+            "relation": "Alternative",
+            "why": "A Judge and a Special Prosecutor share the limit of one trial per reveal."
+          },
+          {
+            "character": "advocate",
+            "relation": "Counter",
+            "why": "The Advocate can postpone a trial even when two failures supplied the grounds."
+          },
+          {
+            "character": "pardoner",
+            "relation": "Counter",
+            "why": "The Pardoner can still spare another suspect sentenced in this trial."
+          }
+        ]
+      },
+      "card": {
+        "summary": "After two failures, open a trial even if no witness comes forward.",
+        "rule": "From the second failed mission’s reveal onward, act after signals and tips while another round remains. The Judge has first choice. Only one trial may open per reveal. Reveal your name and office, keep your side secret and name another living player for trial. Witnesses can add suspects anonymously. Hear defenses and choose separate votes or one ballot across all suspects.",
+        "limits": "The two failures are sufficient grounds. Each sentence requires more than half of all living players. A single ballot gives each voter one choice. The Advocate and Pardoner still apply.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "kingmaker",
+      "name": "Kingmaker",
+      "alignment": "either",
+      "identity": {
+        "slot": "character_or_office",
+        "reveal": "on_public_use",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "if_evil_primary",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "by_assigned_side",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "before_captain_vote",
+          "seat": "any",
+          "unlock": {
+            "track": "successes",
+            "atLeast": 2
+          },
+          "requires": [
+            "another_round_remaining"
+          ],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_living",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "office",
+          "ballot": "unchanged",
+          "illegal": false,
+          "effects": [
+            {
+              "op": "nominate",
+              "value": "next_captain_subject_to_vote",
+              "audience": "table",
+              "timing": "at_trigger",
+              "channel": "public_notice",
+              "truth": "accurate",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "herald",
+            "relation": "Pairing",
+            "why": "Ask the handpicked candidate for a public prediction before the vote."
+          },
+          {
+            "character": "dissenter",
+            "relation": "Clue",
+            "why": "A special nomination that loses by one vote can trigger the Dissenter’s clue."
+          }
+        ]
+      },
+      "card": {
+        "summary": "After two successes, choose who faces the next captain vote.",
+        "rule": "From the second successful mission’s reveal onward, act before a new captain nomination while another vote remains. Reveal your name and office, keep your side secret and choose another living player as the next captain candidate. Everyone votes on that candidate as usual.",
+        "limits": "You cannot appoint yourself or guarantee approval. The normal rotation resumes where it paused after the special nomination, even if the candidate loses.",
+        "evidence": null
+      }
+    },
+    {
+      "id": "opportunist",
+      "name": "Opportunist",
+      "alignment": "either",
+      "identity": {
+        "slot": "character",
+        "reveal": "secret",
+        "leaderEligible": true,
+        "copies": "unique"
+      },
+      "knowledge": {
+        "atDeal": [
+          "own_side",
+          "own_role",
+          "own_leadership"
+        ],
+        "evilAllies": "none",
+        "extraOffice": "inherit_seat"
+      },
+      "ballot": "by_assigned_side",
+      "powers": [
+        {
+          "kind": "action",
+          "event": "mission_commit",
+          "seat": "any",
+          "unlock": {
+            "track": "opponent_wins",
+            "atLeast": 2
+          },
+          "requires": [],
+          "targets": [
+            {
+              "method": "choose",
+              "pool": "other_living",
+              "min": 1,
+              "max": 1
+            }
+          ],
+          "choices": [],
+          "limit": {
+            "uses": 1,
+            "skipRounds": 0,
+            "sharedPool": null
+          },
+          "category": "investigation",
+          "ballot": "unchanged",
+          "illegal": true,
+          "effects": [
+            {
+              "op": "report",
+              "value": "apparent_side",
+              "audience": "holder",
+              "timing": "mission_reveal",
+              "channel": "private_report",
+              "truth": "apparent",
+              "evidence": "none"
+            }
+          ]
+        }
+      ],
+      "goal": null,
+      "roster": {
+        "requires": [],
+        "synergies": [
+          {
+            "character": "lamplighter",
+            "relation": "Alternative",
+            "why": "After two failures, the Lamplighter can check a teammate. The Opportunist can check anyone else after two wins by the opposing side."
+          },
+          {
+            "character": "veilwright",
+            "relation": "Counter",
+            "why": "A disguise on the chosen player can flip the Opportunist’s reading."
+          },
+          {
+            "character": "locksmith",
+            "relation": "Pairing",
+            "why": "Sealing the Opportunist’s report can keep a disguise from changing the answer."
+          }
+        ]
+      },
+      "card": {
+        "summary": "Once the other side wins two missions, check one player’s apparent side.",
+        "rule": "If you play for Good, wait for two failures. If you play for Evil, wait for two successes. On a later mission, choose another living player from any seat. At reveal, privately learn the player’s apparent side. You win with your assigned side and start without an ally list or personal goal.",
+        "limits": "The Veilwright can invert the reading. It identifies neither a leader nor a specific character. Allegiance alone cannot support a verified tip.",
+        "evidence": null
+      }
+    }
+  ]
+}

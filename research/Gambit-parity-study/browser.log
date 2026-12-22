@@ -1,0 +1,6 @@
+Passed 1280
+Passed 840
+Passed 620
+Passed 390
+Passed 320
+Imported all five configurations into v10, simulated 5 games each, verified outcomes navigation, 125 comparisons, 500 format cards and no network requests.

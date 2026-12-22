@@ -1,0 +1,765 @@
+[
+  {
+    "id": "mission",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "mission",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "informed"
+  },
+  {
+    "id": "mission",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "guarded"
+  },
+  {
+    "id": "mission",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "assertive"
+  },
+  {
+    "id": "mission",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "mission",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "field"
+  },
+  {
+    "id": "election",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "election",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "informed"
+  },
+  {
+    "id": "election",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "guarded"
+  },
+  {
+    "id": "election",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "assertive"
+  },
+  {
+    "id": "election",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "election",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "field"
+  },
+  {
+    "id": "hunt",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "hunt",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "informed"
+  },
+  {
+    "id": "hunt",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "guarded"
+  },
+  {
+    "id": "hunt",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "assertive"
+  },
+  {
+    "id": "hunt",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "hearing",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "hearing",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "informed"
+  },
+  {
+    "id": "hearing",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "guarded"
+  },
+  {
+    "id": "hearing",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "assertive"
+  },
+  {
+    "id": "hearing",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "marshal",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "marshal",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "informed"
+  },
+  {
+    "id": "marshal",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "guarded"
+  },
+  {
+    "id": "marshal",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "assertive"
+  },
+  {
+    "id": "marshal",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "marshal",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "field"
+  },
+  {
+    "id": "marshal",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "escort"
+  },
+  {
+    "id": "hidden",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "hidden",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "informed"
+  },
+  {
+    "id": "hidden",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "guarded"
+  },
+  {
+    "id": "hidden",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "assertive"
+  },
+  {
+    "id": "hidden",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "hidden",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "field"
+  },
+  {
+    "id": "decoysHidden",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "decoysHidden",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "informed"
+  },
+  {
+    "id": "decoysHidden",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "guarded"
+  },
+  {
+    "id": "decoysHidden",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "assertive"
+  },
+  {
+    "id": "decoysHidden",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "decoysHidden",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "field"
+  },
+  {
+    "id": "one",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "one",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "informed"
+  },
+  {
+    "id": "one",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "guarded"
+  },
+  {
+    "id": "one",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "assertive"
+  },
+  {
+    "id": "one",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "inquest-recycler",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "inquest-recycler",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "informed"
+  },
+  {
+    "id": "inquest-recycler",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "guarded"
+  },
+  {
+    "id": "inquest-recycler",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "assertive"
+  },
+  {
+    "id": "inquest-recycler",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "soldier-20",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "soldier-20",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "informed"
+  },
+  {
+    "id": "soldier-20",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "guarded"
+  },
+  {
+    "id": "soldier-20",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "assertive"
+  },
+  {
+    "id": "soldier-20",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "soldier-20",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "field"
+  },
+  {
+    "id": "soldier-20",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "escort"
+  },
+  {
+    "id": "guns-20",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "guns-20",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "informed"
+  },
+  {
+    "id": "guns-20",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "guarded"
+  },
+  {
+    "id": "guns-20",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "assertive"
+  },
+  {
+    "id": "guns-20",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "guns-20",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "field"
+  },
+  {
+    "id": "guns-20",
+    "stage": "validation",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "escort"
+  },
+  {
+    "id": "decoys",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "decoys",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "policy",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "policy",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "cartographer",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "cartographer",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "village",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "village",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "villageEnd",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "villageEnd",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "ward",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "ward",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "second",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "second",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "watch",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "watch",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "watch2",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "watch2",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "hits-recycler",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "hits-recycler",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "town",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "town",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "cap",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "cap",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "west7",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "west7",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "west7long",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "west7long",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "soldier",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "soldier",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "guns",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "stock"
+  },
+  {
+    "id": "guns",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "mixed"
+  },
+  {
+    "id": "mission",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "noFire"
+  },
+  {
+    "id": "mission",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "covert"
+  },
+  {
+    "id": "mission",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "silent"
+  },
+  {
+    "id": "election",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "silent"
+  },
+  {
+    "id": "hunt",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "scatter"
+  },
+  {
+    "id": "hunt",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "private"
+  },
+  {
+    "id": "hunt",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "silent"
+  },
+  {
+    "id": "hunt",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "hold"
+  },
+  {
+    "id": "hearing",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "noCover"
+  },
+  {
+    "id": "hearing",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "silent"
+  },
+  {
+    "id": "marshal",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "noShield"
+  },
+  {
+    "id": "marshal",
+    "stage": "diagnostic",
+    "seed": 471600000,
+    "count": 10000,
+    "style": "silent"
+  }
+]

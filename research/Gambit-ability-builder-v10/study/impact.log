@@ -1,0 +1,8 @@
+500000 extra matched counterfactual runs
+id,role,players,profile,games,goodWith,goodWithout,flips,withToGood,withToEvil,change,low,high
+hollow,seer,8,mixed,10000,8289,6144,2437,2291,146,21.45,20.578,22.322
+av-final,assassin,8,mixed,10000,2144,4124,3524,772,2752,-19.8,-20.897,-18.703
+badges-7-3,vigilante,7,mixed,10000,3250,1420,2242,2036,206,18.3,17.444,19.156
+last-election,vigilante,8,mixed,10000,4554,2749,2143,1974,169,18.05,17.214,18.886
+av-swaps,assassin,8,mixed,10000,3392,5170,4062,1142,2920,-17.78,-18.98,-16.58
+av-both,assassin,8,mixed,10000,3277,4939,3826,1082,2744,-16.62,-17.788,-15.452

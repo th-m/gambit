@@ -1,0 +1,320 @@
+Guide and study verification
+All 140,000 v8 outcomes and all 14 independent counts and paired winner changes match.
+Verified 7,855,400 games, archived controls, stage selection, matched deals and four replays.
+Full suite before the final interaction diagram and canonical setup key
+    Finished `release` profile [optimized] target(s) in 0.02s
+Guide built 100 110 5144872
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.230
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.157
+   Compiling serde v1.0.230
+   Compiling memchr v2.8.4
+   Compiling itoa v1.0.19
+   Compiling syn v3.0.10
+   Compiling serde_derive v1.0.230
+   Compiling gambit-variants v0.1.0 (source/shared/backend/variants)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.57s
+     Running unittests src/lib.rs (shared/backend/variants/target/debug/deps/gambit_variants-b7579622fca55467)
+
+running 23 tests
+test tests::medic_keeps_the_valid_part_of_a_custom_kit ... ok
+test tests::disclosed_fact_hidden_until_chosen ... ok
+test tests::hands_and_recommendations_hide_private_draws ... ok
+test tests::disabling_both_personal_conditions_does_not_grant_a_free_win ... ok
+test tests::delayed_parity_waits_for_a_day_vote_then_survives_later_phases ... ok
+test tests::final_tied_score_uses_last_point_never_zero_tie ... ok
+test tests::late_crosswind_is_not_offered_without_a_future_report ... ok
+test tests::crosswind_next_hunt_reported_privately_at_dawn ... ok
+test tests::blocked_strike_supplies_evidence_but_no_points ... ok
+test tests::leader_claim_hidden_until_finale_and_priority_matters ... ok
+test tests::reject_invalid_sequences_and_unreachable_abilities ... ok
+test tests::parity_only_follows_the_day_vote ... ok
+test tests::sequential_shield_stops_at_first_acceptance ... ok
+test tests::wounded_clock_ignores_a_skipped_mission ... ok
+test tests::renegade_earns_private_objective_and_marshal_death_changes_winner ... ok
+test tests::simultaneous_shield_spends_one_copy_and_replays ... ok
+test tests::mission_vigilante_shot_private_until_reveal ... ok
+test tests::usurper_requires_previous_orders_and_accounts_are_private ... ok
+test tests::range_changes_and_empty_no_recycle_deck ... ok
+test tests::bounded_fallback_including_no_vote_and_no_score ... ok
+test tests::simultaneous_approval_private_and_timeout_rejects_captain ... ok
+test tests::all_inactive_seats_reach_bounded_end ... ok
+test tests::defaults_complete_at_each_size_and_replay_exactly ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+   Doc-tests gambit_variants
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking memchr v2.8.4
+    Checking itoa v1.0.19
+    Checking serde_core v1.0.230
+    Checking zmij v1.0.23
+    Checking serde_json v1.0.157
+    Checking serde v1.0.230
+    Checking gambit-variants v0.1.0 (source/shared/backend/variants)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.61s
+Running v9-behavior-check
+Private clue weighting, fixed known facts, delivery, legal alternatives, seat rules, table rules and manual priority passed.
+{ games: 336, decisionsChecked: 37066, mistakes: 2820 }
+Running qa-v9-kernel
+    Finished `release` profile [optimized] target(s) in 0.05s
+     Running `target/release/examples/guide_replay`
+election good Open orders
+hearing draw No qualifying victory
+hunt evil Pack parity after the day vote
+marshal draw No qualifying victory
+mission evil Mission score
+Matched 507 choices and 4096 seat views across all five games
+mission 300 complete games at 5–10 seats
+election 300 complete games at 5–10 seats
+hunt 300 complete games at 5–10 seats
+hearing 300 complete games at 5–10 seats
+marshal 300 complete games at 5–10 seats
+Field hospital 50 complete example games
+Three Quiet orders 50 complete example games
+Crosswind at dawn 50 complete example games
+Six nights 50 complete example games
+Simultaneous shields 50 complete example games
+Running qa-v9-formats
+Avalon preset Evil wins {"Mission score":4}
+Avalon custom Good wins {"Mission score":4}
+Secret Hitler preset Good wins {"Open orders":2,"Quiet orders":2}
+Secret Hitler custom Good wins {"Fallback by living faction members":3,"Quiet orders":1}
+Werewolf preset Evil wins {"Pack parity after the day vote":3,"All Evil players were eliminated":1}
+Werewolf custom Evil wins {"Pack parity after the day vote":3,"All Evil players were eliminated":1}
+Salem preset Draw {"No qualifying victory":2,"Unblocked night strikes":2}
+Salem custom Good wins {"Fallback by living faction members":2,"Unblocked night strikes":2}
+BANG! preset Draw {"No qualifying victory":2,"The Marshal was eliminated":1,"The Marshal survived all outlaws":1}
+BANG! custom Good wins {"Fallback by living faction members":4}
+5 presets and 5 variants passed player, director and batch. Rewind, restore, roster compatibility, card export/import, and mobile layout passed.
+Running qa-v9-avalon
+av-swaps Swaps mixed [ 4959, 5041 ] expected 4959
+av-both Original conservative [ 3855, 6145 ] expected 3855
+av-both Shared mixed [ 4419, 5581 ] expected 4419
+av-swaps Shared mixed [ 5413, 4587 ] expected 5413
+Running verify-catalog
+writ-bearer [
+  'Power 2 · This follow-up requires a warrant recorded earlier in the game.'
+]
+glassblower [
+  'Power 1 · Step 3 · An offer or visible effect could reveal the hidden result to a player.'
+]
+Validated legacy conversion plus 100 unique characters, 110 powers, all 24 step types, individual exports, legacy-free definitions and negative timing/reference/count cases.
+Running catalog-scenarios
+Ran 320 games. Powers never used: []
+Running social-check
+Paired clues, later corroboration, contradiction, certain allies and deliberate bluff control passed.
+Apparent and forged reports, private Inspector results and anonymous group activity passed.
+v7 Starter 20009 · Silencing Mina changes Theo’s next team and flips a 1–3 Evil win to a 3–2 Good win.
+Tracker notification, public claims and private perspectives passed.
+Classic matches v3 results over 480 cross-preset games, including the random stress control.
+Running tactics-check
+Style, exposure, ending score, multiple thresholds, shot confidence and changing hit curves passed.
+Private tactical notes, independent commitments, manual overrides, seat preferences and old snapshots passed.
+v8 Starter 20125 · Silencing Leo changes the next crew and reverses the winner.
+420 automatic games matched replays, including 650 urgent ballots, 767 cover votes and 369 Assassin shots.
+Running salem-check
+Six civic lineups, legal targets, Evil-only votes, veto, guard, cooldown, skipped missions and trial margin passed.
+Running copy-check
+Copy passed schema, trigger timing, independent charge, privacy, nested exclusions, refunds, replay, flow, map and Echo card checks.
+Running expansion-check
+{"preset":"starter","good":214,"evil":786,"decidedBy":{"byLeader":269,"byScore":728,"byDouble":3}}
+{"preset":"hidden-court","good":430,"evil":570,"decidedBy":{"byScore":629,"byLeader":370,"byDouble":1}}
+{"preset":"last-election","good":421,"evil":579,"decidedBy":{"byScore":593,"byLeader":296,"byClaim":111}}
+{"preset":"crossfire","good":424,"evil":576,"decidedBy":{"byLeader":375,"byScore":622,"byDouble":3}}
+{"preset":"black-market","good":402,"evil":598,"decidedBy":{"byScore":533,"byLeader":457,"byDouble":10}}
+{"preset":"salem-5","good":290,"evil":710,"decidedBy":{"byScore":690,"byLeader":310}}
+{"preset":"salem-6","good":304,"evil":696,"decidedBy":{"byScore":676,"byLeader":324}}
+{"preset":"salem-7","good":286,"evil":714,"decidedBy":{"byScore":566,"byLeader":431,"byDouble":3}}
+{"preset":"salem-8","good":347,"evil":653,"decidedBy":{"byLeader":417,"byScore":578,"byDouble":5}}
+{"preset":"salem-9","good":362,"evil":638,"decidedBy":{"byLeader":402,"byScore":594,"byDouble":4}}
+{"preset":"salem-10","good":250,"evil":750,"decidedBy":{"byLeader":337,"byScore":663}}
+Running injury-check
+Passed injury, timer, eligibility, healing, trial, retaliation, probabilities, Witness privacy and 180 replay checks. { seen: 49, failed: 31 }
+Running experiments-check
+PASS · Closed gates and skipped missions
+PASS · Investigation and crew vote after actual mission failures only
+PASS · Joint elections check only the selected office after two failures
+PASS · Private orders, joint term limits, public counts, no extra ratification
+PASS · Investigator reads one private apparent side per played mission, including repeats
+PASS · Unanimity, rotating speakers and rest after veto, no rejected proposal as a night
+PASS · Guard rotation, independent healer charges, living-majority day votes
+PASS · All Salem players get private safe facts and can spend them even on a veto
+PASS · Marshal remains separate from secret leadership. Public and hidden nominations spend once.
+Matched games · 660
+PASS · Automatic, director and replay results agree across experiment configurations
+Running victory-check
+{
+  met: 97,
+  independent: 74,
+  priority: 15,
+  changed: 171,
+  claimWins: 75,
+  lock: 1
+}
+Overall victories, exclusive scoring, achievements, lock vs recheck, immediate elections, priority, replay and batch totals passed.
+Running qa-saves
+legacy input errors []
+migration   178 [] []
+test library, notes, lineups, references, all 100 exports OK
+Schema sheet and unknown artwork handling OK
+Running qa-salem-filter
+All 22 Salem cards, comparisons, original groups, reset, search, filtered seat choices, saved lineup and notes passed offline.
+Running qa-editor-integration
+All 100 presets open, 110 total powers. Every character with powers supports edit and undo.
+Crosswind from blank matches the preset’s executable fields.
+Edited timing, selection size, validation jump, saved-group references and refresh passed.
+Nested branches, keyboard focus, 320–1280px layout, and Save & simulate passed.
+Running qa-win-target
+10,000-game verification matched exactly. Strategy isolation, rules, undo and target controls passed.
+Variation v7-ww-both · mixed verified 20.07% / 79.93% in 10,000 games. Scope matched 3 rulesets.
+378 ranked cases over 7 profiles and all 161 applied lineups passed.
+Responsive layout, stored target, restored lineup and offline access passed.
+Running qa-sim
+simulate true
+batch Good 20.6%
+206 wins
+Evil 79.4%
+794 wins
+player GOOD 0 — 3 EVIL
+Evil wins
+
+Mina is the only surviving leader.
+director GOOD 0 — 3 EVIL
+Evil wins
+
+Mina is the only surviving leader.
+10k Good 77.03%
+7703 wins
+Evil 22.97%
+2297 wins
+OK
+Running qa-social-ui
+Simulator reasoning selector, v8 and v7 batch comparisons, v3/v7/v8 replay and rewind, and private seat view passed.
+Running qa-story
+Crosswind link, delayed result, rewind filter, immutable saved replay after editing, same-deal strategy comparison, and schema recipe passed.
+Running qa-flows
+Six distinct named diagrams, keyboard access and narrow-screen navigation passed.
+100 characters, 110 powers and all 23 step types match the catalog.
+Role details, live editing, undo, delayed reports, nested decisions, saved copies and preset isolation passed offline.
+Running qa-map
+All 64 originals and 67 tested variations match the game builder, including secondary characters, objectives and duplicate roles.
+All four expansion tables expose working role, election, goal and resource links.
+Directed intel, decoys, counters, trial triggers, seat selection and Tracker demo passed.
+Redeal, undo, blocking, custom recipient changes and reload passed.
+Player paths, opening deal, nested flowcharts, changes of link and direct bookmarks passed.
+Inline and expanded diagrams, keyboard navigation and 320–1280px widths passed offline.
+Running qa-compatibility
+Pure healer, investigator + healing, wound-specific warning and missing win-rate data passed.
+Running qa-rules
+Wounds, curve, full setup reload [ 282, 218 ]
+3–3 parity blocker and round recheck [ 0, 100 ]
+Goal and priority [ 41, 750, 209 ]
+Compact viewport, 7 play styles, holdout data and offline access passed.
+Running qa-experiments
+Interaction map · active rules, victory, health, duties, mobile and expanded views passed offline.
+Running qa-injuries
+Wounds and curve controls, invalid chance, severity, recovery, 10-mission timer, treatment, 320–1280px widths and offline save/reload passed.
+Running qa-avalon-batches
+av-both v8 mixed 3265 / 6735 in 10000 games
+av-both v7 mixed 5044 / 4956 in 10000 games
+av-swaps v8 mixed 3336 / 6664 in 10000 games
+av-swaps v7 mixed 5602 / 4398 in 10000 games
+Export kept the original intact, excluded unrelated storage and honored cancellation.
+v9 restored synthetic notes, a custom character, the exact lineup, strategy and the same replay verdict.
+Restore cancellation, collision handling and second import preserved existing data. No external requests.
+Guide checks passed.
+Final distribution checks after diagram and key updates
+Avalon preset Evil wins {"Mission score":4}
+Avalon custom Good wins {"Mission score":4}
+Secret Hitler preset Good wins {"Open orders":2,"Quiet orders":2}
+Secret Hitler custom Good wins {"Fallback by living faction members":3,"Quiet orders":1}
+Werewolf preset Evil wins {"Pack parity after the day vote":3,"All Evil players were eliminated":1}
+Werewolf custom Evil wins {"Pack parity after the day vote":3,"All Evil players were eliminated":1}
+Salem preset Draw {"No qualifying victory":2,"Unblocked night strikes":2}
+Salem custom Good wins {"Fallback by living faction members":2,"Unblocked night strikes":2}
+BANG! preset Draw {"No qualifying victory":2,"The Marshal was eliminated":1,"The Marshal survived all outlaws":1}
+BANG! custom Good wins {"Fallback by living faction members":4}
+5 presets and 5 variants passed player, director and batch. Rewind, restore, roster compatibility, card export/import, and mobile layout passed.
+av-swaps Swaps mixed [ 4959, 5041 ] expected 4959
+av-both Original conservative [ 3855, 6145 ] expected 3855
+av-both Shared mixed [ 4419, 5581 ] expected 4419
+av-swaps Shared mixed [ 5413, 4587 ] expected 5413
+election good Open orders
+hearing draw No qualifying victory
+hunt evil Pack parity after the day vote
+marshal draw No qualifying victory
+mission evil Mission score
+Matched 507 choices and 4096 seat views across all five games
+mission 300 complete games at 5–10 seats
+election 300 complete games at 5–10 seats
+hunt 300 complete games at 5–10 seats
+hearing 300 complete games at 5–10 seats
+marshal 300 complete games at 5–10 seats
+Field hospital 50 complete example games
+Three Quiet orders 50 complete example games
+Crosswind at dawn 50 complete example games
+Six nights 50 complete example games
+Simultaneous shields 50 complete example games
+Named copies, ability timing, refreshed estimates, dynamic relationships, previous drafts and replay isolation passed.
+Export kept the original intact, excluded unrelated storage and honored cancellation.
+v9 restored synthetic notes, a custom character, the exact lineup, strategy and the same replay verdict.
+Restore cancellation, collision handling and second import preserved existing data. No external requests.
+Local multiplayer workspace and browser checks
+test variant::tests::two_private_shield_offers_spend_one_card_after_a_reconnect_retry_and_timeout ... ok
+test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.52s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test tests::offline_gotrue ... ignored, run with ogentic/test-sms-hook.sh
+test result: ok. 5 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  ✓   1 ogentic/game.spec.ts:27:1 › a second identity joins by code, resumes, and cannot start for the host (4.7s)
+  ✓   2 ogentic/game.spec.ts:52:1 › host saves the lobby theme across reloads and a middle departure, then Start locks it (10.6s)
+  ✓   3 ogentic/game.spec.ts:112:1 › 5 isolated identities vote concurrently, with duplicate submission and no secret leakage (53ms)
+  ✓   4 ogentic/game.spec.ts:166:29 › solo game finishes from the mobile table using only player controls – court (3.1s)
+  ✓   5 ogentic/game.spec.ts:166:29 › solo game finishes from the mobile table using only player controls – orbit (2.9s)
+  ✓   6 ogentic/game.spec.ts:166:29 › solo game finishes from the mobile table using only player controls – bay (2.0s)
+  ✓   7 ogentic/game.spec.ts:166:29 › solo game finishes from the mobile table using only player controls – spy (3.2s)
+  ✓   8 ogentic/game.spec.ts:218:1 › two browser identities and three bots finish a full match with the same reveal (4.6s)
+  ✓   9 ogentic/game.spec.ts:321:29 › eight players join by room code and agree on a full game with no bots – court (15.0s)
+  ✓  10 ogentic/game.spec.ts:321:29 › eight players join by room code and agree on a full game with no bots – orbit (12.1s)
+  ✓  11 ogentic/game.spec.ts:321:29 › eight players join by room code and agree on a full game with no bots – bay (14.9s)
+  ✓  12 ogentic/game.spec.ts:321:29 › eight players join by room code and agree on a full game with no bots – spy (12.7s)
+  ✓  13 ogentic/game.spec.ts:335:1 › SMS sign-in preview needs fresh consent, clears input and never sends it (443ms)
+  ✓  14 ogentic/game.spec.ts:365:1 › SMS policies can be read without scripts or a signed-in session (320ms)
+  ✓  15 ogentic/hosted-auth.spec.ts:23:1 › hosted Google sign-in exchanges PKCE, survives reload and signs out (1.8s)
+  ✓  16 ogentic/hosted-auth.spec.ts:108:1 › restored accounts see editable local suggestions while the roster uses server labels (7.3s)
+  ✓  17 ogentic/hosted-auth.spec.ts:193:1 › production build rejects preview targets, local seats, private keys and implicit live SMS (1ms)
+  ✓  18 ogentic/hosted-auth.spec.ts:209:1 › production defaults to Google and guest entry, with a public but inert SMS disclosure (2.6s)
+  ✓  19 ogentic/lobby.spec.ts:39:1 › only players confirm names, an eligible successor inherits hosting, and a removed guest returns home (2.4s)
+  ✓  20 ogentic/lobby.spec.ts:102:1 › reserved seats survive a full table, withdrawn and declined claims, and require confirmation after approval or assignment (2.8s)
+  ✓  21 ogentic/lobby.spec.ts:158:1 › a second tab resumes the same seat, unfinished edits never affect play, deliberate leave requires explicit reclaim (4.7s)
+  ✓  22 ogentic/lobby.spec.ts:199:1 › the server covers a missed five-second vote without taking the seat (7.4s)
+  ✓  23 ogentic/lobby.spec.ts:218:1 › simultaneous room choices in two tabs resolve to one membership, and another invitation cannot replace it (1.7s)
+  ✓  24 ogentic/lobby.spec.ts:243:1 › expired membership and stale invitations explain why the lobby is gone (284ms)
+  ✓  25 ogentic/sms-auth.spec.ts:19:1 › offline SMS build refuses other Auth endpoints (90ms)
+  ✓  26 ogentic/sms-auth.spec.ts:130:1 › SMS host verifies a leading-zero code, reloads, creates a room and signs out (2.2s)
+  ✓  27 ogentic/sms-auth.spec.ts:200:1 › SMS retries need fresh consent, keep a cooldown and discard stale codes (1.6s)
+  ✓  28 ogentic/sms-auth.spec.ts:232:1 › SMS provider failures do not expose details or silently retry (1.6s)
+  ✓  29 ogentic/sms-auth.spec.ts:251:1 › SMS verification respects throttling even when tab storage is unavailable (1.6s)
+  ✓  30 ogentic/sms-auth.spec.ts:273:1 › an existing guest seat cannot be replaced on the SMS page (1.4s)
+  ✓  31 ogentic/sms-auth.spec.ts:291:1 › SMS sign-in stops before Auth if consent cannot be recorded (1.5s)
+  ✓  32 ogentic/sms-auth.spec.ts:303:1 › hosted SMS test records only the fixture, never verifies or signs in (1.6s)
+  ✓  33 ogentic/sms-auth.spec.ts:351:1 › live SMS bundle only requests via the consent API and verifies with the approved Auth origin (2.0s)
+  ✓  34 ogentic/variants.spec.ts:72:1 › import a guide setup and race seven guests against a mobile host and a retry (3.8s)
+  ✓  35 ogentic/variants.spec.ts:152:3 › play the marshal setup on mobile in spy (2.8s)
+  ✓  36 ogentic/variants.spec.ts:152:3 › play the hunt setup on mobile in bay (2.6s)
+  ✓  37 ogentic/variants.spec.ts:152:3 › play the hearing setup on mobile in orbit (2.6s)
+  ✓  38 ogentic/variants.spec.ts:152:3 › play the election setup on mobile in court (2.5s)
+  ✓  39 ogentic/worlds.spec.ts:28:1 › 44 named stories and decoded portraits, 40 disguises and private ten-seat mobile finales (10.8s)
+  39 passed (2.7m)

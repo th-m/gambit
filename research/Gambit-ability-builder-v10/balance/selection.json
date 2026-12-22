@@ -1,0 +1,53 @@
+{
+  "source": "9f8e9539f3b6759a94da887f859d834597db74d089cdc71406473ca1f2a2d271",
+  "starts": {
+    "baseline": 810209923,
+    "single": 1327411993,
+    "screen": 355271047,
+    "refine": 127202349,
+    "qualify": 192432839,
+    "validate": 1691172581
+  },
+  "counts": {
+    "baseline": 10000,
+    "single": 10000,
+    "screen": 300,
+    "refine": 1800,
+    "qualify": 10000,
+    "validate": 10000
+  },
+  "finalists": [
+    "100-intermediate-medium-selective-0",
+    "0-intermediate-medium-selective-0",
+    "25-expert-low-open-0",
+    "0-expert-medium-selective-0",
+    "0-expert-low-selective-0",
+    "0-expert-low-open-0",
+    "25-expert-low-selective-5",
+    "25-expert-medium-selective-5",
+    "25-expert-low-open-5"
+  ],
+  "winners": {
+    "Shared": {
+      "coordination": 25,
+      "deduction": "expert",
+      "bluffing": "low",
+      "sharing": "open",
+      "mistakes": 0
+    },
+    "Original": {
+      "coordination": 0,
+      "deduction": "expert",
+      "bluffing": "low",
+      "sharing": "open",
+      "mistakes": 0
+    },
+    "Swaps": {
+      "coordination": 25,
+      "deduction": "expert",
+      "bluffing": "low",
+      "sharing": "open",
+      "mistakes": 5
+    }
+  }
+}

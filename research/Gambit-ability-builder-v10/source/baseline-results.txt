@@ -1,0 +1,82 @@
+Preset baseline {
+  games: 1080,
+  winners: [ 216, 297 ],
+  disagree: 371,
+  playerCount: 8100,
+  knowledgeCount: 5670,
+  mismatches: 0
+}
+All catalog fixtures {
+  games: 2544,
+  winners: [ 388, 606 ],
+  disagree: 750,
+  playerCount: 19788,
+  knowledgeCount: 9596,
+  mismatches: 0
+}
+┌─────────┬──────────────────────┬───┬──────┬──────┐
+│ (index) │ 0                    │ 1 │ 2    │ 3    │
+├─────────┼──────────────────────┼───┼──────┼──────┤
+│ 0       │ 'Oathkeeper'         │ 1 │ 624  │ 624  │
+│ 1       │ 'Standard Bearer'    │ 1 │ 115  │ 115  │
+│ 2       │ 'Seer'               │ 1 │ 216  │ 216  │
+│ 3       │ 'Oracle'             │ 1 │ 192  │ 192  │
+│ 4       │ 'Lamplighter'        │ 1 │ 122  │ 109  │
+│ 5       │ 'Surveyor'           │ 1 │ 24   │ 24   │
+│ 6       │ 'Archivist'          │ 1 │ 24   │ 19   │
+│ 7       │ 'Writ Bearer'        │ 2 │ 480  │ 796  │
+│ 8       │ 'Vigilante'          │ 2 │ 384  │ 392  │
+│ 9       │ 'Guardian'           │ 1 │ 694  │ 695  │
+│ 10      │ 'Soldier'            │ 1 │ 4    │ 8    │
+│ 11      │ 'Ferryman'           │ 1 │ 22   │ 17   │
+│ 12      │ 'Locksmith'          │ 1 │ 20   │ 21   │
+│ 13      │ 'Second Chair'       │ 1 │ 21   │ 18   │
+│ 14      │ 'Tracker'            │ 1 │ 430  │ 393  │
+│ 15      │ 'Courier'            │ 1 │ 21   │ 22   │
+│ 16      │ 'Dead Man’s Switch'  │ 1 │ 21   │ 27   │
+│ 17      │ 'Informant'          │ 2 │ 23   │ 26   │
+│ 18      │ 'Glassblower'        │ 1 │ 24   │ 20   │
+│ 19      │ 'Wakekeeper'         │ 1 │ 21   │ 18   │
+│ 20      │ 'Villager'           │ 0 │ 0    │ 0    │
+│ 21      │ 'Lookout'            │ 1 │ 35   │ 30   │
+│ 22      │ 'Crosswind'          │ 1 │ 24   │ 24   │
+│ 23      │ 'Night Clerk'        │ 1 │ 24   │ 24   │
+│ 24      │ 'Dissenter'          │ 1 │ 12   │ 14   │
+│ 25      │ 'Cartographer'       │ 1 │ 118  │ 118  │
+│ 26      │ 'Spy'                │ 1 │ 2752 │ 2721 │
+│ 27      │ 'Chamberlain'        │ 1 │ 93   │ 93   │
+│ 28      │ 'Assassin'           │ 2 │ 697  │ 753  │
+│ 29      │ 'Saboteur'           │ 2 │ 338  │ 314  │
+│ 30      │ 'Fixer'              │ 1 │ 72   │ 123  │
+│ 31      │ 'Minion'             │ 0 │ 0    │ 0    │
+│ 32      │ 'Cardsharp'          │ 1 │ 40   │ 41   │
+│ 33      │ 'Phantom'            │ 1 │ 192  │ 192  │
+│ 34      │ 'Counterfeiter'      │ 1 │ 97   │ 104  │
+│ 35      │ 'Signal Spoofer'     │ 1 │ 76   │ 78   │
+│ 36      │ 'Veilwright'         │ 1 │ 146  │ 152  │
+│ 37      │ 'Smuggler'           │ 1 │ 19   │ 21   │
+│ 38      │ 'Forger'             │ 1 │ 21   │ 21   │
+│ 39      │ 'Eavesdropper'       │ 1 │ 21   │ 22   │
+│ 40      │ 'Doorman'            │ 1 │ 6    │ 4    │
+│ 41      │ 'Tailor'             │ 1 │ 24   │ 24   │
+│ 42      │ 'Bookmaker'          │ 1 │ 136  │ 118  │
+│ 43      │ 'Undertaker'         │ 1 │ 22   │ 24   │
+│ 44      │ 'Last Word'          │ 1 │ 3    │ 5    │
+│ 45      │ 'Judge'              │ 1 │ 466  │ 462  │
+│ 46      │ 'Advocate'           │ 1 │ 15   │ 12   │
+│ 47      │ 'Pardoner'           │ 1 │ 13   │ 24   │
+│ 48      │ 'Herald'             │ 1 │ 24   │ 24   │
+│ 49      │ 'Coroner'            │ 1 │ 18   │ 16   │
+│ 50      │ 'Charmer'            │ 1 │ 542  │ 536  │
+│ 51      │ 'Renegade'           │ 1 │ 141  │ 140  │
+│ 52      │ 'Detective'          │ 1 │ 1953 │ 1912 │
+│ 53      │ 'Sleuth'             │ 1 │ 240  │ 244  │
+│ 54      │ 'Tail'               │ 1 │ 204  │ 204  │
+│ 55      │ 'Double Agent'       │ 1 │ 219  │ 224  │
+│ 56      │ 'Wiretapper'         │ 1 │ 261  │ 264  │
+│ 57      │ 'Inspector'          │ 1 │ 201  │ 199  │
+│ 58      │ 'Special Prosecutor' │ 1 │ 101  │ 115  │
+│ 59      │ 'Kingmaker'          │ 1 │ 72   │ 52   │
+│ 60      │ 'Opportunist'        │ 1 │ 109  │ 109  │
+└─────────┴──────────────────────┴───┴──────┴──────┘
+Unexercised powers []

@@ -1,0 +1,1137 @@
+{
+  "key": "1dbc959743c3e59b97f2716542f4170c061e86b86f416360ea769dd1a18e9f7a",
+  "fingerprint": "c81c50a3c986abd13ebaf5bea9e76f9d736127ecab04b1181e33191f198a7116",
+  "seed": 20001,
+  "count": 10000,
+  "policy": "mixed",
+  "social": true,
+  "results": [
+    {
+      "size": 5,
+      "preset": "starter",
+      "wins": {
+        "mixed": 2465
+      }
+    },
+    {
+      "size": 5,
+      "preset": "mystery",
+      "wins": {
+        "mixed": 4796
+      }
+    },
+    {
+      "size": 5,
+      "preset": "random",
+      "wins": {
+        "mixed": 1653
+      }
+    },
+    {
+      "size": 5,
+      "preset": "danger",
+      "wins": {
+        "mixed": 4040
+      }
+    },
+    {
+      "size": 5,
+      "preset": "trial",
+      "wins": {
+        "mixed": 2458
+      }
+    },
+    {
+      "size": 5,
+      "preset": "tips",
+      "wins": {
+        "mixed": 4697
+      }
+    },
+    {
+      "size": 5,
+      "preset": "personal",
+      "wins": {
+        "mixed": 5087
+      }
+    },
+    {
+      "size": 5,
+      "preset": "milestones",
+      "wins": {
+        "mixed": 4838
+      }
+    },
+    {
+      "size": 5,
+      "preset": "surveillance",
+      "wins": {
+        "mixed": 3258
+      }
+    },
+    {
+      "size": 5,
+      "preset": "salem-5",
+      "wins": {
+        "mixed": 3543
+      }
+    },
+    {
+      "size": 6,
+      "preset": "starter",
+      "wins": {
+        "mixed": 3111
+      }
+    },
+    {
+      "size": 6,
+      "preset": "mystery",
+      "wins": {
+        "mixed": 4447
+      }
+    },
+    {
+      "size": 6,
+      "preset": "random",
+      "wins": {
+        "mixed": 2306
+      }
+    },
+    {
+      "size": 6,
+      "preset": "danger",
+      "wins": {
+        "mixed": 4506
+      }
+    },
+    {
+      "size": 6,
+      "preset": "trial",
+      "wins": {
+        "mixed": 3308
+      }
+    },
+    {
+      "size": 6,
+      "preset": "tips",
+      "wins": {
+        "mixed": 4465
+      }
+    },
+    {
+      "size": 6,
+      "preset": "personal",
+      "wins": {
+        "mixed": 5066
+      }
+    },
+    {
+      "size": 6,
+      "preset": "milestones",
+      "wins": {
+        "mixed": 4583
+      }
+    },
+    {
+      "size": 6,
+      "preset": "surveillance",
+      "wins": {
+        "mixed": 3309
+      }
+    },
+    {
+      "size": 6,
+      "preset": "salem-6",
+      "wins": {
+        "mixed": 3738
+      }
+    },
+    {
+      "size": 7,
+      "preset": "starter",
+      "wins": {
+        "mixed": 1309
+      }
+    },
+    {
+      "size": 7,
+      "preset": "mystery",
+      "wins": {
+        "mixed": 1203
+      }
+    },
+    {
+      "size": 7,
+      "preset": "random",
+      "wins": {
+        "mixed": 1009
+      }
+    },
+    {
+      "size": 7,
+      "preset": "danger",
+      "wins": {
+        "mixed": 2754
+      }
+    },
+    {
+      "size": 7,
+      "preset": "trial",
+      "wins": {
+        "mixed": 1304
+      }
+    },
+    {
+      "size": 7,
+      "preset": "tips",
+      "wins": {
+        "mixed": 3283
+      }
+    },
+    {
+      "size": 7,
+      "preset": "personal",
+      "wins": {
+        "mixed": 1880
+      }
+    },
+    {
+      "size": 7,
+      "preset": "milestones",
+      "wins": {
+        "mixed": 3404
+      }
+    },
+    {
+      "size": 7,
+      "preset": "surveillance",
+      "wins": {
+        "mixed": 1691
+      }
+    },
+    {
+      "size": 7,
+      "preset": "salem-7",
+      "wins": {
+        "mixed": 3616
+      }
+    },
+    {
+      "size": 8,
+      "preset": "starter",
+      "wins": {
+        "mixed": 2023
+      }
+    },
+    {
+      "size": 8,
+      "preset": "mystery",
+      "wins": {
+        "mixed": 1889
+      }
+    },
+    {
+      "size": 8,
+      "preset": "random",
+      "wins": {
+        "mixed": 1817
+      }
+    },
+    {
+      "size": 8,
+      "preset": "danger",
+      "wins": {
+        "mixed": 3319
+      }
+    },
+    {
+      "size": 8,
+      "preset": "trial",
+      "wins": {
+        "mixed": 2125
+      }
+    },
+    {
+      "size": 8,
+      "preset": "tips",
+      "wins": {
+        "mixed": 3528
+      }
+    },
+    {
+      "size": 8,
+      "preset": "personal",
+      "wins": {
+        "mixed": 2959
+      }
+    },
+    {
+      "size": 8,
+      "preset": "milestones",
+      "wins": {
+        "mixed": 2932
+      }
+    },
+    {
+      "size": 8,
+      "preset": "surveillance",
+      "wins": {
+        "mixed": 1838
+      }
+    },
+    {
+      "size": 8,
+      "preset": "hidden-court",
+      "wins": {
+        "mixed": 4584
+      }
+    },
+    {
+      "size": 8,
+      "preset": "last-election",
+      "wins": {
+        "mixed": 4554
+      }
+    },
+    {
+      "size": 8,
+      "preset": "crossfire",
+      "wins": {
+        "mixed": 4442
+      }
+    },
+    {
+      "size": 8,
+      "preset": "black-market",
+      "wins": {
+        "mixed": 3553
+      }
+    },
+    {
+      "size": 8,
+      "preset": "salem-8",
+      "wins": {
+        "mixed": 3873
+      }
+    },
+    {
+      "size": 9,
+      "preset": "starter",
+      "wins": {
+        "mixed": 3636
+      }
+    },
+    {
+      "size": 9,
+      "preset": "mystery",
+      "wins": {
+        "mixed": 2488
+      }
+    },
+    {
+      "size": 9,
+      "preset": "random",
+      "wins": {
+        "mixed": 3834
+      }
+    },
+    {
+      "size": 9,
+      "preset": "danger",
+      "wins": {
+        "mixed": 3857
+      }
+    },
+    {
+      "size": 9,
+      "preset": "trial",
+      "wins": {
+        "mixed": 3709
+      }
+    },
+    {
+      "size": 9,
+      "preset": "tips",
+      "wins": {
+        "mixed": 4407
+      }
+    },
+    {
+      "size": 9,
+      "preset": "personal",
+      "wins": {
+        "mixed": 3802
+      }
+    },
+    {
+      "size": 9,
+      "preset": "milestones",
+      "wins": {
+        "mixed": 4403
+      }
+    },
+    {
+      "size": 9,
+      "preset": "surveillance",
+      "wins": {
+        "mixed": 3247
+      }
+    },
+    {
+      "size": 9,
+      "preset": "salem-9",
+      "wins": {
+        "mixed": 4284
+      }
+    },
+    {
+      "size": 10,
+      "preset": "starter",
+      "wins": {
+        "mixed": 2137
+      }
+    },
+    {
+      "size": 10,
+      "preset": "mystery",
+      "wins": {
+        "mixed": 1716
+      }
+    },
+    {
+      "size": 10,
+      "preset": "random",
+      "wins": {
+        "mixed": 2708
+      }
+    },
+    {
+      "size": 10,
+      "preset": "danger",
+      "wins": {
+        "mixed": 3221
+      }
+    },
+    {
+      "size": 10,
+      "preset": "trial",
+      "wins": {
+        "mixed": 2362
+      }
+    },
+    {
+      "size": 10,
+      "preset": "tips",
+      "wins": {
+        "mixed": 3060
+      }
+    },
+    {
+      "size": 10,
+      "preset": "personal",
+      "wins": {
+        "mixed": 1670
+      }
+    },
+    {
+      "size": 10,
+      "preset": "milestones",
+      "wins": {
+        "mixed": 2563
+      }
+    },
+    {
+      "size": 10,
+      "preset": "surveillance",
+      "wins": {
+        "mixed": 1475
+      }
+    },
+    {
+      "size": 10,
+      "preset": "salem-10",
+      "wins": {
+        "mixed": 3118
+      }
+    },
+    {
+      "size": 5,
+      "preset": "rb-avalon-5",
+      "wins": {
+        "mixed": 2254
+      }
+    },
+    {
+      "size": 5,
+      "preset": "rb-court-pair-5",
+      "wins": {
+        "mixed": 2145
+      }
+    },
+    {
+      "size": 5,
+      "preset": "rb-election-5",
+      "wins": {
+        "mixed": 3728
+      }
+    },
+    {
+      "size": 5,
+      "preset": "rb-badges-5",
+      "wins": {
+        "mixed": 4762
+      }
+    },
+    {
+      "size": 5,
+      "preset": "rb-ultimate-5",
+      "wins": {
+        "mixed": 3750
+      }
+    },
+    {
+      "size": 6,
+      "preset": "rb-avalon-6",
+      "wins": {
+        "mixed": 2208
+      }
+    },
+    {
+      "size": 6,
+      "preset": "rb-court-pair-6",
+      "wins": {
+        "mixed": 2118
+      }
+    },
+    {
+      "size": 6,
+      "preset": "rb-election-6",
+      "wins": {
+        "mixed": 3526
+      }
+    },
+    {
+      "size": 6,
+      "preset": "rb-badges-6",
+      "wins": {
+        "mixed": 4938
+      }
+    },
+    {
+      "size": 6,
+      "preset": "rb-ultimate-6",
+      "wins": {
+        "mixed": 3565
+      }
+    },
+    {
+      "size": 7,
+      "preset": "rb-avalon-7",
+      "wins": {
+        "mixed": 2141
+      }
+    },
+    {
+      "size": 7,
+      "preset": "rb-court-pair-7",
+      "wins": {
+        "mixed": 1619
+      }
+    },
+    {
+      "size": 7,
+      "preset": "rb-election-7",
+      "wins": {
+        "mixed": 2350
+      }
+    },
+    {
+      "size": 7,
+      "preset": "rb-badges-7",
+      "wins": {
+        "mixed": 3250
+      }
+    },
+    {
+      "size": 7,
+      "preset": "rb-ultimate-7",
+      "wins": {
+        "mixed": 2820
+      }
+    },
+    {
+      "size": 8,
+      "preset": "rb-avalon-8",
+      "wins": {
+        "mixed": 2144
+      }
+    },
+    {
+      "size": 8,
+      "preset": "rb-court-pair-8",
+      "wins": {
+        "mixed": 1435
+      }
+    },
+    {
+      "size": 8,
+      "preset": "rb-election-8",
+      "wins": {
+        "mixed": 2187
+      }
+    },
+    {
+      "size": 8,
+      "preset": "rb-ultimate-8",
+      "wins": {
+        "mixed": 2006
+      }
+    },
+    {
+      "size": 8,
+      "preset": "rb-hollow-8",
+      "wins": {
+        "mixed": 4251
+      }
+    },
+    {
+      "size": 9,
+      "preset": "rb-avalon-9",
+      "wins": {
+        "mixed": 3243
+      }
+    },
+    {
+      "size": 9,
+      "preset": "rb-court-pair-9",
+      "wins": {
+        "mixed": 2692
+      }
+    },
+    {
+      "size": 9,
+      "preset": "rb-election-9",
+      "wins": {
+        "mixed": 3892
+      }
+    },
+    {
+      "size": 9,
+      "preset": "rb-ultimate-9",
+      "wins": {
+        "mixed": 3459
+      }
+    },
+    {
+      "size": 9,
+      "preset": "rb-hollow-9",
+      "wins": {
+        "mixed": 5610
+      }
+    },
+    {
+      "size": 10,
+      "preset": "rb-avalon-10",
+      "wins": {
+        "mixed": 2093
+      }
+    },
+    {
+      "size": 10,
+      "preset": "rb-court-pair-10",
+      "wins": {
+        "mixed": 1592
+      }
+    },
+    {
+      "size": 10,
+      "preset": "rb-election-10",
+      "wins": {
+        "mixed": 2037
+      }
+    },
+    {
+      "size": 10,
+      "preset": "rb-ultimate-10",
+      "wins": {
+        "mixed": 1969
+      }
+    },
+    {
+      "size": 10,
+      "preset": "rb-hollow-10",
+      "wins": {
+        "mixed": 3876
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-av-sure",
+      "wins": {
+        "mixed": 2399
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-av-curve",
+      "wins": {
+        "mixed": 2638
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-av-witness",
+      "wins": {
+        "mixed": 2730
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-av-judge",
+      "wins": {
+        "mixed": 3127
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-av-both",
+      "wins": {
+        "mixed": 3277
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-av-swaps",
+      "wins": {
+        "mixed": 3392
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-av-long",
+      "wins": {
+        "mixed": 3381
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-av-floor",
+      "wins": {
+        "mixed": 3704
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-court-curve",
+      "wins": {
+        "mixed": 4778
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-sh-scan",
+      "wins": {
+        "mixed": 2401
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-sh-crew",
+      "wins": {
+        "mixed": 1751
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-sh-joint",
+      "wins": {
+        "mixed": 2862
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-sh-deputy",
+      "wins": {
+        "mixed": 2860
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-sh-orders",
+      "wins": {
+        "mixed": 3064
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-sh-term",
+      "wins": {
+        "mixed": 2760
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-last-joint",
+      "wins": {
+        "mixed": 4682
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-last-orders",
+      "wins": {
+        "mixed": 4924
+      }
+    },
+    {
+      "size": 5,
+      "preset": "v7-badges-5-2-hidden",
+      "wins": {
+        "mixed": 4420
+      }
+    },
+    {
+      "size": 5,
+      "preset": "v7-badges-5-2-public",
+      "wins": {
+        "mixed": 5412
+      }
+    },
+    {
+      "size": 6,
+      "preset": "v7-badges-6-2-hidden",
+      "wins": {
+        "mixed": 4716
+      }
+    },
+    {
+      "size": 6,
+      "preset": "v7-badges-6-2-public",
+      "wins": {
+        "mixed": 6291
+      }
+    },
+    {
+      "size": 6,
+      "preset": "v7-badges-6-3",
+      "wins": {
+        "mixed": 2548
+      }
+    },
+    {
+      "size": 6,
+      "preset": "v7-badges-6-3-hidden",
+      "wins": {
+        "mixed": 2131
+      }
+    },
+    {
+      "size": 6,
+      "preset": "v7-badges-6-3-public",
+      "wins": {
+        "mixed": 2741
+      }
+    },
+    {
+      "size": 7,
+      "preset": "v7-badges-7-3-hidden",
+      "wins": {
+        "mixed": 3027
+      }
+    },
+    {
+      "size": 7,
+      "preset": "v7-badges-7-3-public",
+      "wins": {
+        "mixed": 4475
+      }
+    },
+    {
+      "size": 7,
+      "preset": "v7-static-easy",
+      "wins": {
+        "mixed": 3250
+      }
+    },
+    {
+      "size": 7,
+      "preset": "v7-static-escape",
+      "wins": {
+        "mixed": 3368
+      }
+    },
+    {
+      "size": 7,
+      "preset": "v7-static-both",
+      "wins": {
+        "mixed": 3368
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-ww-scan",
+      "wins": {
+        "mixed": 2439
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-ww-hunt",
+      "wins": {
+        "mixed": 816
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-ww-day",
+      "wins": {
+        "mixed": 2802
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-ww-long",
+      "wins": {
+        "mixed": 3162
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-ww-pack",
+      "wins": {
+        "mixed": 3390
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-ww-parity",
+      "wins": {
+        "mixed": 1779
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-ww-both",
+      "wins": {
+        "mixed": 2007
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-lone",
+      "wins": {
+        "mixed": 9575
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-lone-scan",
+      "wins": {
+        "mixed": 9669
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-lone-hunt",
+      "wins": {
+        "mixed": 4449
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-lone-day",
+      "wins": {
+        "mixed": 8051
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-lone-long",
+      "wins": {
+        "mixed": 8051
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-lone-pack",
+      "wins": {
+        "mixed": 8174
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-lone-parity",
+      "wins": {
+        "mixed": 7805
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-lone-both",
+      "wins": {
+        "mixed": 7928
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow",
+      "wins": {
+        "mixed": 8289
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow-scan",
+      "wins": {
+        "mixed": 6721
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow-hunt",
+      "wins": {
+        "mixed": 1757
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow-day",
+      "wins": {
+        "mixed": 5060
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow-long",
+      "wins": {
+        "mixed": 4786
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow-pack",
+      "wins": {
+        "mixed": 5215
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow-parity",
+      "wins": {
+        "mixed": 3908
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow-both",
+      "wins": {
+        "mixed": 4337
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow-rest",
+      "wins": {
+        "mixed": 5910
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow-guard",
+      "wins": {
+        "mixed": 6544
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow-rescue",
+      "wins": {
+        "mixed": 6941
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow-strike",
+      "wins": {
+        "mixed": 6930
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-salem-facts",
+      "wins": {
+        "mixed": 4043
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-salem-secrets",
+      "wins": {
+        "mixed": 3078
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-salem-wounds",
+      "wins": {
+        "mixed": 3257
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-salem-medic",
+      "wins": {
+        "mixed": 3184
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-av-wounds",
+      "wins": {
+        "mixed": 3498
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-av-secrets",
+      "wins": {
+        "mixed": 3469
+      }
+    },
+    {
+      "size": 5,
+      "preset": "v7-av-curve-5",
+      "wins": {
+        "mixed": 2137
+      }
+    },
+    {
+      "size": 6,
+      "preset": "v7-av-curve-6",
+      "wins": {
+        "mixed": 3338
+      }
+    },
+    {
+      "size": 7,
+      "preset": "v7-av-curve-7",
+      "wins": {
+        "mixed": 1639
+      }
+    },
+    {
+      "size": 9,
+      "preset": "v7-av-curve-9",
+      "wins": {
+        "mixed": 3563
+      }
+    },
+    {
+      "size": 10,
+      "preset": "v7-av-curve-10",
+      "wins": {
+        "mixed": 2203
+      }
+    }
+  ]
+}

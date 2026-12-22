@@ -1,0 +1,21 @@
+inquest-testimonyecho {
+  id: "inquest-testimonyecho",
+  gap: 8.900000000000002,
+  mean: 8.800000000000002,
+}
+watch2 informed 1306 5007 3687
+watch2 patrol 3943 4468 1589
+watch2 patrolQuiet 3943 4468 1589
+watch2 reserve 3664 4751 1585
+inquest-recycler informed 4379 4388 1233
+inquest-recycler patrol 5230 3869 901
+inquest-recycler patrolQuiet 4395 3874 1731
+inquest-recycler reserve 4954 4171 875
+inquest-reservesunbound informed 3884 4392 1724
+inquest-reservesunbound patrol 5041 3857 1102
+inquest-reservesunbound patrolQuiet 5041 3857 1102
+inquest-reservesunbound reserve 4762 4187 1051
+inquest-testimonyecho informed 4158 4397 1445
+inquest-testimonyecho patrol 5133 3938 929
+inquest-testimonyecho patrolQuiet 5133 3941 926
+inquest-testimonyecho reserve 4849 4207 944

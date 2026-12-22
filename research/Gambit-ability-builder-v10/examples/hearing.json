@@ -1,0 +1,59 @@
+{
+  "config": {
+    "version": 1,
+    "mode": "hearing",
+    "title": "Six nights",
+    "limit": 6,
+    "phases": [
+      {
+        "type": "disclose",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "strike",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "hearing",
+        "reaction": "sequential"
+      }
+    ],
+    "fallback": "survivors",
+    "victory": [
+      {
+        "kind": "cleared",
+        "threshold": 1,
+        "timing": "now"
+      },
+      {
+        "kind": "strikes",
+        "threshold": 3,
+        "timing": "now"
+      },
+      {
+        "kind": "goodGone",
+        "threshold": 1,
+        "timing": "now"
+      }
+    ],
+    "wounds": false,
+    "roles": [],
+    "cards": {
+      "enabled": false,
+      "hands": false,
+      "discard": false,
+      "equipment": false,
+      "range": false,
+      "reactions": false,
+      "handSize": 3,
+      "reshuffle": true,
+      "deck": []
+    },
+    "abilities": [],
+    "objective": {
+      "protectBoth": true,
+      "survive": true
+    }
+  },
+  "n": 8
+}
