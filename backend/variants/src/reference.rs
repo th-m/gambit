@@ -255,6 +255,10 @@ impl Config {
             ),
         })
     }
+    /// Morgana only ever fools Percival, so the mission game gives her no more.
+    pub(super) fn lone_phantom(&self) -> bool {
+        !self.uses("oracle") && !self.has_scans() && !self.parity("mission")
+    }
     /// Shared catalogue lines that promise more, or less, than these tables do.
     pub(super) fn corrected(&self, id: &str) -> Option<String> {
         if self.rules != 1 || self.separate_identity() {
@@ -267,7 +271,13 @@ impl Config {
                 ("mission", "saboteur") if !self.option("extraFail") => {
                     "Hide from the Seer at the deal."
                 }
-                ("mission" | "election", "phantom") if !self.uses("oracle") && !self.has_scans() => {
+                ("mission", "phantom") => {
+                    "Look like the Seer to the Oracle. Without an Oracle, no extra power."
+                }
+                ("mission", "oracle") if !self.uses("seer") && !self.roles.is_empty() => {
+                    "No Seer was dealt, so you see only a Phantom."
+                }
+                ("election", "phantom") if !self.uses("oracle") && !self.has_scans() => {
                     "Without an Oracle, send one false trust message. The usual openers still see you."
                 }
                 ("mission" | "election", "censor") => {

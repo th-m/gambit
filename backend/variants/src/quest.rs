@@ -13,6 +13,9 @@ pub(super) struct Quest {
     pub order: Vec<usize>,
     #[serde(default)]
     pub aim: Option<usize>,
+    /// Who led the approved crew. They hold the title until it returns.
+    #[serde(default)]
+    pub leader: Option<usize>,
 }
 impl Quest {
     pub fn new(token: usize) -> Self {
@@ -23,6 +26,7 @@ impl Quest {
             results: vec![],
             order: vec![],
             aim: None,
+            leader: None,
         }
     }
 }
@@ -65,6 +69,7 @@ impl Game {
         let q = self.data.quest.as_mut().unwrap();
         q.order.push(k);
         q.aim = None;
+        q.leader = None;
         k + 1
     }
     pub(super) fn propose_crew(&mut self) {
@@ -153,6 +158,7 @@ impl Game {
         let veto = std::mem::take(&mut self.data.ledger.veto);
         let yes = a.iter().filter(|(_, o)| o.action == "yes").count();
         let approved = 2 * yes > a.len() && !veto;
+        self.data.quest.as_mut().unwrap().leader = approved.then_some(self.captain);
         self.rotate(true);
         if approved {
             self.data.proposals = 0;
@@ -308,7 +314,8 @@ impl Game {
     }
     pub(super) fn quest_view(&self, v: &mut Value) {
         let q = self.quest.as_ref().unwrap();
-        v["table"] = json!({"captain":self.captain,"crew":self.crew,"crewSize":self.quest_size(),
+        v["table"] = json!({"captain":q.leader.unwrap_or(self.captain),"crew":self.crew,
+            "crewSize":(self.step != "questPick").then(|| self.quest_size()),
             "rejections":self.proposals,"results":q.results});
         if self.cfg.option("anyOrder") {
             let mut board = [None; 5];

@@ -246,7 +246,7 @@ impl Config {
         }
         match r {
             "doorman" | "inkreader" if !self.has_scans() => self.anchor(),
-            "phantom" if !self.has_scans() && !self.uses("oracle") => self.anchor(),
+            "phantom" if self.lone_phantom() => self.anchor(),
             "seer" if self.has("investigate") => "investigate",
             "oathkeeper" | "standard-bearer" | "oracle" | "chamberlain" | "insider" | "phantom"
             | "sleeper" | "marshal" | "wolf" => "deal",
