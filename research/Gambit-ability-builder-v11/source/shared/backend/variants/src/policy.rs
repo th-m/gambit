@@ -291,6 +291,16 @@ impl Game {
                 ("floor" | "accusation" | "plurality", "vote") => {
                     foe.min(80) + if t == i { -200 } else { common(t) / 2 }
                 }
+                // A Sheriff should be someone this seat has no reason to fear.
+                ("candidate", "vote") => common(t) / 2 - foe.max(0),
+                ("backing", "second") | ("install", "yes") => {
+                    let x = self.suspect?;
+                    if clue(x).is_some_and(|e| e != me.evil) {
+                        -40
+                    } else {
+                        40
+                    }
+                }
                 // Second a name this seat would have put forward itself.
                 ("seconding", "second") => {
                     if clue(t).is_some_and(|e| e == me.evil) {
@@ -405,7 +415,9 @@ impl Game {
                         -10
                     }
                 }
-                "heal" => 95,
+                "heal" if self.live().len() > 2 && self.hurt(i) => 95,
+                "heal" => -20,
+                "flip" => 90,
                 "dynamite" => 4,
                 "draw" | "store" | "mustang" | "scope" | "barrel" => 100,
                 "reach" | "volcanic" => {

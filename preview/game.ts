@@ -55,7 +55,7 @@ export type VariantView = {
   rules?: number; objective?: string; identity?: string;
   trials?: {name: string; revealed: boolean}[];
   table?: {
-    captain?: number; deputy?: number | null; crew?: number[]; crewSize?: number; rejections?: number; lantern?: number;
+    captain?: number; deputy?: number | null; crew?: number[]; crewSize?: number | null; rejections?: number; lantern?: number;
     mission?: number | null; board?: (boolean | null)[];
     open?: number; quiet?: number; failures?: number; deck?: number; discard?: number; veto?: boolean;
     sheriff?: number | null; turn?: number; marshal?: number;

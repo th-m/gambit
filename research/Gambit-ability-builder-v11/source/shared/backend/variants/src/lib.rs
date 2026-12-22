@@ -122,9 +122,11 @@ impl Draw {
     }
 }
 
-fn append(log: &mut Vec<String>, message: impl Into<String>) {
+/// Opening notes that a full private log never drops.
+const DEALT: usize = 20;
+fn append(log: &mut Vec<String>, keep: usize, message: impl Into<String>) {
     if log.len() >= 100 {
-        log.remove(0);
+        log.remove(keep);
     }
     log.push(message.into());
 }
@@ -401,7 +403,7 @@ pub fn advance_timeout(state: &mut Value) -> Result<(), String> {
 
 type Answers = Vec<(usize, OptionItem)>;
 /// Open steps where the first player to speak up settles it for everyone.
-const FIRST_COME: &[&str] = &["floor", "seconding"];
+const FIRST_COME: &[&str] = &["floor", "seconding", "candidate", "backing"];
 /// The only choice of a player with nothing to do in a secret step.
 const COVER: &str = "cover";
 fn skip() -> OptionItem {
@@ -467,14 +469,21 @@ impl Game {
     }
     fn public(&mut self, msg: impl Into<String>) {
         let text = msg.into();
-        append(&mut self.data.log, text.clone());
+        let keep = self.pinned();
+        append(&mut self.data.log, 0, text.clone());
         for p in &mut self.data.players {
-            append(&mut p.notes, text.clone());
+            append(&mut p.notes, keep, text.clone());
         }
     }
+    /// Classic replays keep their original, shorter memory.
+    fn pinned(&self) -> usize {
+        DEALT * usize::from(self.cfg.rules == 1)
+    }
     fn note(&mut self, i: usize, msg: impl Into<String>) {
+        let keep = self.pinned();
         append(
-            &mut self.players[i].notes,
+            &mut self.data.players[i].notes,
+            keep,
             format!("Private · {}", msg.into()),
         );
     }

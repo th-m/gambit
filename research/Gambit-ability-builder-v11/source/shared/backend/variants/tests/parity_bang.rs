@@ -331,6 +331,7 @@ fn chance_checks_read_printed_suits() {
         let id = card(&g, top, usize::from(!covered));
         stack(&mut g, id);
         choose(&mut g, 0, "Warning shot → Beck");
+        choose(&mut g, 1, "Draw for cover");
         assert_eq!(pending(&g) == [0], covered);
     }
     // Dynamite: 2 to 9 of Spades explodes for three.
@@ -615,4 +616,70 @@ fn a_survivor_may_recover_before_a_thief_or_pickpocket_takes_a_card() {
     choose(&mut g, 1, "Swift horse");
     assert_eq!(g["duel"]["health"][1], 3);
     assert_eq!((cards_in(&g, 0), cards_in(&g, 1)), (0, 0));
+}
+
+#[test]
+fn a_beer_may_be_played_even_when_it_heals_nothing() {
+    let mut g = plain(&FIVE);
+    let beer = card(&g, "Field kit", 0);
+    hand(&mut g, 0, &[beer]);
+    menu(&mut g, 0);
+    choose(&mut g, 0, "Field kit");
+    assert_eq!(g["duel"]["health"][0], 5, "already at full health");
+    assert_eq!(cards_in(&g, 0), 0);
+    // With two players left it never heals, but it can still be played.
+    let mut g = plain(&FIVE);
+    hand(&mut g, 0, &[beer]);
+    for i in 2..5 {
+        g["players"][i]["dead"] = json!(true)
+    }
+    g["duel"]["health"][0] = json!(2);
+    menu(&mut g, 0);
+    choose(&mut g, 0, "Field kit");
+    assert_eq!(g["duel"]["health"][0], 2);
+}
+
+#[test]
+fn the_discards_return_as_soon_as_the_draw_pile_is_empty() {
+    let mut g = plain(&FIVE);
+    let all = g["deck"].as_array().unwrap().clone();
+    let (rest, last) = all.split_at(all.len() - 2);
+    g["discard"] = json!(rest);
+    g["deck"] = json!(last);
+    let crate_ = card(&g, "Supply cache", 0);
+    hand(&mut g, 0, &[crate_]);
+    // Setting up the hand may have moved a card, so leave exactly two.
+    let mut deck = g["deck"].as_array().unwrap().clone();
+    while deck.len() < 2 {
+        let id = g["discard"].as_array_mut().unwrap().pop().unwrap();
+        deck.push(id)
+    }
+    g["deck"] = json!(deck);
+    menu(&mut g, 0);
+    choose(&mut g, 0, "Supply cache");
+    assert_eq!(cards_in(&g, 0), 2);
+    assert!(g["discard"].as_array().unwrap().is_empty());
+    assert!(g["deck"].as_array().unwrap().len() > 60);
+}
+
+#[test]
+fn a_barrel_check_can_be_declined() {
+    for draw in [true, false] {
+        let mut g = plain(&FIVE);
+        let (shot, barrel) = (card(&g, "Warning shot", 0), card(&g, "Water barrel", 0));
+        hand(&mut g, 0, &[shot]);
+        take(&mut g, barrel);
+        g["players"][1]["gear"] = json!([barrel]);
+        menu(&mut g, 0);
+        let heart = card(&g, "Payroll", 0);
+        stack(&mut g, heart);
+        choose(&mut g, 0, "Warning shot → Beck");
+        assert_eq!(g["step"], "duelCover");
+        choose(&mut g, 1, if draw { "Draw for cover" } else { "Skip" });
+        assert_eq!(pending(&g) == [0], draw, "a Heart avoids the shot");
+        if !draw {
+            assert_eq!(g["step"], "duelDodge");
+            assert_eq!(*g["deck"].as_array().unwrap().last().unwrap(), json!(heart));
+        }
+    }
 }

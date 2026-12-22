@@ -52,6 +52,7 @@ fn until(g: &mut Value, step: &str) {
                         "Accuse nobody",
                         "Nominate nobody",
                         "Do not second",
+                        "Not this time",
                         "Abstain",
                         "Spare",
                         "Hold",
@@ -65,6 +66,14 @@ fn until(g: &mut Value, step: &str) {
         }
     }
     panic!("never reached {step}, stuck at {}", g["step"]);
+}
+fn install(g: &mut Value, t: usize) {
+    until(g, "candidate");
+    let mut others = pending(g).into_iter().filter(|&i| i != t);
+    let (a, b) = (others.next().unwrap(), others.next().unwrap());
+    choose(g, a, &name(t));
+    choose(g, b, "Second");
+    everyone(g, "Elect");
 }
 fn vote_out(g: &mut Value, t: usize) {
     until(g, "floor");
@@ -482,18 +491,17 @@ fn each_edition_deals_its_own_number_of_wolves() {
 #[test]
 fn ultimate_elects_a_new_sheriff_instead_of_naming_an_heir() {
     let mut g = deal(&setup(&EIGHT, "ultimate", &["sheriff"]), 8, 7);
-    until(&mut g, "badge");
     let t = seats(&g, "villager")[0];
-    everyone(&mut g, &name(t));
+    install(&mut g, t);
     assert_eq!(view(&g, 0)["table"]["sheriff"], t);
     vote_out(&mut g, t);
     assert_eq!(g["players"][t]["dead"], true);
     assert_ne!(g["step"], "successor");
     assert!(view(&g, 0)["table"]["sheriff"].is_null());
-    until(&mut g, "badge");
+    until(&mut g, "candidate");
     assert_eq!(g["round"], 2);
     let next = pending(&g)[0];
-    everyone(&mut g, &name(next));
+    install(&mut g, next);
     assert_eq!(view(&g, 0)["table"]["sheriff"], next);
 }
 #[test]
@@ -806,4 +814,150 @@ fn new_werewolf_roles_are_offered_only_where_their_rules_exist() {
     lone[7] = "villager";
     assert!(valid(&lone, "millers").is_err());
     assert!(valid(&with(&["cupid", "hedge-witch"]), "ultimate").is_ok());
+}
+
+/// Everyone who dies in one night is dead before anyone reacts to it.
+#[test]
+fn a_hunter_cannot_shoot_someone_poisoned_the_same_night() {
+    for edition in ["ultimate", "millers"] {
+        let roles = with(&["hedge-witch"]);
+        let mut g = deal(&setup(&roles, edition, &[]), 8, 7);
+        if edition == "ultimate" {
+            until(&mut g, "floor");
+        }
+        let (hunter, seer) = (holder(&g, "hunter"), holder(&g, "seer"));
+        until(&mut g, "packVote");
+        hunt(&mut g, hunter);
+        let witch = holder(&g, "hedge-witch");
+        choose(&mut g, witch, &format!("Poison {}", name(seer)));
+        until(&mut g, "lastShot");
+        assert_eq!(g["step"], "lastShot", "{edition}");
+        assert_eq!(g["players"][seer]["dead"], true, "{edition}");
+        let menu = view(&g, hunter)["options"].to_string();
+        assert!(!menu.contains(&name(seer)), "{edition}: {menu}");
+    }
+}
+
+#[test]
+fn a_dying_sheriff_cannot_name_someone_poisoned_the_same_night() {
+    let roles = with(&["hedge-witch"]);
+    let mut g = deal(&setup(&roles, "millers", &["sheriff"]), 8, 7);
+    let (t, seer, minion) = (villager(&g), holder(&g, "seer"), holder(&g, "minion"));
+    hunt(&mut g, minion);
+    until(&mut g, "badge");
+    everyone(&mut g, &name(t));
+    hunt(&mut g, t);
+    let witch = holder(&g, "hedge-witch");
+    choose(&mut g, witch, &format!("Poison {}", name(seer)));
+    until(&mut g, "successor");
+    assert_eq!(g["step"], "successor");
+    assert!(!view(&g, t)["options"].to_string().contains(&name(seer)));
+}
+
+#[test]
+fn the_millers_seer_is_shown_the_card_and_the_ultimate_seer_only_a_side() {
+    for (edition, text) in [("millers", "is the Hunter"), ("ultimate", "appears Good")] {
+        let mut g = deal(&setup(&EIGHT, edition, &[]), 8, 7);
+        let (seer, hunter) = (holder(&g, "seer"), holder(&g, "hunter"));
+        for _ in 0..200 {
+            if acting(&g).contains(&seer)
+                && view(&g, seer)["options"]
+                    .to_string()
+                    .contains(&name(hunter))
+            {
+                break;
+            }
+            for i in pending(&g) {
+                act(&mut g, i, 0).unwrap()
+            }
+        }
+        choose(&mut g, seer, &name(hunter));
+        until(
+            &mut g,
+            if edition == "millers" {
+                "plurality"
+            } else {
+                "floor"
+            },
+        );
+        let log = view(&g, seer)["log"].to_string();
+        assert!(log.contains(&format!("{} {text}", name(hunter))), "{log}");
+    }
+}
+
+#[test]
+fn nobody_hears_that_a_guardian_saved_someone() {
+    let (mut g, witch, t) = brewing(villager);
+    g["guards"] = json!([t]);
+    brew(&mut g, witch, "Keep");
+    assert!(dead(&g).is_empty());
+    let log = public_log(&g);
+    assert!(
+        !log.contains("Protection") && !log.contains(&name(t)),
+        "{log}"
+    );
+}
+
+#[test]
+fn the_ultimate_sheriff_needs_a_second_and_more_than_half() {
+    let mut g = deal(&setup(&EIGHT, "ultimate", &["sheriff"]), 8, 7);
+    until(&mut g, "candidate");
+    assert_eq!(g["step"], "candidate");
+    choose(&mut g, 0, &name(2));
+    assert!(pending(&g).iter().all(|&i| i != 0 && i != 2));
+    choose(&mut g, 1, "Second");
+    assert_eq!(g["step"], "install");
+    // Four of eight is not more than half.
+    for i in pending(&g) {
+        act(&mut g, i, usize::from(i < 4)).unwrap()
+    }
+    assert!(view(&g, 0)["table"]["sheriff"].is_null());
+    assert_eq!(g["step"], "candidate");
+    assert!(!pending(&g).contains(&0), "one nomination each");
+    choose(&mut g, 1, &name(2));
+    choose(&mut g, 0, "Second");
+    for i in pending(&g) {
+        act(&mut g, i, usize::from(i < 5)).unwrap()
+    }
+    assert_eq!(view(&g, 0)["table"]["sheriff"], 2);
+    // The day's own nominations start afresh.
+    assert_eq!(g["step"], "floor");
+    assert_eq!(pending(&g).len(), 8);
+}
+
+#[test]
+fn a_dealt_minion_and_the_wolves_know_who_is_who() {
+    let mut roles = EIGHT.to_vec();
+    roles.push("villager");
+    let g = deal(&setup(&roles, "ultimate", &[]), 9, 3);
+    let minion = holder(&g, "minion");
+    for w in seats(&g, "wolf") {
+        let log = view(&g, w)["log"].to_string();
+        assert!(
+            log.contains(&format!("{} is the Minion", name(minion))),
+            "{log}"
+        );
+    }
+    assert!(!public_log(&g).contains("is the Minion"));
+}
+
+#[test]
+fn parity_is_not_a_millers_victory() {
+    let mut c = preset("hunt");
+    c["edition"] = json!("millers");
+    assert!(gambit_variants::validate(&c, 8).is_err());
+}
+
+#[test]
+fn lovers_are_told_how_a_mixed_pair_wins_without_learning_that_they_are_one() {
+    let mut g = deal(&setup(&with(&["cupid"]), "millers", &[]), 8, 7);
+    until(&mut g, "bond");
+    sleep(&mut g);
+    let cupid = holder(&g, "cupid");
+    act(&mut g, cupid, 0).unwrap();
+    let pair = g["village"]["lovers"].as_array().unwrap().clone();
+    for x in pair {
+        let log = view(&g, x.as_u64().unwrap() as usize)["log"].to_string();
+        assert!(log.contains("opposing sides"), "{log}");
+    }
 }

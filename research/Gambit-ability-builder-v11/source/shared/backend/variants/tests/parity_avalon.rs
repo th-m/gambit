@@ -327,3 +327,84 @@ fn missions_run_in_order_without_the_option() {
     assert_eq!(g["step"], "crewPick");
     assert!(view(&g, 0)["table"]["board"].is_null());
 }
+
+fn dealt(roles: &[&str]) -> Value {
+    let mut c = preset("mission");
+    c["roles"] = json!(roles);
+    deal(&c, roles.len(), 1)
+}
+#[test]
+fn a_phantom_without_an_oracle_is_an_ordinary_evil_player() {
+    let mut g = dealt(&["seer", "villager", "villager", "assassin", "phantom"]);
+    for i in 0..5 {
+        assert!(
+            !view(&g, i)["character"]["ability"]
+                .to_string()
+                .contains("trust")
+        );
+    }
+    propose(&mut g, &[0, 1]);
+    everyone(&mut g, "Approve");
+    assert_eq!(g["step"], "ballot", "no extra step opens for anyone");
+}
+#[test]
+fn an_oracle_without_a_seer_learns_no_good_player() {
+    let g = dealt(&["oracle", "villager", "villager", "assassin", "minion"]);
+    let o = holder(&g, "oracle");
+    let log = view(&g, o)["log"].to_string();
+    assert!(
+        log.contains("No Seer was dealt") && !log.contains("Candidates"),
+        "{log}"
+    );
+    let g = dealt(&["oracle", "villager", "villager", "assassin", "phantom"]);
+    let (o, p) = (holder(&g, "oracle"), holder(&g, "phantom"));
+    let log = view(&g, o)["log"].to_string();
+    assert!(
+        log.contains(&format!("Candidates for Seer · {}.", names(5)[p]))
+            || log.contains(&format!("Candidates for Seer · {}\"", names(5)[p])),
+        "{log}"
+    );
+}
+#[test]
+fn the_captain_keeps_the_title_until_the_crew_returns() {
+    let mut g = table(5, 1);
+    let c = g["captain"].clone();
+    propose(&mut g, &[0, 1]);
+    everyone(&mut g, "Approve");
+    assert_eq!(g["step"], "ballot");
+    assert_eq!(view(&g, 0)["table"]["captain"], c);
+    everyone(&mut g, "Pass");
+    assert_ne!(view(&g, 0)["table"]["captain"], c);
+}
+#[test]
+fn no_crew_size_shows_before_a_mission_is_chosen() {
+    let mut g = free(8, 2);
+    assert!(view(&g, 0)["table"]["crewSize"].is_null());
+    aim(&mut g, 3);
+    assert_eq!(view(&g, 0)["table"]["crewSize"], 4);
+}
+#[test]
+fn a_long_game_never_drops_what_was_learned_at_the_deal() {
+    let mut g = table(8, 1);
+    let i = holder(&g, "assassin");
+    assert!(g["players"][i]["notes"].to_string().contains("Known Evil"));
+    // A full private log, then one more note from the lantern.
+    let notes = g["players"][i]["notes"].as_array_mut().unwrap();
+    while notes.len() < 100 {
+        notes.push(json!("Private · filler"))
+    }
+    g["cfg"]["options"] = json!(["lady"]);
+    g["quest"]["token"] = json!(i);
+    g["quest"]["holders"] = json!([i]);
+    g["missions"] = json!(1);
+    g["quest"]["results"] = json!([true]);
+    g["points"] = json!([1, 0]);
+    let size = size(&g);
+    propose(&mut g, &(0..size).collect::<Vec<_>>());
+    everyone(&mut g, "Approve");
+    everyone(&mut g, "Pass");
+    assert_eq!(g["step"], "lantern");
+    act(&mut g, i, 0).unwrap();
+    assert!(g["players"][i]["notes"].to_string().contains("Known Evil"));
+    assert_eq!(g["players"][i]["notes"].as_array().unwrap().len(), 100);
+}

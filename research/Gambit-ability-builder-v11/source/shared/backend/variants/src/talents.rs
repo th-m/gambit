@@ -190,22 +190,29 @@ impl Game {
                 }
                 "oracle" => {
                     let seer = self.role("seer");
+                    let quest = self.quest.is_some();
                     let mut ids = vec![];
-                    if let Some(t) =
-                        seer.or_else(|| self.players.iter().position(|p| !p.evil && p.leader))
-                    {
+                    // Without a Seer, the reference game has nobody to stand in.
+                    if let Some(t) = seer.or_else(|| {
+                        let leads = |p: &Player| !quest && !p.evil && p.leader;
+                        self.players.iter().position(leads)
+                    }) {
                         ids.push(t)
                     }
                     if let Some(t) = self.role("phantom") {
                         ids.push(t);
                         self.fired(t)
                     }
+                    if ids.is_empty() {
+                        self.note(i, "No Seer was dealt.");
+                        continue;
+                    }
                     self.data.random.shuffle(&mut ids);
                     self.report(
                         i,
                         format!(
                             "Candidates for {} · {}",
-                            if seer.is_some() {
+                            if seer.is_some() || quest {
                                 "Seer"
                             } else {
                                 "Good leader"
@@ -381,7 +388,7 @@ impl Game {
                 "kingmaker" => good + bad >= 1,
                 "opportunist" => good >= 2 || bad >= 2,
                 "coroner" => false,
-                "phantom" => !self.cfg.uses("oracle") && !self.cfg.has_scans(),
+                "phantom" => self.cfg.lone_phantom(),
                 _ => !idle(r),
             }
     }
@@ -501,7 +508,7 @@ impl Game {
                     opts.push(pick(t, "augurBad", "Nominate and predict Evil"))
                 }
             }
-            "phantom" if !self.cfg.uses("oracle") && !self.cfg.has_scans() => {
+            "phantom" if self.cfg.lone_phantom() => {
                 for t in targets {
                     opts.push(pick(t, "single", "Send false trust note"))
                 }

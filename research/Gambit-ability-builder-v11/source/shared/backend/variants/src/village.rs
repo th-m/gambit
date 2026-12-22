@@ -291,6 +291,11 @@ impl Game {
         let v = self.village.as_ref().unwrap();
         if self.cfg.option("sheriff") && v.sheriff.is_none() && v.polled < round {
             self.town().polled = round;
+            // Ultimate elects like it lynches. Its shorter day keeps one ballot.
+            if !self.millers() && !self.cfg.option("together") {
+                self.town().spoke.clear();
+                return self.open_floor("candidate");
+            }
             self.open("badge", "vote");
             let mut options = vec![OptionItem::new("Abstain", "skip", 0)];
             options.extend(self.targets(&self.live(), "badge"));
@@ -302,7 +307,7 @@ impl Game {
         self.public("Discuss the night before voting.");
         if !self.millers() && !self.cfg.option("together") {
             self.town().spoke.clear();
-            return self.open_floor();
+            return self.open_floor("floor");
         }
         self.open(
             if self.millers() {
@@ -346,20 +351,30 @@ impl Game {
     }
     /// Discussion stays open until a death, or until nobody wants to nominate.
     /// Each player may nominate once a day, which stands in for a time limit.
-    fn open_floor(&mut self) {
+    /// A Sheriff election runs the same way, with its own nominations.
+    fn open_floor(&mut self, step: &str) {
         let mut free = self.live();
         free.retain(|i| !self.village.as_ref().unwrap().spoke.contains(i));
-        self.open("floor", "vote");
+        let title = if step == "candidate" {
+            "Nominate a Sheriff, or go without one today"
+        } else {
+            "Nominate a player, or let the day end"
+        };
+        self.open(step, "vote");
         for i in free {
             let mut others = self.live();
             others.retain(|&t| t != i);
             let mut options = vec![OptionItem::new("Nominate nobody", "skip", 0)];
             options.extend(self.targets(&others, "vote"));
-            self.ask(i, "Nominate a player, or let the day end", options)
+            self.ask(i, title, options)
         }
     }
-    fn nominate_openly(&mut self, a: &Answers) {
+    fn nominate_openly(&mut self, a: &Answers, electing: bool) {
         let named: Vec<_> = a.iter().filter(|(_, o)| o.action != "skip").collect();
+        if named.is_empty() && electing {
+            self.public("Nobody is elected Sheriff today.");
+            return self.town_meets();
+        }
         if named.is_empty() {
             self.public("The day ends without an elimination.");
             return self.goto("lock");
@@ -371,20 +386,33 @@ impl Game {
         v.spoke.push(i);
         v.proposer = i;
         self.data.suspect = Some(t);
-        self.public(format!("{} nominates {}.", self.name(i), self.name(t)));
-        self.open("seconding", "vote");
+        let office = if electing { " as Sheriff" } else { "" };
+        self.public(format!(
+            "{} nominates {}{office}.",
+            self.name(i),
+            self.name(t)
+        ));
+        self.open(if electing { "backing" } else { "seconding" }, "vote");
         for j in self.live().into_iter().filter(|&j| j != i && j != t) {
             self.ask(
                 j,
-                format!("Second the nomination of {}?", self.name(t)),
+                format!("Second the nomination of {}{office}?", self.name(t)),
                 vec![
                     OptionItem::new("Do not second", "skip", 0),
-                    OptionItem::new(format!("Second against {}", self.name(t)), "second", t),
+                    OptionItem::new(
+                        if electing {
+                            format!("Second {}", self.name(t))
+                        } else {
+                            format!("Second against {}", self.name(t))
+                        },
+                        "second",
+                        t,
+                    ),
                 ],
             )
         }
     }
-    fn seconded(&mut self, a: &Answers) {
+    fn seconded(&mut self, a: &Answers, electing: bool) {
         let voices: Vec<_> = a.iter().filter(|(_, o)| o.action == "second").collect();
         let t = self.data.suspect.take().unwrap();
         if voices.is_empty() {
@@ -392,7 +420,7 @@ impl Game {
                 "Nobody seconds the nomination of {}.",
                 self.name(t)
             ));
-            return self.open_floor();
+            return self.open_floor(if electing { "candidate" } else { "floor" });
         }
         let i = voices[self.data.random.pick(voices.len())].0;
         self.public(format!(
@@ -400,8 +428,36 @@ impl Game {
             self.name(i),
             self.name(t)
         ));
+        if electing {
+            self.data.suspect = Some(t);
+            return self.ballot(
+                format!("Elect {} Sheriff?", self.name(t)),
+                "install",
+                "Not this time",
+                "Elect",
+            );
+        }
         self.town().nominees = vec![t];
         self.next_nominee()
+    }
+    /// The office needs more than half of the living players, one vote each.
+    fn install(&mut self, a: &Answers) {
+        self.publish_ballot(a, "Elect", "Not this time");
+        let t = self.data.suspect.take().unwrap();
+        let yes = a.iter().filter(|(_, o)| o.action == "yes").count();
+        if 2 * yes <= self.live().len() {
+            self.public("There were not enough votes to elect a Sheriff.");
+            return self.open_floor("candidate");
+        }
+        self.pin_badge(t);
+        self.town_meets()
+    }
+    fn pin_badge(&mut self, t: usize) {
+        self.town().sheriff = Some(t);
+        self.public(format!(
+            "{} is the Sheriff. Their vote counts twice.",
+            self.name(t)
+        ))
     }
     fn weight(&self, i: usize) -> usize {
         1 + usize::from(self.village.as_ref().unwrap().sheriff == Some(i))
@@ -438,7 +494,7 @@ impl Game {
             );
         }
         if !self.cfg.option("together") {
-            return self.open_floor();
+            return self.open_floor("floor");
         }
         self.public("The day ends without an elimination.");
         self.goto("lock")
@@ -459,7 +515,7 @@ impl Game {
                     self.note(
                         x,
                         format!(
-                            "You and {} are Lovers. If one of you dies, so does the other.",
+                            "You and {} are Lovers. If one of you dies, so does the other. If you are on opposing sides, you win only as the last two alive.",
                             self.name(y)
                         ),
                     )
@@ -468,18 +524,15 @@ impl Game {
             }
             "recruitVote" => self.recruit_ballot(Some(a)),
             "recruitSettle" => self.recruit(a),
-            "floor" => self.nominate_openly(a),
-            "seconding" => self.seconded(a),
+            "floor" | "candidate" => self.nominate_openly(a, step == "candidate"),
+            "seconding" | "backing" => self.seconded(a, step == "backing"),
+            "install" => self.install(a),
             "packVote" => self.pack_ballot(Some(a)),
             "packSettle" => self.pack_votes(a),
             "badge" => {
                 let votes = self.tally(a, false);
                 if let Some(t) = Self::leader_of(&votes) {
-                    self.town().sheriff = Some(t);
-                    self.public(format!(
-                        "{} is the Sheriff. Their vote counts twice.",
-                        self.name(t)
-                    ))
+                    self.pin_badge(t)
                 } else {
                     self.public("The Sheriff election was tied.")
                 }
@@ -583,6 +636,18 @@ impl Game {
         } else {
             vec![]
         }
+    }
+    /// A printed card names its role. A character who fools inspections shows
+    /// the plain card of the side they pretend to be on.
+    pub(super) fn shown_card(&self, t: usize, reading: bool) -> Option<String> {
+        self.village.as_ref().filter(|_| self.millers())?;
+        let p = &self.players[t];
+        let role = match (reading == p.evil || p.role == "minion", reading) {
+            (true, _) => p.role.as_str(),
+            (_, true) => "wolf",
+            (_, false) => "villager",
+        };
+        catalog::get(role).map(|r| r.name.clone())
     }
     /// Lovers from opposing sides leave their teams and win only as the last two.
     pub(super) fn star_crossed(&self, v: &Village) -> Option<Vec<usize>> {

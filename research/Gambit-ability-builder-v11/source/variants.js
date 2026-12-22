@@ -34,8 +34,8 @@ function installFormats(){
  const isReference=(config=game)=>config.rules===1
  const secretDeal=(config=game)=>isReference(config)&&['hearing','marshal'].includes(config.mode)
  const rulesets={1:'Reference rules',0:'Gambit classic'}
- const newDesc={mission:'The captain proposes a full crew and everyone votes on it. Three passed missions leave Evil one guess at the Seer.',election:'Elect a captain and deputy. Enact orders from one shared deck and use the powers they unlock.',hunt:'The wolves agree on a victim each night. By day the village accuses players and votes.',hearing:'Accuse players to reveal their hidden trial cards. A Conspiracy passes those cards on, and allegiance with them.',marshal:'Characters are public and identities are secret. Play cards, take hits and outlast your enemies.'}
- const modules={mission:{lady:'Lantern · examine a player after missions 2 to 4',extraFail:'Saboteur’s extra Fail',anyOrder:'Free order · the captain also picks the mission'},hunt:{sheriff:'Sheriff · a vote that counts twice',recruit:'Recruited Minion · wolves pick one who keeps their role',together:'Simultaneous nominations · shorter days'}}
+ const newDesc={mission:'The captain proposes a full crew and everyone votes on it. Once Good passes enough missions, Evil gets one guess at a Seer in play.',election:'Elect a captain and deputy. Enact orders from one shared deck and use the powers they unlock.',hunt:'The wolves agree on a victim by night. By day the village decides who to eliminate.',hearing:'Accuse players to reveal their hidden trial cards. A Conspiracy passes those cards on, and allegiance with them.',marshal:'Characters are public and identities are secret. Play cards, take hits and outlast your enemies.'}
+ const modules={mission:{lady:'Lantern · examine a player after missions 2 to 4',extraFail:'Saboteur’s extra Fail · a Gambit house rule',anyOrder:'Free order · the captain also picks the mission'},hunt:{sheriff:'Sheriff · counts twice when eliminating',recruit:'Recruited Minion · wolves pick one who keeps their role',together:'Simultaneous nominations · shorter days'}}
  const ultimateOnly=['recruit','together']
  const fits=(c,o)=>!!modules[c.mode]?.[o]&&(c.edition==='ultimate'||!ultimateOnly.includes(o))
  const editions={ultimate:'Ultimate · quiet first night, majority vote, wolves win at parity',millers:'Miller’s Hollow · nightly hunts, most votes, wolves must outlast everyone'}
@@ -49,7 +49,7 @@ function installFormats(){
  const effects={heal:'Heal a wound',shield:'Protect a player',investigate:'Investigate',attack:'Strike',crosswind:'Observe two players'}
  const classicActions={attack:'Attack',shield:'Shield',heal:'Treat',reach:'Extend range',draw:'Draw'}
  const tableActions={
-   marshal:{attack:'Attack one player in range',shield:'Avoid an attack',heal:'Recover one health',saloon:'Everyone recovers one health',draw:'Draw cards',store:'Everyone picks a revealed card',panic:'Take a card from a neighbor',strip:'Discard anyone’s card',gatling:'Attack everyone else',raid:'Everyone else shows an attack or is hit',duel:'Trade attack cards until one player stops',mustang:'Others see you one step farther',scope:'See others one step closer',barrel:'A Heart avoids a shot',jail:'Skip a turn unless a Heart appears',dynamite:'Passes until a low Spade explodes',reach:'Weapon with range',volcanic:'Weapon with unlimited attacks'},
+   marshal:{attack:'Attack one player in range',shield:'Avoid an attack',heal:'Recover one health, except with two players left',saloon:'Everyone recovers one health',draw:'Draw cards',store:'Everyone picks a revealed card',panic:'Take a card from a neighbor',strip:'Discard anyone’s card',gatling:'Attack everyone else',raid:'Everyone else shows an attack or is hit',duel:'Trade attack cards until one player stops',mustang:'Others see you one step farther',scope:'See others one step closer',barrel:'May draw against a shot. A Heart avoids it',jail:'Skip a turn unless a Heart appears. Never on the Marshal',dynamite:'Passes on until a Spade from 2 to 9 deals three damage',reach:'Weapon with range',volcanic:'Unlimited attacks on players one step away'},
    hearing:{accuse:'Add accusations',alibi:'Remove up to three accusations',arson:'Discard a hand',curse:'Discard a lasting card',robbery:'Move one hand to another player',scapegoat:'Move cards in play to another player',stocks:'Skip a turn',asylum:'Safe from the night kill',matchmaker:'Linked players die together',piety:'Double the accusations needed',cat:'Exposed when a Conspiracy appears',conspiracy:'Pass trial cards around the table',night:'The Witches choose a victim'}
  }
  const actionsFor=()=>secretDeal()?tableActions[mode]:classicActions
@@ -339,14 +339,14 @@ function installFormats(){
    `<div class="v9-brand">${art(({mission:'seer',hunt:'hunter',hearing:'examiner',marshal:'marshal',election:'usurper'})[mode])}<div><div class="v9-kicker">${text(formats[mode])} · ${size} seats</div>${heading(game.title)}</div></div><p>${text((isReference()?newDesc:desc)[mode])}</p>`+rulesPicker()+
      line(btn('tab:roles','Explore '+guide.size+' characters','v9-primary'),'<a href="'+newStudy+'" target="_blank" rel="noopener">'+(isReference()?'Archived classic results ↗':'Five-format results ↗')+'</a>')+
      row(number('Round limit','limit',game.limit,1,isReference()?100:20),menu('At the limit','fallback',fallback,game.fallback),check('Wounds','wounds',game.wounds))+
-   section(line('<h4>Order of play</h4>',btn('tab:phases','Edit phases')),`<p>${game.phases.map(p=>text(phaseLabels[p.type])).join(' → ')}</p>`,note('Victory rules apply in the order below.'),...game.victory.map((v,i)=>`<div><b>${i+1}.</b> ${text(ruleName(v))}</div>`),row(btn('tab:wins','Edit victory rules'),btn('tab:cards','Build cards')))+
+   section(line('<h4>Order of play</h4>',btn('tab:phases','Edit phases')),`<p>${game.phases.map(p=>text(phaseLabels[p.type])).join(' → ')}</p>`,note(isReference()?'Goals are checked as soon as they happen.':'Victory rules apply in the order below.'),...game.victory.map((v,i)=>`<div><b>${i+1}.</b> ${text(ruleName(v))}</div>`),row(btn('tab:wins','Edit victory rules'),btn('tab:cards','Build cards')))+
    (isReference()?note('These rules follow the reference game. The archived win rates measured Gambit classic and do not apply here.'):'')+
    note('Each format has its own Gambit rules. A change creates a draft for this format and seat count. The preset stays available.')+
    (mode==='mission'?section('<h4>Looking for the two measured lineups?</h4>',note('Use the original mission simulator to compare the archived Witness and Judge lineup with the two swaps.'),btn('lab','Open Avalon lab')):'')
  }
  const timing={now:'At the event',round:'End of round',end:'Final reveal'}
  const needValue=k=>['points','open','quiet','usurper','strikes'].includes(k)
- const ruleName=v=>goalText(v.kind)+(needValue(v.kind)?' · '+v.threshold:'')+' · '+timing[v.timing]
+ const ruleName=v=>goalText(v.kind)+(needValue(v.kind)?' · '+v.threshold:'')+(isReference()?'':' · '+timing[v.timing])
  const disabled=a=>!a.enabled?'Turned off':a.effect==='heal'&&!game.wounds?'Needs Wounds':[a.activate,a.observe,a.resolve,a.clock].find(x=>x!=='round'&&!has(x))?'Needs a missing phase':liveTimings[game.abilities.indexOf(a)]===false?'No complete timing window before the limit':''
  const nativeEffect={crosswind:'crosswind',vigilante:'attack',medic:'heal',hunter:'shield',guardian:'shield',seer:'investigate'}
  function skill(role,effect){
@@ -381,7 +381,7 @@ function installFormats(){
      add('Mission 4 with 7 or more seats','Two Fails needed','Failed mission')
      if(uses('seer'))add('Evil names'+(uses('saboteur')?' except the Saboteur':''),'At the deal','Seer')
      if(uses('oracle'))add('Seer'+(uses('phantom')?' and Phantom':''),'Unmarked names','Oracle')
-     add('Three passed missions','Evil names the Seer','Evil or Good wins')
+     if(uses('seer'))add('Enough passed missions','Evil names the Seer','Evil or Good wins');else add('Enough passed missions','No Seer to guess','Good wins')
      if(option('lady'))add('Lantern holder','Learns one side in private','Lantern moves on')
    }else if(mode==='election'){
      add('Captain','Nominates a deputy','Everyone votes')
@@ -389,33 +389,37 @@ function installFormats(){
      add('Three failed governments','Top order takes effect','No power, limits cleared')
      add('Three orders','Captain discards, deputy enacts','Public order')
      add('Quiet orders','Unlock a power','Peek, investigate, special election or execution')
-     add('Three Quiet orders','Usurper elected deputy','Evil wins')
+     const crown=game.victory.find(v=>v.kind==='usurper');if(crown)add(crown.threshold+' Quiet orders','Usurper elected deputy','Evil wins')
      add('Execution','Usurper falls','Good wins')
      add('Five Quiet orders','Both officials agree','Veto')
    }else if(mode==='hunt'){
      add('Wolves','Agree on one victim','Dawn')
      if(game.edition==='ultimate')add('First night','No hunt','First day')
-     if(uses('seer'))add('Seer','Checks one player','Private side')
-     if(uses('guardian'))add('Guardian','Protects one player','Hunt blocked')
+     if(uses('seer'))add('Seer','Checks one player',game.edition==='ultimate'?'Learns their side':'Sees their role')
+     if(uses('guardian'))add('Guardian',game.edition==='ultimate'?'Protects someone else':'Protects anyone','Not the same player twice in a row')
      if(uses('minion'))add('Minion and wolves','Know each other','Seer sees the Minion as Good')
      if(game.edition==='ultimate'){add(option('together')?'Everyone nominates at once':'Any player nominates',option('together')?'Two or more names':'Another player seconds','More than half eliminates');if(!option('together'))add('Spared player','Discussion goes on','Next nomination or nightfall')}
      else add('Everyone','Most votes','A tie spares everyone')
      add('Death','Role revealed',uses('hunter')?'Hunter may take a last shot':'Check for a winner')
+     if(option('sheriff')&&game.edition==='ultimate'&&!option('together'))add('Sheriff nominee','Another player seconds','More than half elects')
+     add('Night deaths','All announced together','Then the Hunter and Lovers follow')
      if(option('sheriff'))add('Sheriff','Vote counts twice',game.edition==='ultimate'?'Village elects the next one':'Names an heir')
      if(option('recruit'))add('Wolves','Recruit a player on the first night','Minion who keeps their role')
      if(uses('changeling'))add('Changeling','Sees two spare roles','May become one of them')
      if(uses('cupid'))add('Cupid','Links two Lovers on the first night','If one dies, both die')
+     if(uses('cupid'))add('Lovers from opposite sides','Leave their teams','Win as the last two')
      if(uses('hedge-witch'))add('Hedge Witch','Learns the victim','One cure and one poison per game')
    }else if(mode==='hearing'){
      add('Accusations','Seven points','One trial card revealed')
-     add('Last Witch card','Revealed','That player dies')
-     add('Night card','Witches agree on a victim','Constable protects, others may confess')
+     add('Last hidden trial card or last Witch card','Revealed','That player dies')
+     add('Last townsperson turned by a Conspiracy','Joins too late','Loses with the town')
+     add('Night card','Witches agree on a victim','Constable protects, anyone may confess')
      add('Conspiracy card','Black Cat exposed, then everyone takes a card','Witches and Constable can move')
      add('A Witch card','Changes hands','New holder is a Witch for good')
      add('Night resolved','Discards reshuffled','Night hidden again')
    }else{
-     add('Your turn','Draw two, play any number','Discard to your health')
-     add('Attack in range','Dodge or barrel','Hit or miss')
+     add('Your turn','Draw two, play any number with one Warning shot','Discard to your health')
+     add('Attack in range','Dodge, or draw for a barrel','Hit or miss')
      add('Last health','Field kit, unless two remain','Saved or eliminated')
      add('Fallen Outlaw','Identity revealed','Three-card bounty')
      add('Marshal shoots a Deputy','Identity revealed','Marshal discards everything')
@@ -557,9 +561,9 @@ function installFormats(){
  }
  function winEditor(){
    const extra=Object.fromEntries(Object.keys(goals).filter(k=>!game.victory.some(v=>v.kind===k)&&(!isReference()||newGoals[mode].includes(k))).map(k=>[k,goalText(k)]))
-   return heading('Who wins?')+note('Check eligible conditions in priority order. Move a higher priority condition up. At the round limit, the fallback applies only when no condition decides the result.')+
+   return heading('Who wins?')+note(isReference()?'Reference goals are checked as soon as they happen, whatever their order here.':'Check eligible conditions in priority order. Move a higher priority condition up. At the round limit, the fallback applies only when no condition decides the result.')+
      game.victory.map((v,i)=>section(line(stamp('Priority '+(i+1)),toolsFor('victory',i,'rule')),`<h4>${text(goalText(v.kind))}</h4>`,
-       row(needValue(v.kind)?number('Threshold',`victory.${i}.threshold`,v.threshold):'',menu('Check',`victory.${i}.timing`,timing,v.timing)))).join('')+
+       row(needValue(v.kind)?number('Threshold',`victory.${i}.threshold`,v.threshold):'',isReference()?'':menu('Check',`victory.${i}.timing`,timing,v.timing)))).join('')+
      (Object.keys(extra).length?row(menu('New condition','goalNew',extra,Object.keys(extra)[0]),btn('add:victory','+ Add condition')):'')+
      section(row(number('Round limit','limit',game.limit,1,isReference()?100:20),menu('Fallback','fallback',fallback,game.fallback)),note(isReference()?'The round limit is a safety stop. A game that reaches it with “Declare a draw” is reported as stalled, never as a normal result.':'If a final vote, tied survivor count or sudden death still leaves a tie, record a draw.'))
  }

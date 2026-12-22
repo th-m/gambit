@@ -22,9 +22,9 @@ const descriptions = {
     marshal: "Use cards, equipment and range to outlast your opponents.",
   },
   reference: {
-    mission: "Vote on each full crew. After three passed missions, Evil has one guess at the Seer.",
+    mission: "Vote on each full crew. Once Good passes enough missions, Evil gets one guess at a Seer in play.",
     election: "Elect a captain and deputy, enact orders from a shared deck and use the powers they unlock.",
-    hunt: "The wolves agree on a victim each night. The village accuses and votes by day.",
+    hunt: "The wolves agree on a victim by night. The village decides who to eliminate by day.",
     hearing: "Accuse players to reveal their hidden trial cards. Allegiances can change hands.",
     marshal: "Everyone’s character is public and their identity is secret. Play cards to outlast your enemies.",
   },
@@ -33,7 +33,7 @@ const descriptions = {
 // Optional modules for the reference rules. Every label names a table rule.
 // A third entry limits the module to one edition.
 const modules: Partial<Record<VariantConfig["mode"], [string, string, string?][]>> = {
-  mission: [["lady", "Lantern · one player examines another after missions 2, 3 and 4"], ["extraFail", "Saboteur’s extra Fail"], ["anyOrder", "The captain also chooses which mission to attempt"]],
+  mission: [["lady", "Lantern · one player examines another after missions 2, 3 and 4"], ["extraFail", "Saboteur’s extra Fail, a Gambit house rule"], ["anyOrder", "The captain also chooses which mission to attempt"]],
   hunt: [
     ["sheriff", "Elect a Sheriff whose vote counts twice"],
     ["recruit", "Wolves recruit a Minion on the first night, who keeps their role", "ultimate"],

@@ -214,18 +214,20 @@ impl Game {
                 }
                 "investigate" => {
                     self.record(i, t, task.result == Some(true));
-                    self.note(
-                        i,
-                        format!(
+                    let evil = task.result == Some(true);
+                    let clue = match self.shown_card(t, evil) {
+                        Some(card) => format!("{} is the {card}.", self.name(t)),
+                        None => format!(
                             "{} appears {}.",
                             self.name(t),
-                            if task.result == Some(true) {
-                                "Evil"
-                            } else {
-                                "Good"
-                            }
+                            if evil { "Evil" } else { "Good" }
                         ),
-                    );
+                    };
+                    if self.cfg.rules == 1 {
+                        // Someone may inherit it later.
+                        self.players[i].history.last_clue = clue.clone()
+                    }
+                    self.note(i, clue);
                 }
                 "attack" => self.data.attacks.push(Attack {
                     actor: i,

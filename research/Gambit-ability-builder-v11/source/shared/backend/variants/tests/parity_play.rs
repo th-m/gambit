@@ -95,6 +95,7 @@ fn all_characters_play_in_all_formats() {
                 let mut cfg = preset(mode);
                 if id == "changeling" {
                     cfg["edition"] = json!("millers");
+                    cfg["victory"] = json!([{"kind":"packGone","threshold":1,"timing":"now"},{"kind":"goodGone","threshold":1,"timing":"now"}]);
                 }
                 let mut roles = defaults(&cfg, 8).unwrap();
                 if !roles.contains(id) {

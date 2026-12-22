@@ -246,7 +246,7 @@ impl Config {
         }
         match r {
             "doorman" | "inkreader" if !self.has_scans() => self.anchor(),
-            "phantom" if !self.has_scans() && !self.uses("oracle") => self.anchor(),
+            "phantom" if self.lone_phantom() => self.anchor(),
             "seer" if self.has("investigate") => "investigate",
             "oathkeeper" | "standard-bearer" | "oracle" | "chamberlain" | "insider" | "phantom"
             | "sleeper" | "marshal" | "wolf" => "deal",
@@ -585,6 +585,10 @@ impl Config {
         {
             ability = "Preset effect replaced.".into();
             phase = &a.activate;
+        }
+        if let Some(text) = self.corrected(id) {
+            ability = text;
+            adapted = true
         }
         if let Some((when, text)) = self.reference_text(id) {
             (phase, ability, adapted) = (when, text.into(), false);
