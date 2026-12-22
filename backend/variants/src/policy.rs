@@ -415,7 +415,9 @@ impl Game {
                         -10
                     }
                 }
-                "heal" => 95,
+                "heal" if self.live().len() > 2 && self.hurt(i) => 95,
+                "heal" => -20,
+                "flip" => 90,
                 "dynamite" => 4,
                 "draw" | "store" | "mustang" | "scope" | "barrel" => 100,
                 "reach" | "volcanic" => {

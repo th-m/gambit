@@ -853,6 +853,10 @@ impl Game {
                 self.expose(*i, o.target)
             }
         }
+        // Confessions come before the kill, so they can settle the game first.
+        if self.tryal_check() {
+            return;
+        }
         if let Some(t) = self.threat {
             self.public(format!("The Witches came for {}.", self.name(t)));
             let coven = self.data.attempts.clone();

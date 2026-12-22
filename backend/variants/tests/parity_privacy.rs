@@ -93,7 +93,8 @@ fn nobody_can_tell_whether_the_witches_agreed() {
 }
 
 /// Steps where the table can already see who is deciding.
-const OPEN: [&str; 31] = [
+const OPEN: [&str; 32] = [
+    "duelCover",
     "candidate",
     "backing",
     "install",

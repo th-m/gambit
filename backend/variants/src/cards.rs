@@ -53,6 +53,7 @@ impl Game {
                 self.note(i, "No cards remain to draw.");
                 return;
             };
+            self.recycle();
             let c = self.card(id);
             let label = format!("{} drew {}.", self.name(i), c.name);
             self.note(i, label);

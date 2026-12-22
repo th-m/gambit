@@ -146,7 +146,16 @@ impl Game {
             self.data.deck = std::mem::take(&mut self.data.discard);
             self.data.random.shuffle(&mut self.data.deck);
         }
-        self.data.deck.pop()
+        let id = self.data.deck.pop();
+        self.recycle();
+        id
+    }
+    /// The discards go back the moment the draw pile runs out.
+    pub(super) fn recycle(&mut self) {
+        if self.duel.is_some() && self.deck.is_empty() {
+            self.data.deck = std::mem::take(&mut self.data.discard);
+            self.data.random.shuffle(&mut self.data.deck);
+        }
     }
     /// Reveal the top card. The Fortune Teller reveals two and keeps the better.
     fn flip(&mut self, i: usize, why: &str, good: fn((usize, char)) -> bool) -> bool {
@@ -390,9 +399,9 @@ impl Game {
             };
             match effect {
                 "shield" => (),
-                "heal" if alive.len() > 2 && self.hurt(i) => aim(i, c.name.clone(), id),
-                "heal" => (),
-                "saloon" | "draw" | "store" | "gatling" | "raid" => aim(i, c.name.clone(), id),
+                "heal" | "saloon" | "draw" | "store" | "gatling" | "raid" => {
+                    aim(i, c.name.clone(), id)
+                }
                 "mustang" | "scope" | "barrel" | "dynamite" => {
                     if !self.holds(i, effect) {
                         aim(i, format!("Put {} in play", c.name), id)
@@ -566,7 +575,9 @@ impl Game {
                 self.data.ledger.adverse.push(i);
                 self.push("duel", i, t)
             }
-            "heal" => self.duel_mend(i, 1),
+            // With two players left it can be played, but restores nothing.
+            "heal" if self.live().len() > 2 => self.duel_mend(i, 1),
+            "heal" => self.public(format!("{} recovers nothing.", self.name(i))),
             "saloon" => {
                 for x in self.live() {
                     self.duel_mend(x, 1)
@@ -663,14 +674,16 @@ impl Game {
                 let covers =
                     usize::from(self.holds(t, "barrel")) + usize::from(self.plays_as(t, "soldier"));
                 if e.n > 0 && e.tried < covers {
-                    self.arena().stack.last_mut().unwrap().tried += 1;
-                    if self.flip(t, "Cover", heart) {
-                        if self.plays_as(t, "soldier") {
-                            self.fired(t)
-                        }
-                        self.arena().stack.last_mut().unwrap().n -= 1;
-                    }
-                    return;
+                    // Cover is allowed, never required.
+                    self.open("duelCover", "action");
+                    return self.ask(
+                        t,
+                        "A shot is aimed at you. Draw for cover?",
+                        vec![
+                            OptionItem::new("Draw for cover", "flip", 0),
+                            OptionItem::new("Skip the draw", "skip", 0),
+                        ],
+                    );
                 }
                 if e.n == 0 {
                     self.public(format!("{} avoids the shot.", self.name(t)));
@@ -908,6 +921,15 @@ impl Game {
                 }
             }
             "duelDodge" | "duelReturn" | "duelGuard" if o.action == "mend" => self.offer_mend(i),
+            "duelCover" => {
+                self.arena().stack.last_mut().unwrap().tried += 1;
+                if o.action != "skip" && self.flip(i, "Cover", heart) {
+                    if self.plays_as(i, "soldier") {
+                        self.fired(i)
+                    }
+                    self.arena().stack.last_mut().unwrap().n -= 1;
+                }
+            }
             "duelGuard" => self.arena().stack.last_mut().unwrap().tried = 1,
             "duelDodge" => {
                 if o.action == "skip" {

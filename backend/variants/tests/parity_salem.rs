@@ -762,3 +762,24 @@ fn the_augur_can_bury_the_night_card() {
     choose(&mut g, 0, "Keep the rest");
     assert_eq!(g["step"], "tryalMenu");
 }
+
+#[test]
+fn witches_win_the_moment_a_confession_removes_the_last_townsperson() {
+    let mut g = table(5, 3);
+    set_trials(&mut g, &["s", "s", "s", "sssw", "s"]);
+    for i in 0..3 {
+        g["players"][i]["dead"] = json!(true);
+        g["tryal"]["trials"][i][0]["up"] = json!(true);
+    }
+    reopen_dawn(&mut g, &[3]);
+    dawn(&mut g, "Dara");
+    let night = card_id(&g, "night");
+    stack(&mut g, night);
+    choose(&mut g, 3, "Draw two cards");
+    agree(&mut g, "Dara");
+    sleep(&mut g);
+    choose(&mut g, 4, "Reveal Not a Witch");
+    choose(&mut g, 3, "Stay silent");
+    assert_eq!(g["winner"], "evil", "{}", g["log"]);
+    assert_eq!(g["players"][3]["dead"], false);
+}
