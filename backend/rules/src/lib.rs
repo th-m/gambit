@@ -15,6 +15,7 @@ pub fn room_code(entropy: u32) -> String {
 mod bot;
 mod lobby;
 mod timing;
+mod variant;
 use lobby::Reservation;
 use timing::Timers;
 #[cfg(test)]
@@ -75,7 +76,7 @@ enum Theme {
 #[derive(Clone, Serialize, Deserialize)]
 struct Player {
     actor: Option<String>,
-    // A departing human's private ownership survives bot control. This is never
+    // A departing human retains their seat during a disconnect. This is never
     // part of the public projection or the active membership list.
     #[serde(default)]
     covered: Option<String>,
@@ -188,6 +189,12 @@ pub struct Game {
     reservations: Vec<Reservation>,
     #[serde(default)]
     timers: Timers,
+    // Older saves retain their original bot and timeout policy. New hosted
+    // rooms require human seats. Local classic rooms still permit test bots.
+    #[serde(default)]
+    human_only: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    variant: Option<variant::Variant>,
     leader: usize,
     round: usize,
     rejections: usize,
@@ -228,6 +235,16 @@ impl Game {
         Ok(game)
     }
 
+    pub fn create_hosted_lobby(code: &str, actor: &str, seed: u64) -> Result<Self, String> {
+        let mut game = Self::create_lobby(code, actor, seed)?;
+        game.human_only = true;
+        Ok(game)
+    }
+
+    fn humans_required(&self) -> bool {
+        self.human_only || self.variant.is_some()
+    }
+
     pub fn create_lobby(code: &str, actor: &str, seed: u64) -> Result<Self, String> {
         if actor.trim().is_empty()
             || code.is_empty()
@@ -251,6 +268,8 @@ impl Game {
             reservations: Vec::new(),
             waiters: Vec::new(),
             timers: Timers::default(),
+            human_only: false,
+            variant: None,
             leader: 0,
             round: 0,
             rejections: 0,
@@ -266,11 +285,15 @@ impl Game {
     }
 
     /// A vote may arrive after other players act, but only while this seat
-    /// has continuously been offered the same vote. Other actions stay strict.
+    /// has continuously been offered the same vote. Variant decisions have
+    /// the same guarantee within a single response wave.
     pub fn accepts_revision(&self, actor: &str, cmd: &Value) -> bool {
         let Some(expected) = cmd["revision"].as_u64() else {
             return false;
         };
+        if cmd["type"] == "respond" {
+            return self.accepts_response(actor, cmd, expected);
+        }
         expected == self.revision
             || (cmd["type"] == "vote"
                 && expected < self.revision
@@ -283,6 +306,9 @@ impl Game {
 
     fn commit_revision(&mut self) {
         self.revision += 1;
+        if self.variant.is_some() {
+            return;
+        }
         // A player must finish voting before a proposal can resolve. Clearing
         // the marker on their vote also separates consecutive leader ballots.
         for i in 0..self.players.len() {
@@ -348,10 +374,16 @@ impl Game {
         const NAMES: [&str; 10] = [
             "Ash", "Briar", "Cove", "Dusk", "Echo", "Flint", "Gale", "Haze", "Indigo", "Juniper",
         ];
+        if self.humans_required() && self.players.len() != self.size {
+            return Err("Fill every seat with a player before starting.".into());
+        }
         if !self.ready() {
             return Err(
                 "Resolve reservations and confirm every player's unique name first.".into(),
             );
+        }
+        if self.variant.is_some() {
+            return self.start_variant();
         }
         // An unclaimed waiting request cannot follow a seat into active play.
         self.waiters.clear();
@@ -458,13 +490,22 @@ impl Game {
                 .lobby_view(me.actor.as_deref().expect("human lobby seat"))
                 .expect("known member");
         }
+        let projection = self
+            .variant
+            .as_ref()
+            .map(|v| gambit_variants::view(&v.state, i));
         let players: Vec<_> = self
             .players
             .iter()
             .enumerate()
             .map(|(j, p)| {
-                let mut value = json!({"name":p.name,"bot":p.actor.is_none(),"alive":p.alive,
+                let mut value = json!({"name":p.name,"bot":p.actor.is_none() && !self.humans_required(),"alive":p.alive,
+                    "away":p.actor.is_none() && self.humans_required(),
                     "disguise":p.disguise, "member":p.member, "confirmed":!p.name.is_empty()});
+                if let Some(v) = &projection {
+                    value["alive"] = v["players"][j]["alive"].clone();
+                    value["wounded"] = v["players"][j]["wounded"].clone();
+                }
                 if let Some(role) = p.role {
                     if i == j || self.finished() {
                         value["role"] = json!(role);
@@ -482,11 +523,26 @@ impl Game {
             .collect();
         let mut view = json!({"code": self.code, "revision":self.revision,"phase":self.phase,
             "host":self.host_index(),"me":i, "meMember":me.member,
-            "timers":self.timers, "canStart":false, "reservations":[],"waiters":[],
+            "humanOnly":self.humans_required(), "timers":self.timers, "canStart":false, "reservations":[],"waiters":[],
             "timeoutCount":me.timeout_count,"size":self.size,"mode":self.mode,"theme":self.theme,"players":players,
             "leader":self.leader,"round":self.round,"good":self.good,"evil":self.evil,
             "rejections":self.rejections,"missionSize":self.mission_size(),"team":self.team,
             "actions":self.actions(i),"log":self.log});
+        if let (Some(v), Some(projection)) = (&self.variant, projection) {
+            view["variant"] = v.summary();
+            view["round"] = projection["round"].clone();
+            view["actions"] = if me.deadline.is_some() {
+                json!(["respond"])
+            } else {
+                json!([])
+            };
+            view["good"] = projection["score"]["good"].clone();
+            view["evil"] = projection["score"]["evil"].clone();
+            if let Some(cue) = projection["beep"].as_u64().filter(|id| *id > 0) {
+                view["beep"] = json!(format!("{}-signal-{cue}-{i}", self.code));
+            }
+            view["variantView"] = projection;
+        }
         if let Some(deadline) = me.deadline {
             view["deadline"] = json!(deadline);
         }
@@ -538,7 +594,12 @@ impl Game {
                 Err("Command ID already used.".into())
             };
         }
-        if cmd.to_string().len() > 1024 {
+        let max_bytes = if cmd["type"] == "settings" && cmd.get("variant").is_some() {
+            33 * 1024
+        } else {
+            1024
+        };
+        if cmd.to_string().len() > max_bytes {
             return Err("Command too large.".into());
         }
         if self.finished() {
@@ -571,8 +632,12 @@ impl Game {
                 {
                     return Err("That decision expired. Refresh the game.".into());
                 }
-                self.play(i, cmd)?;
-                self.players[i].deadline = None;
+                if self.variant.is_some() {
+                    self.respond(i, cmd)?;
+                } else {
+                    self.play(i, cmd)?;
+                    self.players[i].deadline = None;
+                }
             }
         }
         self.refresh_deadlines(now_ms);

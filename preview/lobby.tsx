@@ -1,10 +1,11 @@
 import { useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { Check, Pencil, UserPlus, Users } from "lucide-react";
-import type { GameAction, Reservation, View, WaitingPlayer } from "./game";
+import type { GameAction, InspectCatalog, Reservation, View, WaitingPlayer } from "./game";
 import "./lobby.css";
 
 export type TableProps = {
+  inspect?: InspectCatalog;
   view: View;
   busy: boolean;
   onAction: (action: GameAction) => Promise<boolean>;

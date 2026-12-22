@@ -60,11 +60,12 @@ export default function Stage({ view, score, invite, roleCard, banner, roster, c
         {banner}
         <Fleuron />
       </div>
-      {roster}
+      {!view.variantView && roster}
       <motion.div className="court-ledger" key={view.phase} initial={reduce ? false : { opacity: 0.6, y: 6 }}
         animate={{ opacity: 1, y: 0 }} transition={{ duration: reduce ? 0 : 0.24 }}>
         {controls}
       </motion.div>
+      {view.variantView && roster}
       {history}
     </div>
   );

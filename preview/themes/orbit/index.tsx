@@ -75,7 +75,8 @@ export default function Stage({ view, score, invite, roleCard, banner, roster, c
   const { sound, transmit, toggle } = useRadio();
   const reduce = useReducedMotion();
   const relay = String(view.round).padStart(2, "0");
-  const signal = {
+  const signal = view.variantView && !view.winner ? `Relay ${relay} · ${view.variantView.phase}`
+    : view.winner === "draw" ? "Signal held" : {
     lobby: "Linnet · Distress call",
     leader: `Relay ${relay} · Hailing crew`,
     team: `Relay ${relay} · Repair detail`,

@@ -4,8 +4,8 @@ import { createRoot } from "react-dom/client";
 import { ArrowLeft, ArrowRight, CircleAlert, DoorOpen, KeyRound, MessageSquareText, Shield, Swords, Users } from "lucide-react";
 import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate, useParams, useLocation } from "react-router";
 import type { Session } from "@supabase/supabase-js";
-import { activeRoom, command, CommandError, leaveRoom, localGame, localIdentity, supabase } from "./game";
-import type { GameAction, Membership, View } from "./game";
+import { activeRoom, command, CommandError, inspectCatalog, leaveRoom, localGame, localIdentity, supabase } from "./game";
+import type { GameAction, InspectCatalog, Membership, View } from "./game";
 import { Table } from "./table";
 import "./styles.css";
 
@@ -214,7 +214,7 @@ function EntryForm({ token, invitation, guest, onGuestStart, onJoined, rejoin }:
   return <section className="panel entry-panel">
     <div className="panel-heading"><Users size={20} aria-hidden="true" /><h2>{invitation ? "Join room " + invitation : "Take a seat"}</h2></div>
     {rejoin && <div className="return-seat">
-      <p>A bot is holding your seat in <strong>{rejoin}</strong>. Starting or joining another room gives up this seat.</p>
+      <p>Your seat is reserved in <strong>{rejoin}</strong>. Starting or joining another room gives up this seat.</p>
       <button type="button" data-testid="rejoin-game" className="button button-primary" disabled={!!busy} onClick={() => void enter("rejoin")}>
         {busy === "rejoin" ? "Returning…" : "Rejoin game"}
       </button>
@@ -259,6 +259,62 @@ function Home({ token, guest }: { token: string; guest: boolean }) {
   </Landing>;
 }
 
+// Unlock the fallback sound only after a table interaction. Mobile browsers
+// can still decline audio, so the accessible visual cue always accompanies it.
+function useGameSignal(code: string, beep: string | undefined) {
+  const [cue, setCue] = useState(false);
+  const audio = useRef<AudioContext | undefined>(undefined);
+  const seen = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    function unlock() {
+      if (typeof AudioContext === "undefined") return;
+      try {
+        const context = audio.current ??= new AudioContext();
+        if (context.state === "suspended") void context.resume().catch(() => {});
+      } catch { /* The screen notice works without an audio device. */ }
+    }
+    document.addEventListener("pointerup", unlock);
+    document.addEventListener("keydown", unlock);
+    return () => {
+      document.removeEventListener("pointerup", unlock);
+      document.removeEventListener("keydown", unlock);
+      void audio.current?.close().catch(() => {});
+      audio.current = undefined;
+    };
+  }, []);
+  useEffect(() => {
+    if (!beep) return;
+    const key = "gambit-cue:" + code;
+    if (seen.current === key + "/" + beep) return;
+    seen.current = key + "/" + beep;
+    try {
+      if (sessionStorage.getItem(key) === beep) return;
+      sessionStorage.setItem(key, beep);
+    } catch { /* Some private tabs disable storage. */ }
+    setCue(true);
+    try {
+      if (navigator.vibrate?.([110, 60, 110])) return;
+    } catch { /* Fall back to sound if vibration is unavailable. */ }
+    try {
+      const context = audio.current;
+      if (!context || context.state !== "running") return;
+      for (const delay of [0, .18]) {
+        const tone = context.createOscillator();
+        const gain = context.createGain();
+        const start = context.currentTime + delay;
+        tone.frequency.value = 940;
+        gain.gain.setValueAtTime(0,start);
+        gain.gain.linearRampToValueAtTime(.05,start+.015);
+        gain.gain.linearRampToValueAtTime(0,start+.11);
+        tone.connect(gain).connect(context.destination);
+        tone.start(start);
+        tone.stop(start+.12);
+      }
+    } catch { /* Device policies can block both vibration and audio. */ }
+  }, [code, beep]);
+  return [cue, setCue] as const;
+}
+
 type RoomProps = { token: string; code: string; session?: Session | null };
 function Room({ token, code, session }: RoomProps) {
   const navigate = useNavigate();
@@ -269,12 +325,14 @@ function Room({ token, code, session }: RoomProps) {
   const [connection, setConnection] = useState("");
   const [offer, setOffer] = useState<Membership>();
   const [voteRevision, setVoteRevision] = useState<number>();
-  const [cue, setCue] = useState(false);
+  const [cue, setCue] = useGameSignal(code, view?.beep);
   const tokenRef = useRef(token);
   const phaseRef = useRef<View | undefined>(undefined);
   tokenRef.current = token;
   phaseRef.current = view;
 
+  const inspect = useCallback<InspectCatalog>((config, size, signal) =>
+    inspectCatalog(tokenRef.current, code, config, size, signal), [code]);
   const publish = useCallback((next: View) => {
     setOffer(undefined);
     setView((previous) => previous && previous.revision > next.revision ? previous : next);
@@ -352,14 +410,6 @@ function Room({ token, code, session }: RoomProps) {
     return () => { clearTimeout(timer); controller.abort(); };
   }, [view?.deadline, refresh]);
 
-  useEffect(() => {
-    const beep = view?.beep;
-    if (!beep || sessionStorage.getItem(`gambit-cue:${code}`) === beep) return;
-    sessionStorage.setItem(`gambit-cue:${code}`, beep);
-    navigator.vibrate?.([110, 60, 110]);
-    setCue(true);
-  }, [code, view?.beep]);
-
   async function act(action: GameAction) {
     if (!view || submitting.current) return false;
     submitting.current = true;
@@ -406,11 +456,13 @@ function Room({ token, code, session }: RoomProps) {
     {connection && <Alert message={connection} />}
     {problem && <Alert message={problem} />}
     {cue && <div className="message private-cue" role="status">
-      <span><strong>Private signal.</strong> The Tracker’s cue reached you.</span>
+      <span>{view.variantView
+        ? <><strong>Signal received.</strong> Check your role clues and the table log.</>
+        : <><strong>Private signal.</strong> The Tracker’s cue reached you.</>}</span>
       <button type="button" className="button button-ghost" onClick={() => setCue(false)}>Dismiss</button>
     </div>}
     {voteRevision === view.revision && <p className="vote-confirmed" role="status">Your ballot was accepted.</p>}
-    <Table view={view} busy={busy} onAction={act} user={session?.user} />
+    <Table view={view} busy={busy} onAction={act} inspect={inspect} user={session?.user} />
   </main>;
 }
 

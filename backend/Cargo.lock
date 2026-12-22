@@ -917,6 +917,15 @@ dependencies = [
 name = "gambit-rules"
 version = "0.1.0"
 dependencies = [
+ "gambit-variants",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "gambit-variants"
+version = "0.1.0"
+dependencies = [
  "serde",
  "serde_json",
 ]
