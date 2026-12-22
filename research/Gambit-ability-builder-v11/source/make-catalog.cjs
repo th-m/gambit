@@ -4,7 +4,9 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
 const source=require('./dist/gambit-characters.json').characters
 const extra=[
  ['medic','Medic','good'],['hunter','Hunter','good'],['wolf','Wolf','evil'],
- ['marshal','Marshal','good'],['deputy','Deputy','good'],['outlaw','Outlaw','evil']
+ ['marshal','Marshal','good'],['deputy','Deputy','good'],['outlaw','Outlaw','evil'],
+ // Reference Werewolf only. Other formats never list them.
+ ['hedge-witch','Hedge Witch','good'],['changeling','Changeling','good'],['cupid','Cupid','good']
 ].map(([id,name,alignment])=>({id,name,alignment,powers:[]}))
 const text=`
 oathkeeper|Learn two other names in random order, one from each side.
@@ -113,6 +115,9 @@ wolf|Coordinate with Evil players to authorize a hunt.
 marshal|Your office is public. Survive until the last outlaw falls.
 deputy|Protect the Marshal with your cards and votes.
 outlaw|Bring down the Marshal.
+hedge-witch|Brew one cure and one poison. Use each once per game.
+changeling|Look at two spare roles before the first night and become one of them, if you like.
+cupid|Link two players as Lovers on the first night.
 `
 const entries=Object.fromEntries(text.trim().split('\n').map(row=>row.split('|')))
 const rows=[...source,...extra].map(({id,name,alignment,powers,goal,identity})=>{
@@ -120,6 +125,6 @@ const rows=[...source,...extra].map(({id,name,alignment,powers,goal,identity})=>
  assert(entries[id],id)
  return {id,name,alignment,ability:entries[id],objective:goal?.allOf.join(' · ')||'Win with your side.',uses:typeof uses==='number'?uses:uses==='each_event'?0:1,scope:p?.seat||'any',trigger:p?.event||'passive'}
 })
-assert.equal(rows.length,106);assert.equal(Object.keys(entries).length,106)
+assert.equal(rows.length,109);assert.equal(Object.keys(entries).length,109)
 const dest=process.env.GAMBIT_REPO||__dirname+'/shared'
 fs.writeFileSync(dest+'/preview/variant-catalog.json',JSON.stringify(rows,null,2)+'\n')

@@ -10,11 +10,11 @@ The matrix covers 125 character comparisons and 45 format rules.
 
 | Outcome | Characters | Format rules |
 | --- | --- | --- |
-| Fixed | 46 | 34 |
+| Fixed | 47 | 35 |
 | Already matched | 5 | 2 |
 | Intentional adaptation | 64 | 4 |
 | Provisional, source not confirmed | 8 | 3 |
-| Unsupported | 2 | 2 |
+| Unsupported | 1 | 1 |
 
 Most of the 64 adaptations are loose thematic pairings from the earlier study. Those characters keep their own Gambit powers.
 
@@ -33,14 +33,13 @@ Both seeds still reproduce the draw under Gambit classic and reach a winner unde
 
 ## Decisions you made
 
-Reference rules are the default. Salem uses trial cards. Werewolf defaults to Ultimate Werewolf, with Miller’s Hollow selectable. BANG! has two Renegades at eight seats.
+Reference rules are the default. Salem uses trial cards. Werewolf defaults to Ultimate Werewolf, with Miller’s Hollow selectable. It gained the Witch, Thief and Cupid, without the Little Girl. BANG! has two Renegades at eight seats.
 
 ## Remaining differences
 
 ### Not built
 
-- Werewolf’s Witch, with one healing and one poison potion. The Writ Bearer is only a loose match.
-- Werewolf’s Thief needs spare roles set aside before the deal. The Little Girl relies on physical peeking.
+- Werewolf’s Little Girl, left out by your decision. The role relies on physical peeking.
 - Avalon’s variant that lets the leader choose the quest order.
 
 ### Not confirmed
@@ -49,8 +48,19 @@ Reference rules are the default. Salem uses trial cards. Werewolf defaults to Ul
 - Eight Salem character powers. I could not find their official card text.
 - Miller’s Hollow wolf counts below eight players. The booklet’s table starts at eight, and Gambit deals one Wolf at 5–7 seats.
 
+### Named differently
+
+Three supporting roles were added for Werewolf. Two printed names were already taken in Gambit, by Salem’s Witches and by Gambit’s own Thief.
+
+| Printed role | In Gambit | Available in |
+| --- | --- | --- |
+| Witch | Hedge Witch | Both editions |
+| Thief | Changeling | Miller’s Hollow, with at least two Wolves in the lineup |
+| Cupid | Cupid | Both editions. Replaces the earlier Lovers option |
+
 ### Adapted for online play
 
+- The Changeling needs two Wolves in the lineup. With one, that Wolf could be set aside and nobody would hunt.
 - Ultimate Werewolf nominations happen at the same time, one per player.
 - The Sheriff option uses Miller’s heir rule in both editions. The Minion is dealt as a role, which is a printed alternate.
 - Witches and Wolves always vote in two rounds, which hides whether they agreed. Salem Witches who are still split get one of their own choices at random. The Augur can lift five cards, where the reference allows any order.

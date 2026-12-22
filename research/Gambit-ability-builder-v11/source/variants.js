@@ -35,7 +35,7 @@ function installFormats(){
  const secretDeal=(config=game)=>isReference(config)&&['hearing','marshal'].includes(config.mode)
  const rulesets={1:'Reference rules',0:'Gambit classic'}
  const newDesc={mission:'The captain proposes a full crew and everyone votes on it. Three passed missions leave Evil one guess at the Seer.',election:'Elect a captain and deputy. Enact orders from one shared deck and use the powers they unlock.',hunt:'The wolves agree on a victim each night. By day the village accuses players and votes.',hearing:'Accuse players to reveal their hidden trial cards. A Conspiracy passes those cards on, and allegiance with them.',marshal:'Characters are public and identities are secret. Play cards, take hits and outlast your enemies.'}
- const modules={mission:{lady:'Lantern · examine a player after missions 2 to 4',extraFail:'Saboteur’s extra Fail'},hunt:{sheriff:'Sheriff · a vote that counts twice',lovers:'Lovers · linked on the first night'}}
+ const modules={mission:{lady:'Lantern · examine a player after missions 2 to 4',extraFail:'Saboteur’s extra Fail'},hunt:{sheriff:'Sheriff · a vote that counts twice'}}
  const editions={ultimate:'Ultimate · quiet first night, majority vote, wolves win at parity',millers:'Miller’s Hollow · nightly hunts, most votes, wolves must outlast everyone'}
  const newGoals={mission:['points'],election:['usurper','open','quiet'],hunt:['packGone','parity','goodGone'],hearing:['cleared','goodGone'],marshal:['marshalDown','outlawsGone']}
  const newGoalText={points:'Missions passed or failed',usurper:'Usurper elected deputy after Quiet orders',packGone:'Last wolf eliminated',parity:'Wolves equal everyone else',goodGone:'Nobody else is left',cleared:'Every Witch card revealed',marshalDown:'Marshal eliminated',outlawsGone:'Every Outlaw and Renegade eliminated'}
@@ -60,13 +60,16 @@ function installFormats(){
  const evil=new Set(['assassin','insider','minion','saboteur','usurper','wolf','nightbinder','outlaw'])
  const cap=v=>String(v).replace(/^[a-z]/,s=>s.toUpperCase())
  const toMap=a=>Object.fromEntries(a.map(v=>[v,cap(v)]))
- const alts={medic:'sanctuary',hunter:'watch-captain',wolf:'phantom',marshal:'gunslinger',deputy:'quartermaster',outlaw:'sniper'}
+ const alts={medic:'sanctuary',hunter:'watch-captain',wolf:'phantom',marshal:'gunslinger',deputy:'quartermaster',outlaw:'sniper','hedge-witch':'fortune-teller',changeling:'mimic',cupid:'charmer'}
  const art=r=>photo(Math.max(0,byId(alts[r]||r)))
  const clone=o=>structuredClone(o)
  const load=(key,empty)=>{try{return JSON.parse(localStorage.getItem(key))??empty}catch{return empty}}
  const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
  const key='gambit.formats.v1'
  const db=load(key,{drafts:{},copies:[],scores:[],sessions:[]})
+ // Lovers was briefly an optional rule. Cupid is a character now.
+ for(const c of [...Object.values(db.drafts),...db.copies.map(v=>v.config)])
+   if(c?.options)c.options=c.options.filter(o=>modules[c.mode]?.[o])
  const persist=()=>{if(!save(key,db))notice='Browser storage full. Export this setup before leaving.'}
  // Earlier guides wrote classic drafts without a suffix. Keep them where they are.
  const slot=(m,n,rules)=>m+'-'+n+(rules===1?'-reference':'')
@@ -291,8 +294,8 @@ function installFormats(){
    const key=readNew('targetFormat')
    if(!key||key===mode)return
    const setup=upgraded(clone(starters()[key]))
-   setup.roles=lineupRoles().slice()
    const toBook=bookFor(setup)
+   setup.roles=lineupRoles().map(r=>toBook.has(r)?r:'villager')
    for(const role of setup.roles)if(flexible(toBook.get(role))){
      const side=alignment(role)
      if(['evil','good'].includes(side))(setup.sides??={})[role]=side
@@ -396,7 +399,9 @@ function installFormats(){
      else add('Everyone','Most votes','A tie spares everyone')
      add('Death','Role revealed',uses('hunter')?'Hunter may take a last shot':'Check for a winner')
      if(option('sheriff'))add('Sheriff','Vote counts twice','Names an heir')
-     if(option('lovers'))add('Lovers','One dies','Both die')
+     if(uses('changeling'))add('Changeling','Sees two spare roles','May become one of them')
+     if(uses('cupid'))add('Cupid','Links two Lovers on the first night','If one dies, both die')
+     if(uses('hedge-witch'))add('Hedge Witch','Learns the victim','One cure and one poison per game')
    }else if(mode==='hearing'){
      add('Accusations','Seven points','One trial card revealed')
      add('Last Witch card','Revealed','That player dies')
@@ -815,6 +820,8 @@ function installFormats(){
    if(path==='previewFormat'){
      choose(value,size)
      book=bookFor(game)
+     // A few roles exist in one format only.
+     if(!book.has(browse.id))browse.id='villager'
      browse.destination=suggestedSlot(browse.id)
      browse.side=null
      renderLab()

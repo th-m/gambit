@@ -18,7 +18,7 @@ const trace=execFileSync('cargo',['run','--release','--locked','--example','guid
 let current,turn,actions=0,finished=0
 const winners=['good','evil','draw','independent']
 for(const line of trace.trim().split('\n')){
- const {rules,wild,mode,views,seat,choice,seed}=JSON.parse(line),config=sets[rules][mode],n=8,deal=[rules,mode,seed].join()
+ const {rules,wild,mode,views,seat,choice,seed,setup}=JSON.parse(line),config=setup||sets[rules][mode],n=8,deal=[rules,mode,seed].join()
  if(current!==deal){
    current=deal;turn=run({op:'start',config,n,seed})
  }
@@ -36,8 +36,8 @@ for(const line of trace.trim().split('\n')){
    turn=run({op:'act',state:turn.state,n,seat,choice});actions++
  }
 }
-assert.equal(finished,15)
-console.log('Matched',actions,'choices and',8*(actions+finished),'seat views across fifteen games')
+assert.equal(finished,17)
+console.log('Matched',actions,'choices and',8*(actions+finished),'seat views across seventeen games')
 for(const [rules,configs] of Object.entries(sets))for(const [mode,config] of Object.entries(configs)){
  let total=0
  for(let n=5;n<=10;n++)for(let seed=1;seed<=50;seed++){

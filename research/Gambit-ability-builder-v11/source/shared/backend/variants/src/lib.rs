@@ -269,10 +269,21 @@ pub fn start(config: &Value, names: Vec<String>, seed: u32) -> Result<Value, Str
             ..Default::default()
         })
     }
+    // The Changeling's two spare cards are shuffled in with everyone's.
+    let aside = cfg.uses("changeling");
+    if aside {
+        let villager = || Player {
+            role: "villager".into(),
+            ..Default::default()
+        };
+        seats.extend([villager(), villager()])
+    }
     seats.sort_by_key(|p| p.evil);
     for side in [false, true] {
         if cfg.rules == 1 {
-            reference::appoint_leader(&cfg, &mut seats, &mut random, side);
+            if !aside {
+                reference::appoint_leader(&cfg, &mut seats, &mut random, side)
+            }
             continue;
         }
         let indices = seats
@@ -292,6 +303,10 @@ pub fn start(config: &Value, names: Vec<String>, seed: u32) -> Result<Value, Str
         seats[leader].leader = true;
     }
     random.shuffle(&mut seats);
+    let village = aside.then(|| village::Village {
+        spares: seats.split_off(n).into_iter().map(|p| p.role).collect(),
+        ..Default::default()
+    });
     for (i, name) in names.iter().enumerate() {
         if name.trim().is_empty() || name.len() > 320 || names[..i].iter().any(|prev| prev == name)
         {
@@ -306,6 +321,7 @@ pub fn start(config: &Value, names: Vec<String>, seed: u32) -> Result<Value, Str
         round: 1,
         step: "enter".into(),
         prompts: vec![Prompt::default(); n],
+        village,
         ..Default::default()
     };
     let mut game = Game { cfg, data };

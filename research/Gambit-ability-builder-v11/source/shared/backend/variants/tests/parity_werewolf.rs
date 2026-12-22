@@ -20,6 +20,14 @@ fn setup(roles: &[&str], edition: &str, options: &[&str]) -> Value {
 const EIGHT: [&str; 8] = [
     "seer", "guardian", "hunter", "villager", "villager", "minion", "wolf", "wolf",
 ];
+/// The usual eight seats with these roles in place of its filler.
+fn with(roles: &[&'static str]) -> [&'static str; 8] {
+    let mut all = EIGHT;
+    for (slot, role) in [3, 2, 1].into_iter().zip(roles) {
+        all[slot] = role
+    }
+    all
+}
 fn seats(g: &Value, role: &str) -> Vec<usize> {
     (0..g["players"].as_array().unwrap().len())
         .filter(|&i| g["players"][i]["role"] == role)
@@ -313,10 +321,11 @@ fn the_sheriff_counts_twice_and_names_an_heir() {
 
 #[test]
 fn lovers_die_together_and_a_mixed_couple_wins_alone() {
-    let mut g = deal(&setup(&EIGHT, "millers", &["lovers"]), 8, 7);
+    let mut g = deal(&setup(&with(&["cupid"]), "millers", &[]), 8, 7);
     until(&mut g, "bond");
     let (w, v) = (seats(&g, "wolf")[0], seats(&g, "villager")[0]);
     let cupid = acting(&g)[0];
+    assert_eq!(g["players"][cupid]["role"], "cupid");
     let (a, b) = (w.min(v), w.max(v));
     choose(&mut g, cupid, &format!("{} and {}", name(a), name(b)));
     sleep(&mut g);
@@ -404,4 +413,238 @@ fn each_edition_deals_its_own_number_of_wolves() {
             assert_eq!(seats(&g, "wolf").len(), wolves, "{edition} {n}");
         }
     }
+}
+
+// ---- Hedge Witch, Changeling and Cupid ----
+fn dead(g: &Value) -> Vec<usize> {
+    (0..g["players"].as_array().unwrap().len())
+        .filter(|&i| g["players"][i]["dead"] == true)
+        .collect()
+}
+/// A Miller's table where the pack has just chosen `prey`.
+fn brewing(prey: impl Fn(&Value) -> usize) -> (Value, usize, usize) {
+    let mut g = deal(&setup(&with(&["hedge-witch"]), "millers", &[]), 8, 7);
+    let (witch, t) = (seats(&g, "hedge-witch")[0], prey(&g));
+    hunt(&mut g, t);
+    (g, witch, t)
+}
+fn hunt(g: &mut Value, t: usize) {
+    until(g, "packVote");
+    agree(g, &name(t));
+    assert_eq!(g["step"], "brew");
+}
+fn brew(g: &mut Value, witch: usize, label: &str) {
+    choose(g, witch, label);
+    sleep(g);
+    until(g, "plurality");
+}
+fn villager(g: &Value) -> usize {
+    seats(g, "villager")[0]
+}
+
+#[test]
+fn the_hedge_witch_heals_one_victim_per_game() {
+    let (mut g, witch, t) = brewing(villager);
+    assert_eq!(acting(&g), [witch]);
+    for i in 0..8 {
+        let v = view(&g, i);
+        let told = v["prompt"].to_string().contains(&name(t));
+        assert_eq!(told, i == witch, "seat {i} {v}");
+    }
+    brew(&mut g, witch, &format!("Heal {}", name(t)));
+    assert!(dead(&g).is_empty());
+    assert!(!public_log(&g).contains(&name(t)), "{}", public_log(&g));
+    hunt(&mut g, t);
+    let options = view(&g, witch)["options"].to_string();
+    assert!(!options.contains("Heal") && options.contains("Poison"));
+    brew(&mut g, witch, "Keep");
+    assert_eq!(dead(&g), [t]);
+}
+
+#[test]
+fn the_hedge_witch_may_save_herself_and_poison_on_the_same_night() {
+    let (mut g, witch, _) = brewing(|g| seats(g, "hedge-witch")[0]);
+    let t = villager(&g);
+    let label = format!("Heal {} and poison {}", name(witch), name(t));
+    brew(&mut g, witch, &label);
+    assert_eq!(dead(&g), [t]);
+    let next = seats(&g, "minion")[0];
+    hunt(&mut g, next);
+    let options = view(&g, witch)["options"].clone();
+    assert_eq!(options.as_array().unwrap().len(), 1, "{options}");
+}
+
+#[test]
+fn poison_adds_a_second_death_unless_the_guardian_is_watching() {
+    let (mut g, witch, t) = brewing(villager);
+    let other = seats(&g, "minion")[0];
+    let (mut watched, guard) = (g.clone(), seats(&g, "guardian")[0]);
+    brew(&mut g, witch, &format!("Poison {}", name(other)));
+    let mut both = [t, other];
+    both.sort();
+    assert_eq!(dead(&g), both);
+    watched["guards"] = json!([other]);
+    assert!(guard != other);
+    brew(&mut watched, witch, &format!("Poison {}", name(other)));
+    assert_eq!(dead(&watched), [t]);
+}
+
+#[test]
+fn the_hedge_witch_wakes_every_night_until_her_death_is_public() {
+    // The quiet first night has no victim, yet she may still use her poison.
+    let mut g = deal(&setup(&with(&["hedge-witch"]), "ultimate", &[]), 8, 7);
+    let witch = seats(&g, "hedge-witch")[0];
+    until(&mut g, "brew");
+    assert_eq!(g["round"], 1);
+    let options = view(&g, witch)["options"].to_string();
+    assert!(!options.contains("Heal") && options.contains("Poison"));
+    let (mut g, witch, _) = brewing(|g| seats(g, "hedge-witch")[0]);
+    brew(&mut g, witch, "Keep");
+    assert_eq!(dead(&g), [witch]);
+    until(&mut g, "packVote");
+    let t = villager(&g);
+    agree(&mut g, &name(t));
+    assert_ne!(g["step"], "brew");
+}
+
+fn spares(g: &Value) -> Vec<String> {
+    serde_json::from_value(g["village"]["spares"].clone()).unwrap()
+}
+/// The first deal where the Changeling sits at the table and `f` holds.
+fn swapping(f: impl Fn(&[String]) -> bool) -> (Value, usize) {
+    let c = setup(&with(&["changeling", "cupid"]), "millers", &[]);
+    (1..2000)
+        .map(|seed| deal(&c, 8, seed))
+        .find(|g| !seats(g, "changeling").is_empty() && f(&spares(g)))
+        .map(|g| {
+            let i = seats(&g, "changeling")[0];
+            (g, i)
+        })
+        .unwrap()
+}
+
+#[test]
+fn a_changeling_adds_two_villagers_and_sets_two_cards_aside() {
+    let roles = with(&["changeling", "cupid"]);
+    let c = setup(&roles, "millers", &[]);
+    let mut want: Vec<_> = roles.iter().map(|s| s.to_string()).collect();
+    want.extend(["villager".into(), "villager".into()]);
+    want.sort();
+    for seed in 1..=60 {
+        let g = deal(&c, 8, seed);
+        assert_eq!(g["step"], "swap");
+        let mut all = spares(&g);
+        assert_eq!(all.len(), 2);
+        all.extend((0..8).map(|i| g["players"][i]["role"].as_str().unwrap().to_owned()));
+        all.sort();
+        assert_eq!(all, want);
+        assert_eq!(pending(&g).len(), 8);
+        // Nobody has met their allies while the swap is still open.
+        for i in 0..8 {
+            assert!(!view(&g, i)["log"].to_string().contains("Known Evil"));
+        }
+    }
+}
+
+#[test]
+fn the_changeling_may_keep_their_card_or_become_a_spare() {
+    let (g, i) = swapping(|s| s.contains(&"seer".into()) && s.contains(&"villager".into()));
+    assert_eq!(acting(&g), [i]);
+    for seat in 0..8 {
+        let told = view(&g, seat)["log"].to_string().contains("Seer");
+        assert_eq!(told, seat == i);
+    }
+    let mut kept = g.clone();
+    choose(&mut kept, i, "Stay the Changeling");
+    sleep(&mut kept);
+    assert_eq!(view(&kept, i)["role"], "changeling");
+    assert_eq!(view(&kept, i)["side"], "good");
+    let mut took = g.clone();
+    choose(&mut took, i, "Become the Seer");
+    sleep(&mut took);
+    assert_eq!(view(&took, i)["role"], "seer");
+    assert!(spares(&took).contains(&"changeling".into()));
+    until(&mut took, "chosen");
+    while !acting(&took).contains(&i) || took["phase"] == "hunt" && took["step"] != "chosen" {
+        let at = pending(&took)[0];
+        act(&mut took, at, 0).unwrap();
+    }
+    assert!(!public_log(&took).contains("Changeling"));
+}
+
+#[test]
+fn two_spare_wolves_force_the_swap_and_the_new_pack_meets_afterwards() {
+    let (mut g, i) = swapping(|s| s.iter().all(|r| r == "wolf"));
+    let options = view(&g, i)["options"].clone();
+    assert_eq!(options, json!(["Become the Wolf"]));
+    everyone(&mut g, "");
+    assert_eq!(seats(&g, "wolf"), [i]);
+    assert_eq!(view(&g, i)["side"], "evil");
+    let minion = seats(&g, "minion")[0];
+    assert!(view(&g, minion)["log"].to_string().contains(&name(i)));
+    let (mut g, i) = swapping(|s| s.contains(&"wolf".into()) && s.contains(&"villager".into()));
+    let old = seats(&g, "wolf")[0];
+    choose(&mut g, i, "Become the Wolf");
+    sleep(&mut g);
+    assert!(view(&g, old)["log"].to_string().contains(&name(i)));
+    until(&mut g, "packVote");
+    let mut pack = [old, i];
+    pack.sort();
+    assert_eq!(acting(&g), pack);
+}
+
+#[test]
+fn cards_left_aside_still_leave_their_night_steps_in_place() {
+    let c = setup(
+        &with(&["changeling", "cupid", "hedge-witch"]),
+        "millers",
+        &[],
+    );
+    for (role, step) in [
+        ("cupid", "bond"),
+        ("hedge-witch", "brew"),
+        ("seer", "chosen"),
+    ] {
+        let mut g = (1..500)
+            .map(|seed| deal(&c, 8, seed))
+            .find(|g| spares(g).contains(&role.into()))
+            .unwrap();
+        let mut met = false;
+        for _ in 0..200 {
+            met |= g["step"] == step && acting(&g).is_empty();
+            if met || g["step"] == "plurality" {
+                break;
+            }
+            let i = pending(&g)[0];
+            act(&mut g, i, 0).unwrap();
+        }
+        assert!(met, "{role} was missed");
+    }
+}
+
+#[test]
+fn new_werewolf_roles_are_offered_only_where_their_rules_exist() {
+    let ids = ["hedge-witch", "changeling", "cupid"];
+    let card = |c: &Value, id: &str| {
+        let all = gambit_variants::catalog(c, 8).unwrap();
+        let mut all = all.as_array().unwrap().clone().into_iter();
+        all.find(|r| r["id"] == id)
+    };
+    for mode in MODES {
+        for id in ids {
+            assert_eq!(card(&preset(mode), id).is_some(), mode == "hunt");
+        }
+    }
+    let classic: Value =
+        serde_json::from_str(include_str!("../../../preview/variant-classic.json")).unwrap();
+    assert!(card(&classic["hunt"], "cupid").is_none());
+    // Ultimate has no such role, and one lone Wolf could end up set aside.
+    let thief = with(&["changeling"]);
+    let valid = |r: &[&str], e| gambit_variants::validate(&setup(r, e, &[]), 8);
+    assert!(valid(&thief, "millers").is_ok());
+    assert!(valid(&thief, "ultimate").is_err());
+    let mut lone = thief;
+    lone[7] = "villager";
+    assert!(valid(&lone, "millers").is_err());
+    assert!(valid(&with(&["cupid", "hedge-witch"]), "ultimate").is_ok());
 }

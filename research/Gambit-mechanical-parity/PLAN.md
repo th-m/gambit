@@ -36,18 +36,17 @@ Tests compare publicly identical games with different secrets, in the engine and
 
 ## Stage 3 · Add the missing Werewolf roles
 
-*Large. Needs decisions 1 and 2.*
+**Done.** The new roles are supporting roles, so the 100 characters keep their powers. No preset deals them. A host adds them to a lineup.
 
-| Role | Reference behavior | Work |
+| Printed role | In Gambit | How it plays |
 | --- | --- | --- |
-| Witch | One healing and one poison potion per game | New night step after the Wolves choose. The Witch learns the victim privately. Ask every night, even after both are used, so timing gives nothing away. Test two deaths, no deaths and self-healing. |
-| Thief | Chooses from two spare roles on the first night | Setup needs two extra roles that are saved, validated and shown in the guide. Must swap if both are Wolves. |
-| Cupid | A dealt role that picks the Lovers | Today a Villager is chosen for this. Make it a real role. |
-| Little Girl | Peeks at the Wolves and risks being caught | Physical, so it needs an online design. See decision 2. |
+| Witch | Hedge Witch | Learns the victim each night. One cure and one poison per game, both allowed on one night. The Guardian stops poison too. |
+| Thief | Changeling | Two Villagers join the deck and two cards are set aside. The Changeling sees those two and may become one, or must if both are Wolves. |
+| Cupid | Cupid | A dealt role that links the Lovers. The earlier Lovers option is gone. |
+| Little Girl | – | Left out by your decision. |
 
-Ultimate Werewolf has many more roles. The ones with a Gambit counterpart are listed in the matrix as adaptations. Add others only if you choose to in decision 1.
-
-**Done when** every base role in the Miller’s Hollow booklet is playable, or excluded by your decision.
+- **Missing cards stay secret.** Any role can be set aside, including the Changeling. Its night step still opens, so nobody learns that it is missing.
+- **Allies meet after the swap.** Otherwise the Wolves would know that a new packmate had been the Changeling.
 
 ## Stage 4 · Close the smaller rule gaps
 
@@ -86,11 +85,11 @@ Play at least one game of each format, plus eight-seat BANG! and Miller’s Holl
 
 ## Order
 
-Stage 2 is done. Stage 1 can start whenever the photos arrive. Stage 3 builds on the night step from Stage 2. The Salvager and Twin Scribe changes in Stage 4 wait for Stage 1. Stages 5 and 6 come last.
+Stages 2 and 3 are done. Stage 1 can start whenever the photos arrive, and Stage 4 is next. The Salvager and Twin Scribe changes in Stage 4 wait for Stage 1. Stages 5 and 6 come last.
 
 ## Decisions for you
 
-1. **How far should Werewolf roles go?** I recommend every Miller’s Hollow role and no further Ultimate roles for now. The Witch and Thief would be new supporting roles, so your existing characters keep their powers.
-2. **Should the Little Girl exist online?** I recommend leaving it out. Any online version would be a new design, not parity.
+1. **How far should Werewolf roles go?** Decided: the Witch, Thief and Cupid, and no further Ultimate roles for now.
+2. **Should the Little Girl exist online?** Decided: no.
 3. **Should Ultimate nominations be open or simultaneous?** I recommend open, to match the rulebook. It makes days longer, so keep simultaneous as a faster option.
 4. **Should BANG! stay available at 9–10 seats?** I recommend keeping it, labeled as a Gambit extension.

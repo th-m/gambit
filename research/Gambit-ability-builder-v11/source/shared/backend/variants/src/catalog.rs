@@ -45,7 +45,11 @@ pub fn defaults(config: &Value, n: usize) -> Result<Vec<String>, String> {
 pub fn catalog(config: &Value, n: usize) -> Result<Value, String> {
     let c = draft(config, n)?;
     Ok(Value::Array(
-        library().iter().map(|r| c.describe(r)).collect(),
+        library()
+            .iter()
+            .filter(|r| c.offers(&r.id))
+            .map(|r| c.describe(r))
+            .collect(),
     ))
 }
 impl Config {
@@ -359,6 +363,18 @@ impl Config {
         goal
     }
     pub(super) fn blocked(&self, id: &str) -> &'static str {
+        if !self.offers(id) {
+            return "Only reference Werewolf uses this character.";
+        }
+        if id == "changeling" {
+            if self.edition != "millers" {
+                return "Choose Miller’s Hollow, the edition with this role.";
+            }
+            // Two cards sit out, and somebody must still be hunting.
+            if self.roles.iter().filter(|r| *r == "wolf").count() < 2 {
+                return "Include at least two Wolves, since one may be set aside.";
+            }
+        }
         let extra = self
             .abilities
             .iter()

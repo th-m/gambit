@@ -241,6 +241,9 @@ impl Game {
         }
         if phase == "dawn" {
             self.data.attacks.extend(self.data.night.take());
+            if let Some(v) = &mut self.data.village {
+                self.data.attacks.extend(v.poison.take())
+            }
         }
         self.drain("complete")
     }

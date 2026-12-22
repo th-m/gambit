@@ -23,6 +23,14 @@ pub fn library() -> Vec<String> {
         .map(|r| r["id"].as_str().unwrap().to_owned())
         .collect()
 }
+/// Characters this setup's editor lists. Some exist only in one format.
+pub fn offered(cfg: &Value) -> Vec<String> {
+    let all = gambit_variants::catalog(cfg, 8).unwrap();
+    let all = all.as_array().unwrap();
+    all.iter()
+        .map(|r| r["id"].as_str().unwrap().to_owned())
+        .collect()
+}
 pub fn deal(cfg: &Value, n: usize, seed: u32) -> Value {
     start(cfg, names(n), seed).unwrap()
 }

@@ -10,7 +10,7 @@
 | 4 | Guide v11 and multiplayer support | 3 | Done |
 | 5 | Confirm Salem and BANG! cards | Photos or scans | Open |
 | 6 | Hide night activity from public counters | 4 | Done |
-| 7 | Missing Werewolf roles | 6, your decisions | Open |
+| 7 | Missing Werewolf roles | 6 | Done |
 | 8 | Smaller rule gaps | 5 for two Salem powers | Open |
 | 9 | Second rulebook audit | 5–8 | Open |
 | 10 | Play with people and sign off parity | 9 | Needs you |

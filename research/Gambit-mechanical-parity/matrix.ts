@@ -33,10 +33,10 @@ const rows: Record<string, Row> = {
   "Werewolf/hunter": ["fixed", "May take one player along on death, before victory is checked.", "a_hunter_can_turn_parity_into_a_village_win"],
   "Werewolf/minion": ["fixed", "Knows the Wolves and never hunts. The Wolves also know the Minion, which is the printed alternate rule.", "the_pack_hunts_together_and_the_minion_never_does"],
   "Werewolf/guardian": ["fixed", "Never protects the same player twice in a row. May protect themself in Miller’s Hollow only.", "only_the_millers_guardian_may_protect_themself"],
-  "Werewolf//Cupid and Lovers": ["fixed", "Optional rule. Deaths are linked, a mixed couple wins alone, and Miller’s Lovers may not vote against each other. A Villager is picked to choose them, as no Cupid character exists.", "lovers_die_together_and_a_mixed_couple_wins_alone"],
+  "Werewolf//Cupid and Lovers": ["fixed", "A dealt supporting role that links two players on the first night. Deaths are linked, a mixed couple wins alone, and Miller’s Lovers may not vote against each other.", "lovers_die_together_and_a_mixed_couple_wins_alone"],
   "Werewolf//Sheriff": ["fixed", "Optional rule. Counts twice and names an heir. Ultimate’s Mayor is replaced by election instead.", "the_sheriff_counts_twice_and_names_an_heir"],
-  "Werewolf//Thief": ["unsupported", "Needs spare roles set aside before the deal. No setup screen or saved format carries them.", ""],
-  "Werewolf//Little Girl": ["unsupported", "Depends on physically peeking. A faithful online version would be a new design.", ""],
+  "Werewolf//Thief": ["fixed", "Played by the new Changeling, in Miller’s Hollow only. Two Villagers join the deck, two cards are set aside, and two spare Wolves force the swap. Gambit’s own Thief is unrelated.", "the_changeling_may_keep_their_card_or_become_a_spare"],
+  "Werewolf//Little Girl": ["unsupported", "Left out by decision. The role depends on physically peeking, so an online version would be a new design.", ""],
   "Salem/nightbinder": ["fixed", "Every current Witch votes on one shared night kill. Allegiance follows hidden trial cards, so this seat holds no fixed office.", "the_night_kill_survives_the_death_of_one_witch"],
   "Salem/watch-captain": ["intentional adaptation", "Keeps its Gambit guard. The Constable is now a hidden trial card that can move, be revealed or be held by a Witch.", "witches_must_agree_and_the_constable_saves_their_target"],
   "Salem/guardian": ["intentional adaptation", "Keeps its Gambit guard. The Constable is now a hidden trial card.", "witches_must_agree_and_the_constable_saves_their_target"],
@@ -117,7 +117,7 @@ rule("Werewolf", "First night", "Ultimate has no kill. Miller’s Hollow does.",
 rule("Werewolf", "Day vote · Ultimate", "A nomination, a second, then more than half. Nominations continue after an acquittal.", "Single absolute majority vote.", "Everyone nominates once at the same time. Each seconded player gets a vote, most-nominated first.", "intentional adaptation", "a_nominee_needs_a_second_and_more_than_half", ultimate);
 rule("Werewolf", "Day vote · Miller’s Hollow", "Most votes. A tie spares everyone.", "Single absolute majority vote.", "Reference behavior.", F, "a_tied_plurality_spares_everyone_in_millers", pact);
 rule("Werewolf", "Wolf victory", "Ultimate at parity after any death. Miller’s Hollow when nobody else is left.", "Parity only after a day vote.", "Follows the edition.", F, "parity_ends_ultimate_but_not_millers");
-rule("Werewolf", "Witch’s two potions", "One healing and one poison potion per game.", "Absent. The Writ Bearer is only a loose match.", "Absent.", "unsupported", "", pact);
+rule("Werewolf", "Witch’s two potions", "One healing and one poison potion per game.", "Absent. The Writ Bearer is only a loose match.", "Played by the new Hedge Witch, who learns the victim each night. Both potions may be used on one night, as Ultimate prints.", F, "the_hedge_witch_may_save_herself_and_poison_on_the_same_night", pact);
 rule("Werewolf", "Role reveal", "On death.", "Hidden.", "Revealed.", F, "deaths_reveal_roles_and_the_hunter_fires_last");
 rule("Salem", "Dead end after the Nightbinder dies", "Any living witch can choose the night victim.", "Seed 894520007 could never finish.", "Finishes. The kill belongs to all current Witches.", F, "the_reported_dead_end_now_reaches_a_result");
 rule("Salem", "Trial cards", "3 to 5 hidden cards each, by table size.", "Fixed Good or Evil roles.", "Reference counts.", F, "trial_cards_follow_the_published_counts");

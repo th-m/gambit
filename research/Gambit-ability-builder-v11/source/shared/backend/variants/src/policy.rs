@@ -264,6 +264,25 @@ impl Game {
         if self.village.is_some() {
             return Some(match (self.step.as_str(), action) {
                 ("packVote", _) => common(t),
+                ("swap", "become") => {
+                    let role = &self.village.as_ref()?.spares[t];
+                    if role == "villager" { -20 } else { 10 }
+                }
+                // Save an unknown victim, and poison only on a private clue.
+                ("brew", "heal") => {
+                    if clue(t) == Some(true) {
+                        -40
+                    } else {
+                        40
+                    }
+                }
+                ("brew", "poison" | "both") => {
+                    if clue(t) == Some(true) {
+                        70
+                    } else {
+                        -60
+                    }
+                }
                 ("accusation" | "plurality", "vote") => {
                     foe.min(80) + if t == i { -200 } else { common(t) / 2 }
                 }
