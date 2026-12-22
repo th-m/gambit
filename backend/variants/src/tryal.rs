@@ -275,9 +275,9 @@ impl Game {
         let c = self.card(id);
         if c.effect == "alibi" { 7 } else { c.power }
     }
-    fn threshold(&self, t: usize, by: usize) -> usize {
+    fn threshold(&self, t: usize, accuser: Option<usize>) -> usize {
         let base = 7 + usize::from(self.town_has(t, "stonewall"))
-            - usize::from(self.town_has(by, "magistrate"));
+            - usize::from(accuser.is_some_and(|i| self.town_has(i, "magistrate")));
         if self.holds(t, "piety") {
             2 * base
         } else {
@@ -348,6 +348,15 @@ impl Game {
     }
     fn tryal_menu(&mut self) {
         let i = self.court_ref().seat;
+        // A death can take away the power that kept someone's total low. The
+        // rulebook names nobody to turn the card, so the current player does.
+        if let Some(t) = self
+            .live()
+            .into_iter()
+            .find(|&t| self.pressure(t) >= self.threshold(t, None))
+        {
+            return self.offer_exposure(t, i);
+        }
         let mut options = vec![if self.court_ref().played {
             OptionItem::new("End your turn", "end", 0)
         } else {
@@ -376,9 +385,10 @@ impl Game {
             .filter(|&id| {
                 let c = self.card(id);
                 !matches!(c.effect.as_str(), "night" | "conspiracy") && {
-                    let new = !names.contains(&&c.name);
+                    // Two of a name are enough, since only two can be taken.
+                    let seen = names.iter().filter(|n| **n == &c.name).count();
                     names.push(&c.name);
-                    new || self.discard.len() < 4
+                    seen < 2
                 }
             })
             .collect()
@@ -479,7 +489,7 @@ impl Game {
                     self.public("The alibi counts as seven accusations.")
                 }
                 self.court().red[t].push(id);
-                return self.weigh(t, i);
+                return self.weigh(t, Some(i));
             }
             "stocks" => self.court().stocks[t].push(id),
             "asylum" | "piety" | "matchmaker" | "cat" => self.players[t].gear.push(id),
@@ -507,7 +517,7 @@ impl Game {
                 let (t, g) = (t / 1000, t % 1000);
                 self.players[t].gear.retain(|k| *k != g);
                 self.spend(g);
-                return self.weigh(t, i);
+                return self.weigh(t, None);
             }
             _ => {
                 self.spend(id);
@@ -545,7 +555,6 @@ impl Game {
     }
     fn receive(&mut self, t: usize) {
         let (from, hand) = (self.court_ref().source, self.court_ref().card == 1);
-        let i = self.court_ref().seat;
         if hand {
             let cards = std::mem::take(&mut self.players[from].hand);
             self.players[t].hand.extend(cards);
@@ -572,11 +581,12 @@ impl Game {
             self.name(t),
             self.name(from)
         ));
-        self.weigh(t, i)
+        self.weigh(t, None)
     }
-    fn weigh(&mut self, t: usize, by: usize) {
-        if self.pressure(t) >= self.threshold(t, by) {
-            self.offer_exposure(t, by)
+    /// Only someone playing an accusation brings their own discount.
+    fn weigh(&mut self, t: usize, accuser: Option<usize>) {
+        if self.pressure(t) >= self.threshold(t, accuser) {
+            self.offer_exposure(t, self.court_ref().seat)
         } else {
             self.tryal_menu()
         }
@@ -914,7 +924,9 @@ impl Game {
                 }
             }
             "tryalGuard" => {
-                self.data.guards.push(safe_one(a));
+                let t = safe_one(a);
+                self.data.guards.push(t);
+                self.public(format!("The Constable protects {}.", self.name(t)));
                 self.call_confessions()
             }
             "tryalConfess" => self.confessions(a),
@@ -953,7 +965,7 @@ impl Game {
         for id in loose {
             self.spend(id)
         }
-        // The original executor chooses first. An Echo inherits only alone.
+        // The original executor chooses first. An Echo beside them takes turns.
         let mut heirs: Vec<_> = self
             .live()
             .into_iter()
@@ -961,13 +973,16 @@ impl Game {
             .collect();
         heirs.sort_by_key(|&i| self.players[i].role != "estate-keeper");
         if let Some(&seat) = heirs.first().filter(|_| !self.players[t].hand.is_empty()) {
-            self.fired(seat);
+            for &i in &heirs {
+                self.fired(i)
+            }
             let cards = std::mem::take(&mut self.players[t].hand);
             self.data.errands.push(Errand {
                 kind: "estate".into(),
                 seat,
                 cards,
                 left: 3,
+                partner: heirs.get(1).map(|&i| (i, 3)),
             })
         }
         if !self.holds(t, "matchmaker") {
@@ -992,6 +1007,16 @@ impl Game {
     }
     pub(super) fn open_estate(&mut self, e: &Errand) -> bool {
         if self.players[e.seat].dead {
+            if let Some((seat, left)) = e.partner {
+                let next = Errand {
+                    seat,
+                    left,
+                    partner: None,
+                    ..e.clone()
+                };
+                self.data.errands.insert(1, next);
+                return false;
+            }
             for &id in &e.cards {
                 self.spend(id)
             }
@@ -1013,8 +1038,14 @@ impl Game {
             e.cards.retain(|id| *id != o.card);
             self.players[i].hand.push(o.card);
             e.left -= 1;
+        } else {
+            e.left = 0
         }
-        if o.action == "skip" || e.left == 0 || e.cards.is_empty() {
+        let mine = (e.left > 0).then_some((e.seat, e.left));
+        if let Some((seat, left)) = e.partner.take() {
+            (e.seat, e.left, e.partner) = (seat, left, mine)
+        }
+        if e.left == 0 || e.cards.is_empty() {
             for id in e.cards {
                 self.spend(id)
             }

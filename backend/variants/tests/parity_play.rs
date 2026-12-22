@@ -118,6 +118,65 @@ fn all_characters_play_in_all_formats() {
     }
     parallel(jobs);
 }
+/// A flexible character may be put on either side. The table must finish both
+/// ways, and BANG! and Salem must ignore the setting, since they deal sides.
+#[test]
+fn flexible_characters_play_on_their_other_side() {
+    let library = library();
+    let mut jobs = vec![];
+    for mode in MODES {
+        for id in &library {
+            jobs.push(move || {
+                let mut cfg = preset(mode);
+                let flexible = catalog(&cfg, 8)
+                    .unwrap()
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|r| r["id"] == *id && r["alignment"] == "either");
+                if !flexible {
+                    return String::new();
+                }
+                let other = if side(&cfg, id) == "evil" {
+                    "good"
+                } else {
+                    "evil"
+                };
+                let mut roles = defaults(&cfg, 8).unwrap();
+                if !roles.contains(id) {
+                    roles[if other == "evil" && mode != "hunt" {
+                        7
+                    } else {
+                        3
+                    }] = id.clone();
+                }
+                cfg["roles"] = json!(roles);
+                cfg["sides"] = json!({id.as_str(): other});
+                if let Err(why) = validate(&cfg, 8) {
+                    return format!("{mode} {id}: {why}");
+                }
+                for seed in 1..=3 {
+                    let g = start(&cfg, names(8), seed).unwrap();
+                    let seat = holder(&g, id);
+                    if !matches!(mode, "marshal" | "hearing") {
+                        assert_eq!(view(&g, seat)["side"], other, "{mode} {id}");
+                    }
+                    let r = autoplay(&cfg, names(8), seed)
+                        .unwrap_or_else(|e| panic!("{mode} {id}: {e}"));
+                    assert_eq!(r["stalled"], false, "{mode} {id} {seed} {r}");
+                }
+                "ok".into()
+            });
+        }
+    }
+    let results = parallel(jobs);
+    let refused: Vec<_> = results
+        .iter()
+        .filter(|r| !r.is_empty() && *r != "ok")
+        .collect();
+    assert!(refused.is_empty(), "{refused:#?}");
+    assert!(results.iter().filter(|r| *r == "ok").count() >= 170);
+}
 fn side(cfg: &Value, id: &str) -> String {
     catalog(cfg, 8)
         .unwrap()

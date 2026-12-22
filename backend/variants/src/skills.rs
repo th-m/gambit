@@ -125,6 +125,10 @@ impl Game {
         let a = self.abilities()[self.ability - 1].clone();
         for (i, answer) in answers {
             if answer.action == "skip" {
+                if self.village.is_some() && a.effect == "shield" {
+                    // Only the night just before this one limits the next choice.
+                    self.players[i].history.guarded = None
+                }
                 continue;
             }
             self.fired(i);

@@ -416,3 +416,117 @@ fn identities_stay_hidden_until_a_player_falls() {
         }
     }
 }
+
+// ---- Corrections from the independent rulebook audit ----
+fn cards_in(g: &Value, i: usize) -> usize {
+    g["players"][i]["hand"].as_array().unwrap().len()
+}
+fn powered(role: &str, seat: usize) -> Value {
+    let mut g = plain(&FIVE);
+    g["players"][seat]["role"] = json!(role);
+    g
+}
+/// Seat `i` starts a duel with seat `t`, who answers once. Seat `i` then loses.
+fn lose_own_duel(g: &mut Value, i: usize, t: usize) {
+    let (duel, shot, spare) = (
+        card(g, "Standoff", 0),
+        card(g, "Warning shot", 0),
+        card(g, "Sidestep", 0),
+    );
+    hand(g, i, &[duel]);
+    hand(g, t, &[shot, spare]);
+    menu(g, i);
+    choose(g, i, &format!("Standoff → {}", names(5)[t]));
+    choose(g, t, "Play Warning shot");
+    choose(g, i, "Take the hit");
+}
+#[test]
+fn losing_your_own_duel_credits_nobody() {
+    let mut g = powered("pickpocket", 0);
+    lose_own_duel(&mut g, 0, 1);
+    assert_eq!((cards_in(&g, 0), cards_in(&g, 1)), (0, 1));
+
+    // A Deputy who dies this way costs the Marshal nothing.
+    let mut g = plain(&FIVE);
+    g["duel"]["health"][2] = json!(1);
+    lose_own_duel(&mut g, 2, 0);
+    choose(&mut g, 2, "Fall");
+    assert!(!public_log(&g).contains("discards everything"));
+
+    // An Outlaw who dies this way pays no bounty.
+    let mut g = plain(&FIVE);
+    g["duel"]["health"][1] = json!(1);
+    lose_own_duel(&mut g, 1, 0);
+    choose(&mut g, 1, "Fall");
+    assert!(!public_log(&g).contains("bounty"));
+}
+#[test]
+fn losing_a_duel_someone_else_started_still_credits_them() {
+    let mut g = powered("pickpocket", 1);
+    let (duel, spare) = (card(&g, "Standoff", 0), card(&g, "Sidestep", 0));
+    hand(&mut g, 0, &[duel, spare]);
+    menu(&mut g, 0);
+    choose(&mut g, 0, "Standoff → Beck");
+    choose(&mut g, 1, "Take the hit");
+    assert_eq!((cards_in(&g, 0), cards_in(&g, 1)), (0, 1));
+}
+#[test]
+fn a_rescued_life_still_counts_as_lost() {
+    for (role, want) in [("martyr", 1), ("pickpocket", 1)] {
+        let mut g = powered(role, 1);
+        g["duel"]["health"][1] = json!(1);
+        let kit = card(&g, "Field kit", 0);
+        let shots = [0, 1, 2].map(|k| card(&g, "Warning shot", k));
+        hand(&mut g, 0, &shots);
+        hand(&mut g, 1, &[kit]);
+        menu(&mut g, 0);
+        choose(&mut g, 0, "Warning shot → Beck");
+        choose(&mut g, 1, "Take the hit");
+        choose(&mut g, 1, "Field kit");
+        assert_eq!(g["duel"]["health"][1], 1, "{role}");
+        assert_eq!(cards_in(&g, 1), want, "{role}");
+    }
+}
+#[test]
+fn a_survivor_can_recover_during_another_players_turn() {
+    let mut g = powered("survivor", 1);
+    g["duel"]["health"][1] = json!(2);
+    let shot = card(&g, "Warning shot", 0);
+    let spare = [0, 1].map(|k| card(&g, "Swift horse", k));
+    hand(&mut g, 0, &[shot]);
+    hand(&mut g, 1, &spare);
+    menu(&mut g, 0);
+    choose(&mut g, 0, "Warning shot → Beck");
+    choose(&mut g, 1, "Discard two cards");
+    choose(&mut g, 1, "Swift horse");
+    choose(&mut g, 1, "Swift horse");
+    assert_eq!(g["duel"]["health"][1], 3);
+    // The shot is still on its way.
+    choose(&mut g, 1, "Take the hit");
+    assert_eq!(g["duel"]["health"][1], 2);
+}
+#[test]
+fn characters_are_dealt_at_random_from_the_whole_set() {
+    for (mode, all) in [("marshal", 16), ("hearing", 15)] {
+        let mut seen = std::collections::BTreeSet::new();
+        for seed in 0..200 {
+            let g = deal(&preset(mode), 5, seed);
+            let cast: std::collections::BTreeSet<_> = g["players"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|p| p["role"].as_str().unwrap().to_owned())
+                .collect();
+            assert_eq!(cast.len(), 5, "{mode} dealt a character twice");
+            seen.extend(cast);
+        }
+        assert_eq!(seen.len(), all, "{mode} {seen:?}");
+    }
+    // A chosen cast is dealt exactly as chosen.
+    let mut c = preset("marshal");
+    c["roles"] = json!(["sniper", "gunslinger", "martyr", "villager", "villager"]);
+    let g = deal(&c, 5, 9);
+    for id in ["sniper", "gunslinger", "martyr"] {
+        holder(&g, id);
+    }
+}

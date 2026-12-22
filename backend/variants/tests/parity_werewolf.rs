@@ -349,3 +349,49 @@ fn lovers_die_together_and_a_mixed_couple_wins_alone() {
     assert_eq!(g["winner"], "independent");
     assert_eq!(g["winners"], json!([a, b]));
 }
+
+// ---- Corrections from the independent rulebook audit ----
+#[test]
+fn only_the_millers_guardian_may_protect_themself() {
+    for (edition, allowed) in [("ultimate", false), ("millers", true)] {
+        let mut g = deal(&setup(&EIGHT, edition, &[]), 8, 7);
+        let s = seats(&g, "guardian")[0];
+        if !pending(&g).contains(&s) {
+            until(&mut g, "chosen")
+        }
+        let options = view(&g, s)["options"].to_string();
+        assert!(options.contains("Pass"), "{edition} {options}");
+        assert_eq!(options.contains(&name(s)), allowed, "{edition} {options}");
+    }
+}
+#[test]
+fn a_guardian_who_passes_may_return_to_the_same_player() {
+    let mut g = deal(&setup(&EIGHT, "ultimate", &[]), 8, 7);
+    // Unattended packs take the first name, so protect a later villager.
+    let (s, t) = (seats(&g, "guardian")[0], seats(&g, "villager")[1]);
+    choose(&mut g, s, &name(t));
+    for again in [false, true] {
+        until(&mut g, "accusation");
+        everyone(&mut g, "Accuse nobody");
+        while !(g["step"] == "chosen" && pending(&g).contains(&s)) {
+            let i = pending(&g)[0];
+            act(&mut g, i, 0).unwrap();
+        }
+        let options = view(&g, s)["options"].to_string();
+        assert_eq!(g["players"][t]["dead"], false);
+        assert_eq!(options.contains(&name(t)), again, "{options}");
+        choose(&mut g, s, "Pass");
+    }
+}
+#[test]
+fn each_edition_deals_its_own_number_of_wolves() {
+    for (edition, want) in [
+        ("ultimate", [1, 1, 1, 1, 2, 2]),
+        ("millers", [1, 1, 1, 2, 2, 2]),
+    ] {
+        for (n, wolves) in (5..=10).zip(want) {
+            let g = deal(&setup(&[], edition, &[]), n, 3);
+            assert_eq!(seats(&g, "wolf").len(), wolves, "{edition} {n}");
+        }
+    }
+}

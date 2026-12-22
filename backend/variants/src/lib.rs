@@ -247,7 +247,12 @@ pub fn validate(config: &Value, n: usize) -> Result<(), String> {
 
 pub fn start(config: &Value, names: Vec<String>, seed: u32) -> Result<Value, String> {
     let n = names.len();
-    let cfg = Config::load(config, n)?;
+    let mut cfg = Config::load(config, n)?;
+    let mut random = Draw(seed);
+    let open = config["roles"].as_array().is_none_or(|a| a.is_empty());
+    if open && cfg.separate_identity() {
+        cfg.shuffle_cast(&mut random, n)
+    }
     let mut seats = Vec::new();
     for (i, r) in cfg.roles.iter().enumerate() {
         seats.push(Player {
@@ -264,7 +269,6 @@ pub fn start(config: &Value, names: Vec<String>, seed: u32) -> Result<Value, Str
             ..Default::default()
         })
     }
-    let mut random = Draw(seed);
     seats.sort_by_key(|p| p.evil);
     for side in [false, true] {
         if cfg.rules == 1 {

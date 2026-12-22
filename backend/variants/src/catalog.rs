@@ -585,7 +585,12 @@ impl Config {
                 }
             ))
         }
-        json!({"id":id,"name":r.name,"alignment":r.alignment,"side":self.allegiance(id),"ability":ability,
-               "objective":self.objective_text(id),"phase":phase,"adapted":adapted,"blocked":self.blocked(id)})
+        let mut card = json!({"id":id,"name":r.name,"alignment":r.alignment,"side":self.allegiance(id),"ability":ability,
+               "objective":self.objective_text(id),"phase":phase,"adapted":adapted,"blocked":self.blocked(id)});
+        if self.mapped(id) {
+            // The table itself runs this power, as the reference game does.
+            card["table"] = json!(true);
+        }
+        card
     }
 }

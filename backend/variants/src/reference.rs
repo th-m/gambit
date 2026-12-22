@@ -58,10 +58,14 @@ pub(super) struct Errand {
     pub seat: usize,
     pub cards: Vec<usize>,
     pub left: usize,
+    /// Another seat, and its share, taking turns with this one.
+    #[serde(default)]
+    pub partner: Option<(usize, usize)>,
 }
 
-pub(super) fn good_count(mode: &str, n: usize) -> usize {
+pub(super) fn good_count(mode: &str, edition: &str, n: usize) -> usize {
     n - match mode {
+        "hunt" if edition == "millers" => [1, 1, 1, 2, 2, 2][n - 5],
         "hunt" => [1, 1, 1, 1, 2, 2][n - 5],
         "mission" => [2, 2, 3, 3, 3, 4][n - 5],
         _ => [2, 2, 3, 3, 4, 4][n - 5],
@@ -250,6 +254,21 @@ impl Config {
             _ => "Eliminate everyone outside the pack.".into(),
         }
     }
+    /// BANG! and Salem shuffle every character and deal one to each player.
+    /// A host who picks characters keeps exactly that cast.
+    pub(super) fn shuffle_cast(&mut self, random: &mut Draw, n: usize) {
+        let mut all: Vec<String> = if self.mode == "marshal" {
+            FRONTIER
+        } else {
+            TOWN
+        }
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+        random.shuffle(&mut all);
+        all.truncate(n);
+        self.roles = all
+    }
     pub fn lineup(&self, n: usize) -> Vec<String> {
         if self.rules != 1 {
             return config::standards(&self.mode, n);
@@ -264,7 +283,7 @@ impl Config {
                 }[..n],
             );
         }
-        let good = good_count(&self.mode, n);
+        let good = good_count(&self.mode, &self.edition, n);
         let mut seats = vec!["villager"; n];
         seats[good..].fill(if self.mode == "hunt" {
             "wolf"
@@ -566,7 +585,7 @@ impl Game {
             .any(|id| self.card(*id).effect == effect)
     }
     pub(super) fn self_guard(&self, a: &Skill) -> bool {
-        self.village.is_some() && a.role == "guardian"
+        self.village.is_some() && a.role == "guardian" && self.cfg.edition == "millers"
     }
     pub(super) fn repeat_guard(&self, i: usize, t: usize, a: &Skill) -> bool {
         self.village.is_some() && a.role == "guardian" && self.players[i].history.guarded == Some(t)

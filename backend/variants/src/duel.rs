@@ -15,6 +15,12 @@ pub(super) struct Effect {
     pub n: usize,
     pub tried: usize,
     pub cards: Vec<usize>,
+    /// Who played the duel. Losing your own duel is nobody else's doing.
+    #[serde(default)]
+    pub owner: Option<usize>,
+    /// Health lost by this wound, counting any life a rescue gave back.
+    #[serde(default)]
+    pub lost: usize,
 }
 #[derive(Default, Debug, Serialize, Deserialize)]
 pub(super) struct Duel {
@@ -454,12 +460,8 @@ impl Game {
         self.refill(i);
         let mut options = vec![OptionItem::new("End your turn", "end", 0)];
         options.extend(self.duel_plays(i));
-        if self.plays_as(i, "survivor") && self.hurt(i) && self.players[i].hand.len() > 1 {
-            options.push(OptionItem::new(
-                "Discard two cards for one health",
-                "mend",
-                0,
-            ))
+        if self.hurt(i) {
+            options.extend(self.mend_option(i))
         }
         self.open("duelPlay", "action");
         self.ask(i, "Play a card or end your turn", options)
@@ -634,6 +636,10 @@ impl Game {
             })
             .collect()
     }
+    fn mend_option(&self, i: usize) -> Option<OptionItem> {
+        (self.plays_as(i, "survivor") && self.players[i].hand.len() > 1)
+            .then(|| OptionItem::new("Discard two cards for one health", "mend", 0))
+    }
     fn offer_mend(&mut self, i: usize) {
         let options = self.hand_options(i, &self.arena_ref().picked);
         self.open("duelMend", "action");
@@ -678,6 +684,9 @@ impl Game {
                 }
                 let mut options = vec![OptionItem::new("Take the hit", "skip", 0)];
                 options.extend(self.matching(t, "shield", "shield"));
+                if self.hurt(t) {
+                    options.extend(self.mend_option(t))
+                }
                 self.open("duelDodge", "action");
                 self.ask(
                     t,
@@ -692,6 +701,9 @@ impl Game {
             "raid" | "duel" => {
                 let mut options = vec![OptionItem::new("Take the hit", "skip", 0)];
                 options.extend(self.matching(t, "attack", "return"));
+                if self.hurt(t) {
+                    options.extend(self.mend_option(t))
+                }
                 self.open("duelReturn", "action");
                 self.ask(t, "Answer with an attack card or lose one health", options)
             }
@@ -715,21 +727,28 @@ impl Game {
             _ => self.apply_wound(e),
         }
     }
+    /// Give back one life while a fatal wound waits. It still counts as lost.
+    fn soften(&mut self) {
+        let e = self.arena().stack.last_mut().unwrap();
+        e.lost = e.lost.max(e.n);
+        e.n -= 1
+    }
     fn apply_wound(&mut self, e: Effect) {
         let t = e.to;
         let hp = self.arena_ref().health[t];
+        let lost = e.lost.max(e.n);
         if e.n < hp {
             self.done();
             self.arena().health[t] = hp - e.n;
             self.public(format!("{} has {} health left.", self.name(t), hp - e.n));
             if self.plays_as(t, "martyr") {
                 self.fired(t);
-                self.draw(t, e.n)
+                self.draw(t, lost)
             }
             if self.plays_as(t, "pickpocket")
                 && let Some(f) = e.from.filter(|f| *f != t && !self.players[*f].dead)
             {
-                for _ in 0..e.n {
+                for _ in 0..lost {
                     if !self.players[f].hand.is_empty() {
                         self.fired(t);
                         self.take_random(t, f)
@@ -745,13 +764,7 @@ impl Game {
             beers.truncate(1);
             options.extend(beers)
         }
-        if self.plays_as(t, "survivor") && self.players[t].hand.len() > 1 {
-            options.push(OptionItem::new(
-                "Discard two cards for one health",
-                "mend",
-                0,
-            ))
-        }
+        options.extend(self.mend_option(t));
         self.open("duelRescue", "action");
         self.ask(t, "This hit is fatal. Can you recover?", options)
     }
@@ -854,13 +867,21 @@ impl Game {
                     }
                     self.fired(i);
                     self.public(format!("{} discards two cards to recover.", self.name(i)));
-                    if let Some(e) = self.arena().stack.last_mut() {
-                        e.n -= 1
+                    // Only a fatal wound is still waiting to land. Any other effect
+                    // on the stack goes on after the recovery.
+                    if self
+                        .arena_ref()
+                        .stack
+                        .last()
+                        .is_some_and(|e| e.kind == "wound")
+                    {
+                        self.soften()
                     } else {
                         self.duel_mend(i, 1)
                     }
                 }
             }
+            "duelDodge" | "duelReturn" if o.action == "mend" => self.offer_mend(i),
             "duelDodge" => {
                 if o.action == "skip" {
                     let e = self.done();
@@ -879,7 +900,7 @@ impl Game {
                 let e = self.done();
                 let from = e.from.unwrap();
                 if o.action == "skip" {
-                    self.push("wound", from, i)
+                    self.push("wound", e.owner.unwrap_or(from), i)
                 } else {
                     discard(self);
                     self.public(format!(
@@ -888,7 +909,8 @@ impl Game {
                         self.card(o.card).name
                     ));
                     if e.kind == "duel" {
-                        self.push("duel", i, from)
+                        self.push("duel", i, from);
+                        self.arena().stack.last_mut().unwrap().owner = e.owner.or(Some(from))
                     }
                 }
             }
@@ -908,7 +930,7 @@ impl Game {
                 "rescue" => {
                     discard(self);
                     self.public(format!("{} recovers just in time.", self.name(i)));
-                    self.arena().stack.last_mut().unwrap().n -= 1;
+                    self.soften()
                 }
                 "mend" => self.offer_mend(i),
                 _ => {

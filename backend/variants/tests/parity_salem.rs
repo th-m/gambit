@@ -527,3 +527,117 @@ fn bound_fates_fall_together_and_the_echo_copies_its_right() {
     assert_eq!(g["players"][4]["dead"], true);
     assert_eq!(g["players"][5]["dead"], true);
 }
+
+// ---- Corrections from the independent rulebook audit ----
+#[test]
+fn the_protected_player_is_named_before_anyone_confesses() {
+    let mut g = town(&[]);
+    let night = card_id(&g, "night");
+    stack(&mut g, night);
+    choose(&mut g, 0, "Draw two");
+    everyone(&mut g, "Beck");
+    assert_eq!(g["step"], "tryalGuard");
+    choose(&mut g, 2, "Beck");
+    assert_eq!(g["step"], "tryalConfess");
+    assert!(public_log(&g).contains("The Constable protects Beck."));
+}
+#[test]
+fn the_magistrates_discount_needs_an_accusation() {
+    let mut g = town(&[(0, "magistrate")]);
+    evidence(&mut g, 2, 6);
+    accuse(&mut g, "Forced gift", "robbery", 1);
+    choose(&mut g, 0, "Cy");
+    assert_eq!(g["step"], "tryalMenu");
+
+    let mut g = town(&[(0, "magistrate")]);
+    evidence(&mut g, 2, 6);
+    let house = card_named(&g, "Safe house");
+    take(&mut g, house);
+    g["players"][2]["gear"] = json!([house]);
+    accuse(&mut g, "Lifted ward", "curse", 2000 + house);
+    assert_eq!(g["step"], "tryalMenu");
+
+    let mut g = town(&[(0, "magistrate")]);
+    evidence(&mut g, 2, 5);
+    accuse(&mut g, "Whispered suspicion", "accuse", 2);
+    assert_eq!(g["step"], "tryalExpose");
+}
+#[test]
+fn the_estate_keeper_and_echo_take_turns() {
+    let mut g = town(&[(4, "estate-keeper"), (5, "echo")]);
+    let first = card_named(&g, "Whispered suspicion") + 20;
+    g["players"][1]["hand"] = json!([]);
+    for k in 0..6 {
+        give(&mut g, 1, first + k)
+    }
+    for k in 1..4 {
+        g["tryal"]["trials"][1][k]["up"] = json!(true)
+    }
+    accuse(&mut g, "Star witness", "accuse", 1);
+    choose(&mut g, 0, "Trial card 1");
+    let mut order = vec![];
+    while g["step"] == "tryalEstate" {
+        let i = pending(&g)[0];
+        assert_eq!(pending(&g).len(), 1);
+        order.push(i);
+        act(&mut g, i, 1).unwrap();
+    }
+    assert_eq!(order, [4, 5, 4, 5, 4, 5]);
+
+    // Leaving the rest hands it to the other heir.
+    let mut g = town(&[(4, "estate-keeper"), (5, "echo")]);
+    g["players"][1]["hand"] = json!([]);
+    for k in 0..4 {
+        give(&mut g, 1, first + k)
+    }
+    for k in 1..4 {
+        g["tryal"]["trials"][1][k]["up"] = json!(true)
+    }
+    accuse(&mut g, "Star witness", "accuse", 1);
+    choose(&mut g, 0, "Trial card 1");
+    choose(&mut g, 4, "Leave the rest");
+    for _ in 0..3 {
+        assert_eq!(pending(&g), [5]);
+        act(&mut g, 5, 1).unwrap();
+    }
+    assert_ne!(g["step"], "tryalEstate");
+}
+#[test]
+fn accusations_are_counted_again_when_a_shield_dies() {
+    let mut g = town(&[(1, "barrister"), (2, "echo")]);
+    let sworn = card_named(&g, "Sworn evidence");
+    for k in 0..3 {
+        take(&mut g, sworn + k);
+        g["tryal"]["red"][2]
+            .as_array_mut()
+            .unwrap()
+            .push(json!(sworn + k));
+    }
+    for k in 1..4 {
+        g["tryal"]["trials"][1][k]["up"] = json!(true)
+    }
+    assert_eq!(view(&g, 0)["players"][2]["accusations"], 3);
+    accuse(&mut g, "Star witness", "accuse", 1);
+    choose(&mut g, 0, "Trial card 1");
+    assert_eq!(g["step"], "tryalExpose");
+    choose(&mut g, 0, "Trial card 1 of Cy");
+    assert_eq!(view(&g, 0)["players"][2]["accusations"], 0);
+}
+#[test]
+fn the_recycler_can_take_two_cards_of_one_name() {
+    let mut g = town(&[(0, "recycler")]);
+    let first = card_named(&g, "Whispered suspicion") + 20;
+    for k in 0..5 {
+        take(&mut g, first + k);
+        g["discard"].as_array_mut().unwrap().push(json!(first + k));
+    }
+    accuse(&mut g, "Stocks", "stocks", 1);
+    let before = g["players"][0]["hand"].as_array().unwrap().len();
+    choose(&mut g, 0, "Recover two");
+    choose(&mut g, 0, "Whispered suspicion");
+    choose(&mut g, 0, "Whispered suspicion");
+    assert_eq!(
+        g["players"][0]["hand"].as_array().unwrap().len(),
+        before + 2
+    );
+}
