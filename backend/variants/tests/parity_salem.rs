@@ -641,3 +641,59 @@ fn the_recycler_can_take_two_cards_of_one_name() {
         before + 2
     );
 }
+#[test]
+fn drawing_powers_add_the_right_number_of_cards() {
+    let named = |g: &Value, name: &str, k: usize| card_named(g, name) + k;
+    let size = |g: &Value, i: usize| g["players"][i]["hand"].as_array().unwrap().len();
+    // The Inkreader draws one more for each of their own revealed cards.
+    for shown in 0..3 {
+        let mut g = town(&[(0, "inkreader")]);
+        for k in 0..shown {
+            g["tryal"]["trials"][0][k]["up"] = json!(true)
+        }
+        for k in 0..6 {
+            let id = named(&g, "Whispered suspicion", 20 + k);
+            stack(&mut g, id)
+        }
+        let before = size(&g, 0);
+        choose(&mut g, 0, "Draw two");
+        assert_eq!(size(&g, 0), before + 2 + shown);
+    }
+    // The Twin Scribe earns a third card only when both are accusations.
+    for (both, want) in [(true, 3), (false, 2)] {
+        let mut g = town(&[(0, "twin-scribe")]);
+        let top = if both {
+            named(&g, "Whispered suspicion", 21)
+        } else {
+            card_id(&g, "stocks")
+        };
+        for id in [
+            named(&g, "Whispered suspicion", 23),
+            named(&g, "Whispered suspicion", 22),
+            top,
+        ] {
+            stack(&mut g, id)
+        }
+        let before = size(&g, 0);
+        choose(&mut g, 0, "Draw two");
+        assert_eq!(size(&g, 0), before + want, "{both}");
+    }
+}
+#[test]
+fn the_augur_reads_the_deck_alone_and_sets_the_next_draws() {
+    let mut g = town(&[(0, "augur")]);
+    let top = card_named(&g, "Whispered suspicion") + 20;
+    stack(&mut g, top);
+    choose(&mut g, 0, "Look through");
+    let told = |g: &Value, i: usize| view(g, i)["log"].to_string().contains("deck from the top");
+    assert!(told(&g, 0));
+    assert!((1..8).all(|i| !told(&g, i)));
+    choose(&mut g, 0, "Stocks");
+    choose(&mut g, 0, "Keep the rest");
+    // Two copies share the name, and either one satisfies the choice.
+    let last = g["deck"].as_array().unwrap().last().unwrap().clone();
+    let stocks = card_id(&g, "stocks");
+    assert!([json!(stocks), json!(stocks + 1)].contains(&last));
+    // Only once per game.
+    assert!(!view(&g, 0)["options"].to_string().contains("Look through"));
+}

@@ -173,6 +173,11 @@ impl Game {
                 .live()
                 .into_iter()
                 .filter(|&t| t != i || self.millers())
+                .filter(|t| {
+                    // Miller's Lovers may not vote against each other.
+                    let pair = &self.village.as_ref().unwrap().lovers;
+                    *t == i || !self.millers() || !(pair.contains(t) && pair.contains(&i))
+                })
                 .collect();
             options.extend(self.targets(&others, "vote"));
             self.ask(

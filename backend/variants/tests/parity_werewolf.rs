@@ -329,7 +329,15 @@ fn lovers_die_together_and_a_mixed_couple_wins_alone() {
     everyone(&mut g, &prey);
     let mut linked = g.clone();
     until(&mut linked, "plurality");
-    everyone(&mut linked, &name(v));
+    // A Lover may never vote against their partner.
+    for (i, partner) in [(v, w), (w, v)] {
+        let options = view(&linked, i)["options"].to_string();
+        assert!(!options.contains(&name(partner)), "{options}");
+    }
+    let ballot = name(v);
+    for i in pending(&linked) {
+        choose(&mut linked, i, if i == w { "Abstain" } else { &ballot });
+    }
     assert_eq!(linked["players"][v]["dead"], true);
     assert_eq!(linked["players"][w]["dead"], true);
     until(&mut g, "plurality");
