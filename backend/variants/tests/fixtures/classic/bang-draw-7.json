@@ -1,0 +1,3692 @@
+{
+  "choices": [
+    [
+      3,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      5,
+      3
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      6,
+      3
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      5,
+      5
+    ],
+    [
+      6,
+      4
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      10
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      5,
+      2
+    ],
+    [
+      6,
+      4
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      4
+    ],
+    [
+      5,
+      4
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      6,
+      4
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      4,
+      6
+    ],
+    [
+      5,
+      3
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      6,
+      2
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      4,
+      6
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      6,
+      2
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      6,
+      2
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      6,
+      2
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      6,
+      2
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      4,
+      1
+    ]
+  ],
+  "digest": "b2a31a5966f6dc7a",
+  "final": [
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Your office is public. Survive until the last outlaw falls.",
+        "adapted": true,
+        "alignment": "good",
+        "blocked": "",
+        "id": "marshal",
+        "name": "Marshal",
+        "objective": "Win with good — keep the Marshal alive and eliminate Evil.",
+        "phase": "deal",
+        "side": "good"
+      },
+      "equipment": [
+        "Long sight"
+      ],
+      "hand": [
+        "Field kit"
+      ],
+      "log": [
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "Eli is wounded.",
+        "Eli takes a turn.",
+        "Eli played Field kit.",
+        "Eli received treatment.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "Private · Ada played Intercept.",
+        "A shield protected Ada.",
+        "Private · Ada drew Intercept.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "Private · Ada played Intercept.",
+        "A shield protected Ada.",
+        "Private · Ada drew Field kit.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Gia received treatment.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "Ada is wounded.",
+        "Private · Ada drew Warning shot.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Gia.",
+        "Gia is wounded.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Gia.",
+        "Gia was eliminated.",
+        "Private · Ada drew Field kit.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Ada received treatment.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Private · Ada drew Intercept.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "Private · Ada played Intercept.",
+        "A shield protected Ada.",
+        "Private · Ada drew Warning shot.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Private · Ada drew Warning shot.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Private · Ada drew Field kit.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Result · draw. No qualifying victory"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "final",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [
+            "Long sight"
+          ],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "marshal",
+          "roleName": "Marshal",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [
+            "Long sight"
+          ],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "deputy",
+          "roleName": "Deputy",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "outlaw",
+          "roleName": "Outlaw",
+          "side": "evil",
+          "wounded": true
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "renegade",
+          "roleName": "Renegade",
+          "side": "independent",
+          "wounded": true
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "outlaw",
+          "roleName": "Outlaw",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "deputy",
+          "roleName": "Deputy",
+          "side": "good",
+          "wounded": true
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "outlaw",
+          "roleName": "Outlaw",
+          "side": "evil",
+          "wounded": true
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Eli played Warning shot.",
+        "A strike targets Finn.",
+        "Finn was eliminated.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "Eli is wounded.",
+        "Eli takes a turn.",
+        "Eli played Field kit.",
+        "Eli received treatment.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Gia received treatment.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "Ada is wounded.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Gia.",
+        "Gia is wounded.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Gia.",
+        "Gia was eliminated.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Ada received treatment.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Result · draw. No qualifying victory"
+      ],
+      "reason": "No qualifying victory",
+      "role": "marshal",
+      "round": 15,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "good",
+      "timer": "",
+      "wave": 204,
+      "winner": "draw"
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Protect the Marshal with your cards and votes.",
+        "adapted": true,
+        "alignment": "good",
+        "blocked": "",
+        "id": "deputy",
+        "name": "Deputy",
+        "objective": "Win with good — keep the Marshal alive and eliminate Evil.",
+        "phase": "passive",
+        "side": "good"
+      },
+      "equipment": [
+        "Long sight"
+      ],
+      "hand": [
+        "Long sight",
+        "Field kit",
+        "Warning shot",
+        "Supply cache"
+      ],
+      "log": [
+        "Ada takes a turn.",
+        "Private · Beck drew Warning shot.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "Private · Beck played Intercept.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Gia received treatment.",
+        "Private · Beck drew Warning shot.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "Private · Beck played Intercept.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "Ada is wounded.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Gia.",
+        "Gia is wounded.",
+        "Private · Beck drew Supply cache.",
+        "Beck takes a turn.",
+        "Private · Beck played Supply cache.",
+        "Private · Beck drew Warning shot.",
+        "Private · Beck drew Intercept.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Gia.",
+        "Gia was eliminated.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Ada received treatment.",
+        "Private · Beck drew Long sight.",
+        "Beck takes a turn.",
+        "Private · Beck played Supply cache.",
+        "Private · Beck drew Field kit.",
+        "Private · Beck drew Warning shot.",
+        "Eli takes a turn.",
+        "Ada takes a turn.",
+        "Private · Beck drew Intercept.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Private · Beck drew Intercept.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "Private · Beck played Intercept.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Beck.",
+        "Private · Beck played Intercept.",
+        "A shield protected Beck.",
+        "Private · Beck drew Supply cache.",
+        "Beck takes a turn.",
+        "Private · Beck played Supply cache.",
+        "Private · Beck drew Warning shot.",
+        "Private · Beck drew Warning shot.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "Private · Beck played Intercept.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Private · Beck drew Supply cache.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Result · draw. No qualifying victory"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "final",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [
+            "Long sight"
+          ],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "marshal",
+          "roleName": "Marshal",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [
+            "Long sight"
+          ],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "deputy",
+          "roleName": "Deputy",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "outlaw",
+          "roleName": "Outlaw",
+          "side": "evil",
+          "wounded": true
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "renegade",
+          "roleName": "Renegade",
+          "side": "independent",
+          "wounded": true
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "outlaw",
+          "roleName": "Outlaw",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "deputy",
+          "roleName": "Deputy",
+          "side": "good",
+          "wounded": true
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "outlaw",
+          "roleName": "Outlaw",
+          "side": "evil",
+          "wounded": true
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Eli played Warning shot.",
+        "A strike targets Finn.",
+        "Finn was eliminated.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "Eli is wounded.",
+        "Eli takes a turn.",
+        "Eli played Field kit.",
+        "Eli received treatment.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Gia received treatment.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "Ada is wounded.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Gia.",
+        "Gia is wounded.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Gia.",
+        "Gia was eliminated.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Ada received treatment.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Result · draw. No qualifying victory"
+      ],
+      "reason": "No qualifying victory",
+      "role": "deputy",
+      "round": 15,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "good",
+      "timer": "",
+      "wave": 204,
+      "winner": "draw"
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Bring down the Marshal.",
+        "adapted": true,
+        "alignment": "evil",
+        "blocked": "",
+        "id": "outlaw",
+        "name": "Outlaw",
+        "objective": "Win with evil — eliminate the Marshal.",
+        "phase": "passive",
+        "side": "evil"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "Eli played Warning shot.",
+        "A strike targets Finn.",
+        "Finn was eliminated.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "Eli is wounded.",
+        "Eli takes a turn.",
+        "Eli played Field kit.",
+        "Eli received treatment.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Gia received treatment.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "Ada is wounded.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Gia.",
+        "Gia is wounded.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Gia.",
+        "Gia was eliminated.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Ada received treatment.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Result · draw. No qualifying victory"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "final",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [
+            "Long sight"
+          ],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "marshal",
+          "roleName": "Marshal",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [
+            "Long sight"
+          ],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "deputy",
+          "roleName": "Deputy",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "outlaw",
+          "roleName": "Outlaw",
+          "side": "evil",
+          "wounded": true
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "renegade",
+          "roleName": "Renegade",
+          "side": "independent",
+          "wounded": true
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "outlaw",
+          "roleName": "Outlaw",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "deputy",
+          "roleName": "Deputy",
+          "side": "good",
+          "wounded": true
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "outlaw",
+          "roleName": "Outlaw",
+          "side": "evil",
+          "wounded": true
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Eli played Warning shot.",
+        "A strike targets Finn.",
+        "Finn was eliminated.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "Eli is wounded.",
+        "Eli takes a turn.",
+        "Eli played Field kit.",
+        "Eli received treatment.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Gia received treatment.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "Ada is wounded.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Gia.",
+        "Gia is wounded.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Gia.",
+        "Gia was eliminated.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Ada received treatment.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Result · draw. No qualifying victory"
+      ],
+      "reason": "No qualifying victory",
+      "role": "outlaw",
+      "round": 15,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "evil",
+      "timer": "",
+      "wave": 204,
+      "winner": "draw"
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Play independently. Your objective progress stays private until the final reveal.",
+        "adapted": true,
+        "alignment": "either",
+        "blocked": "",
+        "id": "renegade",
+        "name": "Renegade",
+        "objective": "Personal win · Survive and shield another player from each faction with cards.",
+        "phase": "turn",
+        "side": "neutral"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "Eli played Warning shot.",
+        "A strike targets Finn.",
+        "Finn was eliminated.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "Eli is wounded.",
+        "Eli takes a turn.",
+        "Eli played Field kit.",
+        "Eli received treatment.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Gia received treatment.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "Ada is wounded.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Gia.",
+        "Gia is wounded.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Gia.",
+        "Gia was eliminated.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Ada received treatment.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Result · draw. No qualifying victory"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "final",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [
+            "Long sight"
+          ],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "marshal",
+          "roleName": "Marshal",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [
+            "Long sight"
+          ],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "deputy",
+          "roleName": "Deputy",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "outlaw",
+          "roleName": "Outlaw",
+          "side": "evil",
+          "wounded": true
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "renegade",
+          "roleName": "Renegade",
+          "side": "independent",
+          "wounded": true
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "outlaw",
+          "roleName": "Outlaw",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "deputy",
+          "roleName": "Deputy",
+          "side": "good",
+          "wounded": true
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "outlaw",
+          "roleName": "Outlaw",
+          "side": "evil",
+          "wounded": true
+        }
+      ],
+      "prompt": "",
+      "protected": [
+        true,
+        true
+      ],
+      "publicLog": [
+        "Eli played Warning shot.",
+        "A strike targets Finn.",
+        "Finn was eliminated.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "Eli is wounded.",
+        "Eli takes a turn.",
+        "Eli played Field kit.",
+        "Eli received treatment.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Gia received treatment.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "Ada is wounded.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Gia.",
+        "Gia is wounded.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Gia.",
+        "Gia was eliminated.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Ada received treatment.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Result · draw. No qualifying victory"
+      ],
+      "reason": "No qualifying victory",
+      "role": "renegade",
+      "round": 15,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "independent",
+      "timer": "",
+      "wave": 204,
+      "winner": "draw"
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Bring down the Marshal.",
+        "adapted": true,
+        "alignment": "evil",
+        "blocked": "",
+        "id": "outlaw",
+        "name": "Outlaw",
+        "objective": "Win with evil — eliminate the Marshal.",
+        "phase": "passive",
+        "side": "evil"
+      },
+      "equipment": [],
+      "hand": [
+        "Field kit",
+        "Intercept"
+      ],
+      "log": [
+        "Private · Eli drew Intercept.",
+        "Eli takes a turn.",
+        "Eli played Field kit.",
+        "Eli received treatment.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Private · Eli drew Supply cache.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Gia received treatment.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Private · Eli drew Intercept.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "Ada is wounded.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Gia.",
+        "Gia is wounded.",
+        "Beck takes a turn.",
+        "Private · Eli drew Warning shot.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Gia.",
+        "Gia was eliminated.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Ada received treatment.",
+        "Beck takes a turn.",
+        "Private · Eli drew Intercept.",
+        "Eli takes a turn.",
+        "Private · Eli played Supply cache.",
+        "Private · Eli drew Warning shot.",
+        "Private · Eli drew Intercept.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "Private · Eli played Intercept.",
+        "A shield protected Eli.",
+        "Private · Eli drew Intercept.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "Private · Eli played Intercept.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "Private · Eli played Intercept.",
+        "A shield protected Eli.",
+        "Private · Eli drew Warning shot.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Beck takes a turn.",
+        "Private · Eli drew Warning shot.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "Private · Eli played Intercept.",
+        "A shield protected Eli.",
+        "Result · draw. No qualifying victory"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "final",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [
+            "Long sight"
+          ],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "marshal",
+          "roleName": "Marshal",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [
+            "Long sight"
+          ],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "deputy",
+          "roleName": "Deputy",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "outlaw",
+          "roleName": "Outlaw",
+          "side": "evil",
+          "wounded": true
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "renegade",
+          "roleName": "Renegade",
+          "side": "independent",
+          "wounded": true
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "outlaw",
+          "roleName": "Outlaw",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "deputy",
+          "roleName": "Deputy",
+          "side": "good",
+          "wounded": true
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "outlaw",
+          "roleName": "Outlaw",
+          "side": "evil",
+          "wounded": true
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Eli played Warning shot.",
+        "A strike targets Finn.",
+        "Finn was eliminated.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "Eli is wounded.",
+        "Eli takes a turn.",
+        "Eli played Field kit.",
+        "Eli received treatment.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Gia received treatment.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "Ada is wounded.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Gia.",
+        "Gia is wounded.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Gia.",
+        "Gia was eliminated.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Ada received treatment.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Result · draw. No qualifying victory"
+      ],
+      "reason": "No qualifying victory",
+      "role": "outlaw",
+      "round": 15,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "evil",
+      "timer": "",
+      "wave": 204,
+      "winner": "draw"
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Protect the Marshal with your cards and votes.",
+        "adapted": true,
+        "alignment": "good",
+        "blocked": "",
+        "id": "deputy",
+        "name": "Deputy",
+        "objective": "Win with good — keep the Marshal alive and eliminate Evil.",
+        "phase": "passive",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "Eli played Warning shot.",
+        "A strike targets Finn.",
+        "Finn was eliminated.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "Eli is wounded.",
+        "Eli takes a turn.",
+        "Eli played Field kit.",
+        "Eli received treatment.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Gia received treatment.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "Ada is wounded.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Gia.",
+        "Gia is wounded.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Gia.",
+        "Gia was eliminated.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Ada received treatment.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Result · draw. No qualifying victory"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "final",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [
+            "Long sight"
+          ],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "marshal",
+          "roleName": "Marshal",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [
+            "Long sight"
+          ],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "deputy",
+          "roleName": "Deputy",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "outlaw",
+          "roleName": "Outlaw",
+          "side": "evil",
+          "wounded": true
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "renegade",
+          "roleName": "Renegade",
+          "side": "independent",
+          "wounded": true
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "outlaw",
+          "roleName": "Outlaw",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "deputy",
+          "roleName": "Deputy",
+          "side": "good",
+          "wounded": true
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "outlaw",
+          "roleName": "Outlaw",
+          "side": "evil",
+          "wounded": true
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Eli played Warning shot.",
+        "A strike targets Finn.",
+        "Finn was eliminated.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "Eli is wounded.",
+        "Eli takes a turn.",
+        "Eli played Field kit.",
+        "Eli received treatment.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Gia received treatment.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "Ada is wounded.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Gia.",
+        "Gia is wounded.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Gia.",
+        "Gia was eliminated.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Ada received treatment.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Result · draw. No qualifying victory"
+      ],
+      "reason": "No qualifying victory",
+      "role": "deputy",
+      "round": 15,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "good",
+      "timer": "",
+      "wave": 204,
+      "winner": "draw"
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Bring down the Marshal.",
+        "adapted": true,
+        "alignment": "evil",
+        "blocked": "",
+        "id": "outlaw",
+        "name": "Outlaw",
+        "objective": "Win with evil — eliminate the Marshal.",
+        "phase": "passive",
+        "side": "evil"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "Eli is wounded.",
+        "Eli takes a turn.",
+        "Eli played Field kit.",
+        "Eli received treatment.",
+        "Private · Gia drew Warning shot.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "Private · Gia played Intercept.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Private · Gia drew Intercept.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Gia received treatment.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "Private · Gia played Intercept.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Private · Gia drew Warning shot.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "Ada is wounded.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Gia.",
+        "Gia is wounded.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Gia.",
+        "Gia was eliminated.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Ada received treatment.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Result · draw. No qualifying victory"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "final",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [
+            "Long sight"
+          ],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "marshal",
+          "roleName": "Marshal",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [
+            "Long sight"
+          ],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "deputy",
+          "roleName": "Deputy",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "outlaw",
+          "roleName": "Outlaw",
+          "side": "evil",
+          "wounded": true
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "renegade",
+          "roleName": "Renegade",
+          "side": "independent",
+          "wounded": true
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "outlaw",
+          "roleName": "Outlaw",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "deputy",
+          "roleName": "Deputy",
+          "side": "good",
+          "wounded": true
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "outlaw",
+          "roleName": "Outlaw",
+          "side": "evil",
+          "wounded": true
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Eli played Warning shot.",
+        "A strike targets Finn.",
+        "Finn was eliminated.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "Eli is wounded.",
+        "Eli takes a turn.",
+        "Eli played Field kit.",
+        "Eli received treatment.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Gia received treatment.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Gia.",
+        "A shield protected Gia.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Gia takes a turn.",
+        "Gia played Warning shot.",
+        "A strike targets Ada.",
+        "Ada is wounded.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Gia.",
+        "Gia is wounded.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Gia.",
+        "Gia was eliminated.",
+        "Ada takes a turn.",
+        "Ada played Field kit.",
+        "Ada received treatment.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Ada played Warning shot.",
+        "A strike targets Beck.",
+        "A shield protected Beck.",
+        "Beck takes a turn.",
+        "Eli takes a turn.",
+        "Eli played Warning shot.",
+        "A strike targets Ada.",
+        "A shield protected Ada.",
+        "Ada takes a turn.",
+        "Beck takes a turn.",
+        "Beck played Warning shot.",
+        "A strike targets Eli.",
+        "A shield protected Eli.",
+        "Result · draw. No qualifying victory"
+      ],
+      "reason": "No qualifying victory",
+      "role": "outlaw",
+      "round": 15,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "evil",
+      "timer": "",
+      "wave": 204,
+      "winner": "draw"
+    }
+  ],
+  "mode": "marshal",
+  "opening": [
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Your office is public. Survive until the last outlaw falls.",
+        "adapted": true,
+        "alignment": "good",
+        "blocked": "",
+        "id": "marshal",
+        "name": "Marshal",
+        "objective": "Win with good — keep the Marshal alive and eliminate Evil.",
+        "phase": "deal",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [
+        "Intercept",
+        "Warning shot",
+        "Supply cache"
+      ],
+      "log": [
+        "Last train west · 7 seats.",
+        "Ada is the Marshal.",
+        "Private · Ada drew Intercept.",
+        "Private · Ada drew Warning shot.",
+        "Private · Ada drew Supply cache.",
+        "Dara takes a turn."
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "turn",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Last train west · 7 seats.",
+        "Ada is the Marshal.",
+        "Dara takes a turn."
+      ],
+      "reason": "",
+      "role": "marshal",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "good",
+      "timer": "action",
+      "wave": 1,
+      "winner": null
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Protect the Marshal with your cards and votes.",
+        "adapted": true,
+        "alignment": "good",
+        "blocked": "",
+        "id": "deputy",
+        "name": "Deputy",
+        "objective": "Win with good — keep the Marshal alive and eliminate Evil.",
+        "phase": "passive",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [
+        "Warning shot",
+        "Long sight",
+        "Warning shot"
+      ],
+      "log": [
+        "Last train west · 7 seats.",
+        "Ada is the Marshal.",
+        "Private · Beck drew Warning shot.",
+        "Private · Beck drew Long sight.",
+        "Private · Beck drew Warning shot.",
+        "Dara takes a turn."
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "turn",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Last train west · 7 seats.",
+        "Ada is the Marshal.",
+        "Dara takes a turn."
+      ],
+      "reason": "",
+      "role": "deputy",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "good",
+      "timer": "action",
+      "wave": 1,
+      "winner": null
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Bring down the Marshal.",
+        "adapted": true,
+        "alignment": "evil",
+        "blocked": "",
+        "id": "outlaw",
+        "name": "Outlaw",
+        "objective": "Win with evil — eliminate the Marshal.",
+        "phase": "passive",
+        "side": "evil"
+      },
+      "equipment": [],
+      "hand": [
+        "Field kit",
+        "Intercept",
+        "Intercept"
+      ],
+      "log": [
+        "Last train west · 7 seats.",
+        "Ada is the Marshal.",
+        "Private · Cy drew Field kit.",
+        "Private · Cy drew Intercept.",
+        "Private · Cy drew Intercept.",
+        "Dara takes a turn."
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "turn",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Last train west · 7 seats.",
+        "Ada is the Marshal.",
+        "Dara takes a turn."
+      ],
+      "reason": "",
+      "role": "outlaw",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "evil",
+      "timer": "action",
+      "wave": 1,
+      "winner": null
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Play independently. Your objective progress stays private until the final reveal.",
+        "adapted": true,
+        "alignment": "either",
+        "blocked": "",
+        "id": "renegade",
+        "name": "Renegade",
+        "objective": "Personal win · Survive and shield another player from each faction with cards.",
+        "phase": "turn",
+        "side": "neutral"
+      },
+      "equipment": [],
+      "hand": [
+        "Warning shot",
+        "Supply cache",
+        "Warning shot",
+        "Intercept"
+      ],
+      "log": [
+        "Last train west · 7 seats.",
+        "Ada is the Marshal.",
+        "Private · Dara drew Warning shot.",
+        "Private · Dara drew Supply cache.",
+        "Private · Dara drew Warning shot.",
+        "Private · Dara drew Intercept.",
+        "Dara takes a turn."
+      ],
+      "options": [
+        "Pass",
+        "Warning shot · attack → Cy",
+        "Warning shot · attack → Eli",
+        "Supply cache · draw → Dara",
+        "Warning shot · attack → Cy",
+        "Warning shot · attack → Eli"
+      ],
+      "personalWin": false,
+      "phase": "turn",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        }
+      ],
+      "prompt": "Choose a card or pass",
+      "publicLog": [
+        "Last train west · 7 seats.",
+        "Ada is the Marshal.",
+        "Dara takes a turn."
+      ],
+      "reason": "",
+      "role": "renegade",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "independent",
+      "timer": "action",
+      "wave": 1,
+      "winner": null
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Bring down the Marshal.",
+        "adapted": true,
+        "alignment": "evil",
+        "blocked": "",
+        "id": "outlaw",
+        "name": "Outlaw",
+        "objective": "Win with evil — eliminate the Marshal.",
+        "phase": "passive",
+        "side": "evil"
+      },
+      "equipment": [],
+      "hand": [
+        "Warning shot",
+        "Supply cache",
+        "Warning shot"
+      ],
+      "log": [
+        "Last train west · 7 seats.",
+        "Ada is the Marshal.",
+        "Private · Eli drew Warning shot.",
+        "Private · Eli drew Supply cache.",
+        "Private · Eli drew Warning shot.",
+        "Dara takes a turn."
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "turn",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Last train west · 7 seats.",
+        "Ada is the Marshal.",
+        "Dara takes a turn."
+      ],
+      "reason": "",
+      "role": "outlaw",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "evil",
+      "timer": "action",
+      "wave": 1,
+      "winner": null
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Protect the Marshal with your cards and votes.",
+        "adapted": true,
+        "alignment": "good",
+        "blocked": "",
+        "id": "deputy",
+        "name": "Deputy",
+        "objective": "Win with good — keep the Marshal alive and eliminate Evil.",
+        "phase": "passive",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [
+        "Supply cache",
+        "Field kit",
+        "Warning shot"
+      ],
+      "log": [
+        "Last train west · 7 seats.",
+        "Ada is the Marshal.",
+        "Private · Finn drew Supply cache.",
+        "Private · Finn drew Field kit.",
+        "Private · Finn drew Warning shot.",
+        "Dara takes a turn."
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "turn",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Last train west · 7 seats.",
+        "Ada is the Marshal.",
+        "Dara takes a turn."
+      ],
+      "reason": "",
+      "role": "deputy",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "good",
+      "timer": "action",
+      "wave": 1,
+      "winner": null
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Bring down the Marshal.",
+        "adapted": true,
+        "alignment": "evil",
+        "blocked": "",
+        "id": "outlaw",
+        "name": "Outlaw",
+        "objective": "Win with evil — eliminate the Marshal.",
+        "phase": "passive",
+        "side": "evil"
+      },
+      "equipment": [],
+      "hand": [
+        "Warning shot",
+        "Warning shot",
+        "Long sight"
+      ],
+      "log": [
+        "Last train west · 7 seats.",
+        "Ada is the Marshal.",
+        "Private · Gia drew Warning shot.",
+        "Private · Gia drew Warning shot.",
+        "Private · Gia drew Long sight.",
+        "Dara takes a turn."
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "turn",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Last train west · 7 seats.",
+        "Ada is the Marshal.",
+        "Dara takes a turn."
+      ],
+      "reason": "",
+      "role": "outlaw",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "evil",
+      "timer": "action",
+      "wave": 1,
+      "winner": null
+    }
+  ],
+  "round": 15,
+  "seats": 7,
+  "seed": 894520001,
+  "winner": "draw"
+}

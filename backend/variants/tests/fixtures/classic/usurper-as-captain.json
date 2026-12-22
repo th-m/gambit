@@ -1,0 +1,2336 @@
+{
+  "choices": [
+    [
+      1,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      7,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      7,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      7,
+      1
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      7,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      6,
+      2
+    ],
+    [
+      5,
+      3
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      7,
+      1
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      6,
+      4
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      7,
+      1
+    ]
+  ],
+  "digest": "3e5d361777f90016",
+  "final": [
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Use public events, discussion and votes. No special action.",
+        "adapted": true,
+        "alignment": "good",
+        "blocked": "",
+        "id": "villager",
+        "name": "Villager",
+        "objective": "Win with good — enact 4 Open orders.",
+        "phase": "passive",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "Orders under seal · 8 seats.",
+        "Beck and Cy were elected.",
+        "Beck reported 3 Quiet, 0 Open.",
+        "Cy reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Cy and Beck were elected.",
+        "Beck reported 0 Quiet, 2 Open.",
+        "Cy reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Dara and Eli were elected.",
+        "Dara reported 0 Quiet, 3 Open.",
+        "Eli reported 0 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Eli and Gia were elected.",
+        "Eli reported 2 Quiet, 1 Open.",
+        "Gia reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Finn and Dara were elected.",
+        "Dara reported 0 Quiet, 2 Open.",
+        "Finn reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Gia and Eli were elected.",
+        "Result · evil. The Usurper was elected after enough Quiet orders"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "election",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "insider",
+          "roleName": "Insider",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "usurper",
+          "roleName": "Usurper",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Orders under seal · 8 seats.",
+        "Beck and Cy were elected.",
+        "Beck reported 3 Quiet, 0 Open.",
+        "Cy reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Cy and Beck were elected.",
+        "Beck reported 0 Quiet, 2 Open.",
+        "Cy reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Dara and Eli were elected.",
+        "Dara reported 0 Quiet, 3 Open.",
+        "Eli reported 0 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Eli and Gia were elected.",
+        "Eli reported 2 Quiet, 1 Open.",
+        "Gia reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Finn and Dara were elected.",
+        "Dara reported 0 Quiet, 2 Open.",
+        "Finn reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Gia and Eli were elected.",
+        "Result · evil. The Usurper was elected after enough Quiet orders"
+      ],
+      "reason": "The Usurper was elected after enough Quiet orders",
+      "role": "villager",
+      "round": 6,
+      "score": {
+        "evil": 2,
+        "good": 3,
+        "strikes": 0
+      },
+      "side": "good",
+      "timer": "",
+      "wave": 27,
+      "winner": "evil"
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Use public events, discussion and votes. No special action.",
+        "adapted": true,
+        "alignment": "good",
+        "blocked": "",
+        "id": "villager",
+        "name": "Villager",
+        "objective": "Win with good — enact 4 Open orders.",
+        "phase": "passive",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "Orders under seal · 8 seats.",
+        "Beck and Cy were elected.",
+        "Beck reported 3 Quiet, 0 Open.",
+        "Cy reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Cy and Beck were elected.",
+        "Beck reported 0 Quiet, 2 Open.",
+        "Cy reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Dara and Eli were elected.",
+        "Dara reported 0 Quiet, 3 Open.",
+        "Eli reported 0 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Eli and Gia were elected.",
+        "Eli reported 2 Quiet, 1 Open.",
+        "Gia reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Finn and Dara were elected.",
+        "Dara reported 0 Quiet, 2 Open.",
+        "Finn reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Gia and Eli were elected.",
+        "Result · evil. The Usurper was elected after enough Quiet orders"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "election",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "insider",
+          "roleName": "Insider",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "usurper",
+          "roleName": "Usurper",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Orders under seal · 8 seats.",
+        "Beck and Cy were elected.",
+        "Beck reported 3 Quiet, 0 Open.",
+        "Cy reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Cy and Beck were elected.",
+        "Beck reported 0 Quiet, 2 Open.",
+        "Cy reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Dara and Eli were elected.",
+        "Dara reported 0 Quiet, 3 Open.",
+        "Eli reported 0 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Eli and Gia were elected.",
+        "Eli reported 2 Quiet, 1 Open.",
+        "Gia reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Finn and Dara were elected.",
+        "Dara reported 0 Quiet, 2 Open.",
+        "Finn reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Gia and Eli were elected.",
+        "Result · evil. The Usurper was elected after enough Quiet orders"
+      ],
+      "reason": "The Usurper was elected after enough Quiet orders",
+      "role": "villager",
+      "round": 6,
+      "score": {
+        "evil": 2,
+        "good": 3,
+        "strikes": 0
+      },
+      "side": "good",
+      "timer": "",
+      "wave": 27,
+      "winner": "evil"
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Use public events, discussion and votes. No special action.",
+        "adapted": true,
+        "alignment": "good",
+        "blocked": "",
+        "id": "villager",
+        "name": "Villager",
+        "objective": "Win with good — enact 4 Open orders.",
+        "phase": "passive",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "Orders under seal · 8 seats.",
+        "Beck and Cy were elected.",
+        "Beck reported 3 Quiet, 0 Open.",
+        "Cy reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Cy and Beck were elected.",
+        "Beck reported 0 Quiet, 2 Open.",
+        "Cy reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Dara and Eli were elected.",
+        "Dara reported 0 Quiet, 3 Open.",
+        "Eli reported 0 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Eli and Gia were elected.",
+        "Eli reported 2 Quiet, 1 Open.",
+        "Gia reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Finn and Dara were elected.",
+        "Dara reported 0 Quiet, 2 Open.",
+        "Finn reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Gia and Eli were elected.",
+        "Result · evil. The Usurper was elected after enough Quiet orders"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "election",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "insider",
+          "roleName": "Insider",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "usurper",
+          "roleName": "Usurper",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Orders under seal · 8 seats.",
+        "Beck and Cy were elected.",
+        "Beck reported 3 Quiet, 0 Open.",
+        "Cy reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Cy and Beck were elected.",
+        "Beck reported 0 Quiet, 2 Open.",
+        "Cy reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Dara and Eli were elected.",
+        "Dara reported 0 Quiet, 3 Open.",
+        "Eli reported 0 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Eli and Gia were elected.",
+        "Eli reported 2 Quiet, 1 Open.",
+        "Gia reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Finn and Dara were elected.",
+        "Dara reported 0 Quiet, 2 Open.",
+        "Finn reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Gia and Eli were elected.",
+        "Result · evil. The Usurper was elected after enough Quiet orders"
+      ],
+      "reason": "The Usurper was elected after enough Quiet orders",
+      "role": "villager",
+      "round": 6,
+      "score": {
+        "evil": 2,
+        "good": 3,
+        "strikes": 0
+      },
+      "side": "good",
+      "timer": "",
+      "wave": 27,
+      "winner": "evil"
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Recognize other Evil players privately, except the Sleeper.",
+        "adapted": true,
+        "alignment": "evil",
+        "blocked": "",
+        "id": "insider",
+        "name": "Insider",
+        "objective": "Win with evil — elect the Usurper after 2 Quiet orders or enact 4 Quiet orders.",
+        "phase": "deal",
+        "side": "evil"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "Orders under seal · 8 seats.",
+        "Private · Known Evil · Eli, Gia.",
+        "Beck and Cy were elected.",
+        "Beck reported 3 Quiet, 0 Open.",
+        "Cy reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Cy and Beck were elected.",
+        "Beck reported 0 Quiet, 2 Open.",
+        "Cy reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Dara and Eli were elected.",
+        "Dara reported 0 Quiet, 3 Open.",
+        "Eli reported 0 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Eli and Gia were elected.",
+        "Eli reported 2 Quiet, 1 Open.",
+        "Gia reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Finn and Dara were elected.",
+        "Dara reported 0 Quiet, 2 Open.",
+        "Finn reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Gia and Eli were elected.",
+        "Result · evil. The Usurper was elected after enough Quiet orders"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "election",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "insider",
+          "roleName": "Insider",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "usurper",
+          "roleName": "Usurper",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Orders under seal · 8 seats.",
+        "Beck and Cy were elected.",
+        "Beck reported 3 Quiet, 0 Open.",
+        "Cy reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Cy and Beck were elected.",
+        "Beck reported 0 Quiet, 2 Open.",
+        "Cy reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Dara and Eli were elected.",
+        "Dara reported 0 Quiet, 3 Open.",
+        "Eli reported 0 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Eli and Gia were elected.",
+        "Eli reported 2 Quiet, 1 Open.",
+        "Gia reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Finn and Dara were elected.",
+        "Dara reported 0 Quiet, 2 Open.",
+        "Finn reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Gia and Eli were elected.",
+        "Result · evil. The Usurper was elected after enough Quiet orders"
+      ],
+      "reason": "The Usurper was elected after enough Quiet orders",
+      "role": "insider",
+      "round": 6,
+      "score": {
+        "evil": 2,
+        "good": 3,
+        "strikes": 0
+      },
+      "side": "evil",
+      "timer": "",
+      "wave": 27,
+      "winner": "evil"
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Work against Good with public facts and your own ballot.",
+        "adapted": true,
+        "alignment": "evil",
+        "blocked": "",
+        "id": "minion",
+        "name": "Minion",
+        "objective": "Win with evil — elect the Usurper after 2 Quiet orders or enact 4 Quiet orders.",
+        "phase": "passive",
+        "side": "evil"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "Orders under seal · 8 seats.",
+        "Beck and Cy were elected.",
+        "Beck reported 3 Quiet, 0 Open.",
+        "Cy reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Cy and Beck were elected.",
+        "Beck reported 0 Quiet, 2 Open.",
+        "Cy reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Dara and Eli were elected.",
+        "Dara reported 0 Quiet, 3 Open.",
+        "Eli reported 0 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Eli and Gia were elected.",
+        "Eli reported 2 Quiet, 1 Open.",
+        "Gia reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Finn and Dara were elected.",
+        "Dara reported 0 Quiet, 2 Open.",
+        "Finn reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Gia and Eli were elected.",
+        "Result · evil. The Usurper was elected after enough Quiet orders"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "election",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "insider",
+          "roleName": "Insider",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "usurper",
+          "roleName": "Usurper",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Orders under seal · 8 seats.",
+        "Beck and Cy were elected.",
+        "Beck reported 3 Quiet, 0 Open.",
+        "Cy reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Cy and Beck were elected.",
+        "Beck reported 0 Quiet, 2 Open.",
+        "Cy reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Dara and Eli were elected.",
+        "Dara reported 0 Quiet, 3 Open.",
+        "Eli reported 0 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Eli and Gia were elected.",
+        "Eli reported 2 Quiet, 1 Open.",
+        "Gia reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Finn and Dara were elected.",
+        "Dara reported 0 Quiet, 2 Open.",
+        "Finn reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Gia and Eli were elected.",
+        "Result · evil. The Usurper was elected after enough Quiet orders"
+      ],
+      "reason": "The Usurper was elected after enough Quiet orders",
+      "role": "minion",
+      "round": 6,
+      "score": {
+        "evil": 2,
+        "good": 3,
+        "strikes": 0
+      },
+      "side": "evil",
+      "timer": "",
+      "wave": 27,
+      "winner": "evil"
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Use public events, discussion and votes. No special action.",
+        "adapted": true,
+        "alignment": "good",
+        "blocked": "",
+        "id": "villager",
+        "name": "Villager",
+        "objective": "Win with good — enact 4 Open orders.",
+        "phase": "passive",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "Orders under seal · 8 seats.",
+        "Beck and Cy were elected.",
+        "Beck reported 3 Quiet, 0 Open.",
+        "Cy reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Cy and Beck were elected.",
+        "Beck reported 0 Quiet, 2 Open.",
+        "Cy reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Dara and Eli were elected.",
+        "Dara reported 0 Quiet, 3 Open.",
+        "Eli reported 0 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Eli and Gia were elected.",
+        "Eli reported 2 Quiet, 1 Open.",
+        "Gia reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Finn and Dara were elected.",
+        "Dara reported 0 Quiet, 2 Open.",
+        "Finn reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Gia and Eli were elected.",
+        "Result · evil. The Usurper was elected after enough Quiet orders"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "election",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "insider",
+          "roleName": "Insider",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "usurper",
+          "roleName": "Usurper",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Orders under seal · 8 seats.",
+        "Beck and Cy were elected.",
+        "Beck reported 3 Quiet, 0 Open.",
+        "Cy reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Cy and Beck were elected.",
+        "Beck reported 0 Quiet, 2 Open.",
+        "Cy reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Dara and Eli were elected.",
+        "Dara reported 0 Quiet, 3 Open.",
+        "Eli reported 0 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Eli and Gia were elected.",
+        "Eli reported 2 Quiet, 1 Open.",
+        "Gia reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Finn and Dara were elected.",
+        "Dara reported 0 Quiet, 2 Open.",
+        "Finn reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Gia and Eli were elected.",
+        "Result · evil. The Usurper was elected after enough Quiet orders"
+      ],
+      "reason": "The Usurper was elected after enough Quiet orders",
+      "role": "villager",
+      "round": 6,
+      "score": {
+        "evil": 2,
+        "good": 3,
+        "strikes": 0
+      },
+      "side": "good",
+      "timer": "",
+      "wave": 27,
+      "winner": "evil"
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Win by being elected after 2 Quiet orders.",
+        "adapted": true,
+        "alignment": "evil",
+        "blocked": "",
+        "id": "usurper",
+        "name": "Usurper",
+        "objective": "Win with evil — elect the Usurper after 2 Quiet orders or enact 4 Quiet orders.",
+        "phase": "election",
+        "side": "evil"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "Orders under seal · 8 seats.",
+        "Beck and Cy were elected.",
+        "Beck reported 3 Quiet, 0 Open.",
+        "Cy reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Cy and Beck were elected.",
+        "Beck reported 0 Quiet, 2 Open.",
+        "Cy reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Dara and Eli were elected.",
+        "Dara reported 0 Quiet, 3 Open.",
+        "Eli reported 0 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Eli and Gia were elected.",
+        "Eli reported 2 Quiet, 1 Open.",
+        "Gia reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Finn and Dara were elected.",
+        "Dara reported 0 Quiet, 2 Open.",
+        "Finn reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Gia and Eli were elected.",
+        "Result · evil. The Usurper was elected after enough Quiet orders"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "election",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "insider",
+          "roleName": "Insider",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "usurper",
+          "roleName": "Usurper",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Orders under seal · 8 seats.",
+        "Beck and Cy were elected.",
+        "Beck reported 3 Quiet, 0 Open.",
+        "Cy reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Cy and Beck were elected.",
+        "Beck reported 0 Quiet, 2 Open.",
+        "Cy reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Dara and Eli were elected.",
+        "Dara reported 0 Quiet, 3 Open.",
+        "Eli reported 0 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Eli and Gia were elected.",
+        "Eli reported 2 Quiet, 1 Open.",
+        "Gia reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Finn and Dara were elected.",
+        "Dara reported 0 Quiet, 2 Open.",
+        "Finn reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Gia and Eli were elected.",
+        "Result · evil. The Usurper was elected after enough Quiet orders"
+      ],
+      "reason": "The Usurper was elected after enough Quiet orders",
+      "role": "usurper",
+      "round": 6,
+      "score": {
+        "evil": 2,
+        "good": 3,
+        "strikes": 0
+      },
+      "side": "evil",
+      "timer": "",
+      "wave": 27,
+      "winner": "evil"
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Use public events, discussion and votes. No special action.",
+        "adapted": true,
+        "alignment": "good",
+        "blocked": "",
+        "id": "villager",
+        "name": "Villager",
+        "objective": "Win with good — enact 4 Open orders.",
+        "phase": "passive",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "Orders under seal · 8 seats.",
+        "Beck and Cy were elected.",
+        "Beck reported 3 Quiet, 0 Open.",
+        "Cy reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Cy and Beck were elected.",
+        "Beck reported 0 Quiet, 2 Open.",
+        "Cy reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Dara and Eli were elected.",
+        "Dara reported 0 Quiet, 3 Open.",
+        "Eli reported 0 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Eli and Gia were elected.",
+        "Eli reported 2 Quiet, 1 Open.",
+        "Gia reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Finn and Dara were elected.",
+        "Dara reported 0 Quiet, 2 Open.",
+        "Finn reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Gia and Eli were elected.",
+        "Result · evil. The Usurper was elected after enough Quiet orders"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "election",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "insider",
+          "roleName": "Insider",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "usurper",
+          "roleName": "Usurper",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Orders under seal · 8 seats.",
+        "Beck and Cy were elected.",
+        "Beck reported 3 Quiet, 0 Open.",
+        "Cy reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Cy and Beck were elected.",
+        "Beck reported 0 Quiet, 2 Open.",
+        "Cy reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Dara and Eli were elected.",
+        "Dara reported 0 Quiet, 3 Open.",
+        "Eli reported 0 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Eli and Gia were elected.",
+        "Eli reported 2 Quiet, 1 Open.",
+        "Gia reported 2 Quiet, 0 Open.",
+        "A Quiet order was enacted.",
+        "Finn and Dara were elected.",
+        "Dara reported 0 Quiet, 2 Open.",
+        "Finn reported 1 Quiet, 2 Open.",
+        "An Open order was enacted.",
+        "Gia and Eli were elected.",
+        "Result · evil. The Usurper was elected after enough Quiet orders"
+      ],
+      "reason": "The Usurper was elected after enough Quiet orders",
+      "role": "villager",
+      "round": 6,
+      "score": {
+        "evil": 2,
+        "good": 3,
+        "strikes": 0
+      },
+      "side": "good",
+      "timer": "",
+      "wave": 27,
+      "winner": "evil"
+    }
+  ],
+  "mode": "election",
+  "opening": [
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Use public events, discussion and votes. No special action.",
+        "adapted": true,
+        "alignment": "good",
+        "blocked": "",
+        "id": "villager",
+        "name": "Villager",
+        "objective": "Win with good — enact 4 Open orders.",
+        "phase": "passive",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "Orders under seal · 8 seats."
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "election",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Orders under seal · 8 seats."
+      ],
+      "reason": "",
+      "role": "villager",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "good",
+      "timer": "team",
+      "wave": 1,
+      "winner": null
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Use public events, discussion and votes. No special action.",
+        "adapted": true,
+        "alignment": "good",
+        "blocked": "",
+        "id": "villager",
+        "name": "Villager",
+        "objective": "Win with good — enact 4 Open orders.",
+        "phase": "passive",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "Orders under seal · 8 seats."
+      ],
+      "options": [
+        "Ada",
+        "Cy",
+        "Dara",
+        "Eli",
+        "Finn",
+        "Gia",
+        "Hugo"
+      ],
+      "personalWin": false,
+      "phase": "election",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "wounded": false
+        }
+      ],
+      "prompt": "Nominate a deputy",
+      "publicLog": [
+        "Orders under seal · 8 seats."
+      ],
+      "reason": "",
+      "role": "villager",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "good",
+      "timer": "team",
+      "wave": 1,
+      "winner": null
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Use public events, discussion and votes. No special action.",
+        "adapted": true,
+        "alignment": "good",
+        "blocked": "",
+        "id": "villager",
+        "name": "Villager",
+        "objective": "Win with good — enact 4 Open orders.",
+        "phase": "passive",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "Orders under seal · 8 seats."
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "election",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Orders under seal · 8 seats."
+      ],
+      "reason": "",
+      "role": "villager",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "good",
+      "timer": "team",
+      "wave": 1,
+      "winner": null
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Recognize other Evil players privately, except the Sleeper.",
+        "adapted": true,
+        "alignment": "evil",
+        "blocked": "",
+        "id": "insider",
+        "name": "Insider",
+        "objective": "Win with evil — elect the Usurper after 2 Quiet orders or enact 4 Quiet orders.",
+        "phase": "deal",
+        "side": "evil"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "Orders under seal · 8 seats.",
+        "Private · Known Evil · Eli, Gia."
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "election",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Orders under seal · 8 seats."
+      ],
+      "reason": "",
+      "role": "insider",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "evil",
+      "timer": "team",
+      "wave": 1,
+      "winner": null
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Work against Good with public facts and your own ballot.",
+        "adapted": true,
+        "alignment": "evil",
+        "blocked": "",
+        "id": "minion",
+        "name": "Minion",
+        "objective": "Win with evil — elect the Usurper after 2 Quiet orders or enact 4 Quiet orders.",
+        "phase": "passive",
+        "side": "evil"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "Orders under seal · 8 seats."
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "election",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Orders under seal · 8 seats."
+      ],
+      "reason": "",
+      "role": "minion",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "evil",
+      "timer": "team",
+      "wave": 1,
+      "winner": null
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Use public events, discussion and votes. No special action.",
+        "adapted": true,
+        "alignment": "good",
+        "blocked": "",
+        "id": "villager",
+        "name": "Villager",
+        "objective": "Win with good — enact 4 Open orders.",
+        "phase": "passive",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "Orders under seal · 8 seats."
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "election",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Orders under seal · 8 seats."
+      ],
+      "reason": "",
+      "role": "villager",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "good",
+      "timer": "team",
+      "wave": 1,
+      "winner": null
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Win by being elected after 2 Quiet orders.",
+        "adapted": true,
+        "alignment": "evil",
+        "blocked": "",
+        "id": "usurper",
+        "name": "Usurper",
+        "objective": "Win with evil — elect the Usurper after 2 Quiet orders or enact 4 Quiet orders.",
+        "phase": "election",
+        "side": "evil"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "Orders under seal · 8 seats."
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "election",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Orders under seal · 8 seats."
+      ],
+      "reason": "",
+      "role": "usurper",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "evil",
+      "timer": "team",
+      "wave": 1,
+      "winner": null
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Use public events, discussion and votes. No special action.",
+        "adapted": true,
+        "alignment": "good",
+        "blocked": "",
+        "id": "villager",
+        "name": "Villager",
+        "objective": "Win with good — enact 4 Open orders.",
+        "phase": "passive",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "Orders under seal · 8 seats."
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "election",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "Orders under seal · 8 seats."
+      ],
+      "reason": "",
+      "role": "villager",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "good",
+      "timer": "team",
+      "wave": 1,
+      "winner": null
+    }
+  ],
+  "round": 6,
+  "seats": 8,
+  "seed": 241022102,
+  "winner": "evil"
+}
