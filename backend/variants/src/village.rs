@@ -8,8 +8,15 @@ use reference::Errand;
 #[derive(Default, Debug, Serialize, Deserialize)]
 pub(super) struct Village {
     pub nominees: Vec<usize>,
-    pub cupid: Option<usize>,
     pub lovers: Vec<usize>,
+    /// Whether Cupid's step has passed, even if that card was set aside.
+    pub bonded: bool,
+    /// Two roles nobody holds, while a Changeling is in the deck.
+    pub spares: Vec<String>,
+    pub healed: bool,
+    pub poisoned: bool,
+    /// Tonight's poison, which strikes at dawn with the hunt.
+    pub poison: Option<Attack>,
     pub sheriff: Option<usize>,
     pub polled: usize,
 }
@@ -22,17 +29,59 @@ impl Game {
         self.cfg.edition == "millers"
     }
     pub(super) fn deal_village(&mut self) {
-        let mut v = Village::default();
-        if self.cfg.option("lovers") {
-            let open: Vec<_> = (0..self.players.len())
-                .filter(|&i| self.players[i].role == "villager")
-                .collect();
-            v.cupid = (!open.is_empty()).then(|| open[self.data.random.pick(open.len())]);
-            if let Some(i) = v.cupid {
-                self.note(i, "You also choose the Lovers on the first night.")
-            }
+        self.data.village.get_or_insert_default();
+    }
+    /// The step opens even when the Changeling's own card was set aside, since
+    /// nobody may learn that.
+    pub(super) fn changeling_wakes(&mut self) -> bool {
+        let spares = self.town().spares.clone();
+        if spares.is_empty() {
+            return false;
         }
-        self.data.village = Some(v);
+        self.open("swap", "action");
+        if let Some(i) = self.role("changeling") {
+            let title = |r: &str| catalog::get(r).map_or("", |r| r.name.as_str());
+            self.note(
+                i,
+                format!(
+                    "The spare roles are {} and {}.",
+                    title(&spares[0]),
+                    title(&spares[1])
+                ),
+            );
+            let mut options = vec![];
+            if spares.iter().any(|r| r != "wolf") {
+                options.push(OptionItem::new("Stay the Changeling", "skip", 0))
+            }
+            for (k, r) in spares.iter().enumerate() {
+                if !spares[..k].contains(r) {
+                    options.push(OptionItem::new(
+                        format!("Become the {}", title(r)),
+                        "become",
+                        k,
+                    ))
+                }
+            }
+            self.ask(i, "Swap your card for a spare?", options)
+        }
+        self.veil();
+        true
+    }
+    fn changeling_swaps(&mut self, a: &Answers) {
+        if let Some((i, o)) = a.first().filter(|(_, o)| o.action == "become") {
+            let role = std::mem::replace(&mut self.town().spares[o.target], "changeling".into());
+            let evil = self.cfg.allegiance(&role) == "evil";
+            let judge = self.cfg.has("trial") && role == "judge";
+            let p = &mut self.players[*i];
+            (p.role, p.evil, p.judge) = (role, evil, judge);
+        }
+        let cfg = self.cfg.clone();
+        for side in [false, true] {
+            let data = &mut self.data;
+            reference::appoint_leader(&cfg, &mut data.players, &mut data.random, side)
+        }
+        self.meet_allies();
+        self.goto("enter")
     }
     /// Only wolves hunt. A lineup without any lets its other Evil seats hunt.
     pub(super) fn pack(&self) -> Vec<usize> {
@@ -51,11 +100,8 @@ impl Game {
             .collect()
     }
     pub(super) fn pack_wakes(&mut self) {
-        let v = self.village.as_ref().unwrap();
-        if self.round == 1
-            && v.lovers.is_empty()
-            && let Some(i) = v.cupid.filter(|&i| !self.players[i].dead)
-        {
+        let bonded = std::mem::replace(&mut self.town().bonded, true);
+        if !bonded && self.may_hold("cupid") {
             let all = self.live();
             let mut pairs = vec![];
             for (k, &a) in all.iter().enumerate() {
@@ -71,12 +117,14 @@ impl Game {
                 }
             }
             self.open("bond", "action");
-            self.ask(i, "Choose the Lovers", pairs);
+            if let Some(i) = self.role("cupid") {
+                self.ask(i, "Choose the Lovers", pairs)
+            }
             return self.veil();
         }
         if self.round == 1 && !self.millers() {
             self.public("The first night passes without a hunt.");
-            return self.goto("lock");
+            return self.witch_wakes();
         }
         self.pack_ballot(None)
     }
@@ -89,7 +137,7 @@ impl Game {
             .filter(|i| !pack.contains(i))
             .collect();
         if pack.is_empty() || prey.is_empty() {
-            return self.goto("lock");
+            return self.witch_wakes();
         }
         self.group_vote(
             &pack,
@@ -107,7 +155,7 @@ impl Game {
             for i in pack {
                 self.note(i, "The pack never agreed. Nobody is hunted tonight.")
             }
-            return self.goto("lock");
+            return self.witch_wakes();
         }
         for &i in &pack {
             self.fired(i)
@@ -122,6 +170,67 @@ impl Game {
             power: 1,
             clock: String::new(),
         });
+        self.witch_wakes()
+    }
+    /// She is asked every night, even with both potions gone, so that nobody
+    /// can tell when she used them.
+    fn witch_wakes(&mut self) {
+        if !self.may_hold("hedge-witch") {
+            return self.goto("lock");
+        }
+        self.open("brew", "action");
+        if let Some(i) = self.role("hedge-witch") {
+            let v = self.village.as_ref().unwrap();
+            let victim = self.night.as_ref().map(|a| a.target);
+            let cure = victim.filter(|_| !v.healed);
+            let marks = if v.poisoned { vec![] } else { self.live() };
+            let mut options = vec![OptionItem::new("Keep your potions", "skip", 0)];
+            if let Some(t) = cure {
+                options.push(OptionItem::new(format!("Heal {}", self.name(t)), "heal", t))
+            }
+            for &t in &marks {
+                options.push(OptionItem::new(
+                    format!("Poison {}", self.name(t)),
+                    "poison",
+                    t,
+                ))
+            }
+            if let Some(saved) = cure {
+                for &t in marks.iter().filter(|&&t| t != saved) {
+                    options.push(OptionItem::new(
+                        format!("Heal {} and poison {}", self.name(saved), self.name(t)),
+                        "both",
+                        t,
+                    ))
+                }
+            }
+            let title = match victim {
+                Some(t) => format!("The wolves chose {}. Use a potion?", self.name(t)),
+                None => "The wolves chose nobody. Use a potion?".into(),
+            };
+            self.ask(i, title, options)
+        }
+        self.veil()
+    }
+    fn brew(&mut self, a: &Answers) {
+        if let Some((i, o)) = a.first().filter(|(_, o)| o.action != "skip") {
+            self.fired(*i);
+            if o.action != "poison" {
+                self.town().healed = true;
+                self.data.night = None
+            }
+            if o.action != "heal" {
+                let v = self.town();
+                v.poisoned = true;
+                v.poison = Some(Attack {
+                    actor: *i,
+                    target: o.target,
+                    night: true,
+                    power: 2,
+                    clock: String::new(),
+                })
+            }
+        }
         self.goto("lock")
     }
     pub(super) fn town_meets(&mut self) {
@@ -217,8 +326,13 @@ impl Game {
     }
     pub(super) fn village_step(&mut self, step: &str, a: &Answers) -> bool {
         match step {
+            "swap" => self.changeling_swaps(a),
+            "brew" => self.brew(a),
             "bond" => {
-                let (i, o) = &a[0];
+                let Some((i, o)) = a.first() else {
+                    self.pack_wakes();
+                    return true;
+                };
                 let pair = [o.target, o.card];
                 self.fired(*i);
                 self.town().lovers = pair.to_vec();

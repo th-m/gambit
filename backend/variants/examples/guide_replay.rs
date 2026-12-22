@@ -8,6 +8,8 @@ const NAMES: [&str; 8] = ["Ada", "Beck", "Cy", "Dara", "Eli", "Finn", "Gia", "Hu
 
 fn replay(rules: &str, mode: &str, cfg: &Value, seed: u32, wild: bool) -> Result<(), String> {
     let mut state = start(cfg, NAMES.iter().map(|n| n.to_string()).collect(), seed)?;
+    let custom = cfg["roles"].as_array().is_some_and(|r| !r.is_empty());
+    let setup = custom.then_some(cfg);
     let mut dice = u64::from(seed) * 7919 + 11;
     for _ in 0..4096 {
         let views: Vec<Value> = (0..NAMES.len()).map(|i| view(&state, i)).collect();
@@ -25,13 +27,33 @@ fn replay(rules: &str, mode: &str, cfg: &Value, seed: u32, wild: bool) -> Result
         });
         println!(
             "{}",
-            json!({"rules":rules,"wild":wild,"mode":mode,"seed":seed,"views":views,"seat":seat,"choice":choice})
+            json!({"rules":rules,"wild":wild,"mode":mode,"seed":seed,"views":views,"seat":seat,"choice":choice,"setup":setup})
         );
         let Some(i) = seat else { break };
         act(&mut state, i, choice.unwrap())?;
     }
     assert!(state["winner"].is_string());
     Ok(())
+}
+/// Miller's Hollow with the roles that no preset deals.
+fn nightfolk(hunt: &Value) -> Value {
+    let mut cfg = hunt.clone();
+    cfg["edition"] = json!("millers");
+    cfg["victory"] = json!([
+        {"kind":"packGone","threshold":1,"timing":"now"},
+        {"kind":"goodGone","threshold":1,"timing":"now"}
+    ]);
+    cfg["roles"] = json!([
+        "seer",
+        "hedge-witch",
+        "cupid",
+        "changeling",
+        "villager",
+        "hunter",
+        "wolf",
+        "wolf"
+    ]);
+    cfg
 }
 
 fn main() -> Result<(), String> {
@@ -45,6 +67,10 @@ fn main() -> Result<(), String> {
                 replay(rules, mode, cfg, 29, true)?;
             }
         }
+    }
+    let cfg = nightfolk(&reference["hunt"]);
+    for (seed, wild) in [(31, false), (37, true)] {
+        replay("reference", "hunt", &cfg, seed, wild)?
     }
     Ok(())
 }

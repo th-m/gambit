@@ -107,11 +107,11 @@ fn presets_replay_exactly_at_every_table_size() {
 
 #[test]
 fn every_character_replays_exactly_in_every_format() {
-    let library: Value =
-        serde_json::from_str(include_str!("../../../preview/variant-catalog.json")).unwrap();
     let mut jobs = vec![];
     for (mode, preset) in presets().as_object().unwrap() {
         let base = gambit_variants::defaults(preset, 8).unwrap();
+        // Roles added for reference rules are never offered here.
+        let library = gambit_variants::catalog(preset, 8).unwrap();
         for role in library.as_array().unwrap() {
             let id = role["id"].as_str().unwrap();
             let mut cfg = preset.clone();

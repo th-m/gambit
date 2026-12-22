@@ -586,12 +586,24 @@ fn every_catalog_role_reaches_its_own_seat_in_every_format() {
         let public = starter["rules"] == 1 && matches!(mode, "marshal" | "hearing");
         let base = room(starter);
         let defaults = gambit_variants::defaults(starter, 8).unwrap();
+        let offered = gambit_variants::catalog(starter, 8).unwrap();
+        let offered = offered.as_array().unwrap();
         for entry in entries {
             let id = entry["id"].as_str().unwrap();
+            // A few roles exist only where their reference rules do.
+            if !offered.iter().any(|r| r["id"] == id) {
+                assert!(label != "reference hunt", "{id}");
+                continue;
+            }
             let flexible =
                 entry["alignment"] == "either" && !(mode == "marshal" && id == "renegade");
             for flipped in [false, true].into_iter().take(if flexible { 2 } else { 1 }) {
-                let mut g = base.clone();
+                let mut g = if id == "changeling" {
+                    // A deal that leaves this card at the table, not set aside.
+                    room_from(starter, 2)
+                } else {
+                    base.clone()
+                };
                 let mut cfg = starter.clone();
                 let mut roles = defaults.clone();
                 // Preserve the Usurper, Nightbinder and Marshal win conditions.
@@ -603,6 +615,10 @@ fn every_catalog_role_reaches_its_own_seat_in_every_format() {
                         3
                     };
                     roles[slot] = id.to_owned();
+                }
+                if id == "changeling" {
+                    cfg["edition"] = json!("millers");
+                    roles[6] = "wolf".into();
                 }
                 cfg["roles"] = json!(roles);
                 if id == "medic" {

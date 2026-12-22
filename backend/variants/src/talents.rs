@@ -148,6 +148,9 @@ fn idle(r: &str) -> bool {
             | "second-chair"
             | "bellkeeper"
             | "wakekeeper"
+            | "hedge-witch"
+            | "changeling"
+            | "cupid"
     )
 }
 impl Game {
@@ -351,8 +354,11 @@ impl Game {
     pub(super) fn may_hold(&self, r: &str) -> bool {
         // A copied power can outlive the player who first held it.
         let copied = self.gains(&["echo", "thief"]);
-        let shown = self.village.is_some() || self.cfg.separate_identity();
-        self.cfg.uses(r) && (copied || !shown || self.role(r).is_some())
+        // Werewolf shows the dead, but a role set aside is never announced.
+        let gone = self.role(r).is_none()
+            && (self.cfg.separate_identity()
+                || self.village.is_some() && self.players.iter().any(|p| p.role == r));
+        self.cfg.uses(r) && (copied || !gone)
     }
     /// Whether a character here can pick up another power during play.
     fn gains(&self, roles: &[&str]) -> bool {

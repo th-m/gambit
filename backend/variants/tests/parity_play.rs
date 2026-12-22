@@ -87,12 +87,15 @@ fn bots_and_expired_timers_also_finish() {
 
 #[test]
 fn all_characters_play_in_all_formats() {
-    let library = library();
     let mut jobs = vec![];
     for mode in MODES {
-        for id in &library {
+        for id in offered(&preset(mode)) {
             jobs.push(move || {
+                let id = &id;
                 let mut cfg = preset(mode);
+                if id == "changeling" {
+                    cfg["edition"] = json!("millers");
+                }
                 let mut roles = defaults(&cfg, 8).unwrap();
                 if !roles.contains(id) {
                     let spare = if mode == "hunt" || side(&cfg, id) != "evil" {
@@ -122,11 +125,11 @@ fn all_characters_play_in_all_formats() {
 /// ways, and BANG! and Salem must ignore the setting, since they deal sides.
 #[test]
 fn flexible_characters_play_on_their_other_side() {
-    let library = library();
     let mut jobs = vec![];
     for mode in MODES {
-        for id in &library {
+        for id in offered(&preset(mode)) {
             jobs.push(move || {
+                let id = &id;
                 let mut cfg = preset(mode);
                 let flexible = catalog(&cfg, 8)
                     .unwrap()
@@ -207,9 +210,9 @@ fn optional_editions_and_modules_also_finish() {
     let mut setups = vec![];
     for (mode, edition, options) in [
         ("mission", "", json!(["lady", "extraFail"])),
-        ("hunt", "ultimate", json!(["sheriff", "lovers"])),
+        ("hunt", "ultimate", json!(["sheriff"])),
         ("hunt", "millers", json!([])),
-        ("hunt", "millers", json!(["sheriff", "lovers"])),
+        ("hunt", "millers", json!(["sheriff"])),
     ] {
         let mut c = preset(mode);
         c["options"] = options;
@@ -224,9 +227,22 @@ fn optional_editions_and_modules_also_finish() {
         }
         setups.push(c);
     }
+    let mut night = setups[3].clone();
+    night["roles"] = json!([
+        "seer",
+        "hedge-witch",
+        "cupid",
+        "changeling",
+        "villager",
+        "hunter",
+        "wolf",
+        "wolf"
+    ]);
+    setups.push(night);
     let mut jobs = vec![];
     for c in &setups {
-        for n in 5..=10 {
+        let fixed = c["roles"].as_array().unwrap().len();
+        for n in (5..=10).filter(|&n| fixed == 0 || n == fixed) {
             for seed in 1..=15 {
                 jobs.push(move || {
                     let (g, _) = random_game(c, n, seed);

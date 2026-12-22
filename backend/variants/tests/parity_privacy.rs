@@ -123,6 +123,10 @@ const OPEN_TOO: [&str; 2] = ["tryalCatPick", "tryalEstate"];
 
 fn lineup(mode: &str, id: &str) -> Option<Value> {
     let mut cfg = preset(mode);
+    if id == "changeling" {
+        // It needs the edition with spare cards and a second Wolf.
+        cfg["edition"] = json!("millers");
+    }
     let mut roles = defaults(&cfg, 8).unwrap();
     if !roles.iter().any(|r| r == id) {
         let good = catalog_side(&cfg, id) != "evil";
@@ -150,7 +154,7 @@ fn catalog_side(cfg: &Value, id: &str) -> String {
 fn a_secret_step_asks_every_living_player() {
     let mut jobs = vec![];
     for mode in MODES {
-        for id in library() {
+        for id in offered(&preset(mode)) {
             jobs.push(move || {
                 let Some(cfg) = lineup(mode, &id) else {
                     return format!("skipped {mode} {id}");
@@ -227,7 +231,7 @@ fn default_games_never_pause_when_nobody_can_act() {
 fn a_spent_power_still_leaves_its_step_in_place() {
     let mut jobs = vec![];
     for mode in MODES {
-        for id in library() {
+        for id in offered(&preset(mode)) {
             jobs.push(move || {
                 let Some(cfg) = lineup(mode, &id) else {
                     return String::new();
@@ -266,4 +270,43 @@ fn a_spent_power_still_leaves_its_step_in_place() {
         bad.len(),
         bad.join("\n")
     );
+}
+
+#[test]
+fn nobody_can_tell_what_the_hedge_witch_did_before_dawn() {
+    let mut c = preset("hunt");
+    c["edition"] = json!("millers");
+    c["roles"] = json!([
+        "seer",
+        "guardian",
+        "hunter",
+        "hedge-witch",
+        "villager",
+        "minion",
+        "wolf",
+        "wolf"
+    ]);
+    let mut g = deal(&c, 8, 7);
+    bots_until(&mut g, |g| g["step"] == "brew");
+    let witch = holder(&g, "hedge-witch");
+    let options = view(&g, witch)["options"].as_array().unwrap().len();
+    assert!(options > 10);
+    for seat in (0..8).filter(|&i| i != witch) {
+        let run = |c: usize| {
+            watch(&mut g.clone(), seat, |g, i| {
+                if i == witch && g["step"] == "brew" {
+                    c
+                } else {
+                    0
+                }
+            })
+        };
+        let quiet = run(0);
+        assert!(quiet.len() > 8);
+        for c in 1..options {
+            let other = run(c);
+            let n = quiet.len().min(other.len());
+            assert_eq!(quiet[..n], other[..n], "seat {seat} choice {c}");
+        }
+    }
 }

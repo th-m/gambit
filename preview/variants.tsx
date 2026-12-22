@@ -33,7 +33,7 @@ const descriptions = {
 // Optional modules for the reference rules. Every label names a table rule.
 const modules: Partial<Record<VariantConfig["mode"], [string, string][]>> = {
   mission: [["lady", "Lantern · one player examines another after missions 2, 3 and 4"], ["extraFail", "Saboteur’s extra Fail"]],
-  hunt: [["sheriff", "Elect a Sheriff whose vote counts twice"], ["lovers", "Lovers · a villager links two players on the first night"]],
+  hunt: [["sheriff", "Elect a Sheriff whose vote counts twice"]],
 };
 const editions = {
   ultimate: [["packGone", 1], ["parity", 1]],

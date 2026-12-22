@@ -51,6 +51,9 @@ const PLAIN: &[&str] = &[
     "usurper",
 ];
 
+/// Reference Werewolf roles without a counterpart among Gambit's characters.
+const NIGHTFOLK: &[&str] = &["hedge-witch", "changeling", "cupid"];
+
 /// A reaction owed by one seat, served before the table moves on.
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub(super) struct Errand {
@@ -107,13 +110,17 @@ impl Config {
             .find(|w| w.kind == kind)
             .map(|w| w.threshold)
     }
+    /// Some supporting roles exist only where their reference rules do.
+    pub fn offers(&self, id: &str) -> bool {
+        self.parity("hunt") || !NIGHTFOLK.contains(&id)
+    }
     /// Whether the table runs this character's reference power itself.
     pub fn mapped(&self, id: &str) -> bool {
         match self.mode.as_str() {
             _ if self.rules != 1 => false,
             "marshal" => FRONTIER.contains(&id) || PLAIN.contains(&id),
             "hearing" => TOWN.contains(&id) || PLAIN.contains(&id),
-            "hunt" => matches!(id, "hunter" | "wolf" | "minion"),
+            "hunt" => matches!(id, "hunter" | "wolf" | "minion") || NIGHTFOLK.contains(&id),
             "mission" => id == "assassin",
             "election" => id == "usurper",
             _ => false,
@@ -207,6 +214,18 @@ impl Config {
             ("hunt", "minion") => (
                 "deal",
                 "Know the wolves, who also know you. You do not hunt, and the Seer sees you as Good.",
+            ),
+            ("hunt", "hedge-witch") => (
+                "hunt",
+                "Each night, learn who the wolves chose. Once per game heal them, and once per game poison anyone.",
+            ),
+            ("hunt", "changeling") => (
+                "deal",
+                "Two Villagers join the deck and two cards are set aside. Look at those two and you may become one. If both are Wolves, you must.",
+            ),
+            ("hunt", "cupid") => (
+                "hunt",
+                "On the first night, link two players as Lovers. You may choose yourself. If one dies, so does the other.",
             ),
             ("mission", _) => (
                 "final",
@@ -311,7 +330,7 @@ impl Config {
             "hunt" => (
                 &["hunt", "investigate", "dawn", "vote"],
                 &["ultimate", "millers"],
-                &["sheriff", "lovers"],
+                &["sheriff"],
             ),
             "hearing" => (&["turn", "strike"], &[""], &[]),
             _ => (&["turn"], &[""], &[]),
@@ -443,8 +462,17 @@ impl Game {
                 }
             }
             "election" => self.deal_cabinet(),
-            _ => self.deal_village(),
+            _ => {
+                self.deal_village();
+                if self.changeling_wakes() {
+                    return;
+                }
+            }
         }
+        self.meet_allies()
+    }
+    /// Everything players learn from the deal, once every card has settled.
+    pub(super) fn meet_allies(&mut self) {
         if self.cfg.separate_identity() {
             let cfg = self.cfg.clone();
             for side in [false, true] {

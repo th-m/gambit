@@ -252,6 +252,40 @@ test("the reference captain names a full crew before anyone votes", async ({page
   throw Error("The crew never reached a vote.");
 });
 
+test("the reference Changeling chooses a spare role while the table sleeps", async ({page,request},info) => {
+  const {fill,read,play} = await openRoom(page,request);
+  await page.getByTestId("game-setup").selectOption("hunt");
+  await page.getByLabel("Table size").selectOption("8");
+  await page.getByTestId("edition").selectOption("millers");
+  await page.locator(".character-lineup summary").click();
+  for (const [slot, role] of [[1,"hedge-witch"],[2,"cupid"],[6,"wolf"],[7,"wolf"],[3,"changeling"]] as const) {
+    await page.getByTestId("role-slot-"+slot).click();
+    await page.getByTestId("slot-character").selectOption(role);
+  }
+  await expect(page.getByTestId("character-rule")).toContainText("two cards are set aside");
+  await expect(page.locator(".character-editor [role=alert]")).toHaveCount(0);
+  await fits(page);
+  await page.screenshot({path:info.outputPath("night-roles.png"),fullPage:true});
+  await page.getByRole("button",{name:"Save settings"}).click();
+  await expect.poll(async () => (await read(0)).variant?.edition).toBe("millers");
+  await fill(8);
+  await page.reload();
+  await page.getByTestId("start-game").click();
+  await expect(page.getByTestId("variant-phase")).toBeVisible();
+  const views = await Promise.all(Array.from({length:8},(_,i)=>read(i)));
+  // Everyone answers. Only a dealt Changeling learns the spare roles.
+  expect(views.every(v=>v.actions.includes("respond"))).toBe(true);
+  for (const v of views) {
+    const {role,log,options} = v.variantView!;
+    expect(log.some(line=>line.includes("spare roles"))).toBe(role === "changeling");
+    if (role !== "changeling") expect(options).toEqual(["Keep them closed"]);
+    expect(log.some(line=>line.includes("Known Evil"))).toBe(false);
+    expect(JSON.stringify(v.variantView!.table ?? {})).not.toContain("spare");
+  }
+  await page.screenshot({path:info.outputPath("swap.png"),fullPage:true});
+  await finish(page,{read,play},8);
+});
+
 test("adaptive catalog is host-only, preserves the draft and resolves private character rules", async ({page,request},info) => {
   const {play, read, send, fill} = await openRoom(page, request);
   const starter = await read(0);
