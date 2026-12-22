@@ -1,0 +1,16 @@
+$ node v7-study-check.cjs
+67 fixed browser configurations checked for all six strategies.
+4788 complete game objects matched across guide, source and outcome bytes for 798 cells.
+av-both mixed 3277 / 10000 Good. Winner counts and missions matched.
+av-both default 3162 / 10000 Good. Winner counts and missions matched.
+av-swaps mixed 3392 / 10000 Good. Winner counts and missions matched.
+av-swaps conservative 3664 / 10000 Good. Winner counts and missions matched.
+sh-crew aggressive 1268 / 10000 Good. Winner counts and missions matched.
+badges-6-3-hidden cautious 2403 / 10000 Good. Winner counts and missions matched.
+hollow-both opportunistic 3978 / 10000 Good. Winner counts and missions matched.
+salem-medic conservative 2979 / 10000 Good. Winner counts and missions matched.
+
+$ node v8-avalon.cjs --verify
+Read v7 picker and prior Avalon repeat archives.
+280,000 archived v7 winners reproduced individually.
+All 21 updated picker cells and 210,000 corresponding winner bytes matched.

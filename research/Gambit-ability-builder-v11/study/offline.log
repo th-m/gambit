@@ -1,0 +1,5 @@
+$ node v7-report-check.cjs
+102 comparison choices checked offline in Chromium, all seven profiles charted and widths through 320px passed.
+
+$ node qa-avalon-chart.cjs
+Offline Avalon chart verified for 70 paired comparisons, sample size, winner changes, links and four viewport widths.

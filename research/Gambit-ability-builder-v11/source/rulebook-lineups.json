@@ -1,0 +1,1580 @@
+[
+  {
+    "size": 5,
+    "preset": "rb-avalon-5",
+    "label": "Avalon",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "seer"
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "assassin"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "insider"
+        }
+      ],
+      "leaders": {
+        "good": "seer",
+        "evil": "random"
+      },
+      "assassin": "final",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 5,
+    "preset": "rb-court-pair-5",
+    "label": "Avalon · Oracle and Phantom",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "seer"
+        },
+        {
+          "office": null,
+          "side": "good",
+          "r": "oracle"
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "assassin"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "phantom"
+        }
+      ],
+      "leaders": {
+        "good": "seer",
+        "evil": "random"
+      },
+      "assassin": "final",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 5,
+    "preset": "rb-election-5",
+    "label": "Secret Hitler",
+    "config": {
+      "seats": [
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "usurper"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "chamberlain"
+        }
+      ],
+      "leaders": {
+        "good": "random",
+        "evil": "usurper"
+      },
+      "assassin": "shared",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 5,
+    "preset": "rb-badges-5",
+    "label": "BANG! · Badges only",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "vigilante"
+        },
+        {
+          "office": null,
+          "side": "good",
+          "r": "guardian"
+        },
+        {
+          "office": null,
+          "objective": "last-witness",
+          "side": "good",
+          "r": "renegade"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "assassin"
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        }
+      ],
+      "leaders": {
+        "good": "vigilante",
+        "evil": "random"
+      },
+      "assassin": "shared",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 5,
+    "preset": "rb-ultimate-5",
+    "label": "Ultimate Werewolf",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "lamplighter"
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "eavesdropper"
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        }
+      ],
+      "leaders": {
+        "good": "random",
+        "evil": "random"
+      },
+      "assassin": "shared",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 6,
+    "preset": "rb-avalon-6",
+    "label": "Avalon",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "seer"
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "assassin"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "insider"
+        }
+      ],
+      "leaders": {
+        "good": "seer",
+        "evil": "random"
+      },
+      "assassin": "final",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 6,
+    "preset": "rb-court-pair-6",
+    "label": "Avalon · Oracle and Phantom",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "seer"
+        },
+        {
+          "office": null,
+          "side": "good",
+          "r": "oracle"
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "assassin"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "phantom"
+        }
+      ],
+      "leaders": {
+        "good": "seer",
+        "evil": "random"
+      },
+      "assassin": "final",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 6,
+    "preset": "rb-election-6",
+    "label": "Secret Hitler",
+    "config": {
+      "seats": [
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "usurper"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "chamberlain"
+        }
+      ],
+      "leaders": {
+        "good": "random",
+        "evil": "usurper"
+      },
+      "assassin": "shared",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 6,
+    "preset": "rb-badges-6",
+    "label": "BANG! · Badges only",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "vigilante"
+        },
+        {
+          "office": null,
+          "side": "good",
+          "r": "guardian"
+        },
+        {
+          "office": null,
+          "objective": "last-witness",
+          "side": "good",
+          "r": "renegade"
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "assassin"
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        }
+      ],
+      "leaders": {
+        "good": "vigilante",
+        "evil": "random"
+      },
+      "assassin": "shared",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 6,
+    "preset": "rb-ultimate-6",
+    "label": "Ultimate Werewolf",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "lamplighter"
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        }
+      ],
+      "leaders": {
+        "good": "random",
+        "evil": "random"
+      },
+      "assassin": "shared",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 7,
+    "preset": "rb-avalon-7",
+    "label": "Avalon",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "seer"
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "assassin"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "insider"
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        }
+      ],
+      "leaders": {
+        "good": "seer",
+        "evil": "random"
+      },
+      "assassin": "final",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 7,
+    "preset": "rb-court-pair-7",
+    "label": "Avalon · Oracle and Phantom",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "seer"
+        },
+        {
+          "office": null,
+          "side": "good",
+          "r": "oracle"
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "assassin"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "phantom"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "insider"
+        }
+      ],
+      "leaders": {
+        "good": "seer",
+        "evil": "random"
+      },
+      "assassin": "final",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 7,
+    "preset": "rb-election-7",
+    "label": "Secret Hitler",
+    "config": {
+      "seats": [
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "usurper"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "chamberlain"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "insider"
+        }
+      ],
+      "leaders": {
+        "good": "random",
+        "evil": "usurper"
+      },
+      "assassin": "shared",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 7,
+    "preset": "rb-badges-7",
+    "label": "BANG! · Badges only",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "vigilante"
+        },
+        {
+          "office": null,
+          "side": "good",
+          "r": "guardian"
+        },
+        {
+          "office": null,
+          "side": "good",
+          "r": "ferryman"
+        },
+        {
+          "office": null,
+          "objective": "last-witness",
+          "side": "good",
+          "r": "renegade"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "assassin"
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        }
+      ],
+      "leaders": {
+        "good": "vigilante",
+        "evil": "random"
+      },
+      "assassin": "shared",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 7,
+    "preset": "rb-ultimate-7",
+    "label": "Ultimate Werewolf",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "lamplighter"
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        }
+      ],
+      "leaders": {
+        "good": "random",
+        "evil": "random"
+      },
+      "assassin": "shared",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 8,
+    "preset": "rb-avalon-8",
+    "label": "Avalon",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "seer"
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "assassin"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "insider"
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        }
+      ],
+      "leaders": {
+        "good": "seer",
+        "evil": "random"
+      },
+      "assassin": "final",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 8,
+    "preset": "rb-court-pair-8",
+    "label": "Avalon · Oracle and Phantom",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "seer"
+        },
+        {
+          "office": null,
+          "side": "good",
+          "r": "oracle"
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "assassin"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "phantom"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "insider"
+        }
+      ],
+      "leaders": {
+        "good": "seer",
+        "evil": "random"
+      },
+      "assassin": "final",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 8,
+    "preset": "rb-election-8",
+    "label": "Secret Hitler",
+    "config": {
+      "seats": [
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "usurper"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "chamberlain"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "insider"
+        }
+      ],
+      "leaders": {
+        "good": "random",
+        "evil": "usurper"
+      },
+      "assassin": "shared",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 8,
+    "preset": "rb-ultimate-8",
+    "label": "Ultimate Werewolf",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "lamplighter"
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        }
+      ],
+      "leaders": {
+        "good": "random",
+        "evil": "random"
+      },
+      "assassin": "shared",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 8,
+    "preset": "rb-hollow-8",
+    "label": "Werewolf · Miller’s Hollow",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "seer"
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        }
+      ],
+      "leaders": {
+        "good": "random",
+        "evil": "random"
+      },
+      "assassin": "shared",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 9,
+    "preset": "rb-avalon-9",
+    "label": "Avalon",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "seer"
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "assassin"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "insider"
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        }
+      ],
+      "leaders": {
+        "good": "seer",
+        "evil": "random"
+      },
+      "assassin": "final",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 9,
+    "preset": "rb-court-pair-9",
+    "label": "Avalon · Oracle and Phantom",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "seer"
+        },
+        {
+          "office": null,
+          "side": "good",
+          "r": "oracle"
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "assassin"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "phantom"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "insider"
+        }
+      ],
+      "leaders": {
+        "good": "seer",
+        "evil": "random"
+      },
+      "assassin": "final",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 9,
+    "preset": "rb-election-9",
+    "label": "Secret Hitler",
+    "config": {
+      "seats": [
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "usurper"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "chamberlain"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "insider"
+        }
+      ],
+      "leaders": {
+        "good": "random",
+        "evil": "usurper"
+      },
+      "assassin": "shared",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 9,
+    "preset": "rb-ultimate-9",
+    "label": "Ultimate Werewolf",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "lamplighter"
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        }
+      ],
+      "leaders": {
+        "good": "random",
+        "evil": "random"
+      },
+      "assassin": "shared",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 9,
+    "preset": "rb-hollow-9",
+    "label": "Werewolf · Miller’s Hollow",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "seer"
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        }
+      ],
+      "leaders": {
+        "good": "random",
+        "evil": "random"
+      },
+      "assassin": "shared",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 10,
+    "preset": "rb-avalon-10",
+    "label": "Avalon",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "seer"
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "assassin"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "insider"
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        }
+      ],
+      "leaders": {
+        "good": "seer",
+        "evil": "random"
+      },
+      "assassin": "final",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 10,
+    "preset": "rb-court-pair-10",
+    "label": "Avalon · Oracle and Phantom",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "seer"
+        },
+        {
+          "office": null,
+          "side": "good",
+          "r": "oracle"
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "assassin"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "phantom"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "insider"
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        }
+      ],
+      "leaders": {
+        "good": "seer",
+        "evil": "random"
+      },
+      "assassin": "final",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 10,
+    "preset": "rb-election-10",
+    "label": "Secret Hitler",
+    "config": {
+      "seats": [
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "usurper"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "chamberlain"
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": "insider"
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        }
+      ],
+      "leaders": {
+        "good": "random",
+        "evil": "usurper"
+      },
+      "assassin": "shared",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 10,
+    "preset": "rb-ultimate-10",
+    "label": "Ultimate Werewolf",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "lamplighter"
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        }
+      ],
+      "leaders": {
+        "good": "random",
+        "evil": "random"
+      },
+      "assassin": "shared",
+      "trialMode": "auto"
+    }
+  },
+  {
+    "size": 10,
+    "preset": "rb-hollow-10",
+    "label": "Werewolf · Miller’s Hollow",
+    "config": {
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": "seer"
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": "villager",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        },
+        {
+          "side": "evil",
+          "r": "minion",
+          "office": null
+        }
+      ],
+      "leaders": {
+        "good": "random",
+        "evil": "random"
+      },
+      "assassin": "shared",
+      "trialMode": "auto"
+    }
+  }
+]

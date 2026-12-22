@@ -1,0 +1,310 @@
+{
+  "mission": {
+    "version": 1,
+    "catalog": 1,
+    "mode": "mission",
+    "title": "The silent crew",
+    "limit": 5,
+    "phases": [
+      {
+        "type": "council",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "mission",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "trial",
+        "reaction": "sequential"
+      }
+    ],
+    "fallback": "draw",
+    "victory": [
+      {
+        "kind": "leaders",
+        "threshold": 1,
+        "timing": "end"
+      },
+      {
+        "kind": "points",
+        "threshold": 3,
+        "timing": "now"
+      }
+    ],
+    "wounds": false,
+    "roles": [],
+    "cards": {
+      "enabled": false,
+      "hands": false,
+      "discard": false,
+      "equipment": false,
+      "range": false,
+      "reactions": false,
+      "handSize": 3,
+      "reshuffle": true,
+      "deck": []
+    },
+    "abilities": [],
+    "objective": {
+      "protectBoth": true,
+      "survive": true
+    }
+  },
+  "election": {
+    "version": 1,
+    "catalog": 1,
+    "mode": "election",
+    "title": "Orders under seal",
+    "limit": 12,
+    "phases": [
+      {
+        "type": "election",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "orders",
+        "reaction": "sequential"
+      }
+    ],
+    "fallback": "draw",
+    "victory": [
+      {
+        "kind": "usurper",
+        "threshold": 2,
+        "timing": "now"
+      },
+      {
+        "kind": "open",
+        "threshold": 4,
+        "timing": "now"
+      },
+      {
+        "kind": "quiet",
+        "threshold": 4,
+        "timing": "now"
+      }
+    ],
+    "wounds": false,
+    "roles": [],
+    "cards": {
+      "enabled": false,
+      "hands": false,
+      "discard": false,
+      "equipment": false,
+      "range": false,
+      "reactions": false,
+      "handSize": 3,
+      "reshuffle": true,
+      "deck": []
+    },
+    "abilities": [],
+    "objective": {
+      "protectBoth": true,
+      "survive": true
+    }
+  },
+  "hunt": {
+    "version": 1,
+    "catalog": 1,
+    "mode": "hunt",
+    "title": "The midnight watch",
+    "limit": 10,
+    "phases": [
+      {
+        "type": "hunt",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "investigate",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "dawn",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "vote",
+        "reaction": "simultaneous"
+      }
+    ],
+    "fallback": "draw",
+    "victory": [
+      {
+        "kind": "packGone",
+        "threshold": 1,
+        "timing": "now"
+      },
+      {
+        "kind": "parity",
+        "threshold": 1,
+        "timing": "now"
+      }
+    ],
+    "wounds": false,
+    "roles": [],
+    "cards": {
+      "enabled": false,
+      "hands": false,
+      "discard": false,
+      "equipment": false,
+      "range": false,
+      "reactions": false,
+      "handSize": 3,
+      "reshuffle": true,
+      "deck": []
+    },
+    "abilities": [],
+    "objective": {
+      "protectBoth": true,
+      "survive": true
+    }
+  },
+  "hearing": {
+    "version": 1,
+    "catalog": 1,
+    "mode": "hearing",
+    "title": "The inquest",
+    "limit": 10,
+    "phases": [
+      {
+        "type": "disclose",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "strike",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "hearing",
+        "reaction": "sequential"
+      }
+    ],
+    "fallback": "draw",
+    "victory": [
+      {
+        "kind": "cleared",
+        "threshold": 1,
+        "timing": "now"
+      },
+      {
+        "kind": "strikes",
+        "threshold": 3,
+        "timing": "now"
+      },
+      {
+        "kind": "goodGone",
+        "threshold": 1,
+        "timing": "now"
+      }
+    ],
+    "wounds": false,
+    "roles": [],
+    "cards": {
+      "enabled": false,
+      "hands": false,
+      "discard": false,
+      "equipment": false,
+      "range": false,
+      "reactions": false,
+      "handSize": 3,
+      "reshuffle": true,
+      "deck": []
+    },
+    "abilities": [],
+    "objective": {
+      "protectBoth": true,
+      "survive": true
+    }
+  },
+  "marshal": {
+    "version": 1,
+    "catalog": 1,
+    "mode": "marshal",
+    "title": "Last train west",
+    "limit": 15,
+    "phases": [
+      {
+        "type": "turn",
+        "reaction": "sequential"
+      }
+    ],
+    "fallback": "draw",
+    "victory": [
+      {
+        "kind": "marshalDown",
+        "threshold": 1,
+        "timing": "now"
+      },
+      {
+        "kind": "outlawsGone",
+        "threshold": 1,
+        "timing": "now"
+      }
+    ],
+    "wounds": true,
+    "roles": [],
+    "cards": {
+      "enabled": true,
+      "hands": true,
+      "discard": true,
+      "equipment": true,
+      "range": true,
+      "reactions": true,
+      "handSize": 3,
+      "reshuffle": true,
+      "deck": [
+        {
+          "name": "Intercept",
+          "effect": "shield",
+          "copies": 10,
+          "power": 1,
+          "target": "any",
+          "visibility": "private",
+          "phase": "turn"
+        },
+        {
+          "name": "Warning shot",
+          "effect": "attack",
+          "copies": 14,
+          "power": 1,
+          "target": "other",
+          "visibility": "public",
+          "phase": "turn"
+        },
+        {
+          "name": "Field kit",
+          "effect": "heal",
+          "copies": 5,
+          "power": 1,
+          "target": "any",
+          "visibility": "public",
+          "phase": "turn"
+        },
+        {
+          "name": "Long sight",
+          "effect": "reach",
+          "copies": 4,
+          "power": 2,
+          "target": "self",
+          "visibility": "public",
+          "phase": "turn"
+        },
+        {
+          "name": "Supply cache",
+          "effect": "draw",
+          "copies": 5,
+          "power": 2,
+          "target": "self",
+          "visibility": "private",
+          "phase": "turn"
+        }
+      ]
+    },
+    "abilities": [],
+    "objective": {
+      "protectBoth": true,
+      "survive": true
+    }
+  }
+}

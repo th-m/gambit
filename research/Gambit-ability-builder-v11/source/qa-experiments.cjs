@@ -1,0 +1,65 @@
+// Offline smoke test for projecting a changed ruleset into the designer map.
+'use strict';
+const assert = require('node:assert/strict');
+const {resolve} = require('node:path');
+const {pathToFileURL} = require('node:url');
+const {chromium} = require(process.env.PLAYWRIGHT_PATH || 'playwright');
+const guide = resolve(process.argv[2] || 'dist/gambit-characters.html');
+(async()=>{
+  const browser=await chromium.launch({channel:'chrome',headless:true});
+  try{
+    const page=await browser.newPage({offline:true,viewport:{width:1280,height:900}});
+    page.setDefaultTimeout(3500);
+    const errors=[];
+    page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+    page.on('request',req=>{if(/^https?:/.test(req.url()))errors.push('Unexpected network request')});
+    await page.goto(pathToFileURL(guide).href+'#builder');
+    const dialog=page.locator('#gr-rules');
+    const open=()=>page.click('#b-gr-edit');
+    const field=k=>dialog.locator('[data-rule="'+k+'"]');
+    const pane=k=>dialog.locator('[data-pane="'+k+'"]').click();
+    const map=page.locator('#gm-map .gm-table-rules');
+    const apply=async()=>{
+      await dialog.locator('[data-apply]').click();
+      assert.equal(await page.isEnabled('#b-map'),true);
+      await page.click('#b-tabs [data-tab="links"]');
+      await map.locator('summary').click();
+    };
+    await open();
+    await field('rounds').selectOption('10');
+    await dialog.locator('[value="wounds"]').click();
+    await field('medic').click();
+    await pane(1);
+    await dialog.locator('[data-time="parity"]').selectOption('round');
+    await pane(2);
+    await field('usurper').selectOption('joint');
+    await field('orders').click();
+    await pane(3);
+    for(const k of ['scan','hunt','nightGuard','nightRescue','dayVote','salem'])await field(k).click();
+    await field('marshal').selectOption('public');
+    await apply();
+    const summary=await map.innerText();
+    for(const word of ['Wounds','10 missions','Medic','Investigator','Night guard','Night healer','Public Marshal','Evil reaches parity · after round','Orders','Disclosure'])assert.ok(summary.includes(word),summary);
+    assert.equal(await map.locator('button').count(),5);
+    await map.getByRole('button',{name:/Investigator/}).click();
+    assert.match(await page.locator('#gm-map .gm-detail').innerText(),/Investigator/);
+    await page.click('#b-map');
+    const expanded=page.locator('#gm-dialog .gm-table-rules');
+    await expanded.locator('summary').click();
+    assert.match(await expanded.innerText(),/Public Marshal/);
+    await page.setViewportSize({width:375,height:812});
+    assert.ok(await expanded.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await page.keyboard.press('Escape');
+    await open();
+    await dialog.locator('[value="secrets"]').click();
+    await pane(3);
+    await field('marshal').selectOption('hidden');
+    await apply();
+    const changed=await map.innerText();
+    assert.match(changed,/Secrets/);
+    assert.match(changed,/Hidden Marshal/);
+    assert.doesNotMatch(changed,/Medic|Public Marshal/);
+    assert.deepEqual(errors,[]);
+    console.log('Interaction map · active rules, victory, health, duties, mobile and expanded views passed offline.');
+  }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

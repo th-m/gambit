@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gambit · Character builder architecture</title>
+<style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #1c1b19;   /* deep warm charcoal */
+      --color-ink:     #f3f1ec;   /* warm off-white */
+      --color-muted:   #c8c3b8;
+      --color-accent:  #e89a5c;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', Georgia, serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+
+    :root { --canvas:#2a2824; --rule:rgba(243,241,236,.18); --soft:#a39e92; color-scheme:dark; }
+    html {background:var(--color-paper);color:var(--color-ink);font:16px/1.55 var(--font-sans);}
+    body {margin:auto;width: min(1104px,calc(100% - 64px));padding:32px 0;}
+    a {color:inherit;text-decoration-color:var(--soft);text-underline-offset:.24em;}
+    a:hover,a:focus-visible {color:var(--color-accent);text-decoration-color:currentColor;}
+    :focus-visible{outline:2px solid var(--color-accent);outline-offset:3px;}
+    header,nav,footer,.meta,.notes {display:flex; align-items:baseline; gap:12px 24px;flex-wrap:wrap;}
+    header,footer,.meta{justify-content:space-between;}
+    header{padding-bottom:16px;border-bottom:1px solid var(--rule);}
+    header b {font:600 14px var(--font-sans);letter-spacing:.18em;}
+    header b span{color:var(--color-accent);padding-right:10px;}
+    header a,footer a{font-size:14px;}
+    h1,h2 {font-family:var(--font-serif);font-weight:400;letter-spacing:-.035em;line-height:1.08;text-wrap:balance;}
+    h1 {font-size:clamp(38px,5.6vw,68px);margin:28px 0 20px;}
+    h2 {font-size:clamp(30px,4vw,46px);margin:12px 0;}
+    nav {padding:0 0 24px;column-gap:22px;row-gap:4px}
+    nav a {text-decoration:none;font-size:14px;font-weight:500;min-height:36px;display:inline-flex;align-items:center;gap:8px;}
+    nav span,.meta,header small,footer small,.notes b {font:500 11px/1.6 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--soft);}
+    .meta span:first-child,nav span {color:var(--color-accent)}
+    section {border-top:1px solid var(--rule);padding:28px 0 44px;scroll-margin-top:8px;}
+    .intro {color:var(--color-muted);max-width:80ch;line-height:1.55;text-wrap:pretty;}
+    .diagram-container {margin:16px 0 8px;overflow-x:auto;width:100%;scrollbar-color:var(--soft) transparent;}
+    svg {display:block;min-width:864px;width:100%;height:auto;}
+    .notes {padding-top:16px;border-top:1px solid var(--rule);gap:16px 40px;align-items:flex-start;}
+    .notes p {flex:1.2 1 320px;font-size:15px;color:var(--color-muted);text-wrap:pretty;}
+    .notes p+p {flex:1 1 264px;}
+    .notes b {display:block;margin-bottom:6px;color:var(--color-ink);}
+    .sources {margin-top:18px;font-size:13px;color:var(--soft);overflow-wrap:anywhere;}
+    .sources a {display:inline-block;margin:2px 12px 2px 0;}
+    code,.sources a {font: .93em/1.5 var(--font-mono);color:var(--color-ink);}
+    footer {padding:20px 0 8px;border-top:1px solid var(--rule);}
+    .mobile {display:none;}
+    @media (max-width:927px){.mobile{display:block;color:var(--soft);font-size:13px;margin-bottom:18px;}}
+    @media (max-width:600px){body{width:calc(100% - 32px);padding:20px 0;}header small,.meta span+span{display:none}nav{gap:4px 16px;}nav a{min-height:44px;}section{padding:24px 0 32px;}.notes p{font-size:14px}}
+    @page {size: A4 landscape; margin:9mm 12mm}
+    @media print{
+      *{print-color-adjust:exact;-webkit-print-color-adjust:exact;}
+      html{font-size:14px;}body{width:100%;padding:0}
+      header,nav,footer,h1,.mobile {display:none}
+      .meta:before{content:"GAMBIT  /  CHARACTER BUILDER";color:var(--color-ink);}
+      section{border:0;break-after:page;break-inside:avoid;padding:0;}
+      section:last-child{break-after:auto}
+      h2{font-size:32px;margin:6px 0}.intro{max-width:none;}
+      .diagram-container {overflow:visible;margin:8px 0;}
+      svg {min-width:0;max-height:121mm;margin:auto;width:auto;max-width:100%;}
+      .notes{padding-top:8px}.notes p{font-size:13px}.notes b{margin-bottom:2px}
+      .sources{margin-top:8px;font-size:11px;}
+    }
+  </style>
+</head>
+<body id="top">
+<header><b><span>◇</span>GAMBIT</b><small>Character guide &nbsp; / &nbsp; System diagrams</small><a href="gambit-characters.html">Open character guide ↗</a></header>
+<main>
+<h1>Inside the character builder</h1>
+<nav aria-label="Diagrams"><a href="#architecture"><span>01</span>Architecture</a><a href="#data-flow"><span>02</span>Data flow</a><a href="#model"><span>03</span>Rule model</a><a href="#crosswind"><span>04</span>Crosswind</a><a href="#warrant"><span>05</span>Writ Bearer</a><a href="#simulation"><span>06</span>Simulation</a></nav>
+<p class="mobile">Scroll each diagram sideways to follow its connections.</p>
+<section id="architecture" aria-labelledby="architecture-label">
+<div class="meta"><span>01 &nbsp;/&nbsp; Architecture</span><span>Gambit · v2</span></div>
+<h2 id="architecture-label">Where the rules run</h2>
+<p class="intro">Bun packages the guide into one HTML file. The browser can then edit characters, check a lineup and play games offline.</p>
+<div class="diagram-container" role="region" aria-label="Architecture diagram" tabindex="0"><svg viewBox="0 0 864 532" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="gambit-character-builder-architecture-title gambit-character-builder-architecture-desc">
+<title id="gambit-character-builder-architecture-title">Where the rules run</title><desc id="gambit-character-builder-architecture-desc">The build embeds a shared role catalog and validator in the browser guide, where the editor and game builder supply rules to a single simulation engine.</desc>
+<defs><marker id="gambit-character-builder-architecture-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#c8c3b8"/></marker>
+<marker id="gambit-character-builder-architecture-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#e89a5c"/></marker>
+<marker id="gambit-character-builder-architecture-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#e8a070"/></marker>
+<marker id="gambit-character-builder-architecture-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#c8c3b8" stroke-width="1.2"/></marker></defs>
+<rect x="0" y="0" width="864" height="532" rx="0" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="8" y="8" width="848" height="140" rx="8" fill="rgba(243,241,236,.026)" stroke="rgba(196,191,180,0.25)" stroke-width="1" stroke-dasharray="4,4"/>
+<text x="24" y="30" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#c8c3b8">BUILD TIME   /   LOCAL FILES</text>
+<rect x="8" y="184" width="848" height="284" rx="8" fill="rgba(243,241,236,.026)" stroke="rgba(196,191,180,0.25)" stroke-width="1" stroke-dasharray="4,4"/>
+<text x="24" y="206" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#c8c3b8">BROWSER   /   GAMBIT-CHARACTERS.HTML</text>
+<path d="M240 88H320" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-architecture-arrow)"/>
+<path d="M624 88H544" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-architecture-arrow)"/>
+<path d="M432 128V224" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-architecture-arrow)"/>
+<rect x="440" y="157" width="96" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="488" y="169" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#c8c3b8">HTML BUNDLE</text>
+<path d="M320 252H240" stroke="#c8c3b8" stroke-width="1.25" fill="none" stroke-dasharray="5,4" marker-end="url(#gambit-character-builder-architecture-arrow)"/>
+<rect x="248" y="228" width="64" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="280" y="240" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#c8c3b8">PRESET</text>
+<path d="M240 280H320" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-architecture-arrow)"/>
+<rect x="248" y="256" width="64" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="280" y="268" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#c8c3b8">CUSTOM</text>
+<path d="M544 266H624" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-architecture-arrow)"/>
+<rect x="554" y="242" width="60" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="584" y="254" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#c8c3b8">ROLES</text>
+<path d="M728 308V364" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-architecture-arrow)"/>
+<rect x="736" y="328" width="64" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="768" y="340" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#c8c3b8">SETUP</text>
+<path d="M624 404H544" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-architecture-arrow)"/>
+<rect x="552" y="380" width="64" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="584" y="392" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#c8c3b8">RUN</text>
+<path d="M320 404H240" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-architecture-arrow)"/>
+<rect x="248" y="380" width="64" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="280" y="392" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#c8c3b8">RESULT</text>
+<rect x="32" y="48" width="208" height="80" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="32" y="48" width="208" height="80" rx="6" fill="#2a2824" stroke="#a39e92" stroke-width="1"/>
+<text x="136" y="72" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">INPUTS</text>
+<text x="136" y="93" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Original guide</text>
+<text x="136" y="112" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">HTML + catalog + schema</text>
+<rect x="320" y="48" width="224" height="80" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="320" y="48" width="224" height="80" rx="6" fill="#1c1b19" stroke="#a39e92" stroke-width="1"/>
+<text x="432" y="72" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">CONVERT AND VALIDATE</text>
+<text x="432" y="93" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Bun build</text>
+<text x="432" y="112" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">build.ts  +  Ajv</text>
+<rect x="624" y="48" width="208" height="80" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="624" y="48" width="208" height="80" rx="6" fill="#2a2824" stroke="#a39e92" stroke-width="1"/>
+<text x="728" y="72" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">INPUTS</text>
+<text x="728" y="93" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Builder modules</text>
+<text x="728" y="112" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">JavaScript + CSS</text>
+<rect x="32" y="224" width="208" height="84" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="32" y="224" width="208" height="84" rx="6" fill="#1c1b19" stroke="#a39e92" stroke-width="1"/>
+<text x="136" y="250" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">DRAFT AND VALIDATE</text>
+<text x="136" y="271" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Character editor</text>
+<text x="136" y="290" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">editor.js + library.js</text>
+<rect x="320" y="224" width="224" height="84" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="320" y="224" width="224" height="84" rx="6" fill="rgba(232,154,92,0.10)" stroke="#e89a5c" stroke-width="1.5"/>
+<text x="432" y="250" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#e89a5c">IN MEMORY</text>
+<text x="432" y="271" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Role catalog</text>
+<text x="432" y="290" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">61 presets + saved roles</text>
+<rect x="624" y="224" width="208" height="84" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="624" y="224" width="208" height="84" rx="6" fill="#1c1b19" stroke="#a39e92" stroke-width="1"/>
+<text x="728" y="250" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">LINEUP CHECKS</text>
+<text x="728" y="271" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Game builder</text>
+<text x="728" y="290" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">5–10 seats + offices</text>
+<rect x="624" y="364" width="208" height="80" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="624" y="364" width="208" height="80" rx="6" fill="#1c1b19" stroke="#a39e92" stroke-width="1"/>
+<text x="728" y="388" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">MODE AND SEED</text>
+<text x="728" y="409" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Simulator</text>
+<text x="728" y="428" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">sim.js + strategies.js</text>
+<rect x="320" y="364" width="224" height="80" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="320" y="364" width="224" height="80" rx="6" fill="#1c1b19" stroke="#a39e92" stroke-width="1"/>
+<text x="432" y="388" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">ONE GAME AT A TIME</text>
+<text x="432" y="409" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Rules engine</text>
+<text x="432" y="428" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">gRun()  ·  engine.js</text>
+<rect x="32" y="364" width="208" height="80" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="32" y="364" width="208" height="80" rx="6" fill="#2a2824" stroke="#a39e92" stroke-width="1"/>
+<text x="136" y="388" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">OUTPUT</text>
+<text x="136" y="409" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Game review</text>
+<text x="136" y="428" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Events or batch totals</text>
+<line x1="12" y1="484" x2="852" y2="484" stroke="rgba(196,191,180,0.25)" stroke-width="1"/>
+<path d="M24 508h28" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-architecture-arrow)"/>
+<text x="64" y="512" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Build or runtime input</text>
+<path d="M280 508h28" stroke="#c8c3b8" stroke-width="1.25" fill="none" stroke-dasharray="5,4" marker-end="url(#gambit-character-builder-architecture-arrow)"/>
+<text x="320" y="512" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Copy for editing</text>
+<rect x="532" y="500" width="20" height="16" rx="3" fill="rgba(232,154,92,0.10)" stroke="#e89a5c" stroke-width="1"/>
+<text x="568" y="512" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Shared character definitions</text>
+</svg></div>
+<div class="notes"><p><b>What ships</b>The build converts the original powers to steps, checks the catalog and embeds an Ajv validator. The companion JSON and schema files are separate outputs. The page reads its own embedded copy.</p><p><b>What runs</b>The editor builds custom roles in memory. The game builder calls <code>gRun</code> with <code>dealOnly</code> to preview each seat’s opening clues before a full simulation.</p></div>
+<p class="sources">Explore &nbsp; <a href="Gambit-ability-builder-v2/build.ts">build.ts</a><a href="Gambit-ability-builder-v2/intel.js">intel.js</a><a href="Gambit-ability-builder-v2/engine.js">engine.js</a><a href="Gambit-ability-builder-v2/sim.js">sim.js</a></p>
+</section><section id="data-flow" aria-labelledby="data-flow-label">
+<div class="meta"><span>02 &nbsp;/&nbsp; Data flow · Swimlanes</span><span>Gambit · v2</span></div>
+<h2 id="data-flow-label">What happens when you save</h2>
+<p class="intro">The editor checks each draft as you work. The library saves editable drafts in this browser’s <code>localStorage</code>. <strong>Save &amp; simulate</strong> writes the character first, then tries to place it in the current lineup.</p>
+<div class="diagram-container" role="region" aria-label="Data flow diagram" tabindex="0"><svg viewBox="0 0 864 524" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="gambit-character-builder-data-flow-title gambit-character-builder-data-flow-desc">
+<title id="gambit-character-builder-data-flow-title">What happens when you save</title><desc id="gambit-character-builder-data-flow-desc">The editor validates a draft before updating the browser library and gallery, from which the designer can download a definition or check a seat for simulation.</desc>
+<defs><marker id="gambit-character-builder-data-flow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#c8c3b8"/></marker>
+<marker id="gambit-character-builder-data-flow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#e89a5c"/></marker>
+<marker id="gambit-character-builder-data-flow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#e8a070"/></marker>
+<marker id="gambit-character-builder-data-flow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#c8c3b8" stroke-width="1.2"/></marker></defs>
+<rect x="0" y="0" width="864" height="524" rx="0" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="144" y="28" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#c8c3b8">CHARACTER EDITOR</text>
+<rect x="296" y="4" width="272" height="464" rx="4" fill="rgba(243,241,236,.026)" stroke="none" stroke-width="1"/>
+<text x="432" y="28" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#c8c3b8">LIBRARY AND GALLERY</text>
+<text x="720" y="28" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#c8c3b8">GAME BUILDER</text>
+<line x1="8" y1="48" x2="856" y2="48" stroke="rgba(196,191,180,0.25)" stroke-width="1"/>
+<line x1="288" y1="8" x2="288" y2="468" stroke="rgba(196,191,180,0.25)" stroke-width="1"/>
+<line x1="576" y1="8" x2="576" y2="468" stroke="rgba(196,191,180,0.25)" stroke-width="1"/>
+<path d="M144 140V188" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-data-flow-arrow)"/>
+<rect x="152" y="156" width="64" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="184" y="168" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#c8c3b8">DRAFT</text>
+<path d="M252 228H324" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-data-flow-arrow)"/>
+<rect x="258" y="204" width="60" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="288" y="216" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#c8c3b8">SAVE</text>
+<path d="M432 268V340" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-data-flow-arrow)"/>
+<rect x="440" y="296" width="96" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="488" y="308" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#c8c3b8">ON SUCCESS</text>
+<path d="M324 380H252" stroke="#c8c3b8" stroke-width="1.25" fill="none" stroke-dasharray="5,4" marker-end="url(#gambit-character-builder-data-flow-arrow)"/>
+<rect x="260" y="356" width="56" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="288" y="368" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#c8c3b8">JSON</text>
+<path d="M540 380H612" stroke="#e89a5c" stroke-width="1.7" fill="none" marker-end="url(#gambit-character-builder-data-flow-accent)"/>
+<rect x="546" y="356" width="60" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="576" y="368" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#e89a5c">ROLE</text>
+<path d="M720 340V268" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-data-flow-arrow)"/>
+<rect x="728" y="296" width="72" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="764" y="308" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#c8c3b8">CHECK</text>
+<path d="M720 188V140" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-data-flow-arrow)"/>
+<rect x="728" y="156" width="80" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="768" y="168" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#c8c3b8">READY</text>
+<rect x="36" y="68" width="216" height="72" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="36" y="68" width="216" height="72" rx="6" fill="#1c1b19" stroke="#a39e92" stroke-width="1"/>
+<text x="144" y="99" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Start a draft</text>
+<text x="144" y="119" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Blank, preset or edit</text>
+<rect x="36" y="188" width="216" height="80" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="36" y="188" width="216" height="80" rx="6" fill="#1c1b19" stroke="#a39e92" stroke-width="1"/>
+<text x="144" y="212" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">LIVE PREVIEW</text>
+<text x="144" y="233" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Build and validate</text>
+<text x="144" y="252" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Rules → powers[]</text>
+<rect x="324" y="188" width="216" height="80" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="324" y="188" width="216" height="80" rx="6" fill="#2a2824" stroke="#a39e92" stroke-width="1"/>
+<text x="432" y="212" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">BROWSER LIBRARY</text>
+<text x="432" y="233" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Save the character</text>
+<text x="432" y="252" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">{ id, draft }</text>
+<rect x="36" y="344" width="216" height="72" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="36" y="344" width="216" height="72" rx="6" fill="#2a2824" stroke="#a39e92" stroke-width="1"/>
+<text x="144" y="375" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Export definition</text>
+<text x="144" y="395" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Version 2 JSON</text>
+<rect x="324" y="340" width="216" height="80" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="324" y="340" width="216" height="80" rx="6" fill="#1c1b19" stroke="#a39e92" stroke-width="1"/>
+<text x="432" y="364" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">SAVED SUCCESSFULLY</text>
+<text x="432" y="385" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Update the gallery</text>
+<text x="432" y="404" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Custom role in memory</text>
+<rect x="612" y="340" width="216" height="80" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="612" y="340" width="216" height="80" rx="6" fill="rgba(232,154,92,0.10)" stroke="#e89a5c" stroke-width="1.5"/>
+<text x="720" y="364" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#e89a5c">SAVE &amp; SIMULATE</text>
+<text x="720" y="385" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Assign a seat</text>
+<text x="720" y="404" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Role or office</text>
+<rect x="612" y="188" width="216" height="80" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="612" y="188" width="216" height="80" rx="6" fill="#1c1b19" stroke="#a39e92" stroke-width="1"/>
+<text x="720" y="212" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">BALANCE PANEL</text>
+<text x="720" y="233" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Check the lineup</text>
+<text x="720" y="252" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">assessGame()</text>
+<rect x="612" y="68" width="216" height="72" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="612" y="68" width="216" height="72" rx="6" fill="#1c1b19" stroke="#a39e92" stroke-width="1"/>
+<text x="720" y="99" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Open simulator</text>
+<text x="720" y="119" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Choose a mode and run</text>
+<text x="432" y="82" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="14" font-weight="600" letter-spacing="0" fill="#f3f1ec">If validation fails</text>
+<text x="432" y="107" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">Keep editing the draft.</text>
+<text x="432" y="129" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">The saved version stays intact.</text>
+<line x1="12" y1="476" x2="852" y2="476" stroke="rgba(196,191,180,0.25)" stroke-width="1"/>
+<path d="M24 500h28" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-data-flow-arrow)"/>
+<text x="64" y="504" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Successful handoff</text>
+<path d="M280 500h28" stroke="#c8c3b8" stroke-width="1.25" fill="none" stroke-dasharray="5,4" marker-end="url(#gambit-character-builder-data-flow-arrow)"/>
+<text x="320" y="504" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Optional JSON file</text>
+<path d="M536 500h28" stroke="#e89a5c" stroke-width="1.7" fill="none" marker-end="url(#gambit-character-builder-data-flow-accent)"/>
+<text x="576" y="504" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Use the saved role in a game</text>
+</svg></div>
+<div class="notes"><p><b>Before the write</b>Rule checks catch invalid timing, missing values and broken branches. Ajv checks the definition’s structure. Saving also checks the name and any seats that already use the role.</p><p><b>After the write</b>A missing seat opens the picker. A blocking lineup issue opens Balance. Warnings allow play. Reloading reconstructs the role from the saved draft, using stable IDs for portraits and presets. A JSON download contains the playable definition.</p></div>
+<p class="sources">Explore &nbsp; <a href="Gambit-ability-builder-v2/editor.js">editor.js</a><a href="Gambit-ability-builder-v2/catalog.js">catalog.js</a><a href="Gambit-ability-builder-v2/library.js">library.js</a><a href="Gambit-ability-builder-v2/lineups.js">lineups.js</a><a href="Gambit-ability-builder-v2/roster-check.js">roster-check.js</a></p>
+</section><section id="model" aria-labelledby="model-label">
+<div class="meta"><span>03 &nbsp;/&nbsp; Data model · JSON Schema</span><span>Gambit · v2</span></div>
+<h2 id="model-label">How a character becomes a set of rules</h2>
+<p class="intro">The version 2 catalog contains 61 characters and 64 powers built from 18 step types. A character can have zero powers. Each power needs at least one step.</p>
+<div class="diagram-container" role="region" aria-label="Rule model diagram" tabindex="0"><svg viewBox="0 0 864 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="gambit-character-builder-model-title gambit-character-builder-model-desc">
+<title id="gambit-character-builder-model-title">How a character becomes a set of rules</title><desc id="gambit-character-builder-model-desc">A character owns optional powers, each power contains ordered steps and may require a score threshold, and conditions or decisions can contain nested step lists.</desc>
+<defs><marker id="gambit-character-builder-model-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#c8c3b8"/></marker>
+<marker id="gambit-character-builder-model-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#e89a5c"/></marker>
+<marker id="gambit-character-builder-model-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#e8a070"/></marker>
+<marker id="gambit-character-builder-model-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#c8c3b8" stroke-width="1.2"/></marker></defs>
+<rect x="0" y="0" width="864" height="512" rx="0" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<line x1="240" y1="120" x2="320" y2="120" stroke="#c8c3b8" stroke-width="1"/>
+<text x="252" y="109" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#f3f1ec">1</text>
+<text x="308" y="109" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#f3f1ec">0..*</text>
+<line x1="544" y1="120" x2="624" y2="120" stroke="#c8c3b8" stroke-width="1"/>
+<text x="556" y="109" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#f3f1ec">1</text>
+<text x="612" y="109" text-anchor="end" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#f3f1ec">1..*</text>
+<line x1="128" y1="236" x2="128" y2="308" stroke="#c8c3b8" stroke-width="1"/>
+<text x="140" y="256" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#f3f1ec">1</text>
+<text x="140" y="296" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#f3f1ec">0..1</text>
+<line x1="432" y1="236" x2="432" y2="308" stroke="#c8c3b8" stroke-width="1"/>
+<text x="444" y="256" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#f3f1ec">1</text>
+<text x="444" y="296" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#f3f1ec">0..1</text>
+<line x1="736" y1="236" x2="736" y2="308" stroke="#c8c3b8" stroke-width="1"/>
+<text x="748" y="256" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#f3f1ec">1</text>
+<text x="748" y="296" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#f3f1ec">0..*</text>
+<rect x="16" y="20" width="224" height="216" rx="6" fill="#1c1b19" stroke="#a39e92" stroke-width="1"/>
+<rect x="20" y="24" width="216" height="52" rx="4" fill="#2a2824" stroke="none" stroke-width="1"/>
+<text x="32" y="42" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">CHARACTERS[]</text>
+<text x="32" y="64" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="16" font-weight="600" letter-spacing="0" fill="#f3f1ec">Character</text>
+<text x="32" y="100" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">id · name</text>
+<text x="32" y="124" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">alignment · identity</text>
+<text x="32" y="148" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">knowledge · ballot</text>
+<text x="32" y="172" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">powers[]</text>
+<text x="32" y="196" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">goal · roster</text>
+<text x="32" y="220" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">card</text>
+<rect x="320" y="20" width="224" height="216" rx="6" fill="#1c1b19" stroke="#e89a5c" stroke-width="1.5"/>
+<rect x="324" y="24" width="216" height="52" rx="4" fill="rgba(232,154,92,0.10)" stroke="none" stroke-width="1"/>
+<text x="336" y="42" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#e89a5c">POWERS[]</text>
+<text x="336" y="64" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="16" font-weight="600" letter-spacing="0" fill="#f3f1ec">Power</text>
+<text x="336" y="100" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">id · label · kind</text>
+<text x="336" y="124" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">event · seat · category</text>
+<text x="336" y="148" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">from · through · unlock</text>
+<text x="336" y="172" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">limit · requires[]</text>
+<text x="336" y="196" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">illegal · ballot</text>
+<text x="336" y="220" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">steps[]</text>
+<rect x="624" y="20" width="224" height="216" rx="6" fill="#1c1b19" stroke="#a39e92" stroke-width="1"/>
+<rect x="628" y="24" width="216" height="52" rx="4" fill="#2a2824" stroke="none" stroke-width="1"/>
+<text x="640" y="42" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">STEPS[] · FIELDS VARY</text>
+<text x="640" y="64" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="16" font-weight="600" letter-spacing="0" fill="#f3f1ec">Step</text>
+<text x="640" y="100" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">op</text>
+<text x="640" y="124" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">operation settings</text>
+<text x="640" y="148" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">when · round</text>
+<text x="640" y="172" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">save · set · value</text>
+<text x="640" y="196" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">audience · visibility</text>
+<text x="640" y="220" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">yes[] · no[]</text>
+<rect x="16" y="308" width="224" height="120" rx="6" fill="#1c1b19" stroke="#a39e92" stroke-width="1"/>
+<rect x="20" y="312" width="216" height="52" rx="4" fill="#2a2824" stroke="none" stroke-width="1"/>
+<text x="32" y="330" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">GOAL</text>
+<text x="32" y="352" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="16" font-weight="600" letter-spacing="0" fill="#f3f1ec">Personal goal</text>
+<text x="32" y="388" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">kind = additional</text>
+<text x="32" y="412" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">allOf[]</text>
+<rect x="320" y="308" width="224" height="120" rx="6" fill="#1c1b19" stroke="#a39e92" stroke-width="1"/>
+<rect x="324" y="312" width="216" height="52" rx="4" fill="#2a2824" stroke="none" stroke-width="1"/>
+<text x="336" y="330" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">UNLOCK</text>
+<text x="336" y="352" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="16" font-weight="600" letter-spacing="0" fill="#f3f1ec">Score threshold</text>
+<text x="336" y="388" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">track</text>
+<text x="336" y="412" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">atLeast</text>
+<rect x="624" y="308" width="224" height="120" rx="6" fill="#1c1b19" stroke="#a39e92" stroke-width="1"/>
+<rect x="628" y="312" width="216" height="52" rx="4" fill="#2a2824" stroke="none" stroke-width="1"/>
+<text x="640" y="330" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">PER BRANCH</text>
+<text x="640" y="352" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="16" font-weight="600" letter-spacing="0" fill="#f3f1ec">Nested steps</text>
+<text x="640" y="388" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">yes[] or no[]</text>
+<text x="640" y="412" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">same step schema</text>
+<line x1="12" y1="464" x2="852" y2="464" stroke="rgba(196,191,180,0.25)" stroke-width="1"/>
+<text x="32" y="492" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="600" letter-spacing="0" fill="#f3f1ec">1</text>
+<text x="60" y="492" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">One parent</text>
+<text x="220" y="492" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="600" letter-spacing="0" fill="#f3f1ec">0..1</text>
+<text x="248" y="492" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Optional</text>
+<text x="412" y="492" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="600" letter-spacing="0" fill="#f3f1ec">0..*</text>
+<text x="440" y="492" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Zero or more</text>
+<text x="632" y="492" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="600" letter-spacing="0" fill="#f3f1ec">1..*</text>
+<text x="660" y="492" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">One or more</text>
+</svg></div>
+<div class="notes"><p><b>When a power can fire</b>The engine checks the event, seat, round range, requirements and remaining uses. An optional threshold counts completed successes, failures or opposing mission wins. Rejected captains do not count toward it.</p><p><b>How steps branch</b>A <code>condition</code> can check what happened or what a player learned. A <code>decision</code> can ask one or more players and combine their answers. Both can run more steps in <code>yes</code> or <code>no</code>.</p></div>
+<p class="sources">Explore &nbsp; <a href="gambit-characters.schema.json">gambit-characters.schema.json</a><a href="gambit-characters.json">gambit-characters.json</a><a href="Gambit-ability-builder-v2/catalog.js">catalog.js</a></p>
+</section><section id="crosswind" aria-labelledby="crosswind-label">
+<div class="meta"><span>04 &nbsp;/&nbsp; Sequence · Delayed report</span><span>Gambit · v2</span></div>
+<h2 id="crosswind-label">Which round does Crosswind report?</h2>
+<p class="intro">In this tested variant, Crosswind watches four other living players. Someone in the group uses a voluntary power in round 2. Crosswind gets the answer in round 4.</p>
+<div class="diagram-container" role="region" aria-label="Crosswind diagram" tabindex="0"><svg viewBox="0 0 864 544" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="gambit-character-builder-crosswind-title gambit-character-builder-crosswind-desc">
+<title id="gambit-character-builder-crosswind-title">Which round does Crosswind report?</title><desc id="gambit-character-builder-crosswind-desc">Crosswind selects four players at commitment, the engine saves a positive observation at the next played mission reveal and privately delivers it in round four.</desc>
+<defs><marker id="gambit-character-builder-crosswind-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#c8c3b8"/></marker>
+<marker id="gambit-character-builder-crosswind-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#e89a5c"/></marker>
+<marker id="gambit-character-builder-crosswind-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#e8a070"/></marker>
+<marker id="gambit-character-builder-crosswind-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#c8c3b8" stroke-width="1.2"/></marker></defs>
+<rect x="0" y="0" width="864" height="544" rx="0" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<line x1="8" y1="100" x2="856" y2="100" stroke="rgba(196,191,180,0.25)" stroke-width="1"/>
+<text x="20" y="128" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">ROUND 1</text>
+<text x="20" y="156" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="16" font-weight="600" letter-spacing="0" fill="#f3f1ec">Choose</text>
+<text x="20" y="178" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">Mission commit</text>
+<line x1="8" y1="228" x2="856" y2="228" stroke="rgba(196,191,180,0.25)" stroke-width="1"/>
+<text x="20" y="256" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">ROUND 2</text>
+<text x="20" y="284" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="16" font-weight="600" letter-spacing="0" fill="#f3f1ec">Observe</text>
+<text x="20" y="306" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">Mission reveal</text>
+<line x1="8" y1="356" x2="856" y2="356" stroke="rgba(196,191,180,0.25)" stroke-width="1"/>
+<text x="20" y="384" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">ROUND 4</text>
+<text x="20" y="412" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="16" font-weight="600" letter-spacing="0" fill="#f3f1ec">Deliver</text>
+<text x="20" y="434" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">Mission reveal</text>
+<line x1="248" y1="76" x2="248" y2="488" stroke="#a39e92" stroke-width="1" stroke-dasharray="3,4"/>
+<line x1="496" y1="76" x2="496" y2="488" stroke="#a39e92" stroke-width="1" stroke-dasharray="3,4"/>
+<line x1="744" y1="76" x2="744" y2="488" stroke="#a39e92" stroke-width="1" stroke-dasharray="3,4"/>
+<rect x="492" y="136" width="8" height="72" rx="1" fill="#2a2824" stroke="#c8c3b8" stroke-width="1"/>
+<rect x="492" y="264" width="8" height="72" rx="1" fill="#2a2824" stroke="#c8c3b8" stroke-width="1"/>
+<rect x="492" y="392" width="8" height="72" rx="1" fill="#2a2824" stroke="#c8c3b8" stroke-width="1"/>
+<path d="M248 148H492" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-crosswind-arrow)"/>
+<rect x="318" y="124" width="104" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="370" y="136" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#c8c3b8">CHOOSE FOUR</text>
+<path d="M500 196H744" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-crosswind-arrow)"/>
+<rect x="568" y="172" width="108" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="622" y="184" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#c8c3b8">SAVE TARGETS</text>
+<path d="M744 276H500" stroke="#c8c3b8" stroke-width="1.25" fill="none" stroke-dasharray="5,4" marker-end="url(#gambit-character-builder-crosswind-arrow)"/>
+<rect x="562" y="252" width="120" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="622" y="264" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#c8c3b8">RESUME WATCH</text>
+<path d="M500 324H744" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-crosswind-arrow)"/>
+<rect x="568" y="300" width="108" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="622" y="312" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#c8c3b8">STORE YES</text>
+<path d="M744 404H500" stroke="#c8c3b8" stroke-width="1.25" fill="none" stroke-dasharray="5,4" marker-end="url(#gambit-character-builder-crosswind-arrow)"/>
+<rect x="564" y="380" width="116" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="622" y="392" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#c8c3b8">RESUME REPORT</text>
+<path d="M492 452H248" stroke="#e89a5c" stroke-width="1.7" fill="none" marker-end="url(#gambit-character-builder-crosswind-accent)"/>
+<rect x="310" y="428" width="120" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="370" y="440" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#e89a5c">YES · ROUND 2</text>
+<text x="370" y="293" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="13" font-weight="500" letter-spacing="0" fill="#f3f1ec">Someone used a power.</text>
+<text x="370" y="314" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">The holder learns this later.</text>
+<text x="622" y="444" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="500" letter-spacing="0" fill="#f3f1ec">Evidence becomes usable</text>
+<text x="622" y="463" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">for this round.</text>
+<rect x="152" y="12" width="192" height="64" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="152" y="12" width="192" height="64" rx="6" fill="#1c1b19" stroke="#a39e92" stroke-width="1"/>
+<text x="248" y="39" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Crosswind</text>
+<text x="248" y="59" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Ability holder</text>
+<rect x="400" y="12" width="192" height="64" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="400" y="12" width="192" height="64" rx="6" fill="#1c1b19" stroke="#a39e92" stroke-width="1"/>
+<text x="496" y="39" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Rules engine</text>
+<text x="496" y="59" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">gRun()</text>
+<rect x="648" y="12" width="192" height="64" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="648" y="12" width="192" height="64" rx="6" fill="#2a2824" stroke="#a39e92" stroke-width="1"/>
+<text x="744" y="39" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Waiting steps</text>
+<text x="744" y="59" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Activation state</text>
+<line x1="12" y1="496" x2="852" y2="496" stroke="rgba(196,191,180,0.25)" stroke-width="1"/>
+<path d="M20 520h28" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-crosswind-arrow)"/>
+<text x="60" y="524" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Input or stored value</text>
+<path d="M300 520h28" stroke="#c8c3b8" stroke-width="1.25" fill="none" stroke-dasharray="5,4" marker-end="url(#gambit-character-builder-crosswind-arrow)"/>
+<text x="340" y="524" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Resume a step</text>
+<path d="M560 520h28" stroke="#e89a5c" stroke-width="1.7" fill="none" marker-end="url(#gambit-character-builder-crosswind-accent)"/>
+<text x="600" y="524" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Private report to the holder</text>
+</svg></div>
+<div class="notes"><p><b>Three separate settings</b>The preset picks two players in round 1 or 2, watches the next played mission and reports immediately. Set <code>choose.count</code> to 4, keep <code>observe.when</code> at <code>next</code> and set the report to <code>round</code> 4 to reproduce this example.</p><p><b>What the holder learns</b>The private answer gives no name or count. Only a verified positive grants evidence. In this example, a skipped observation waits for the next played mission. An early ending expires the pending report.</p></div>
+<p class="sources">Explore &nbsp; <a href="gambit-characters.html#make-crosswind">Edit Crosswind ↗</a><a href="Gambit-ability-builder-v2/pilots.cjs">pilots.cjs</a><a href="Gambit-ability-builder-v2/engine.js">engine.js</a><a href="Gambit-ability-builder-v2/specific.js">specific.js</a></p>
+</section><section id="warrant" aria-labelledby="warrant-label">
+<div class="meta"><span>05 &nbsp;/&nbsp; Flowchart · Conditional actions</span><span>Gambit · v2</span></div>
+<h2 id="warrant-label">When does a warrant become a strike?</h2>
+<p class="intro">The Writ Bearer uses two separate powers. The first marks a target. The second retrieves that target and asks the owner whether to enforce the warrant.</p>
+<div class="diagram-container" role="region" aria-label="Writ Bearer diagram" tabindex="0"><svg viewBox="0 0 864 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="gambit-character-builder-warrant-title gambit-character-builder-warrant-desc">
+<title id="gambit-character-builder-warrant-title">When does a warrant become a strike?</title><desc id="gambit-character-builder-warrant-desc">If the holder and target survive to the next mission the holder can queue a strike for reveal, while a pardon or timeout ends the warrant without a strike.</desc>
+<defs><marker id="gambit-character-builder-warrant-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#c8c3b8"/></marker>
+<marker id="gambit-character-builder-warrant-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#e89a5c"/></marker>
+<marker id="gambit-character-builder-warrant-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#e8a070"/></marker>
+<marker id="gambit-character-builder-warrant-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#c8c3b8" stroke-width="1.2"/></marker></defs>
+<rect x="0" y="0" width="864" height="512" rx="0" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<path d="M180 68V112" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-warrant-arrow)"/>
+<path d="M180 192V236" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-warrant-arrow)"/>
+<path d="M304 292H400" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-warrant-arrow)"/>
+<rect x="328" y="268" width="48" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="352" y="280" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#c8c3b8">YES</text>
+<path d="M180 348V400" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-warrant-arrow)"/>
+<rect x="188" y="366" width="48" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="212" y="378" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#c8c3b8">NO</text>
+<path d="M608 292H696" stroke="#e89a5c" stroke-width="1.7" fill="none" marker-end="url(#gambit-character-builder-warrant-accent)"/>
+<rect x="616" y="268" width="72" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="652" y="280" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#e89a5c">STRIKE</text>
+<path d="M504 348V400" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-warrant-arrow)"/>
+<rect x="512" y="366" width="120" height="16" rx="2" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<text x="572" y="378" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.45" fill="#c8c3b8">PARDON / SKIP</text>
+<path d="M772 324V400" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-warrant-arrow)"/>
+<rect x="60" y="20" width="240" height="48" rx="20" fill="#2a2824" stroke="#a39e92" stroke-width="1"/>
+<text x="180" y="49" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="14" font-weight="600" letter-spacing="0" fill="#f3f1ec">Issue a warrant</text>
+<rect x="60" y="112" width="240" height="80" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="60" y="112" width="240" height="80" rx="6" fill="#1c1b19" stroke="#a39e92" stroke-width="1"/>
+<text x="180" y="136" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">MISSION REVEAL</text>
+<text x="180" y="157" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Warn and mark</text>
+<text x="180" y="176" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">notify → mark</text>
+<polygon points="180,236 304,292 180,348 56,292" fill="#1c1b19" stroke="#a39e92" stroke-width="1.4"/>
+<text x="180" y="290" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="14" font-weight="600" letter-spacing="0" fill="#f3f1ec">Both alive?</text>
+<text x="180" y="309" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Next mission</text>
+<polygon points="504,236 608,292 504,348 400,292" fill="rgba(232,154,92,0.10)" stroke="#e89a5c" stroke-width="1.4"/>
+<text x="504" y="290" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="14" font-weight="600" letter-spacing="0" fill="#f3f1ec">Enforce it?</text>
+<text x="504" y="309" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Private decision</text>
+<rect x="696" y="260" width="152" height="64" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="696" y="260" width="152" height="64" rx="6" fill="#1c1b19" stroke="#a39e92" stroke-width="1"/>
+<text x="772" y="287" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Queue a strike</text>
+<text x="772" y="307" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">yes[0] · strike</text>
+<rect x="60" y="400" width="240" height="48" rx="20" fill="#2a2824" stroke="#a39e92" stroke-width="1"/>
+<text x="180" y="429" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="14" font-weight="600" letter-spacing="0" fill="#f3f1ec">Warrant lapses</text>
+<rect x="412" y="400" width="184" height="48" rx="20" fill="#2a2824" stroke="#a39e92" stroke-width="1"/>
+<text x="504" y="429" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="14" font-weight="600" letter-spacing="0" fill="#f3f1ec">No strike</text>
+<rect x="684" y="400" width="176" height="48" rx="20" fill="#2a2824" stroke="#a39e92" stroke-width="1"/>
+<text x="772" y="429" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="14" font-weight="600" letter-spacing="0" fill="#f3f1ec">Resolve at reveal</text>
+<text x="400" y="52" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#c8c3b8">POWER 1   /   ON THE TEAM</text>
+<text x="400" y="80" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="14" font-weight="500" letter-spacing="0" fill="#f3f1ec">Choose any other living player in rounds 1–4.</text>
+<text x="400" y="103" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="13" font-weight="400" letter-spacing="0" fill="#c8c3b8">Only the target receives the warning.</text>
+<text x="400" y="150" text-anchor="start" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#c8c3b8">POWER 2   /   ANY SEAT</text>
+<text x="400" y="178" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="14" font-weight="500" letter-spacing="0" fill="#f3f1ec">The original target carries over to the next mission.</text>
+<text x="400" y="201" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="13" font-weight="400" letter-spacing="0" fill="#c8c3b8">The owner decides once. A timeout means no strike.</text>
+<line x1="12" y1="464" x2="852" y2="464" stroke="rgba(196,191,180,0.25)" stroke-width="1"/>
+<path d="M24 488h28" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-warrant-arrow)"/>
+<text x="64" y="492" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Order of play</text>
+<rect x="284" y="480" width="20" height="16" rx="3" fill="rgba(232,154,92,0.10)" stroke="#e89a5c" stroke-width="1"/>
+<text x="320" y="492" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Owner’s decision</text>
+<path d="M556 488h28" stroke="#e89a5c" stroke-width="1.7" fill="none" marker-end="url(#gambit-character-builder-warrant-accent)"/>
+<text x="596" y="492" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Run the strike step</text>
+</svg></div>
+<div class="notes"><p><b>How the branch works</b>The follow-up requires an active warrant and a living target. The <code>decision</code> step runs its <code>yes</code> list on Strike. Its <code>no</code> list is empty. The warrant clears after the choice.</p><p><b>Why timing matters</b>A queued attack resolves with the mission. Protection can stop it. If the game ends first, there is no later mission commitment to trigger the follow-up.</p></div>
+<p class="sources">Explore &nbsp; <a href="gambit-characters.json">gambit-characters.json</a><a href="Gambit-ability-builder-v2/engine.js">engine.js</a><a href="Gambit-ability-builder-v2/specific.js">specific.js</a><a href="Gambit-ability-builder-v2/pilots.cjs">pilots.cjs</a></p>
+</section><section id="simulation" aria-labelledby="simulation-label">
+<div class="meta"><span>06 &nbsp;/&nbsp; Execution paths</span><span>Gambit · v2</span></div>
+<h2 id="simulation-label">How one engine supports three modes</h2>
+<p class="intro">Every run starts with a copy of the active definitions, lineup, seed and strategies. Both paths use the same rules for missions, evidence, trials and the final result.</p>
+<div class="diagram-container" role="region" aria-label="Simulation diagram" tabindex="0"><svg viewBox="0 0 864 524" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="gambit-character-builder-simulation-title gambit-character-builder-simulation-desc">
+<title id="gambit-character-builder-simulation-title">How one engine supports three modes</title><desc id="gambit-character-builder-simulation-desc">Player and Director replay choices through the shared engine, while Batch runs seeded games through it and can compare each result with a character muted.</desc>
+<defs><marker id="gambit-character-builder-simulation-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#c8c3b8"/></marker>
+<marker id="gambit-character-builder-simulation-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#e89a5c"/></marker>
+<marker id="gambit-character-builder-simulation-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#e8a070"/></marker>
+<marker id="gambit-character-builder-simulation-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polyline points="0 0, 8 3, 0 6" fill="none" stroke="#c8c3b8" stroke-width="1.2"/></marker></defs>
+<rect x="0" y="0" width="864" height="524" rx="0" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<path d="M284 60H248Q240 60 240 68V124" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-simulation-arrow)"/>
+<path d="M580 60H616Q624 60 624 68V124" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-simulation-arrow)"/>
+<path d="M240 204V260Q240 268 248 268H296" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-simulation-arrow)"/>
+<path d="M624 204V260Q624 268 616 268H568" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-simulation-arrow)"/>
+<path d="M388 312V404Q388 412 380 412H312" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-simulation-arrow)"/>
+<path d="M476 312V404Q476 412 484 412H552" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-simulation-arrow)"/>
+<rect x="284" y="16" width="296" height="88" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="284" y="16" width="296" height="88" rx="6" fill="rgba(232,154,92,0.10)" stroke="#e89a5c" stroke-width="1.5"/>
+<text x="432" y="44" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#e89a5c">GSNAPSHOT()</text>
+<text x="432" y="65" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Copy the active setup</text>
+<text x="432" y="84" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Rules · seats · seed · strategy</text>
+<rect x="112" y="124" width="256" height="80" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="112" y="124" width="256" height="80" rx="6" fill="#1c1b19" stroke="#a39e92" stroke-width="1"/>
+<text x="240" y="148" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">INTERACTIVE</text>
+<text x="240" y="169" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Player or Director</text>
+<text x="240" y="188" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">gTrace()  ·  one game</text>
+<rect x="496" y="124" width="256" height="80" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="496" y="124" width="256" height="80" rx="6" fill="#1c1b19" stroke="#a39e92" stroke-width="1"/>
+<text x="624" y="148" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">AUTOMATIC</text>
+<text x="624" y="169" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Batch</text>
+<text x="624" y="188" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">gBatch()  ·  1–10,000 games</text>
+<rect x="296" y="224" width="272" height="88" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="296" y="224" width="272" height="88" rx="6" fill="#1c1b19" stroke="#a39e92" stroke-width="1"/>
+<text x="432" y="252" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">SHARED ENGINE</text>
+<text x="432" y="273" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Resolve a game</text>
+<text x="432" y="292" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">gRun(cfg, seed, options)</text>
+<rect x="48" y="372" width="264" height="80" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="48" y="372" width="264" height="80" rx="6" fill="#2a2824" stroke="#a39e92" stroke-width="1"/>
+<text x="180" y="396" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">SAVE REPLAY ON REQUEST</text>
+<text x="180" y="417" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Review or rewind</text>
+<text x="180" y="436" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Setup + compact answers</text>
+<rect x="552" y="372" width="264" height="80" rx="6" fill="#1c1b19" stroke="none" stroke-width="1"/>
+<rect x="552" y="372" width="264" height="80" rx="6" fill="#2a2824" stroke="#a39e92" stroke-width="1"/>
+<text x="684" y="396" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="10" font-weight="500" letter-spacing="0.7" fill="#a39e92">BATCH TOTALS IN MEMORY</text>
+<text x="684" y="417" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="0" fill="#f3f1ec">Compare results</text>
+<text x="684" y="436" text-anchor="middle" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Wins · uses · winner flips</text>
+<text x="124" y="242" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="13" font-weight="500" letter-spacing="0" fill="#f3f1ec">Replay earlier choices</text>
+<text x="124" y="262" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">and pause for input.</text>
+<text x="740" y="242" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="13" font-weight="500" letter-spacing="0" fill="#f3f1ec">Derive a seed per game.</text>
+<text x="740" y="262" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">Optionally run pairs.</text>
+<text x="312" y="346" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">Events and prompts</text>
+<text x="559" y="346" text-anchor="middle" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#c8c3b8">Outcomes and counts</text>
+<line x1="12" y1="476" x2="852" y2="476" stroke="rgba(196,191,180,0.25)" stroke-width="1"/>
+<rect x="28" y="492" width="20" height="16" rx="3" fill="rgba(232,154,92,0.10)" stroke="#e89a5c" stroke-width="1"/>
+<text x="64" y="504" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Frozen inputs</text>
+<path d="M268 500h28" stroke="#c8c3b8" stroke-width="1.25" fill="none" marker-end="url(#gambit-character-builder-simulation-arrow)"/>
+<text x="308" y="504" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Run or return data</text>
+<rect x="544" y="492" width="20" height="16" rx="3" fill="#2a2824" stroke="#a39e92" stroke-width="1"/>
+<text x="580" y="504" text-anchor="start" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" letter-spacing="0" fill="#c8c3b8">Reviewable output</text>
+</svg></div>
+<div class="notes"><p><b>Play or rewind</b>Player mode filters events to one seat and the table. Director sees every prompt. Rewinding keeps earlier answers and runs later choices again. A saved replay carries its own definitions, so later character edits leave it intact.</p><p><b>Compare matched games</b>Automatic choices check seat rules before table rules, then fall back to the play style. Paired runs reuse the seed and turn off one role’s powers <em>and</em> special knowledge. A winner flip measures their combined effect.</p></div>
+<p class="sources">Explore &nbsp; <a href="gambit-characters.html#builder">Build a game ↗</a><a href="Gambit-ability-builder-v2/sim.js">sim.js</a><a href="Gambit-ability-builder-v2/strategies.js">strategies.js</a><a href="Gambit-ability-builder-v2/engine.js">engine.js</a><a href="Gambit-ability-builder-v2/engine-check.cjs">engine-check.cjs</a></p>
+</section>
+</main>
+<footer><small>Gambit &nbsp; / &nbsp; Diagram Design · Graphite</small><a href="#top">Back to contents ↑</a></footer>
+</body>
+</html>

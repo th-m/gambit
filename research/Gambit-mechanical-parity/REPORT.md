@@ -1,0 +1,69 @@
+# Gambit mechanical parity · Report
+
+[Comparison matrix](matrix.csv) · [Roadmap](ROADMAP.md) · [Verification](VERIFICATION.md) · [Guide v11](../Gambit-ability-builder-v11/gambit-characters.html#formats)
+
+All five formats now play by their reference games’ rules by default. The old behavior is kept as **Gambit classic**. Nothing has been deployed, and no balance tuning was done.
+
+## Result
+
+The matrix covers 125 character comparisons and 43 format rules.
+
+| Outcome | Characters | Format rules |
+| --- | --- | --- |
+| Fixed | 46 | 33 |
+| Already matched | 5 | 2 |
+| Intentional adaptation | 64 | 4 |
+| Provisional, source not confirmed | 8 | 3 |
+| Unsupported | 2 | 1 |
+
+Most of the 64 adaptations are loose thematic pairings from the earlier study. Those characters keep their own Gambit powers.
+
+## The two reported draws
+
+- **Salem, seed 894520007.** Only a living Nightbinder could strike, evidence needed a strike, and a hearing needed evidence. Once the Nightbinder died, the game could not end. The night kill now belongs to every current Witch.
+- **BANG!, seed 894520001 at seven and eight seats.** Players took one card per turn under a 15-round cap, and the Renegade did not count toward victory. The reference rules use full turns and health, and require every Outlaw and Renegade to fall.
+
+Both seeds still reproduce the draw under Gambit classic and reach a winner under reference rules.
+
+## How it works
+
+- `Config.rules` selects the ruleset. A missing value means classic, so old saves, rooms and recordings keep their behavior.
+- In Salem and BANG!, the secret identity is separate from the public character.
+- Automatic player choices live in `policy.rs`, apart from the rules.
+
+## Decisions you made
+
+Reference rules are the default. Salem uses trial cards. Werewolf defaults to Ultimate Werewolf, with Miller’s Hollow selectable. BANG! has two Renegades at eight seats.
+
+## Remaining differences
+
+### Not built
+
+- Werewolf’s Thief needs spare roles set aside before the deal. The Little Girl relies on physical peeking.
+- Avalon’s variant that lets the leader choose the quest order.
+
+### Not confirmed
+
+- How many copies of each card the Salem and BANG! decks hold, and the BANG! suits. The totals of 59 and 80 are confirmed.
+- Eight Salem character powers. I could not find their official card text.
+- Miller’s Hollow wolf counts below eight players. The booklet’s table starts at eight, and Gambit deals one Wolf at 5–7 seats.
+
+### Adapted for online play
+
+- Ultimate Werewolf nominations happen at the same time, one per player.
+- The Sheriff option uses Miller’s heir rule in both editions. Wolves and the Minion know each other, which is a printed alternate.
+- Salem Witches who disagree three times get one of their own choices at random. The Augur can lift five cards, where the reference allows any order.
+- The BANG! Survivor can heal whenever they are prompted, though not in moments with no prompt.
+- BANG! at 9–10 seats extends the published ratio, as no such game is published.
+
+### Known limits
+
+- **A small information leak.** A room’s public step counter and deadline advance during hidden decisions. A careful observer could tell that Witches or Wolves disagreed. Fixing it needs a change to the room protocol.
+- **Automatic players are simple.** They favor Evil heavily in some formats. Those rates say nothing about balance between people.
+- An unattended BANG! room can reach the 100-round safety stop. It is reported as stalled.
+- The server and web app must be released together. An older server ignores the ruleset and would play classic.
+
+## Your call later
+
+1. Whether the eight provisional Salem powers should stay as they are or wait for a physical copy of the cards.
+2. Whether 9–10 seat BANG! should remain available under reference rules.

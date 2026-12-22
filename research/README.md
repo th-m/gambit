@@ -1,5 +1,7 @@
 # Gambit format research
 
+**Mechanical parity is implemented.** Start with the [report](Gambit-mechanical-parity/REPORT.md), the [comparison matrix](Gambit-mechanical-parity/matrix.csv) and [guide v11](Gambit-ability-builder-v11/gambit-characters.html#formats). The notes below describe the earlier research, which stays frozen.
+
 [Open the offline v10 guide](Gambit-ability-builder-v10/gambit-characters.html#formats) · [Compare balance](Gambit-parity-study/index.html) · [Review character mappings](Gambit-parity-study/index.html#roles) · [Raw audit](Gambit-parity-study/reference-audit.csv)
 
 These are reproducible research snapshots from the implementation in 394aa6b. Download or clone the checkout and open the HTML files locally. Keep both folders together. The guide, study, classic simulator and multiplayer app are distinct entry points. Browser drafts belong to their original location. Export them before moving between copies.

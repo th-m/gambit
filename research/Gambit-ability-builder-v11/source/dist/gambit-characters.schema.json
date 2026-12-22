@@ -1,0 +1,4572 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Gambit character catalog v2",
+  "description": "A character can have zero or more powers. Each power executes its ordered steps. The legacy arrays targets, effects and choices describe the source for migration only.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 2
+    },
+    "characters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/character"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "lineups": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/lineup"
+      },
+      "description": "Optional tables using stable IDs from this catalog."
+    }
+  },
+  "required": [
+    "version",
+    "characters"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "character": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "Permanent key, unchanged when a display name changes."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "alignment": {
+          "type": "string",
+          "enum": [
+            "either",
+            "evil",
+            "good"
+          ],
+          "description": "Either is Neutral in the guide. Assign a side before dealing."
+        },
+        "identity": {
+          "type": "object",
+          "properties": {
+            "slot": {
+              "type": "string",
+              "enum": [
+                "character",
+                "character_or_office"
+              ]
+            },
+            "reveal": {
+              "type": "string",
+              "enum": [
+                "on_public_use",
+                "on_successful_pardon",
+                "secret"
+              ]
+            },
+            "leaderEligible": {
+              "type": "boolean"
+            },
+            "copies": {
+              "type": "string",
+              "enum": [
+                "repeatable",
+                "unique"
+              ]
+            }
+          },
+          "required": [
+            "slot",
+            "reveal",
+            "leaderEligible",
+            "copies"
+          ],
+          "additionalProperties": false
+        },
+        "knowledge": {
+          "type": "object",
+          "properties": {
+            "atDeal": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "own_leadership",
+                  "own_role",
+                  "own_side"
+                ]
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "evilAllies": {
+              "type": "string",
+              "enum": [
+                "if_evil_primary",
+                "none"
+              ]
+            },
+            "extraOffice": {
+              "const": "inherit_seat"
+            },
+            "hiddenFromAllies": {
+              "type": "boolean",
+              "default": false,
+              "description": "When this is the primary character, omit its owner from teammates’ starting lists. Independent of what the owner sees."
+            }
+          },
+          "required": [
+            "atDeal",
+            "evilAllies",
+            "extraOffice"
+          ],
+          "additionalProperties": false,
+          "description": "Owner-only information before character powers. An extra office does not change the underlying role or its ally access."
+        },
+        "ballot": {
+          "type": "string",
+          "enum": [
+            "by_assigned_side",
+            "pass_only",
+            "pass_or_fail"
+          ],
+          "description": "An action can constrain the normal mission ballot."
+        },
+        "powers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/power"
+          },
+          "minItems": 0,
+          "uniqueItems": true,
+          "description": "Can be empty. Powers are separate rules even when they share one use."
+        },
+        "goal": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "additional"
+                },
+                "allOf": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "all_other_survivors_charmed",
+                      "leader_died",
+                      "other_survivor_exists",
+                      "served_on_failure",
+                      "served_on_pass",
+                      "survive",
+                      "sole_survivor",
+                      "elected_captain",
+                      "enemy_leader_dead",
+                      "own_leader_alive"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "kind",
+                "allOf"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Evaluated separately from team victory. All listed conditions must hold."
+        },
+        "roster": {
+          "type": "object",
+          "properties": {
+            "requires": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "minItems": 0,
+              "uniqueItems": true,
+              "description": "Hard dependencies by stable character ID."
+            },
+            "synergies": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "character": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^[a-z][a-z0-9-]*$"
+                  },
+                  "relation": {
+                    "type": "string",
+                    "enum": [
+                      "Alternative",
+                      "Caution",
+                      "Clue",
+                      "Counter",
+                      "Deception",
+                      "Evidence",
+                      "Pairing",
+                      "Personal goals",
+                      "Protection",
+                      "Required",
+                      "Timing"
+                    ]
+                  },
+                  "why": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "character",
+                  "relation",
+                  "why"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "requires",
+            "synergies"
+          ],
+          "additionalProperties": false
+        },
+        "card": {
+          "type": "object",
+          "properties": {
+            "summary": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rule": {
+              "type": "string",
+              "minLength": 1
+            },
+            "limits": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "summary",
+            "rule",
+            "limits",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "description": "Human-readable design text. No scripts or expressions are evaluated."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "alignment",
+        "identity",
+        "knowledge",
+        "ballot",
+        "powers",
+        "goal",
+        "roster",
+        "card"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "alignment": {
+                "const": "good"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "ballot": {
+                "const": "pass_only"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "alignment": {
+                "const": "evil"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "ballot": {
+                "const": "pass_or_fail"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "alignment": {
+                "const": "either"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "ballot": {
+                "const": "by_assigned_side"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "identity": {
+                "type": "object",
+                "properties": {
+                  "copies": {
+                    "const": "repeatable"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "powers": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "goal": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "identity": {
+                "type": "object",
+                "properties": {
+                  "slot": {
+                    "const": "character_or_office"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "alignment": {
+                "const": "either"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "power": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "action",
+            "passive_information",
+            "passive_modifier",
+            "reaction",
+            "start_information"
+          ],
+          "description": "A deal clue, automatic report, automatic rule change, player choice or event response."
+        },
+        "event": {
+          "type": "string",
+          "enum": [
+            "team_proposed",
+            "captain_elected",
+            "ballots_locked",
+            "mission_commit",
+            "mission_reveal",
+            "deal",
+            "next_mission_commit",
+            "failed_mission_reveal",
+            "second_mission_reveal",
+            "final",
+            "self_death",
+            "first_other_death",
+            "first_elimination",
+            "after_elimination",
+            "unblocked_mission_strike",
+            "first_direct_scan",
+            "first_captain_loss_by_one",
+            "before_captain_vote",
+            "after_signals",
+            "trial_open",
+            "trial_vote"
+          ],
+          "description": "The window in which this rule can run. A score milestone alone does not fire it."
+        },
+        "seat": {
+          "type": "string",
+          "enum": [
+            "any",
+            "off",
+            "on"
+          ],
+          "description": "Whether the holder must be on the mission team, off it, or either."
+        },
+        "unlock": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/milestone"
+            }
+          ],
+          "description": "Null means no score requirement. Check the completed mission results available at the event."
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "another_round_remaining",
+              "before_final_shots",
+              "credible_evidence",
+              "evil_trails",
+              "final_shot_available",
+              "holder_is_not_leader",
+              "judge_has_priority",
+              "mission_shot_enabled",
+              "own_leader_random",
+              "prior_mission",
+              "round_1_or_2",
+              "round_1_to_4",
+              "spend_only_on_success",
+              "submit_fail",
+              "target_alive",
+              "trial_slot_available",
+              "warrant_active"
+            ]
+          },
+          "minItems": 0,
+          "uniqueItems": true,
+          "description": "Additional conditions are conjunctive."
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/selector"
+          },
+          "minItems": 0,
+          "uniqueItems": true,
+          "description": "Legacy hints only. Rules are fully described by steps.",
+          "default": []
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "exactly_one_original_fail",
+              "pardon",
+              "separate_votes",
+              "single_ballot",
+              "strike",
+              "zero_or_multiple_original_fails"
+            ]
+          },
+          "minItems": 0,
+          "uniqueItems": true,
+          "description": "Legacy hints only. Rules are fully described by steps.",
+          "default": []
+        },
+        "limit": {
+          "type": "object",
+          "properties": {
+            "uses": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                },
+                {
+                  "const": "each_event"
+                }
+              ],
+              "description": "Uses per game, or repeat on each eligible event."
+            },
+            "skipRounds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "sharedPool": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "assassin_host_setting",
+                    "one_shot"
+                  ]
+                }
+              ]
+            }
+          },
+          "required": [
+            "uses",
+            "skipRounds",
+            "sharedPool"
+          ],
+          "additionalProperties": false
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "attack",
+            "charm",
+            "communication",
+            "deception",
+            "information",
+            "investigation",
+            "office",
+            "protection",
+            "sabotage",
+            "signal",
+            "wager"
+          ],
+          "description": "Type visible to powers that inspect activity."
+        },
+        "ballot": {
+          "type": "string",
+          "enum": [
+            "must_fail",
+            "must_pass",
+            "unchanged"
+          ]
+        },
+        "illegal": {
+          "type": "boolean",
+          "description": "Voluntary mission powers are illegal. Ballot sabotage is tracked separately."
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/effect"
+          },
+          "minItems": 0,
+          "uniqueItems": true,
+          "description": "Legacy hints only. Rules are fully described by steps.",
+          "default": []
+        },
+        "curve": {
+          "$ref": "#/definitions/curve"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "from": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "through": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/step"
+          },
+          "maxItems": 96,
+          "minItems": 1
+        }
+      },
+      "required": [
+        "kind",
+        "event",
+        "seat",
+        "unlock",
+        "requires",
+        "limit",
+        "category",
+        "ballot",
+        "illegal",
+        "id",
+        "label",
+        "from",
+        "through",
+        "steps"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "start_information"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "event": {
+                "const": "deal"
+              },
+              "unlock": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "not": {
+                  "const": "action"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "illegal": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "enum": [
+                  "mission_commit",
+                  "next_mission_commit"
+                ]
+              },
+              "kind": {
+                "const": "action"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "illegal": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "not": {
+                  "enum": [
+                    "mission_commit",
+                    "next_mission_commit"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "illegal": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "milestone": {
+      "type": "object",
+      "properties": {
+        "track": {
+          "type": "string",
+          "enum": [
+            "failures",
+            "opponent_wins",
+            "successes"
+          ],
+          "description": "Count completed Pass results, Fail results, or mission wins by the side opposite the holder. Captain rejection points are excluded."
+        },
+        "atLeast": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "description": "Inclusive count. The reveal includes the current mission. A choice before reveal uses only earlier results."
+        }
+      },
+      "required": [
+        "track",
+        "atLeast"
+      ],
+      "additionalProperties": false
+    },
+    "selector": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "type": "string",
+          "enum": [
+            "choose",
+            "random",
+            "remembered"
+          ]
+        },
+        "pool": {
+          "type": "string",
+          "enum": [
+            "any_living",
+            "evil",
+            "mission_member",
+            "opposite_of_target_including_dead",
+            "other_good",
+            "other_including_dead",
+            "other_living",
+            "other_living_mission_member",
+            "other_mission_member",
+            "other_suspect",
+            "other_uncharmed_living",
+            "past_mission",
+            "victim",
+            "warrant_target"
+          ]
+        },
+        "min": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "method",
+        "pool",
+        "min",
+        "max"
+      ],
+      "additionalProperties": false
+    },
+    "effect": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "enum": [
+            "add",
+            "clear",
+            "compare",
+            "delay",
+            "hide",
+            "invert",
+            "nominate",
+            "notify",
+            "open_trial",
+            "override",
+            "prevent",
+            "redirect",
+            "remember",
+            "report",
+            "request",
+            "strike"
+          ],
+          "description": "Operation performed by this effect."
+        },
+        "value": {
+          "type": "string",
+          "enum": [
+            "any_opposing_power_at_table",
+            "any_team_power",
+            "any_victim_had_unused_action",
+            "any_victim_recorded_fail",
+            "apparent_side",
+            "both_side_activity_excluding_self",
+            "charmed",
+            "charmed_players",
+            "death_bell",
+            "direct",
+            "direct_strikes_this_mission",
+            "distinct_good_target_categories",
+            "either_target_acted",
+            "either_target_shielded",
+            "either_watched_player_acted",
+            "evil_approved_captain",
+            "evil_names_visible_to_seer",
+            "evil_on_both_teams",
+            "fallen_good_last_clue_with_round",
+            "first_mission_hit",
+            "forecast_to_result",
+            "heir_and_original_fail_presence",
+            "holder_as_seer_candidate",
+            "holder_from_seer",
+            "inspection_attempt",
+            "leader_in_locked_team",
+            "lethal_strike_to_holder",
+            "living_voters_strict_majority",
+            "next_captain_subject_to_vote",
+            "one_execution",
+            "one_unattributed_fail",
+            "opposing_pair_unlabelled",
+            "original_fail_on_marked_mission",
+            "own_fail_from_record_only",
+            "own_leader_name",
+            "pass_fail_or_decline",
+            "publish_zero_fails_preserve_originals",
+            "received_investigation_before_late_reports",
+            "same_apparent_side",
+            "same_case_one_mission",
+            "same_player_recorded_fail_twice",
+            "scan_distortion_this_mission",
+            "seer_candidates_unlabelled",
+            "submitted_count_differs_from_public",
+            "survived",
+            "suspected_by_fallen_player",
+            "tampering_attempted",
+            "target_action_categories",
+            "target_apparent_side_for_scans",
+            "target_original_or_bonus_fail",
+            "target_sent_verified_tip",
+            "team_power_count_capped_at_two",
+            "tracked",
+            "trust_note",
+            "victim_ever_recorded_fail",
+            "voluntary_user_count",
+            "warrant_target",
+            "warrant_warning",
+            "watched_pair"
+          ],
+          "description": "Named fact, signal, state change or rule."
+        },
+        "audience": {
+          "type": "string",
+          "enum": [
+            "heir",
+            "holder",
+            "oracle",
+            "random_living_good",
+            "seer",
+            "system",
+            "table",
+            "target",
+            "targets"
+          ]
+        },
+        "timing": {
+          "type": "string",
+          "enum": [
+            "after_result",
+            "after_signals",
+            "after_tips",
+            "at_trigger",
+            "final_reveal",
+            "mission_reveal",
+            "next_mission_reveal",
+            "verdict"
+          ]
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "bell",
+            "glow_and_message",
+            "internal",
+            "knock",
+            "private_report",
+            "public_notice",
+            "pulse",
+            "vibrate_or_beep_and_message"
+          ]
+        },
+        "truth": {
+          "type": "string",
+          "enum": [
+            "accurate",
+            "altered",
+            "apparent",
+            "decoy",
+            "inherited",
+            "possibly_inverted"
+          ],
+          "description": "Accuracy and deliberate misinformation are independent of who receives the report."
+        },
+        "evidence": {
+          "type": "string",
+          "enum": [
+            "confirmed_active_investigation",
+            "confirmed_fail",
+            "confirmed_fail_or_activity",
+            "none",
+            "positive_result",
+            "public",
+            "recipient"
+          ],
+          "description": "Conditions for a verified tip or public evidence. A clue about a side or a leader cannot establish activity."
+        },
+        "if": {
+          "type": "string",
+          "enum": [
+            "another_original_fail",
+            "any_target_acted",
+            "chosen_suspect_sentenced",
+            "good_investigator_fell",
+            "heir_alive",
+            "not_protected",
+            "oracle_present",
+            "prediction_correct",
+            "strike_chosen_and_unprotected",
+            "target_would_die"
+          ]
+        },
+        "selection": {
+          "const": "random_if_multiple"
+        },
+        "merge": {
+          "const": "one_bell_per_reveal"
+        },
+        "distortion": {
+          "type": "object",
+          "properties": {
+            "chance": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "flipOneOf": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "evil",
+                  "good"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "chance",
+            "flipOneOf"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "op",
+        "value",
+        "audience",
+        "timing",
+        "channel",
+        "truth",
+        "evidence"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "truth": {
+                "const": "possibly_inverted"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "distortion"
+            ],
+            "properties": {
+              "distortion": {
+                "type": "object"
+              },
+              "evidence": {
+                "const": "none"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "report"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "any_opposing_power_at_table",
+                  "any_team_power",
+                  "any_victim_had_unused_action",
+                  "any_victim_recorded_fail",
+                  "apparent_side",
+                  "both_side_activity_excluding_self",
+                  "distinct_good_target_categories",
+                  "either_target_shielded",
+                  "either_watched_player_acted",
+                  "evil_approved_captain",
+                  "evil_names_visible_to_seer",
+                  "evil_on_both_teams",
+                  "fallen_good_last_clue_with_round",
+                  "inspection_attempt",
+                  "leader_in_locked_team",
+                  "opposing_pair_unlabelled",
+                  "original_fail_on_marked_mission",
+                  "own_leader_name",
+                  "received_investigation_before_late_reports",
+                  "same_apparent_side",
+                  "same_player_recorded_fail_twice",
+                  "seer_candidates_unlabelled",
+                  "submitted_count_differs_from_public",
+                  "tampering_attempted",
+                  "target_action_categories",
+                  "target_original_or_bonus_fail",
+                  "target_sent_verified_tip",
+                  "team_power_count_capped_at_two",
+                  "victim_ever_recorded_fail",
+                  "voluntary_user_count"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "notify"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "charmed",
+                  "death_bell",
+                  "either_target_acted",
+                  "survived",
+                  "suspected_by_fallen_player",
+                  "tracked",
+                  "trust_note",
+                  "warrant_warning"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "remember"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "charmed_players",
+                  "heir_and_original_fail_presence",
+                  "warrant_target",
+                  "watched_pair"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "strike"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "direct"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "clear"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "warrant_target"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "prevent"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "direct_strikes_this_mission",
+                  "first_mission_hit",
+                  "one_execution",
+                  "scan_distortion_this_mission"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "redirect"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "lethal_strike_to_holder"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "hide"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "holder_from_seer",
+                  "own_fail_from_record_only"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "add"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "holder_as_seer_candidate",
+                  "one_unattributed_fail"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "override"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "publish_zero_fails_preserve_originals"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "invert"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "target_apparent_side_for_scans"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "open_trial"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "living_voters_strict_majority"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "delay"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "same_case_one_mission"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "request"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "pass_fail_or_decline"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "compare"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "forecast_to_result"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "nominate"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "next_captain_subject_to_vote"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "curve": {
+      "description": "Percent chance at each activation. Fixed uses one percentage. Increasing and decreasing interpolate two endpoints over the mission limit. Custom uses one value per played mission and holds the last value if extended.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "values"
+          ],
+          "properties": {
+            "mode": {
+              "enum": [
+                "fixed"
+              ]
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "minItems": 1,
+              "maxItems": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "values"
+          ],
+          "properties": {
+            "mode": {
+              "enum": [
+                "increasing",
+                "decreasing"
+              ]
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "values"
+          ],
+          "properties": {
+            "mode": {
+              "enum": [
+                "custom"
+              ]
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "minItems": 1,
+              "maxItems": 10
+            }
+          }
+        }
+      ]
+    },
+    "wound": {
+      "description": "Independent injury applied after defenses in Wounds mode. Timers count subsequent completed missions only.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "severity",
+            "treatment"
+          ],
+          "properties": {
+            "type": {
+              "const": "persistent"
+            },
+            "severity": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "treatment": {
+              "enum": [
+                "medicine",
+                "antidote",
+                "surgery"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "severity",
+            "duration",
+            "treatment"
+          ],
+          "properties": {
+            "type": {
+              "const": "fatal"
+            },
+            "severity": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "duration": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2
+            },
+            "treatment": {
+              "enum": [
+                "medicine",
+                "antidote",
+                "surgery"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "severity",
+            "recovery",
+            "duration"
+          ],
+          "properties": {
+            "type": {
+              "const": "nonlethal"
+            },
+            "severity": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "recovery": {
+              "const": "natural"
+            },
+            "duration": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "severity",
+            "recovery",
+            "treatment"
+          ],
+          "properties": {
+            "type": {
+              "const": "nonlethal"
+            },
+            "severity": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "recovery": {
+              "const": "treatment"
+            },
+            "treatment": {
+              "enum": [
+                "medicine",
+                "antidote",
+                "surgery"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "severity",
+            "recovery",
+            "duration",
+            "treatment"
+          ],
+          "properties": {
+            "type": {
+              "const": "nonlethal"
+            },
+            "severity": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "recovery": {
+              "const": "either"
+            },
+            "duration": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "treatment": {
+              "enum": [
+                "medicine",
+                "antidote",
+                "surgery"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "seat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "side",
+        "r",
+        "office"
+      ],
+      "description": "A single player. Only the primary character grants starting ally access. Each character or office supplies its own powers and goals. Objectives never grant powers.",
+      "properties": {
+        "side": {
+          "enum": [
+            "good",
+            "evil"
+          ]
+        },
+        "r": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "Primary character ID"
+        },
+        "office": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Public office ID, revealed on use"
+        },
+        "extra": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Compatible second secret character ID"
+        },
+        "objective": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Character ID supplying only an additional personal goal"
+        }
+      }
+    },
+    "lineup": {
+      "type": "object",
+      "required": [
+        "seats",
+        "leaders",
+        "assassin",
+        "trialMode",
+        "preset"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "seats": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/definitions/seat"
+          }
+        },
+        "leaders": {
+          "type": "object",
+          "required": [
+            "good",
+            "evil"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "good": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "evil": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            }
+          },
+          "description": "Primary character ID on each side or random"
+        },
+        "assassin": {
+          "enum": [
+            "shared",
+            "split",
+            "final"
+          ]
+        },
+        "trialMode": {
+          "enum": [
+            "auto",
+            "separate",
+            "single"
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "preset": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        }
+      }
+    },
+    "step": {
+      "description": "Run the steps in order using named selections and observations. A deferred step pauses the remainder of its branch.",
+      "oneOf": [
+        {
+          "title": "Choose players",
+          "description": "Select distinct players or one past mission and remember the selection.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "choose"
+            },
+            "pool": {
+              "type": "string",
+              "enum": [
+                "wounded",
+                "wounded_other",
+                "attacker",
+                "other_living",
+                "any_living",
+                "other_including_dead",
+                "other_mission_member",
+                "mission_member",
+                "other_living_mission_member",
+                "other_uncharmed_living",
+                "other_suspect",
+                "victim",
+                "past_mission",
+                "warrant_target"
+              ],
+              "description": "Eligible players",
+              "default": "other_living"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "description": "How many",
+              "default": 2
+            },
+            "min": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10,
+              "description": "Minimum · 0 means all",
+              "default": 0
+            },
+            "save": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Remember as",
+              "default": "targets",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
+            },
+            "missing": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "skip",
+                "retarget",
+                "refund",
+                "heir"
+              ],
+              "description": "If unavailable",
+              "default": "expire"
+            },
+            "draw": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5,
+              "description": "Random shortlist · 0 for all",
+              "default": 0
+            }
+          },
+          "required": [
+            "op",
+            "pool",
+            "count",
+            "min",
+            "save",
+            "missing"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "Observe activity",
+          "description": "Check an event and remember one result. An observation stays private until a report is sent.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "observe"
+            },
+            "what": {
+              "type": "string",
+              "enum": [
+                "action",
+                "shield",
+                "leader",
+                "side",
+                "same",
+                "activity_by_side",
+                "attempt",
+                "investigated",
+                "tamper",
+                "tip",
+                "mixed",
+                "leader_name",
+                "visible_evil",
+                "seer_options",
+                "shared_evil",
+                "repeat_fail",
+                "tally",
+                "evil_approval",
+                "fail",
+                "record",
+                "unused",
+                "inherited",
+                "sealed",
+                "cardsharp",
+                "wager"
+              ],
+              "description": "What to check",
+              "default": "action"
+            },
+            "scope": {
+              "type": "string",
+              "enum": [
+                "targets",
+                "team",
+                "opposing",
+                "all",
+                "good",
+                "evil"
+              ],
+              "description": "Observe",
+              "default": "targets"
+            },
+            "set": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Players from",
+              "default": "targets",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
+            },
+            "aggregate": {
+              "type": "string",
+              "enum": [
+                "any",
+                "count",
+                "categories"
+              ],
+              "description": "Result",
+              "default": "any"
+            },
+            "save": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Remember as",
+              "default": "found",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
+            },
+            "when": {
+              "type": "string",
+              "enum": [
+                "now",
+                "reveal",
+                "next",
+                "round",
+                "commit_next",
+                "after_tips"
+              ],
+              "description": "Timing",
+              "default": "now"
+            },
+            "round": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "description": "Round",
+              "default": 4
+            },
+            "missed": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "next",
+                "notify"
+              ],
+              "description": "If no mission",
+              "default": "next"
+            },
+            "endgame": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "resolve"
+              ],
+              "description": "At game end",
+              "default": "expire"
+            },
+            "missing": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "skip",
+                "retarget",
+                "refund",
+                "heir"
+              ],
+              "description": "If unavailable",
+              "default": "expire"
+            }
+          },
+          "required": [
+            "op",
+            "what",
+            "scope",
+            "save",
+            "when",
+            "missing"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "scope": {
+                    "const": "targets"
+                  }
+                },
+                "required": [
+                  "scope"
+                ]
+              },
+              "then": {
+                "required": [
+                  "set"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "what": {
+                    "const": "action"
+                  }
+                },
+                "required": [
+                  "what"
+                ]
+              },
+              "then": {
+                "required": [
+                  "aggregate"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "const": "round"
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "round"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "enum": [
+                      "round",
+                      "next",
+                      "commit_next"
+                    ]
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "missed"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "enum": [
+                      "round",
+                      "next",
+                      "commit_next"
+                    ]
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "endgame"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Deliver a report",
+          "description": "Share a remembered result with a specific audience.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "report"
+            },
+            "value": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Result from",
+              "default": "found"
+            },
+            "audience": {
+              "type": "string",
+              "enum": [
+                "holder",
+                "targets",
+                "team",
+                "living",
+                "others",
+                "role",
+                "good",
+                "evil",
+                "table",
+                "heir",
+                "random_living_good"
+              ],
+              "description": "Who learns",
+              "default": "holder"
+            },
+            "role": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "Character ID",
+              "default": "judge"
+            },
+            "set": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Players from",
+              "default": "targets",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
+            },
+            "anonymous": {
+              "type": "boolean",
+              "description": "Hide the source",
+              "default": true
+            },
+            "channel": {
+              "type": "string",
+              "enum": [
+                "private_report",
+                "public_notice",
+                "glow_and_message",
+                "vibrate_or_beep_and_message",
+                "bell",
+                "pulse",
+                "knock"
+              ],
+              "description": "Delivery",
+              "default": "private_report"
+            },
+            "truth": {
+              "type": "string",
+              "enum": [
+                "accurate",
+                "apparent",
+                "inherited",
+                "possibly_inverted",
+                "altered",
+                "decoy"
+              ],
+              "description": "Accuracy",
+              "default": "accurate"
+            },
+            "chance": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Chance of inversion (%)",
+              "default": 50
+            },
+            "evidence": {
+              "type": "string",
+              "enum": [
+                "none",
+                "positive_result",
+                "recipient",
+                "public",
+                "confirmed_fail",
+                "confirmed_fail_or_activity",
+                "confirmed_active_investigation"
+              ],
+              "description": "Credible evidence",
+              "default": "none"
+            },
+            "when": {
+              "type": "string",
+              "enum": [
+                "now",
+                "reveal",
+                "next",
+                "round",
+                "commit_next",
+                "after_tips"
+              ],
+              "description": "Timing",
+              "default": "now"
+            },
+            "round": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "description": "Round",
+              "default": 4
+            },
+            "missed": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "next",
+                "notify"
+              ],
+              "description": "If no mission",
+              "default": "next"
+            },
+            "endgame": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "resolve"
+              ],
+              "description": "At game end",
+              "default": "expire"
+            },
+            "missing": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "skip",
+                "retarget",
+                "refund",
+                "heir"
+              ],
+              "description": "If unavailable",
+              "default": "expire"
+            },
+            "evidenceDelay": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4,
+              "description": "Available after rounds",
+              "default": 0
+            },
+            "evidenceLife": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "description": "Lasts how many rounds",
+              "default": 1
+            },
+            "transfer": {
+              "type": "string",
+              "enum": [
+                "none",
+                "any",
+                "allies"
+              ],
+              "description": "Transfer to",
+              "default": "none"
+            },
+            "evidenceUses": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "description": "Uses per item",
+              "default": 1
+            },
+            "purpose": {
+              "type": "string",
+              "enum": [
+                "tip",
+                "nominate",
+                "both"
+              ],
+              "description": "Permitted use",
+              "default": "both"
+            }
+          },
+          "required": [
+            "op",
+            "value",
+            "audience",
+            "set",
+            "anonymous",
+            "channel",
+            "truth",
+            "evidence",
+            "when",
+            "missing"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "audience": {
+                    "const": "role"
+                  }
+                },
+                "required": [
+                  "audience"
+                ]
+              },
+              "then": {
+                "required": [
+                  "role"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "truth": {
+                    "const": "possibly_inverted"
+                  }
+                },
+                "required": [
+                  "truth"
+                ]
+              },
+              "then": {
+                "required": [
+                  "chance"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "const": "round"
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "round"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "enum": [
+                      "round",
+                      "next",
+                      "commit_next"
+                    ]
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "missed"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "enum": [
+                      "round",
+                      "next",
+                      "commit_next"
+                    ]
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "endgame"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "evidence": {
+                    "enum": [
+                      "positive_result",
+                      "recipient",
+                      "confirmed_fail",
+                      "confirmed_fail_or_activity",
+                      "confirmed_active_investigation"
+                    ]
+                  }
+                },
+                "required": [
+                  "evidence"
+                ]
+              },
+              "then": {
+                "required": [
+                  "evidenceDelay"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "evidence": {
+                    "enum": [
+                      "positive_result",
+                      "recipient",
+                      "confirmed_fail",
+                      "confirmed_fail_or_activity",
+                      "confirmed_active_investigation"
+                    ]
+                  }
+                },
+                "required": [
+                  "evidence"
+                ]
+              },
+              "then": {
+                "required": [
+                  "evidenceLife"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "evidence": {
+                    "enum": [
+                      "positive_result",
+                      "recipient",
+                      "confirmed_fail",
+                      "confirmed_fail_or_activity",
+                      "confirmed_active_investigation"
+                    ]
+                  }
+                },
+                "required": [
+                  "evidence"
+                ]
+              },
+              "then": {
+                "required": [
+                  "transfer"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "evidence": {
+                    "enum": [
+                      "positive_result",
+                      "recipient",
+                      "confirmed_fail",
+                      "confirmed_fail_or_activity",
+                      "confirmed_active_investigation"
+                    ]
+                  }
+                },
+                "required": [
+                  "evidence"
+                ]
+              },
+              "then": {
+                "required": [
+                  "evidenceUses"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "evidence": {
+                    "enum": [
+                      "positive_result",
+                      "recipient",
+                      "confirmed_fail",
+                      "confirmed_fail_or_activity",
+                      "confirmed_active_investigation"
+                    ]
+                  }
+                },
+                "required": [
+                  "evidence"
+                ]
+              },
+              "then": {
+                "required": [
+                  "purpose"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Send a signal",
+          "description": "Deliver a private or public cue, including a message, a glow or a sound.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "notify"
+            },
+            "value": {
+              "type": "string",
+              "enum": [
+                "message",
+                "tracked",
+                "trust_note",
+                "warrant_warning",
+                "death_bell",
+                "suspected_by_fallen_player",
+                "charmed",
+                "survived"
+              ],
+              "description": "Signal",
+              "default": "message"
+            },
+            "message": {
+              "type": "string",
+              "maxLength": 180,
+              "description": "Message",
+              "default": "You have a message."
+            },
+            "audience": {
+              "type": "string",
+              "enum": [
+                "holder",
+                "targets",
+                "team",
+                "living",
+                "others",
+                "role",
+                "good",
+                "evil",
+                "table",
+                "heir",
+                "random_living_good"
+              ],
+              "description": "Who learns",
+              "default": "targets"
+            },
+            "role": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "Character ID",
+              "default": "judge"
+            },
+            "set": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Players from",
+              "default": "targets",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
+            },
+            "anonymous": {
+              "type": "boolean",
+              "description": "Hide the source",
+              "default": true
+            },
+            "channel": {
+              "type": "string",
+              "enum": [
+                "private_report",
+                "public_notice",
+                "glow_and_message",
+                "vibrate_or_beep_and_message",
+                "bell",
+                "pulse",
+                "knock"
+              ],
+              "description": "Delivery",
+              "default": "private_report"
+            },
+            "truth": {
+              "type": "string",
+              "enum": [
+                "accurate",
+                "apparent",
+                "inherited",
+                "possibly_inverted",
+                "altered",
+                "decoy"
+              ],
+              "description": "Accuracy",
+              "default": "accurate"
+            },
+            "chance": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Chance of inversion (%)",
+              "default": 50
+            },
+            "evidence": {
+              "type": "string",
+              "enum": [
+                "none",
+                "positive_result",
+                "recipient",
+                "public",
+                "confirmed_fail",
+                "confirmed_fail_or_activity",
+                "confirmed_active_investigation"
+              ],
+              "description": "Credible evidence",
+              "default": "none"
+            },
+            "when": {
+              "type": "string",
+              "enum": [
+                "now",
+                "reveal",
+                "next",
+                "round",
+                "commit_next",
+                "after_tips"
+              ],
+              "description": "Timing",
+              "default": "now"
+            },
+            "round": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "description": "Round",
+              "default": 4
+            },
+            "missed": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "next",
+                "notify"
+              ],
+              "description": "If no mission",
+              "default": "next"
+            },
+            "endgame": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "resolve"
+              ],
+              "description": "At game end",
+              "default": "expire"
+            },
+            "missing": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "skip",
+                "retarget",
+                "refund",
+                "heir"
+              ],
+              "description": "If unavailable",
+              "default": "expire"
+            },
+            "evidenceDelay": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4,
+              "description": "Available after rounds",
+              "default": 0
+            },
+            "evidenceLife": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "description": "Lasts how many rounds",
+              "default": 1
+            },
+            "transfer": {
+              "type": "string",
+              "enum": [
+                "none",
+                "any",
+                "allies"
+              ],
+              "description": "Transfer to",
+              "default": "none"
+            },
+            "evidenceUses": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "description": "Uses per item",
+              "default": 1
+            },
+            "purpose": {
+              "type": "string",
+              "enum": [
+                "tip",
+                "nominate",
+                "both"
+              ],
+              "description": "Permitted use",
+              "default": "both"
+            }
+          },
+          "required": [
+            "op",
+            "value",
+            "audience",
+            "set",
+            "anonymous",
+            "channel",
+            "truth",
+            "evidence",
+            "when",
+            "missing"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "value": {
+                    "const": "message"
+                  }
+                },
+                "required": [
+                  "value"
+                ]
+              },
+              "then": {
+                "required": [
+                  "message"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "audience": {
+                    "const": "role"
+                  }
+                },
+                "required": [
+                  "audience"
+                ]
+              },
+              "then": {
+                "required": [
+                  "role"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "truth": {
+                    "const": "possibly_inverted"
+                  }
+                },
+                "required": [
+                  "truth"
+                ]
+              },
+              "then": {
+                "required": [
+                  "chance"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "const": "round"
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "round"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "enum": [
+                      "round",
+                      "next",
+                      "commit_next"
+                    ]
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "missed"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "enum": [
+                      "round",
+                      "next",
+                      "commit_next"
+                    ]
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "endgame"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "evidence": {
+                    "enum": [
+                      "positive_result",
+                      "recipient",
+                      "confirmed_fail",
+                      "confirmed_fail_or_activity",
+                      "confirmed_active_investigation"
+                    ]
+                  }
+                },
+                "required": [
+                  "evidence"
+                ]
+              },
+              "then": {
+                "required": [
+                  "evidenceDelay"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "evidence": {
+                    "enum": [
+                      "positive_result",
+                      "recipient",
+                      "confirmed_fail",
+                      "confirmed_fail_or_activity",
+                      "confirmed_active_investigation"
+                    ]
+                  }
+                },
+                "required": [
+                  "evidence"
+                ]
+              },
+              "then": {
+                "required": [
+                  "evidenceLife"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "evidence": {
+                    "enum": [
+                      "positive_result",
+                      "recipient",
+                      "confirmed_fail",
+                      "confirmed_fail_or_activity",
+                      "confirmed_active_investigation"
+                    ]
+                  }
+                },
+                "required": [
+                  "evidence"
+                ]
+              },
+              "then": {
+                "required": [
+                  "transfer"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "evidence": {
+                    "enum": [
+                      "positive_result",
+                      "recipient",
+                      "confirmed_fail",
+                      "confirmed_fail_or_activity",
+                      "confirmed_active_investigation"
+                    ]
+                  }
+                },
+                "required": [
+                  "evidence"
+                ]
+              },
+              "then": {
+                "required": [
+                  "evidenceUses"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "evidence": {
+                    "enum": [
+                      "positive_result",
+                      "recipient",
+                      "confirmed_fail",
+                      "confirmed_fail_or_activity",
+                      "confirmed_active_investigation"
+                    ]
+                  }
+                },
+                "required": [
+                  "evidence"
+                ]
+              },
+              "then": {
+                "required": [
+                  "purpose"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Add a random opponent",
+          "description": "Draw from the first target’s opposing side. Exclude the ability owner. Leaders and eliminated players qualify.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "pair"
+            },
+            "set": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Players from",
+              "default": "targets",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
+            },
+            "save": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Remember as",
+              "default": "pair",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
+            }
+          },
+          "required": [
+            "op",
+            "set",
+            "save"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "Check a condition",
+          "description": "Branch on a saved result or the information that reached a player.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "condition"
+            },
+            "value": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Result from",
+              "default": "found"
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "actual",
+                "public",
+                "owner",
+                "target"
+              ],
+              "description": "Information source",
+              "default": "actual"
+            },
+            "set": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Players from",
+              "default": "targets",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
+            },
+            "when": {
+              "type": "string",
+              "enum": [
+                "now",
+                "reveal",
+                "next",
+                "round",
+                "commit_next",
+                "after_tips"
+              ],
+              "description": "Timing",
+              "default": "now"
+            },
+            "round": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "description": "Round",
+              "default": 4
+            },
+            "missed": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "next",
+                "notify"
+              ],
+              "description": "If no mission",
+              "default": "next"
+            },
+            "endgame": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "resolve"
+              ],
+              "description": "At game end",
+              "default": "expire"
+            },
+            "yes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/step"
+              },
+              "maxItems": 96
+            },
+            "no": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/step"
+              },
+              "maxItems": 96
+            }
+          },
+          "required": [
+            "op",
+            "value",
+            "source",
+            "when",
+            "yes",
+            "no"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "source": {
+                    "const": "target"
+                  }
+                },
+                "required": [
+                  "source"
+                ]
+              },
+              "then": {
+                "required": [
+                  "set"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "const": "round"
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "round"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "enum": [
+                      "round",
+                      "next",
+                      "commit_next"
+                    ]
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "missed"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "enum": [
+                      "round",
+                      "next",
+                      "commit_next"
+                    ]
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "endgame"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Request a decision",
+          "description": "Let an individual or group choose how to proceed.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "decision"
+            },
+            "prompt": {
+              "type": "string",
+              "maxLength": 160,
+              "description": "Question",
+              "default": "Do you agree?"
+            },
+            "audience": {
+              "type": "string",
+              "enum": [
+                "owner",
+                "targets",
+                "team",
+                "living",
+                "others",
+                "role",
+                "good",
+                "evil"
+              ],
+              "description": "Who answers",
+              "default": "owner"
+            },
+            "role": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "Character ID",
+              "default": "judge"
+            },
+            "set": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Players from",
+              "default": "targets",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
+            },
+            "yesLabel": {
+              "type": "string",
+              "maxLength": 42,
+              "description": "Yes choice",
+              "default": "Accept"
+            },
+            "noLabel": {
+              "type": "string",
+              "maxLength": 42,
+              "description": "No choice",
+              "default": "Refuse"
+            },
+            "decline": {
+              "type": "boolean",
+              "description": "Allow declining",
+              "default": false
+            },
+            "rule": {
+              "type": "string",
+              "enum": [
+                "majority",
+                "each",
+                "any",
+                "all",
+                "threshold"
+              ],
+              "description": "Combine answers",
+              "default": "majority"
+            },
+            "threshold": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "description": "Votes required",
+              "default": 2
+            },
+            "save": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Remember as",
+              "default": "accepted",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
+            },
+            "visibility": {
+              "type": "string",
+              "enum": [
+                "private",
+                "owner",
+                "public",
+                "totals"
+              ],
+              "description": "Answers visible to",
+              "default": "private"
+            },
+            "tie": {
+              "type": "string",
+              "enum": [
+                "fail",
+                "pass",
+                "owner"
+              ],
+              "description": "Tied vote",
+              "default": "fail"
+            },
+            "timeout": {
+              "type": "string",
+              "enum": [
+                "skip",
+                "yes",
+                "no"
+              ],
+              "description": "No reply",
+              "default": "skip"
+            },
+            "when": {
+              "type": "string",
+              "enum": [
+                "now",
+                "reveal",
+                "next",
+                "round",
+                "commit_next",
+                "after_tips"
+              ],
+              "description": "Timing",
+              "default": "now"
+            },
+            "round": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "description": "Round",
+              "default": 4
+            },
+            "missed": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "next",
+                "notify"
+              ],
+              "description": "If no mission",
+              "default": "next"
+            },
+            "endgame": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "resolve"
+              ],
+              "description": "At game end",
+              "default": "expire"
+            },
+            "missing": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "skip",
+                "retarget",
+                "refund",
+                "heir"
+              ],
+              "description": "If unavailable",
+              "default": "expire"
+            },
+            "showTargets": {
+              "type": "boolean",
+              "description": "Show the selected names to voters (targets)",
+              "default": false
+            },
+            "yes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/step"
+              },
+              "maxItems": 96
+            },
+            "no": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/step"
+              },
+              "maxItems": 96
+            }
+          },
+          "required": [
+            "op",
+            "prompt",
+            "audience",
+            "yesLabel",
+            "noLabel",
+            "decline",
+            "rule",
+            "save",
+            "visibility",
+            "tie",
+            "timeout",
+            "when",
+            "missing",
+            "yes",
+            "no"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "audience": {
+                    "const": "role"
+                  }
+                },
+                "required": [
+                  "audience"
+                ]
+              },
+              "then": {
+                "required": [
+                  "role"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "audience": {
+                    "const": "targets"
+                  }
+                },
+                "required": [
+                  "audience"
+                ]
+              },
+              "then": {
+                "required": [
+                  "set"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "rule": {
+                    "const": "threshold"
+                  }
+                },
+                "required": [
+                  "rule"
+                ]
+              },
+              "then": {
+                "required": [
+                  "threshold"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "const": "round"
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "round"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "enum": [
+                      "round",
+                      "next",
+                      "commit_next"
+                    ]
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "missed"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "enum": [
+                      "round",
+                      "next",
+                      "commit_next"
+                    ]
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "endgame"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Strike",
+          "description": "Attack the selected player. A shield or escort can intercept the hit before health rules apply.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "strike"
+            },
+            "set": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Players from",
+              "default": "targets",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
+            },
+            "when": {
+              "type": "string",
+              "enum": [
+                "now",
+                "reveal",
+                "next",
+                "round",
+                "commit_next",
+                "after_tips"
+              ],
+              "description": "Timing",
+              "default": "now"
+            },
+            "round": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "description": "Round",
+              "default": 4
+            },
+            "missed": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "next",
+                "notify"
+              ],
+              "description": "If no mission",
+              "default": "next"
+            },
+            "endgame": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "resolve"
+              ],
+              "description": "At game end",
+              "default": "expire"
+            },
+            "missing": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "skip",
+                "retarget",
+                "refund",
+                "heir"
+              ],
+              "description": "If unavailable",
+              "default": "expire"
+            },
+            "shields": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2,
+              "description": "Shields needed to block",
+              "default": 1
+            },
+            "wound": {
+              "$ref": "#/definitions/wound"
+            }
+          },
+          "required": [
+            "op",
+            "set",
+            "when",
+            "missing",
+            "wound"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "const": "round"
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "round"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "enum": [
+                      "round",
+                      "next",
+                      "commit_next"
+                    ]
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "missed"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "enum": [
+                      "round",
+                      "next",
+                      "commit_next"
+                    ]
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "endgame"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Treat a wound",
+          "description": "Treat one compatible injury from the selected group. An earlier deadline takes priority in automatic play. Available in Wounds only.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "heal"
+            },
+            "set": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Players from",
+              "default": "targets",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
+            },
+            "treatment": {
+              "type": "string",
+              "enum": [
+                "any",
+                "medicine",
+                "antidote",
+                "surgery"
+              ],
+              "description": "Treatment",
+              "default": "any"
+            },
+            "severity": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3,
+              "description": "Maximum severity",
+              "default": 3
+            },
+            "when": {
+              "type": "string",
+              "enum": [
+                "now",
+                "reveal",
+                "next",
+                "round",
+                "commit_next",
+                "after_tips"
+              ],
+              "description": "Timing",
+              "default": "now"
+            },
+            "round": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "description": "Round",
+              "default": 4
+            },
+            "missed": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "next",
+                "notify"
+              ],
+              "description": "If no mission",
+              "default": "next"
+            },
+            "endgame": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "resolve"
+              ],
+              "description": "At game end",
+              "default": "expire"
+            },
+            "missing": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "skip",
+                "retarget",
+                "refund",
+                "heir"
+              ],
+              "description": "If unavailable",
+              "default": "expire"
+            }
+          },
+          "required": [
+            "op",
+            "set",
+            "treatment",
+            "severity",
+            "when",
+            "missing"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "const": "round"
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "round"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "enum": [
+                      "round",
+                      "next",
+                      "commit_next"
+                    ]
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "missed"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "enum": [
+                      "round",
+                      "next",
+                      "commit_next"
+                    ]
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "endgame"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Protect",
+          "description": "Prevent an attack or execution.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "prevent"
+            },
+            "value": {
+              "type": "string",
+              "enum": [
+                "direct",
+                "execution",
+                "margin",
+                "hit",
+                "death",
+                "all"
+              ],
+              "description": "Prevent",
+              "default": "direct"
+            },
+            "set": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Players from",
+              "default": "targets",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
+            },
+            "when": {
+              "type": "string",
+              "enum": [
+                "now",
+                "reveal",
+                "next",
+                "round",
+                "commit_next",
+                "after_tips"
+              ],
+              "description": "Timing",
+              "default": "now"
+            },
+            "round": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "description": "Round",
+              "default": 4
+            },
+            "missed": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "next",
+                "notify"
+              ],
+              "description": "If no mission",
+              "default": "next"
+            },
+            "endgame": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "resolve"
+              ],
+              "description": "At game end",
+              "default": "expire"
+            },
+            "missing": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "skip",
+                "retarget",
+                "refund",
+                "heir"
+              ],
+              "description": "If unavailable",
+              "default": "expire"
+            }
+          },
+          "required": [
+            "op",
+            "value",
+            "when",
+            "missing"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "value": {
+                    "enum": [
+                      "direct",
+                      "death",
+                      "all",
+                      "execution",
+                      "margin"
+                    ]
+                  }
+                },
+                "required": [
+                  "value"
+                ]
+              },
+              "then": {
+                "required": [
+                  "set"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "const": "round"
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "round"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "enum": [
+                      "round",
+                      "next",
+                      "commit_next"
+                    ]
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "missed"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "enum": [
+                      "round",
+                      "next",
+                      "commit_next"
+                    ]
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "endgame"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Intercept a strike",
+          "description": "A direct strike checks the target’s shield, draws one living escort, then checks the escort’s shield. Only one transfer is possible.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "redirect"
+            },
+            "set": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Players from",
+              "default": "targets",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
+            },
+            "when": {
+              "type": "string",
+              "enum": [
+                "now",
+                "reveal",
+                "next",
+                "round",
+                "commit_next",
+                "after_tips"
+              ],
+              "description": "Timing",
+              "default": "now"
+            },
+            "round": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "description": "Round",
+              "default": 4
+            },
+            "missed": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "next",
+                "notify"
+              ],
+              "description": "If no mission",
+              "default": "next"
+            },
+            "endgame": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "resolve"
+              ],
+              "description": "At game end",
+              "default": "expire"
+            },
+            "missing": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "skip",
+                "retarget",
+                "refund",
+                "heir"
+              ],
+              "description": "If unavailable",
+              "default": "expire"
+            }
+          },
+          "required": [
+            "op",
+            "set",
+            "when",
+            "missing"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "const": "round"
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "round"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "enum": [
+                      "round",
+                      "next",
+                      "commit_next"
+                    ]
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "missed"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "enum": [
+                      "round",
+                      "next",
+                      "commit_next"
+                    ]
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "endgame"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Modify a ballot",
+          "description": "Change a ballot or its public record.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "ballot"
+            },
+            "value": {
+              "type": "string",
+              "enum": [
+                "bonus",
+                "conceal",
+                "clean",
+                "force_pass",
+                "force_fail"
+              ],
+              "description": "Change",
+              "default": "bonus"
+            }
+          },
+          "required": [
+            "op",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "Alter appearances",
+          "description": "Change a recorded impression without changing a player’s real alignment.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "mask"
+            },
+            "value": {
+              "type": "string",
+              "enum": [
+                "invert",
+                "protect",
+                "hide",
+                "candidate"
+              ],
+              "description": "Effect",
+              "default": "invert"
+            },
+            "set": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Players from",
+              "default": "targets",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
+            }
+          },
+          "required": [
+            "op",
+            "value"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "value": {
+                    "enum": [
+                      "invert",
+                      "protect"
+                    ]
+                  }
+                },
+                "required": [
+                  "value"
+                ]
+              },
+              "then": {
+                "required": [
+                  "set"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Remember a player",
+          "description": "Carry a player or a group into a later event.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "mark"
+            },
+            "value": {
+              "type": "string",
+              "enum": [
+                "warrant",
+                "heir",
+                "charm"
+              ],
+              "description": "Mark",
+              "default": "warrant"
+            },
+            "set": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Players from",
+              "default": "targets",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
+            },
+            "when": {
+              "type": "string",
+              "enum": [
+                "now",
+                "reveal",
+                "next",
+                "round",
+                "commit_next",
+                "after_tips"
+              ],
+              "description": "Timing",
+              "default": "now"
+            },
+            "round": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "description": "Round",
+              "default": 4
+            },
+            "missed": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "next",
+                "notify"
+              ],
+              "description": "If no mission",
+              "default": "next"
+            },
+            "endgame": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "resolve"
+              ],
+              "description": "At game end",
+              "default": "expire"
+            },
+            "missing": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "skip",
+                "retarget",
+                "refund",
+                "heir"
+              ],
+              "description": "If unavailable",
+              "default": "expire"
+            }
+          },
+          "required": [
+            "op",
+            "value",
+            "set",
+            "when",
+            "missing"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "const": "round"
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "round"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "enum": [
+                      "round",
+                      "next",
+                      "commit_next"
+                    ]
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "missed"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "when": {
+                    "enum": [
+                      "round",
+                      "next",
+                      "commit_next"
+                    ]
+                  }
+                },
+                "required": [
+                  "when"
+                ]
+              },
+              "then": {
+                "required": [
+                  "endgame"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Predict Fail count",
+          "description": "Wager on the number of original Fail cards before the reveal.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "bet"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10,
+              "description": "Exactly this many",
+              "default": 1
+            }
+          },
+          "required": [
+            "op",
+            "count"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "Open a trial",
+          "description": "Hold a trial with private ballots and a majority of living players.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "trial"
+            },
+            "set": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Players from",
+              "default": "targets",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
+            }
+          },
+          "required": [
+            "op",
+            "set"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "Postpone a trial",
+          "description": "Resume at the next played mission. The case expires if there is no next mission.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "delay"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "Nominate a captain",
+          "description": "Nominate a player for a future captain vote.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "nominate"
+            },
+            "set": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Players from",
+              "default": "targets",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
+            }
+          },
+          "required": [
+            "op",
+            "set"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "Ask for a prediction",
+          "description": "Ask the target to predict Pass or Fail or decline, then compare with the mission result.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "forecast"
+            },
+            "set": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Players from",
+              "default": "targets",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
+            }
+          },
+          "required": [
+            "op",
+            "set"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "Keep your distance",
+          "description": "At the deal, restrict direct targeting of the holder to fellow mission members.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "ward"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "Ratify a proposal",
+          "description": "When a team is proposed, accept it or reject the proposal before mission actions, spending one proposal.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "ratify"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "Recast ballots",
+          "description": "At ballot lock, selected players submit fresh mission cards before tallying. Forced cards stay fixed.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "recast"
+            },
+            "set": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Players from",
+              "default": "targets",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
+            }
+          },
+          "required": [
+            "op",
+            "set"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "Claim victory",
+          "description": "Register a secret claim. Leader outcomes take precedence. Opposing team claims cancel. Personal claims do not change the team winner.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "victory"
+            },
+            "value": {
+              "type": "string",
+              "enum": [
+                "team",
+                "opponent",
+                "personal"
+              ],
+              "description": "Who wins",
+              "default": "team"
+            }
+          },
+          "required": [
+            "op",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "title": "Move abilities or charges",
+          "description": "Copy one use, steal or inherit a limited action, or adjust charges. Copies leave the original intact and wait for the next matching trigger. Shared pools are excluded.",
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "resource"
+            },
+            "value": {
+              "type": "string",
+              "enum": [
+                "steal",
+                "copy",
+                "inherit",
+                "take",
+                "give",
+                "recover",
+                "spend"
+              ],
+              "description": "Operation",
+              "default": "steal"
+            },
+            "set": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "Players from",
+              "default": "targets",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
+            },
+            "amount": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3,
+              "description": "Charges",
+              "default": 1
+            },
+            "missing": {
+              "type": "string",
+              "enum": [
+                "expire",
+                "skip",
+                "refund"
+              ],
+              "description": "If unavailable",
+              "default": "expire"
+            }
+          },
+          "required": [
+            "op",
+            "value",
+            "missing"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "value": {
+                    "enum": [
+                      "steal",
+                      "copy",
+                      "take",
+                      "give",
+                      "inherit"
+                    ]
+                  }
+                },
+                "required": [
+                  "value"
+                ]
+              },
+              "then": {
+                "required": [
+                  "set"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "value": {
+                    "enum": [
+                      "take",
+                      "give",
+                      "recover",
+                      "spend"
+                    ]
+                  }
+                },
+                "required": [
+                  "value"
+                ]
+              },
+              "then": {
+                "required": [
+                  "amount"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

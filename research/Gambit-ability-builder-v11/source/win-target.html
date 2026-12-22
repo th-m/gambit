@@ -1,0 +1,31 @@
+<details id="b-win">
+  <summary><span class="wt-title"><i data-icon="tune"></i>Target win rate</span><span id="wt-target"></span><i data-icon="down"></i></summary>
+  <div class="wt-body"><p class="sv-fine">Archived v8 study · These estimates use the original behavior settings. Use Simulate to test new ones.</p>
+    <div class="wt-scale">
+      <label class="wt-good">Good <span><input id="wt-good" type="number" inputmode="numeric" min="0" max="100" required aria-label="Good win target in percent">%</span></label>
+      <input id="wt-range" type="range" min="0" max="100" step="1" aria-label="Good win target" aria-describedby="wt-guide">
+      <label class="wt-evil">Evil <span><input id="wt-evil" type="number" inputmode="numeric" min="0" max="100" required aria-label="Evil win target in percent">%</span></label>
+    </div>
+    <div class="wt-row wt-style">
+      <label>Play style <span class="b-select"><select id="wt-style" aria-label="Simulated play style"></select></span></label>
+      <button id="wt-reset" type="button">Reset to 50/50</button>
+    </div>
+    <label class="wt-scenario">Compare<select id="wt-scope"><option value="all">All tested lineups at this size</option><option value="rules">Keep my game rules</option><option value="variants">New experiments</option><option value="base">Original lineups</option></select></label>
+    <p id="wt-guide"></p>
+    <p id="wt-range-note" hidden></p>
+    <div class="wt-heading"><span>Closest lineups</span><span>Good / Evil</span><span>Gap</span></div>
+    <div id="wt-list" role="radiogroup" aria-label="Lineups by distance from target"></div>
+    <button type="button" id="wt-more" aria-expanded="false" aria-controls="wt-list"></button>
+    <div class="wt-preview">
+      <div id="wt-roster"></div>
+      <div class="wt-compare">
+        <button id="wt-styles-toggle" aria-expanded="false" aria-controls="wt-bars" type="button"><span>Good wins by style</span><b id="wt-spread"></b></button>
+        <div id="wt-bars" hidden></div>
+        <p id="wt-fresh" hidden></p>
+      </div>
+      <div class="wt-row"><span id="wt-current"></span><button type="button" id="wt-apply" class="b-action">Use lineup</button></div>
+    </div>
+    <p id="wt-foot"></p>
+    <div class="b-sr" id="wt-live" role="status"></div>
+  </div>
+</details>

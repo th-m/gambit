@@ -1,0 +1,1 @@
+import validate from './.check.cjs'; globalThis.studioValidate=validate;

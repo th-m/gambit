@@ -1,0 +1,23 @@
+<dialog id="flow-dialog" aria-labelledby="gf-title">
+  <div class="gf-toolbar">
+    <h2 id="gf-title"><i data-icon="flow"></i>Diagrams</h2>
+    <select data-flow-topic aria-label="Diagram">
+      <option value="character">Character flowchart</option>
+      <optgroup label="Character builder">
+        <option value="architecture">01 · Architecture</option>
+        <option value="data-flow">02 · Data flow</option>
+        <option value="model">03 · Rule model</option>
+        <option value="crosswind">04 · Crosswind example</option>
+        <option value="warrant">05 · Writ Bearer example</option>
+        <option value="simulation">06 · Simulation</option>
+      </optgroup>
+    </select>
+    <div class="gf-picker">
+      <select data-flow-role aria-label="Character"></select>
+      <button type="button" data-flow-move="-1" aria-label="Previous character"><i data-icon="left"></i></button>
+      <button type="button" data-flow-move="1" aria-label="Next character"><i data-icon="right"></i></button>
+    </div>
+    <button type="button" data-flow-close aria-label="Close diagrams" autofocus><i data-icon="x"></i></button>
+  </div>
+  <div class="gf-scroll" tabindex="0" role="region" aria-label="Diagram content"></div>
+</dialog>

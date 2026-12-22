@@ -1,0 +1,413 @@
+{
+  "Shared": [
+    {
+      "tag": "100-expert-medium-selective-0",
+      "worst": 3662,
+      "sum": 27730,
+      "worstPP": 18.31,
+      "meanPP": 11.554166666666667,
+      "limiting": "av-both/aggressive",
+      "good": 3169
+    },
+    {
+      "tag": "0-intermediate-medium-selective-0",
+      "worst": 4212,
+      "sum": 21648,
+      "worstPP": 21.06,
+      "meanPP": 9.02,
+      "limiting": "av-both/aggressive",
+      "good": 2894
+    },
+    {
+      "tag": "100-intermediate-medium-selective-20",
+      "worst": 4298,
+      "sum": 35336,
+      "worstPP": 21.49,
+      "meanPP": 14.723333333333333,
+      "limiting": "av-both/aggressive",
+      "good": 2851
+    },
+    {
+      "tag": "25-intermediate-medium-selective-0",
+      "worst": 4430,
+      "sum": 24462,
+      "worstPP": 22.15,
+      "meanPP": 10.1925,
+      "limiting": "av-both/aggressive",
+      "good": 2785
+    },
+    {
+      "tag": "100-intermediate-medium-selective-15",
+      "worst": 4584,
+      "sum": 37046,
+      "worstPP": 22.92,
+      "meanPP": 15.435833333333333,
+      "limiting": "av-both/aggressive",
+      "good": 2708
+    },
+    {
+      "tag": "50-intermediate-medium-selective-0",
+      "worst": 4628,
+      "sum": 28788,
+      "worstPP": 23.14,
+      "meanPP": 11.995,
+      "limiting": "av-both/aggressive",
+      "good": 2686
+    },
+    {
+      "tag": "100-intermediate-medium-selective-10",
+      "worst": 4708,
+      "sum": 37644,
+      "worstPP": 23.54,
+      "meanPP": 15.685,
+      "limiting": "av-both/aggressive",
+      "good": 2646
+    },
+    {
+      "tag": "75-intermediate-medium-selective-0",
+      "worst": 4808,
+      "sum": 33968,
+      "worstPP": 24.04,
+      "meanPP": 14.153333333333334,
+      "limiting": "av-both/aggressive",
+      "good": 2596
+    },
+    {
+      "tag": "100-intermediate-low-selective-0",
+      "worst": 4862,
+      "sum": 36264,
+      "worstPP": 24.31,
+      "meanPP": 15.11,
+      "limiting": "av-both/aggressive",
+      "good": 2569
+    },
+    {
+      "tag": "100-intermediate-medium-open-0",
+      "worst": 4916,
+      "sum": 43318,
+      "worstPP": 24.58,
+      "meanPP": 18.049166666666668,
+      "limiting": "av-both/aggressive",
+      "good": 2542
+    },
+    {
+      "tag": "100-intermediate-medium-selective-5",
+      "worst": 5012,
+      "sum": 38650,
+      "worstPP": 25.06,
+      "meanPP": 16.104166666666668,
+      "limiting": "av-both/aggressive",
+      "good": 2494
+    },
+    {
+      "tag": "100-intermediate-medium-selective-0",
+      "worst": 5018,
+      "sum": 39952,
+      "worstPP": 25.09,
+      "meanPP": 16.64666666666667,
+      "limiting": "av-both/aggressive",
+      "good": 2491
+    },
+    {
+      "tag": "100-intermediate-medium-secretive-0",
+      "worst": 5136,
+      "sum": 33498,
+      "worstPP": 25.68,
+      "meanPP": 13.9575,
+      "limiting": "av-both/aggressive",
+      "good": 2432
+    },
+    {
+      "tag": "100-intermediate-high-selective-0",
+      "worst": 5294,
+      "sum": 44208,
+      "worstPP": 26.47,
+      "meanPP": 18.42,
+      "limiting": "av-both/aggressive",
+      "good": 2353
+    },
+    {
+      "tag": "100-novice-medium-selective-0",
+      "worst": 5924,
+      "sum": 51396,
+      "worstPP": 29.62,
+      "meanPP": 21.415,
+      "limiting": "av-both/default",
+      "good": 2038
+    }
+  ],
+  "Original": [
+    {
+      "tag": "100-expert-medium-selective-0",
+      "worst": 3662,
+      "sum": 13718,
+      "worstPP": 18.31,
+      "meanPP": 11.431666666666667,
+      "limiting": "av-both/aggressive",
+      "good": 3169
+    },
+    {
+      "tag": "0-intermediate-medium-selective-0",
+      "worst": 4212,
+      "sum": 15836,
+      "worstPP": 21.06,
+      "meanPP": 13.196666666666667,
+      "limiting": "av-both/aggressive",
+      "good": 2894
+    },
+    {
+      "tag": "100-intermediate-medium-selective-20",
+      "worst": 4298,
+      "sum": 18010,
+      "worstPP": 21.49,
+      "meanPP": 15.008333333333333,
+      "limiting": "av-both/aggressive",
+      "good": 2851
+    },
+    {
+      "tag": "25-intermediate-medium-selective-0",
+      "worst": 4430,
+      "sum": 16876,
+      "worstPP": 22.15,
+      "meanPP": 14.063333333333333,
+      "limiting": "av-both/aggressive",
+      "good": 2785
+    },
+    {
+      "tag": "100-intermediate-medium-selective-15",
+      "worst": 4584,
+      "sum": 19190,
+      "worstPP": 22.92,
+      "meanPP": 15.991666666666667,
+      "limiting": "av-both/aggressive",
+      "good": 2708
+    },
+    {
+      "tag": "50-intermediate-medium-selective-0",
+      "worst": 4628,
+      "sum": 18042,
+      "worstPP": 23.14,
+      "meanPP": 15.035,
+      "limiting": "av-both/aggressive",
+      "good": 2686
+    },
+    {
+      "tag": "100-intermediate-medium-selective-10",
+      "worst": 4708,
+      "sum": 19926,
+      "worstPP": 23.54,
+      "meanPP": 16.605,
+      "limiting": "av-both/aggressive",
+      "good": 2646
+    },
+    {
+      "tag": "75-intermediate-medium-selective-0",
+      "worst": 4808,
+      "sum": 19156,
+      "worstPP": 24.04,
+      "meanPP": 15.963333333333333,
+      "limiting": "av-both/aggressive",
+      "good": 2596
+    },
+    {
+      "tag": "100-intermediate-low-selective-0",
+      "worst": 4862,
+      "sum": 19152,
+      "worstPP": 24.31,
+      "meanPP": 15.96,
+      "limiting": "av-both/aggressive",
+      "good": 2569
+    },
+    {
+      "tag": "100-intermediate-medium-open-0",
+      "worst": 4916,
+      "sum": 21764,
+      "worstPP": 24.58,
+      "meanPP": 18.136666666666667,
+      "limiting": "av-both/aggressive",
+      "good": 2542
+    },
+    {
+      "tag": "100-intermediate-medium-selective-5",
+      "worst": 5012,
+      "sum": 20552,
+      "worstPP": 25.06,
+      "meanPP": 17.126666666666665,
+      "limiting": "av-both/aggressive",
+      "good": 2494
+    },
+    {
+      "tag": "100-intermediate-medium-selective-0",
+      "worst": 5018,
+      "sum": 20546,
+      "worstPP": 25.09,
+      "meanPP": 17.121666666666666,
+      "limiting": "av-both/aggressive",
+      "good": 2491
+    },
+    {
+      "tag": "100-intermediate-medium-secretive-0",
+      "worst": 5136,
+      "sum": 18286,
+      "worstPP": 25.68,
+      "meanPP": 15.238333333333333,
+      "limiting": "av-both/aggressive",
+      "good": 2432
+    },
+    {
+      "tag": "100-intermediate-high-selective-0",
+      "worst": 5294,
+      "sum": 22324,
+      "worstPP": 26.47,
+      "meanPP": 18.60333333333333,
+      "limiting": "av-both/aggressive",
+      "good": 2353
+    },
+    {
+      "tag": "100-novice-medium-selective-0",
+      "worst": 5924,
+      "sum": 27266,
+      "worstPP": 29.62,
+      "meanPP": 22.721666666666668,
+      "limiting": "av-both/default",
+      "good": 2038
+    }
+  ],
+  "Swaps": [
+    {
+      "tag": "0-intermediate-medium-selective-0",
+      "worst": 1958,
+      "sum": 5812,
+      "worstPP": 9.79,
+      "meanPP": 4.843333333333334,
+      "limiting": "av-swaps/aggressive",
+      "good": 4021
+    },
+    {
+      "tag": "25-intermediate-medium-selective-0",
+      "worst": 2464,
+      "sum": 7586,
+      "worstPP": 12.32,
+      "meanPP": 6.321666666666666,
+      "limiting": "av-swaps/aggressive",
+      "good": 3768
+    },
+    {
+      "tag": "100-expert-medium-selective-0",
+      "worst": 2818,
+      "sum": 14012,
+      "worstPP": 14.09,
+      "meanPP": 11.676666666666666,
+      "limiting": "av-swaps/aggressive",
+      "good": 3591
+    },
+    {
+      "tag": "50-intermediate-medium-selective-0",
+      "worst": 2862,
+      "sum": 10746,
+      "worstPP": 14.31,
+      "meanPP": 8.955,
+      "limiting": "av-swaps/aggressive",
+      "good": 3569
+    },
+    {
+      "tag": "75-intermediate-medium-selective-0",
+      "worst": 3412,
+      "sum": 14812,
+      "worstPP": 17.06,
+      "meanPP": 12.343333333333334,
+      "limiting": "av-swaps/aggressive",
+      "good": 3294
+    },
+    {
+      "tag": "100-intermediate-medium-selective-20",
+      "worst": 3482,
+      "sum": 17326,
+      "worstPP": 17.41,
+      "meanPP": 14.438333333333333,
+      "limiting": "av-swaps/aggressive",
+      "good": 3259
+    },
+    {
+      "tag": "100-intermediate-low-selective-0",
+      "worst": 3626,
+      "sum": 17112,
+      "worstPP": 18.13,
+      "meanPP": 14.26,
+      "limiting": "av-swaps/aggressive",
+      "good": 3187
+    },
+    {
+      "tag": "100-intermediate-medium-selective-15",
+      "worst": 3656,
+      "sum": 17856,
+      "worstPP": 18.28,
+      "meanPP": 14.88,
+      "limiting": "av-swaps/aggressive",
+      "good": 3172
+    },
+    {
+      "tag": "100-intermediate-medium-secretive-0",
+      "worst": 3754,
+      "sum": 15212,
+      "worstPP": 18.77,
+      "meanPP": 12.676666666666666,
+      "limiting": "av-swaps/aggressive",
+      "good": 3123
+    },
+    {
+      "tag": "100-intermediate-medium-selective-5",
+      "worst": 3792,
+      "sum": 18098,
+      "worstPP": 18.96,
+      "meanPP": 15.081666666666667,
+      "limiting": "av-swaps/aggressive",
+      "good": 3104
+    },
+    {
+      "tag": "100-intermediate-medium-selective-10",
+      "worst": 3846,
+      "sum": 17718,
+      "worstPP": 19.23,
+      "meanPP": 14.765,
+      "limiting": "av-swaps/aggressive",
+      "good": 3077
+    },
+    {
+      "tag": "100-intermediate-medium-open-0",
+      "worst": 3912,
+      "sum": 21554,
+      "worstPP": 19.56,
+      "meanPP": 17.961666666666666,
+      "limiting": "av-swaps/aggressive",
+      "good": 3044
+    },
+    {
+      "tag": "100-intermediate-medium-selective-0",
+      "worst": 3934,
+      "sum": 19406,
+      "worstPP": 19.67,
+      "meanPP": 16.171666666666667,
+      "limiting": "av-swaps/aggressive",
+      "good": 3033
+    },
+    {
+      "tag": "100-intermediate-high-selective-0",
+      "worst": 4290,
+      "sum": 21884,
+      "worstPP": 21.45,
+      "meanPP": 18.236666666666668,
+      "limiting": "av-swaps/aggressive",
+      "good": 2855
+    },
+    {
+      "tag": "100-novice-medium-selective-0",
+      "worst": 5290,
+      "sum": 24130,
+      "worstPP": 26.45,
+      "meanPP": 20.108333333333334,
+      "limiting": "av-swaps/default",
+      "good": 2355
+    }
+  ]
+}
