@@ -4,11 +4,12 @@ import {
   aws_lambda as lambda, aws_logs as logs, aws_s3 as s3, aws_secretsmanager as secrets,
 } from "aws-cdk-lib";
 import type { Construct } from "constructs";
+import { target } from "./target";
 
 /** Credential rotations and SMS releases must not republish the game workflow. */
 export class GambitSmsStack extends Stack {
   constructor(scope: Construct) {
-    super(scope, "GambitPreviewSms", { synthesizer: new BootstraplessSynthesizer() });
+    super(scope, "GambitPreviewSms", { env: target, synthesizer: new BootstraplessSynthesizer() });
     Tags.of(this).add("Environment", "preview");
     Tags.of(this).add("Project", "gambit");
     const input = (name: string, allowedPattern: string) =>

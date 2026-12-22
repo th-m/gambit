@@ -1,6 +1,6 @@
 // Vite's production mode also builds previews. Only GAMBIT_ENVIRONMENT selects production.
 export const preview = {
-  api: "https://3hi60jiv99.execute-api.us-west-2.amazonaws.com",
+  api: "https://5noyomm0v4.execute-api.us-west-2.amazonaws.com",
   project: "https://uhirywrobyjwnwcivocm.supabase.co",
 };
 

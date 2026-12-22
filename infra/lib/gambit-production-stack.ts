@@ -5,8 +5,9 @@ import {
   aws_secretsmanager as secrets,
 } from "aws-cdk-lib";
 import type { Construct } from "constructs";
+import { target } from "./target";
 
-const env = { account: "396608773802", region: "us-west-2" };
+const env = target;
 const bucketName = `gambit-production-${env.account}-${env.region}`;
 const props = () => ({ env, synthesizer: new BootstraplessSynthesizer(), terminationProtection: true });
 
