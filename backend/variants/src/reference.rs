@@ -374,7 +374,11 @@ impl Config {
             "election" => {
                 matches!(kind, "open" | "quiet") || kind == "usurper" && self.uses("usurper")
             }
-            "hunt" => matches!(kind, "packGone" | "parity" | "goodGone"),
+            // Miller's wolves have to outlive everyone else.
+            "hunt" => {
+                matches!(kind, "packGone" | "goodGone")
+                    || kind == "parity" && self.edition == "ultimate"
+            }
             "hearing" => matches!(kind, "cleared" | "goodGone"),
             _ => matches!(kind, "marshalDown" | "outlawsGone"),
         }
@@ -522,6 +526,12 @@ impl Game {
             self.note(i, format!("Known Evil · {}.", self.names(&seen)));
             for t in seen {
                 self.learn(i, t);
+                if self.village.is_some()
+                    && self.players[t].role == "minion"
+                    && !self.pack().contains(&t)
+                {
+                    self.note(i, format!("{} is the Minion.", self.name(t)))
+                }
                 if self.cabinet.is_some() && self.players[t].role == "usurper" {
                     self.note(i, format!("{} is the Usurper.", self.name(t)))
                 }
@@ -564,6 +574,10 @@ impl Game {
     }
     pub(super) fn serve_errand(&mut self) -> bool {
         if self.errands.is_empty() || self.prompts.iter().any(|p| p.answer.is_some()) {
+            return false;
+        }
+        // One morning announces every death of the night before anyone reacts.
+        if self.village.is_some() && self.step == "attacks" && !self.attacks.is_empty() {
             return false;
         }
         let e = self.errands[0].clone();

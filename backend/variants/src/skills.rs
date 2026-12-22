@@ -214,6 +214,10 @@ impl Game {
                 }
                 "investigate" => {
                     self.record(i, t, task.result == Some(true));
+                    if let Some(card) = self.shown_card(t, task.result == Some(true)) {
+                        self.note(i, format!("{} is the {card}.", self.name(t)));
+                        continue;
+                    }
                     self.note(
                         i,
                         format!(

@@ -93,7 +93,10 @@ fn nobody_can_tell_whether_the_witches_agreed() {
 }
 
 /// Steps where the table can already see who is deciding.
-const OPEN: [&str; 28] = [
+const OPEN: [&str; 31] = [
+    "candidate",
+    "backing",
+    "install",
     "floor",
     "seconding",
     "questPick",
@@ -130,6 +133,7 @@ fn lineup(mode: &str, id: &str) -> Option<Value> {
     if id == "changeling" {
         // It needs the edition with spare cards and a second Wolf.
         cfg["edition"] = json!("millers");
+        cfg["victory"] = json!([{"kind":"packGone","threshold":1,"timing":"now"},{"kind":"goodGone","threshold":1,"timing":"now"}]);
     }
     let mut roles = defaults(&cfg, 8).unwrap();
     if !roles.iter().any(|r| r == id) {
@@ -280,6 +284,7 @@ fn a_spent_power_still_leaves_its_step_in_place() {
 fn nobody_can_tell_what_the_hedge_witch_did_before_dawn() {
     let mut c = preset("hunt");
     c["edition"] = json!("millers");
+    c["victory"] = json!([{"kind":"packGone","threshold":1,"timing":"now"},{"kind":"goodGone","threshold":1,"timing":"now"}]);
     c["roles"] = json!([
         "seer",
         "guardian",

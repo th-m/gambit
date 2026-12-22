@@ -401,7 +401,7 @@ pub fn advance_timeout(state: &mut Value) -> Result<(), String> {
 
 type Answers = Vec<(usize, OptionItem)>;
 /// Open steps where the first player to speak up settles it for everyone.
-const FIRST_COME: &[&str] = &["floor", "seconding"];
+const FIRST_COME: &[&str] = &["floor", "seconding", "candidate", "backing"];
 /// The only choice of a player with nothing to do in a secret step.
 const COVER: &str = "cover";
 fn skip() -> OptionItem {

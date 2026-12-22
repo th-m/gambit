@@ -622,6 +622,7 @@ fn every_catalog_role_reaches_its_own_seat_in_every_format() {
                 }
                 if id == "changeling" {
                     cfg["edition"] = json!("millers");
+                    cfg["victory"] = json!([{"kind":"packGone","threshold":1,"timing":"now"},{"kind":"goodGone","threshold":1,"timing":"now"}]);
                     roles[6] = "wolf".into();
                 }
                 cfg["roles"] = json!(roles);

@@ -256,7 +256,10 @@ impl Game {
             if hit.night && (self.disclosed.contains(&t) || self.has_asylum(t))
                 || self.guard_stops(&hit)
             {
-                self.public("Protection stopped a strike.");
+                // A moderator names the dead and never explains a survivor.
+                if self.village.is_none() {
+                    self.public("Protection stopped a strike.")
+                }
                 self.next_hit();
                 return;
             }
