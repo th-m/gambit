@@ -698,7 +698,8 @@ function installFormats(){
      const s=nextSeat()
      if(play.turn.state.winner){renderPlay();return}
      if(s<0)throw Error('No decisions are available for this phase.')
-     if(!auto&&(play.director||s===mySeat)){renderPlay();return}
+     // Online, idle seats answer too, so nobody can count who acts. Offline they can pass.
+     if(!auto&&!play.turn.views[s].idle&&(play.director||s===mySeat)){renderPlay();return}
      decide(s,play.turn.choices[s])
    }
    throw Error('Stopped after 4,096 decisions. Review the phase order.')

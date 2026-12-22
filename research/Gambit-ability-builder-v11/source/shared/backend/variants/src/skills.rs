@@ -107,6 +107,9 @@ impl Game {
                 .filter(|i| self.can_use(*i, a))
                 .collect::<Vec<_>>();
             if participants.is_empty() {
+                if self.cfg.rules == 1 && self.may_hold(&a.role) {
+                    return self.open_empty("chosen");
+                }
                 continue;
             }
             self.open("chosen", "action");
@@ -117,6 +120,7 @@ impl Game {
                     self.ability_targets(i, a),
                 );
             }
+            self.veil();
             return;
         }
         self.offer_catalog();

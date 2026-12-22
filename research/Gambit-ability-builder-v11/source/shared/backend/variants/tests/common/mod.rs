@@ -47,6 +47,31 @@ pub fn choose(g: &mut Value, i: usize, label: &str) {
         .unwrap_or_else(|| panic!("seat {i} cannot choose {label:?} from {options}"));
     act(g, i, at).unwrap();
 }
+/// Seats with a real decision, leaving out those told to keep their eyes shut.
+pub fn acting(g: &Value) -> Vec<usize> {
+    let idle = |i: &usize| g["prompts"][*i]["options"][0]["action"] == "cover";
+    pending(g).into_iter().filter(|i| !idle(i)).collect()
+}
+/// Let every idle seat pass, so only real decisions are left.
+pub fn sleep(g: &mut Value) {
+    let real = acting(g);
+    for i in pending(g) {
+        if !real.contains(&i) {
+            act(g, i, 0).unwrap()
+        }
+    }
+}
+/// Both rounds of a secret group vote, with one answer each round.
+pub fn agree(g: &mut Value, label: &str) {
+    everyone_acting(g, label);
+    everyone_acting(g, label)
+}
+pub fn everyone_acting(g: &mut Value, label: &str) {
+    sleep(g);
+    for i in acting(g) {
+        choose(g, i, label)
+    }
+}
 pub fn everyone(g: &mut Value, label: &str) {
     for i in pending(g) {
         choose(g, i, label)

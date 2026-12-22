@@ -22,15 +22,17 @@ Reference rules are saved as version 1 and nobody has played them yet, so they c
 
 ## Stage 2 · Hide what happens at night
 
-*Medium. No input needed.*
+**Done.**
 
-The public step counter and deadline move each time Witches or Wolves vote again, which reveals that they disagreed. Characters with private night steps may leak in the same way.
+The first idea was to let a group change its picks within one step. That would still leak, because the room’s revision number goes up with every submission. The rules now do this instead:
 
-- Hold the whole night vote in one step. Each member sees the group’s current picks and can change theirs until all agree or time runs out.
-- List every other private step and either merge it or give it a fixed length.
-- Add a test that plays the same public game with different hidden choices and compares everything an outsider sees, including counters and deadlines.
+- **Everyone answers.** Each secret step asks every living player for one choice. Players with nothing to do tap “Keep them closed”.
+- **Two rounds, always.** Witches and Wolves vote twice whether or not they agree. If the second vote is split, Wolves lose their hunt and one of the Witches’ choices is drawn.
+- **No missing steps.** A step stays in place when its power is already used, unless everyone can see that the holder is gone.
 
-**Done when** that comparison is identical in all five formats, on the server as well as in the engine.
+Tests compare publicly identical games with different secrets, in the engine and in a real room. Outsiders see the same revisions, deadlines and prompts. Every character was checked in all five formats.
+
+**What remains:** people can still notice that a step takes longer, as they can at a table. The night also waits for every living player, or for the timer.
 
 ## Stage 3 · Add the missing Werewolf roles
 
@@ -84,7 +86,7 @@ Play at least one game of each format, plus eight-seat BANG! and Miller’s Holl
 
 ## Order
 
-Stage 2 can start now. Stage 1 can run alongside it whenever the photos arrive. Stage 3 builds on the night step from Stage 2. The Salvager and Twin Scribe changes in Stage 4 wait for Stage 1. Stages 5 and 6 come last.
+Stage 2 is done. Stage 1 can start whenever the photos arrive. Stage 3 builds on the night step from Stage 2. The Salvager and Twin Scribe changes in Stage 4 wait for Stage 1. Stages 5 and 6 come last.
 
 ## Decisions for you
 

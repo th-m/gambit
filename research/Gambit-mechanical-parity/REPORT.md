@@ -6,11 +6,11 @@ All five formats now play by their reference games’ rules by default. The old 
 
 ## Result
 
-The matrix covers 125 character comparisons and 44 format rules.
+The matrix covers 125 character comparisons and 45 format rules.
 
 | Outcome | Characters | Format rules |
 | --- | --- | --- |
-| Fixed | 46 | 33 |
+| Fixed | 46 | 34 |
 | Already matched | 5 | 2 |
 | Intentional adaptation | 64 | 4 |
 | Provisional, source not confirmed | 8 | 3 |
@@ -53,13 +53,13 @@ Reference rules are the default. Salem uses trial cards. Werewolf defaults to Ul
 
 - Ultimate Werewolf nominations happen at the same time, one per player.
 - The Sheriff option uses Miller’s heir rule in both editions. The Minion is dealt as a role, which is a printed alternate.
-- Salem Witches who disagree three times get one of their own choices at random. The Augur can lift five cards, where the reference allows any order.
+- Witches and Wolves always vote in two rounds, which hides whether they agreed. Salem Witches who are still split get one of their own choices at random. The Augur can lift five cards, where the reference allows any order.
 - The BANG! Survivor can heal whenever they are prompted, though not in moments with no prompt.
 - BANG! at 9–10 seats extends the published ratio, as no such game is published.
 
 ### Known limits
 
-- **A small information leak.** A room’s public step counter and deadline advance during hidden decisions. A careful observer could tell that Witches or Wolves disagreed. Fixing it needs a change to the room protocol.
+- **Night timing.** Secret steps now look the same from outside, except for how long people take to answer. The night waits for every living player or the timer.
 - **Automatic players are simple.** They favor Evil heavily in some formats. Those rates say nothing about balance between people.
 - An unattended BANG! room can reach the 100-round safety stop. It is reported as stalled.
 - The server and web app must be released together. An older server ignores the ruleset and would play classic.

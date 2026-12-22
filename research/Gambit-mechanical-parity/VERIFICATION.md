@@ -2,16 +2,17 @@
 
 [Report](REPORT.md) · [Matrix](matrix.csv)
 
-These checks passed on the final rules, built from commit 253c312.
+These checks passed on the final rules, built from commit 2d26f76.
 
 | Area | Result |
 | --- | --- |
-| Shared rules | 115 Rust tests passed, 82 of them new parity tests. Clippy and formatting are clean. |
+| Shared rules | 120 Rust tests passed, 87 of them new parity tests. Clippy and formatting are clean. |
 | Classic unchanged | Golden replays recorded before any change still match at every table size, for every character and format. |
 | Reported draws | Both seeds reproduce under classic and reach a winner under reference rules. |
 | No dead ends | Random legal play, automatic play and expired timers finish in every format at 5–10 seats. |
-| Native and WebAssembly | 2,100 choices and 16,920 seat views matched over 15 games. A further 3,000 games finished in the browser engine. |
-| Native and multiplayer | An adapter test plays every preset with eight human seats under both rulesets. Decisions and private views match the engine. It ran in the 59 workspace tests that passed. One SMS test was skipped, as it needs its own script. |
+| Native and WebAssembly | 2,159 choices and 17,392 seat views matched over 15 games. A further 3,000 games finished in the browser engine. |
+| Native and multiplayer | An adapter test plays every preset with eight human seats under both rulesets. Decisions and private views match the engine. It ran in the 60 workspace tests that passed. One SMS test was skipped, as it needs its own script. |
+| Secret steps | Publicly identical games with different secrets look the same to outsiders, including room revisions and deadlines. Checked for every character in all five formats. |
 | Guide | 35 checks passed in desktop Chrome, including saves, replays and imports from v8–v10. |
 | Multiplayer browser | 46 tests passed in Chromium. The local database suite passed. |
 | Type check and builds | preview:check, preview:synth and preview:build passed. Nothing was deployed. |

@@ -71,7 +71,7 @@ fn give(g: &mut Value, i: usize, id: usize) {
 }
 fn dawn(g: &mut Value, target: &str) {
     assert_eq!(g["step"], "tryalDawn");
-    everyone(g, target);
+    agree(g, target);
     assert_eq!(g["step"], "tryalMenu");
 }
 
@@ -141,10 +141,11 @@ fn the_night_kill_survives_the_death_of_one_witch() {
     stack(&mut g, night);
     choose(&mut g, 3, "Draw two cards");
     assert_eq!(g["step"], "tryalCoven");
-    assert_eq!(pending(&g), [1]);
-    choose(&mut g, 1, "Eli");
+    assert_eq!(acting(&g), [1]);
+    agree(&mut g, "Eli");
     assert_eq!(g["step"], "tryalGuard");
     choose(&mut g, 2, "Finn");
+    sleep(&mut g);
     everyone(&mut g, "Stay silent");
     assert_eq!(g["players"][4]["dead"], true);
     assert!(g["winner"].is_null());
@@ -154,7 +155,7 @@ fn reopen_dawn(g: &mut Value, coven: &[usize]) {
         .as_array()
         .unwrap()
         .iter()
-        .find(|p| !p["options"].as_array().unwrap().is_empty())
+        .find(|p| p["options"].as_array().unwrap().len() > 1)
         .unwrap()
         .clone();
     for i in 0..g["players"].as_array().unwrap().len() {
@@ -178,16 +179,18 @@ fn witches_must_agree_and_the_constable_saves_their_target() {
     reopen_dawn(&mut g, &[0, 1]);
     choose(&mut g, 0, "Dara");
     choose(&mut g, 1, "Eli");
-    assert_eq!(g["step"], "tryalDawn", "a split asks the coven again");
-    dawn(&mut g, "Dara");
+    assert_eq!(g["step"], "tryalDawnSettle", "a split asks once more");
+    everyone_acting(&mut g, "Dara");
+    assert_eq!(g["step"], "tryalMenu");
     let night = card_id(&g, "night");
     stack(&mut g, night);
     choose(&mut g, 3, "Draw two cards");
-    everyone(&mut g, "Eli");
+    agree(&mut g, "Eli");
     // The holder of the Constable card protects, but never themself.
-    assert_eq!(pending(&g), [2]);
+    assert_eq!(acting(&g), [2]);
     assert!(!view(&g, 2)["options"].to_string().contains("Cy"));
     choose(&mut g, 2, "Eli");
+    sleep(&mut g);
     everyone(&mut g, "Stay silent");
     assert_eq!(g["players"][4]["dead"], false);
     // The interrupted turn resumes with the same player.
@@ -209,8 +212,9 @@ fn a_confession_reveals_a_card_and_survives_the_night() {
     let night = card_id(&g, "night");
     stack(&mut g, night);
     choose(&mut g, 3, "Draw two cards");
-    everyone(&mut g, "Eli");
+    agree(&mut g, "Eli");
     choose(&mut g, 2, "Finn");
+    sleep(&mut g);
     choose(&mut g, 4, "Reveal Not a Witch");
     everyone(&mut g, "Stay silent");
     assert_eq!(g["players"][4]["dead"], false);
@@ -314,8 +318,9 @@ fn witches_win_only_when_no_townsperson_remains() {
     stack(&mut g, night);
     choose(&mut g, 0, "Draw two cards");
     assert!(g["winner"].is_null(), "one townsperson still plays");
-    choose(&mut g, 0, "Beck");
+    agree(&mut g, "Beck");
     choose(&mut g, 1, "Ada");
+    sleep(&mut g);
     everyone(&mut g, "Stay silent");
     assert_eq!(g["winner"], "evil");
     assert_eq!(g["winners"], json!([0]));
@@ -535,9 +540,10 @@ fn the_protected_player_is_named_before_anyone_confesses() {
     let night = card_id(&g, "night");
     stack(&mut g, night);
     choose(&mut g, 0, "Draw two");
-    everyone(&mut g, "Beck");
+    agree(&mut g, "Beck");
     assert_eq!(g["step"], "tryalGuard");
     choose(&mut g, 2, "Beck");
+    sleep(&mut g);
     assert_eq!(g["step"], "tryalConfess");
     assert!(public_log(&g).contains("The Constable protects Beck."));
 }

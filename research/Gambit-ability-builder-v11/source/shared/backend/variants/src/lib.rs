@@ -384,6 +384,8 @@ pub fn advance_timeout(state: &mut Value) -> Result<(), String> {
 }
 
 type Answers = Vec<(usize, OptionItem)>;
+/// The only choice of a player with nothing to do in a secret step.
+const COVER: &str = "cover";
 fn skip() -> OptionItem {
     OptionItem::new("Pass", "skip", 0)
 }
@@ -598,6 +600,27 @@ impl Game {
             answer: None,
         };
     }
+    /// Under reference rules a secret step asks every living player for one
+    /// choice, so the number of submissions says nothing about who acted.
+    fn veil(&mut self) {
+        if self.cfg.rules == 0 {
+            return;
+        }
+        for i in self.live() {
+            if self.prompts[i].options.is_empty() {
+                self.ask(
+                    i,
+                    "Eyes closed. Others may be acting in secret",
+                    vec![OptionItem::new("Keep them closed", COVER, 0)],
+                )
+            }
+        }
+    }
+    /// A step that hidden facts left empty still opens, for the same reason.
+    fn open_empty(&mut self, step: &str) {
+        self.open(step, "action");
+        self.veil()
+    }
     fn vote(&mut self, title: String, step: &str) {
         self.open(step, "vote");
         for i in self.live() {
@@ -629,6 +652,7 @@ impl Game {
                 .iter()
                 .enumerate()
                 .filter_map(|(i, p)| Some((i, p.picked()?.clone())))
+                .filter(|(_, o)| o.action != COVER)
                 .collect();
             self.data.prompts.fill(Prompt::default());
             match self.step.clone().as_str() {
