@@ -1,0 +1,412 @@
+[
+  {
+    "game": "Avalon",
+    "id": "oathkeeper",
+    "fit": "partial",
+    "reference": "Two possible Merlins with Morgana.",
+    "actual": "Learns two random names privately at deal, one from each faction.",
+    "gap": "Neither name must belong to the Seer or Phantom. The Oracle has the closer function.",
+    "url": "https://cdn.1j1ju.com/medias/a6/dc/c1-the-resistance-avalon-rulebook.pdf#page=7",
+    "analog": "Percival"
+  },
+  {
+    "game": "Avalon",
+    "id": "standard-bearer",
+    "fit": "partial",
+    "reference": "Percival seeks Merlin.",
+    "actual": "Learns the Good leader by name, who is the Seer when present.",
+    "gap": "Always bypasses the Phantom decoy. The role also works without a Seer.",
+    "url": "https://cdn.1j1ju.com/medias/a6/dc/c1-the-resistance-avalon-rulebook.pdf#page=7",
+    "analog": "Percival"
+  },
+  {
+    "game": "Avalon",
+    "id": "seer",
+    "fit": "close",
+    "reference": "Merlin knows visible Evil at setup.",
+    "actual": "Sees Evil except Saboteur at deal and serves as Good leader. A lone Phantom can hide if the table lacks direct scans.",
+    "gap": "Check the Seer with Oracle present. The lethal threat during play and extra concealment case alter incentives.",
+    "url": "https://cdn.1j1ju.com/medias/a6/dc/c1-the-resistance-avalon-rulebook.pdf#page=7",
+    "analog": "Merlin"
+  },
+  {
+    "game": "Avalon",
+    "id": "oracle",
+    "fit": "close",
+    "reference": "Percival identifies Merlin unless deceived.",
+    "actual": "Privately sees the Seer plus any Phantom in shuffled order.",
+    "gap": "With the regular pairing the information matches. Without a Seer the Good leader takes its place. The default automatic player cannot read the candidate list from its direct side clues.",
+    "url": "https://cdn.1j1ju.com/medias/a6/dc/c1-the-resistance-avalon-rulebook.pdf#page=7",
+    "analog": "Percival"
+  },
+  {
+    "game": "Avalon",
+    "id": "writ-bearer",
+    "fit": "different",
+    "reference": "Evil makes a final identification.",
+    "actual": "A Good crew member privately marks another player for a possible later strike.",
+    "gap": "Different faction, advance warning and an in-game death. Exclude from reference rosters.",
+    "url": "https://cdn.1j1ju.com/medias/a6/dc/c1-the-resistance-avalon-rulebook.pdf#page=6",
+    "analog": "Assassin"
+  },
+  {
+    "game": "Avalon",
+    "id": "vigilante",
+    "fit": "different",
+    "reference": "Assassin is Evil.",
+    "actual": "A Good crew member can shoot another living player once alongside their ballot.",
+    "gap": "Reverses the faction and timing. The classic gallery mentions an end shot which this format lacks.",
+    "url": "https://cdn.1j1ju.com/medias/a6/dc/c1-the-resistance-avalon-rulebook.pdf#page=6",
+    "analog": "Assassin"
+  },
+  {
+    "game": "Avalon",
+    "id": "tracker",
+    "fit": "different",
+    "reference": "Optional token checks allegiance.",
+    "actual": "On the crew, select another player. They and a random rival receive signals. The Tracker gets no direct answer.",
+    "gap": "The reference token passes publicly. Here two recipients get private cues and the action belongs to a character.",
+    "url": "https://cdn.1j1ju.com/medias/a6/dc/c1-the-resistance-avalon-rulebook.pdf#page=8",
+    "analog": "Lady of the Lake"
+  },
+  {
+    "game": "Avalon",
+    "id": "villager",
+    "fit": "close",
+    "reference": "Ordinary Good quest participant.",
+    "actual": "May pass only on a mission and starts with no inherent special power.",
+    "gap": "Gambit can still give this seat the Witness or trial duty. Check the private deal for either additional assignment.",
+    "url": "https://cdn.1j1ju.com/medias/a6/dc/c1-the-resistance-avalon-rulebook.pdf#page=2",
+    "analog": "Loyal Servant of Arthur"
+  },
+  {
+    "game": "Avalon",
+    "id": "ash-regent",
+    "fit": "different",
+    "reference": "Ordinary Evil knows fellow conspirators.",
+    "actual": "After each completed mission, gets a private indication of Good power use and may supply evidence.",
+    "gap": "A recurring activity report substitutes for opening ally knowledge. The guide also calls this character Spy.",
+    "url": "https://cdn.1j1ju.com/medias/a6/dc/c1-the-resistance-avalon-rulebook.pdf#page=2",
+    "analog": "Minion of Mordred"
+  },
+  {
+    "game": "Avalon",
+    "id": "chamberlain",
+    "fit": "different",
+    "reference": "Conspirators recognize one another.",
+    "actual": "At deal learns exactly who leads Evil.",
+    "gap": "Only the leader is identified, and that extra seat distinction exists solely in Gambit.",
+    "url": "https://cdn.1j1ju.com/medias/a6/dc/c1-the-resistance-avalon-rulebook.pdf#page=2",
+    "analog": "Minion of Mordred"
+  },
+  {
+    "game": "Avalon",
+    "id": "assassin",
+    "fit": "partial",
+    "reference": "Identify Merlin after three successful quests.",
+    "actual": "Knows visible allies. Once while on the crew, may pair either ballot with a shot at another reachable living player. Accuracy drops by mission.",
+    "gap": "Elimination happens during play. A Witness can identify the shooter. No saved final guess in this format despite the classic card text.",
+    "url": "https://cdn.1j1ju.com/medias/a6/dc/c1-the-resistance-avalon-rulebook.pdf#page=6",
+    "analog": "Assassin"
+  },
+  {
+    "game": "Avalon",
+    "id": "saboteur",
+    "fit": "partial",
+    "reference": "Mordred escapes Merlin’s opening scan.",
+    "actual": "Hidden from the Seer and knows visible Evil allies. Can submit two Fails once.",
+    "gap": "The extra Fail can defeat the fourth mission single-handedly. Keep the extra action unused for a closer comparison.",
+    "url": "https://cdn.1j1ju.com/medias/a6/dc/c1-the-resistance-avalon-rulebook.pdf#page=7",
+    "analog": "Mordred"
+  },
+  {
+    "game": "Avalon",
+    "id": "minion",
+    "fit": "partial",
+    "reference": "Ordinary Evil recognizes partners.",
+    "actual": "Can Pass or Fail, receives no ally list and remains visible to informed Evil players.",
+    "gap": "One-way recognition differs from both an ordinary Minion and an isolated Oberon. The Insider is closer.",
+    "url": "https://cdn.1j1ju.com/medias/a6/dc/c1-the-resistance-avalon-rulebook.pdf#page=2",
+    "analog": "Minion of Mordred"
+  },
+  {
+    "game": "Avalon",
+    "id": "phantom",
+    "fit": "partial",
+    "reference": "Morgana misleads Percival.",
+    "actual": "With Oracle present, appears beside the Seer. Other informed Evil players can see the Phantom but it receives no ally list.",
+    "gap": "The decoy works with Oracle. Alone it can hide from opening lists and send a false trust signal when no direct scan exists.",
+    "url": "https://cdn.1j1ju.com/medias/a6/dc/c1-the-resistance-avalon-rulebook.pdf#page=7",
+    "analog": "Morgana"
+  },
+  {
+    "game": "Avalon",
+    "id": "sleeper",
+    "fit": "close",
+    "reference": "Oberon lacks mutual Evil recognition.",
+    "actual": "Absent from allies’ lists, knows no allies and remains visible to the Seer. Can Pass or Fail.",
+    "gap": "Opening knowledge matches. Gambit may still choose this seat as the hidden Evil leader.",
+    "url": "https://cdn.1j1ju.com/medias/a6/dc/c1-the-resistance-avalon-rulebook.pdf#page=7",
+    "analog": "Oberon"
+  },
+  {
+    "game": "Avalon",
+    "id": "insider",
+    "fit": "close",
+    "reference": "Ordinary Evil recognizes allies.",
+    "actual": "Starts with visible Evil names, excludes Sleeper, and can Pass or Fail.",
+    "gap": "Closest generic equivalent. The special role can appear just once. Its information can be asymmetric when paired with Minion or Phantom.",
+    "url": "https://cdn.1j1ju.com/medias/a6/dc/c1-the-resistance-avalon-rulebook.pdf#page=2",
+    "analog": "Minion of Mordred"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "standard-bearer",
+    "fit": "different",
+    "reference": "Fascists identify Hitler.",
+    "actual": "A Good character privately learns the designated Good leader at deal.",
+    "gap": "The opposite faction receives this clue. The Good leader has no special victory in the election starter.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=3",
+    "analog": "Fascist"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "lamplighter",
+    "fit": "partial",
+    "reference": "Presidential party investigation.",
+    "actual": "After two Quiet orders this Good role can privately inspect one other player’s apparent side during a later order.",
+    "gap": "Belongs to a character regardless of office. The result can be distorted by a mask.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=5",
+    "analog": "President · Investigate Loyalty"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "archivist",
+    "fit": "different",
+    "reference": "Preview upcoming policies.",
+    "actual": "Checks whether a chosen outcome changed before publication.",
+    "gap": "A retrospective discrepancy check gives no forecast. The eight-seat reference board does not grant a policy preview.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=5",
+    "analog": "President · Policy Peek"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "villager",
+    "fit": "close",
+    "reference": "Uninformed Liberal.",
+    "actual": "Good, no list of partners and no personal power. May vote, hold office and help enact Open orders.",
+    "gap": "Closest basic seat. Victory thresholds and office eligibility still differ across the games.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=2",
+    "analog": "Liberal"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "night-clerk",
+    "fit": "different",
+    "reference": "Officials handle private discards.",
+    "actual": "After the second order learns whether the same player made an adverse choice in both first events.",
+    "gap": "A special repeat-choice report is extra information unavailable from the ordinary government offices.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=4",
+    "analog": "President and Chancellor"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "dissenter",
+    "fit": "different",
+    "reference": "Public vote on a ticket.",
+    "actual": "Privately learns if an Evil player backed the first tied or narrowly rejected ticket.",
+    "gap": "An alignment hint replaces some public deduction. A rejection by a single vote or a tie can trigger it.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=4",
+    "analog": "Government vote"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "cartographer",
+    "fit": "partial",
+    "reference": "Inspect one party membership.",
+    "actual": "After one Open order, privately compares two apparent sides at a later order.",
+    "gap": "Only a same-or-different result is returned. Both the target count and grant mechanism differ.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=5",
+    "analog": "President · Investigate Loyalty"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "ash-regent",
+    "fit": "different",
+    "reference": "Conspirators know each other.",
+    "actual": "Evil receives a recurring private indicator of Good power use during orders.",
+    "gap": "No ally list. Reveals voluntary activity rather than identity. Sparse information when the other seats are plain Villagers.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=3",
+    "analog": "Fascist"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "chamberlain",
+    "fit": "partial",
+    "reference": "Recognize Hitler at setup.",
+    "actual": "Knows the randomly designated Evil leader.",
+    "gap": "That leader can be another Evil seat. The role does not identify the Usurper reliably.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=3",
+    "analog": "Fascist"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "assassin",
+    "fit": "different",
+    "reference": "Presidential execution.",
+    "actual": "An Evil role can shoot during orders, with declining hit probability and a possible Witness report.",
+    "gap": "A voluntary character attack replaces an official decision. Killing the Usurper grants no automatic Good victory.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=5",
+    "analog": "President · Execution"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "minion",
+    "fit": "partial",
+    "reference": "Informed Fascist.",
+    "actual": "Evil voter with no ally list. Can hold either office.",
+    "gap": "The starter uses one such seat because Insider is unique. This seat cannot identify partners from the deal.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=3",
+    "analog": "Fascist"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "judge",
+    "fit": "different",
+    "reference": "President chooses whom to execute.",
+    "actual": "Can submit one suspect for a majority vote when the event yields evidence.",
+    "gap": "An accusation, evidence requirement and vote intervene. Selecting the suspect alone does not remove them.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=5",
+    "analog": "President · Execution"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "advocate",
+    "fit": "different",
+    "reference": "Joint late veto.",
+    "actual": "In a nonlethal election designates a protected player. If in office their Quiet order can become Open. Lethal games use strike protection.",
+    "gap": "Changes the result or stops a hit. Neither official has to agree to discard the agenda.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=6",
+    "analog": "Chancellor · Veto"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "pardoner",
+    "fit": "different",
+    "reference": "President can assent to veto.",
+    "actual": "Protects a designated official by converting Quiet to Open in nonlethal settings. Lethal settings protect against a strike.",
+    "gap": "Converts or shields without an executive agreement. No discard and election-track advance.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=6",
+    "analog": "President · Veto"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "herald",
+    "fit": "different",
+    "reference": "Presidential preview.",
+    "actual": "Publicly forecasts a result and is scored in public.",
+    "gap": "The role predicts without looking ahead. The reference preview is absent on the eight-seat board.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=5",
+    "analog": "President · Policy Peek"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "coroner",
+    "fit": "different",
+    "reference": "Nonleader execution conceals faction.",
+    "actual": "In nonlethal elections reports a deputy’s prior adverse record publicly on the first Quiet order. Lethal games use a death trigger.",
+    "gap": "Adds activity information to the table without a corresponding presidential power.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=5",
+    "analog": "President · Execution"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "detective",
+    "fit": "different",
+    "reference": "Investigate a party.",
+    "actual": "Good privately learns whether any Evil player used a power during each completed order event.",
+    "gap": "No selected subject. A positive activity clue can support a case but cannot establish individual loyalty.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=5",
+    "analog": "President · Investigate Loyalty"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "inspector",
+    "fit": "different",
+    "reference": "Investigate a party.",
+    "actual": "Privately checks a target for an original adverse choice in the current order event.",
+    "gap": "The check concerns behavior. A deputy can be forced to choose Quiet regardless of faction.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=5",
+    "analog": "President · Investigate Loyalty"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "special-prosecutor",
+    "fit": "different",
+    "reference": "Presidential execution.",
+    "actual": "After two adverse results, may bring a suspect to a vote if there is evidence.",
+    "gap": "A majority decides. The classic card’s suggestion of an evidence-free trial does not apply here.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=5",
+    "analog": "President · Execution"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "kingmaker",
+    "fit": "partial",
+    "reference": "Select a special presidential candidate.",
+    "actual": "After two Open orders a character can nominate the next captain.",
+    "gap": "The trigger is favorable to Good. The grant is detached from the presidency and the former rotation is not restored.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=5",
+    "analog": "President · Call Special Election"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "opportunist",
+    "fit": "partial",
+    "reference": "Presidential party check.",
+    "actual": "Can inspect an apparent side after two outcomes favoring the opposing faction.",
+    "gap": "A personal catch-up trigger allows either side to act independently of office. Apparent alignment may be altered.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=5",
+    "analog": "President · Investigate Loyalty"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "insider",
+    "fit": "partial",
+    "reference": "Fascists identify one another and Hitler.",
+    "actual": "Evil sees other visible Evil names at deal.",
+    "gap": "The Usurper is not distinguished among them. Only one Insider is legal, leaving one ordinary Evil seat uninformed.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=3",
+    "analog": "Fascist"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "usurper",
+    "fit": "partial",
+    "reference": "Chancellor election after three Fascist policies.",
+    "actual": "Receives no ally list at eight seats. Evil wins if the Usurper is elected as captain after two Quiet orders by default.",
+    "gap": "Wrong office and default threshold. Raising the threshold to three leaves the office mismatch and missing execution victory.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=2",
+    "analog": "Hitler"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "chancellor",
+    "fit": "different",
+    "reference": "Nominated second official.",
+    "actual": "A flexible character can unilaterally veto a proposed captain during the election phase. The deputy is a different seat function.",
+    "gap": "The deputy, not this character, selects an order. A continuing character power is no substitute for a rotating office.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=4",
+    "analog": "Chancellor"
+  },
+  {
+    "game": "Secret Hitler",
+    "id": "censor",
+    "fit": "different",
+    "reference": "Joint veto after five adverse policies.",
+    "actual": "After two Quiet orders can require a replacement ticket ballot.",
+    "gap": "This is a revote before legislation, independent of the two officials. It neither discards an agenda nor advances a tracker.",
+    "url": "https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=6",
+    "analog": "Chancellor · Veto"
+  }
+]

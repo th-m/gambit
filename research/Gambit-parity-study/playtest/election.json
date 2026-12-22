@@ -1,0 +1,56 @@
+{
+  "config": {
+    "version": 1,
+    "catalog": 1,
+    "mode": "election",
+    "title": "Orders under seal",
+    "limit": 12,
+    "phases": [
+      {
+        "type": "election",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "orders",
+        "reaction": "sequential"
+      }
+    ],
+    "fallback": "draw",
+    "victory": [
+      {
+        "kind": "usurper",
+        "threshold": 2,
+        "timing": "now"
+      },
+      {
+        "kind": "open",
+        "threshold": 4,
+        "timing": "now"
+      },
+      {
+        "kind": "quiet",
+        "threshold": 4,
+        "timing": "now"
+      }
+    ],
+    "wounds": false,
+    "roles": [],
+    "cards": {
+      "enabled": false,
+      "hands": false,
+      "discard": false,
+      "equipment": false,
+      "range": false,
+      "reactions": false,
+      "handSize": 3,
+      "reshuffle": true,
+      "deck": []
+    },
+    "abilities": [],
+    "objective": {
+      "protectBoth": true,
+      "survive": true
+    }
+  },
+  "n": 8
+}

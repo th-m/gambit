@@ -4,7 +4,7 @@ Scope: serverless preview only. Based on `technical-plan.md` and `ogentic/contra
 
 ## Player counts and missions
 
-Verify each configured size, including bots. Mission columns give the required number of living players.
+Verify each configured size. Classic loopback tests can fill seats with bots. Mission columns give the required number of living players.
 
 | Players | Good | Evil | R1 | R2 | R3 | R4 | R5 |
 |---:|---:|---:|---:|---:|---:|---:|---:|
@@ -20,7 +20,7 @@ Verify each configured size, including bots. Mission columns give the required n
 | ID | Exercise | Expected player-visible outcome |
 |---|---|---|
 | G01 | Create, join and leave | Shareable uppercase code, host indicator and synchronized roster. Invalid codes, full lobbies without reservations and started games reject new joins. |
-| G02 | Configure and start | Only the host changes size, mode, theme or timers and starts once all names are confirmed. Sizes outside 5–10 are rejected. Empty seats become identified bots, including a solo host with four bots at size 5. |
+| G02 | Configure and start | Only the host changes size, mode, theme or timers and starts once all names are confirmed. Sizes outside 5–10 are rejected. New hosted rooms require human players in every seat. Classic local tests may use a solo host with four bots at size 5. |
 | G03 | Start multiple games | Roles are randomized with the configured team balance. Each player receives their own character, alignment and permitted information. |
 | G04 | Approve or reject the crown | Living players vote once. Submitted ballots show a waiting state. Approval opens team selection. Rejection rotates the crown and increments the visible rejection count. |
 | G05 | Reject three consecutive leaders | Evil gains exactly one point without a mission ballot. Rejections reset for the next round unless the game ends. Approval breaks the rejection streak. |
@@ -77,17 +77,33 @@ Test each mode in a new game. The host selects the mode before starting.
 | ID | Exercise | Expected outcome |
 |---|---|---|
 | T01 | Set each timer to 5 and 300 seconds. Try 4, 301, fractions, missing values, non-host edits and midgame edits. | Valid lobby settings persist. Invalid requests leave all settings unchanged. Defaults are 30 seconds per ballot, 60 for team choice and 30 for other actions. |
-| T02 | Disconnect while waiting for someone else, then while a decision is due. Repeat while still connected. | Disconnect alone changes no seat. At the server deadline the bot makes only the missed required decision. The owner keeps control and sees the missed count. Other players see no private timer or timeout count. |
+| T02 | Disconnect while waiting for someone else, then while a decision is due. Repeat while still connected. | Disconnect alone changes no seat. At the server deadline the configured default resolves the missed choice. The owner keeps control and sees the missed count. Other players see no private timer or timeout count. |
 | T03 | Let an optional ability expire before a required action. | No power is spent. The subsequent action receives its full interval. Elimination cancels pending choices. |
 | T04 | Race votes from the same revision, then replay a timeout and submit a late ballot. | Continuous eligibility permits simultaneous votes. A submitted ballot stays fixed. Expired votes and votes from an earlier proposal fail. A repeated wakeup cannot change a result or extend a running timer. |
-| T05 | Intentionally leave during play and reclaim before and after a bot ballot. Attempt the same from another account. | Everyone sees the bot indicator. Only the owner may reclaim. Same role, disguise, name, ability budget and accepted ballots persist. No double vote, stale vote or deadline extension. Entering another room or reaching the result ends the reclaim right. |
+| T05 | Intentionally leave during play and reclaim before and after an expired ballot. Attempt the same from another account. | Everyone sees the away indicator. Older games and local classic games retain their bot indicator. Only the owner may reclaim. Same role, disguise, name, ability budget and accepted ballots persist. No double vote, stale vote or deadline extension. Entering another room or reaching the result ends the reclaim right. |
 | T06 | Stop every client and advance only via scheduled wakeups. Restore an older checkpoint with no timers. | An unattended match reaches one result. Older open decisions receive one full interval on upgrade. Later wakeups retain absolute deadlines. |
+
+## Versioned multiplayer setups
+
+| ID | Exercise | Expected outcome |
+|---|---|---|
+| R01 | Select all five presets and import a guide export. Change player count, settings and rules version. | Only the host can edit. Reject invalid configurations without mutation. Require every seat before dealing. |
+| R02 | Replay each preset with identical deal, choices and players through the kernel and room adapter. | All eight seat projections, options, event histories and winners agree. No other hand, pending choice or hidden role leaks. |
+| R03 | Race responses, a duplicate, departure and reconnect against the deadline. | Preserve the original deadline and accepted choices. Apply defaults to unanswered seats once. Reject late responses and earlier waves. |
+| R04 | Restore an older game with no variant fields or a saved setup without a catalog. | Existing roles, bot policy and accepted choices survive unchanged. |
+| R05 | Open Choose characters as host and inspect an eight-seat draft. Change a flexible character’s side and preview the same role under other presets. | The 100 library and six support roles are searchable. Side, objective and timing follow the active rules. Preview reads never deal or extend the lobby expiry. |
+| R06 | Preview a duplicate role, a prohibited side assignment or a missing prerequisite. Submit the same setup directly to the API. | An actionable warning appears and the server rejects invalid changes. The last saved lineup stays intact. |
+| R07 | Deal all five presets and an edited version. Request the draft catalog as a guest or in a started room. | The server denies unauthorized catalog reads. Only the viewer’s rules and clues appear during play. At the result, all eight participants agree on the outcome and public character names. |
+| R08 | Deal each character in each format. Try both sides for flexible characters and enable Wounds for the Medic. | The host preview agrees with the private card for every assignment. The Marshal setup keeps its Renegade independent. |
+| R09 | Trigger Tracker in a hunt and restore the game. | Only the selected player and an opposing player receive private notes and unique cues. Reconnect preserves those cue IDs. |
+
+Run `cargo test --locked --manifest-path backend/Cargo.toml -p gambit-rules variant::tests` and `bun run preview:test variants.spec.ts` locally.
 
 ## Browser and serverless verification
 
 | ID | Exercise | Expected outcome |
 |---|---|---|
-| V01 | Complete solo games and a game in two isolated authenticated browser sessions | Bots advance automatically until human input is needed or the game finishes. Browsers agree on public state throughout. Exercise both winning teams and the final phase. |
+| V01 | Complete solo and two-browser games on loopback in classic mode | Bots advance automatically until human input is needed or the game finishes. Browsers agree on public state throughout. Exercise both winning teams and the final phase. |
 | V02 | Inspect UI, command responses and logs before game over | Each session receives only its filtered view. No unauthorized roles, alignments, hints, individual mission ballots or private cues leak. Nonmembers cannot access the game. |
 | V03 | Refresh, disconnect and reconnect mid-round | The same seat, private information, accepted decisions and current public state are restored from persisted state. |
 | V04 | Retry a command with the same ID, race two submissions and replay workflow advancement | No duplicate ballots, ability effects, bot turns, cues or scores. Stale revisions refresh to the authoritative view. |

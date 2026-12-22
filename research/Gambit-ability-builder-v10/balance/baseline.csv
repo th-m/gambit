@@ -1,0 +1,15 @@
+lineup,strategy,v8Good,independentGood,coordinationToGood,coordinationToEvil
+av-both,default,3244,3717,371,844
+av-both,aggressive,2552,2946,156,550
+av-both,cautious,3755,4320,382,947
+av-both,opportunistic,3408,3884,353,829
+av-both,conservative,3576,3795,428,647
+av-both,random,3678,3678,0,0
+av-both,mixed,3265,3653,326,714
+av-swaps,default,3177,4782,569,2174
+av-swaps,aggressive,3102,4103,338,1339
+av-swaps,cautious,3750,5490,632,2372
+av-swaps,opportunistic,3453,4931,650,2128
+av-swaps,conservative,3678,4315,1012,1649
+av-swaps,random,3371,3371,0,0
+av-swaps,mixed,3336,4708,592,1964

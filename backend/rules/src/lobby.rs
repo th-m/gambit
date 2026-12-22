@@ -111,6 +111,8 @@ impl Game {
         Ok(json!({
             "code":self.code, "revision":self.revision, "phase":self.phase,
             "host":self.host_index(), "me":seat.map_or(-1, |i| i as i32), "meMember":me.member,
+            "humanOnly":self.humans_required(), "classicBots":!self.human_only,
+            "variant":self.variant.as_ref().map(|v| if host { v.config.clone() } else { v.summary() }),
             "size":self.size, "mode":self.mode, "theme":self.theme, "timers":self.timers,
             "players":players, "waiters":waiters, "reservations":self.reservations,
             "actions":actions, "canStart":self.ready(),
@@ -159,6 +161,7 @@ impl Game {
 
     pub(super) fn ready(&self) -> bool {
         self.is_lobby()
+            && (!self.humans_required() || self.players.len() == self.size)
             && self.waiters.is_empty()
             && self.reservations.is_empty()
             && self.players.iter().all(|p| {
@@ -265,6 +268,13 @@ impl Game {
             None => self.timers,
             Some(v) => super::timing::Timers::parse(v)?,
         };
+        let config = cmd
+            .get("variant")
+            .or_else(|| self.variant.as_ref().map(|v| &v.config));
+        self.variant = config
+            .filter(|c| !c.is_null())
+            .map(|c| super::variant::Variant::new(c, size))
+            .transpose()?;
         self.size = size;
         self.mode = mode;
         self.theme = theme;

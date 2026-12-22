@@ -15,13 +15,15 @@ else
 fi
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/gambit-lambda-build.XXXXXX")
 trap 'rm -rf "$scratch"' EXIT
-mkdir "$scratch/source" "$scratch/binaries"
-tar -C "$root/backend" --exclude='./target' -cf - . | tar -C "$scratch/source" -xf -
+mkdir "$scratch/source" "$scratch/binaries" "$scratch/preview"
+cp "$root/preview/variant-catalog.json" "$root/preview/variant-defaults.json" "$scratch/preview/"
+tar -C "$root/backend" --exclude='./target' --exclude='./variants/target' -cf - . | tar -C "$scratch/source" -xf -
 
 # The ARM64 musl toolchain emits static binaries that do not require Lambda's glibc.
 builder=rust:1.95.0-alpine3.22@sha256:7027e56e68dfd2c7bc66383bda559e1e1efb72301f55e4252925f6fa637d979d
 docker run --rm --platform linux/arm64 \
   --mount "type=bind,source=$scratch/source,target=/source,readonly" \
+  --mount "type=bind,source=$scratch/preview,target=/preview,readonly" \
   --mount "type=bind,source=$scratch/binaries,target=/packages" \
   --env CARGO_TARGET_DIR=/tmp/gambit-target \
   --workdir /source "$builder" sh -eu -c '

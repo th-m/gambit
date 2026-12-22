@@ -1,0 +1,115 @@
+{
+  "seed": 20001,
+  "gamesPerTable": 1000,
+  "strategy": "default",
+  "evilBallots": "mixed",
+  "results": [
+    {
+      "preset": "starter",
+      "good": 214,
+      "evil": 786,
+      "decidedBy": {
+        "byLeader": 269,
+        "byScore": 728,
+        "byDouble": 3
+      }
+    },
+    {
+      "preset": "hidden-court",
+      "good": 430,
+      "evil": 570,
+      "decidedBy": {
+        "byScore": 629,
+        "byLeader": 370,
+        "byDouble": 1
+      }
+    },
+    {
+      "preset": "last-election",
+      "good": 421,
+      "evil": 579,
+      "decidedBy": {
+        "byScore": 593,
+        "byLeader": 296,
+        "byClaim": 111
+      }
+    },
+    {
+      "preset": "crossfire",
+      "good": 424,
+      "evil": 576,
+      "decidedBy": {
+        "byLeader": 375,
+        "byScore": 622,
+        "byDouble": 3
+      }
+    },
+    {
+      "preset": "black-market",
+      "good": 402,
+      "evil": 598,
+      "decidedBy": {
+        "byScore": 533,
+        "byLeader": 457,
+        "byDouble": 10
+      }
+    },
+    {
+      "preset": "salem-5",
+      "good": 290,
+      "evil": 710,
+      "decidedBy": {
+        "byScore": 690,
+        "byLeader": 310
+      }
+    },
+    {
+      "preset": "salem-6",
+      "good": 304,
+      "evil": 696,
+      "decidedBy": {
+        "byScore": 676,
+        "byLeader": 324
+      }
+    },
+    {
+      "preset": "salem-7",
+      "good": 286,
+      "evil": 714,
+      "decidedBy": {
+        "byScore": 566,
+        "byLeader": 431,
+        "byDouble": 3
+      }
+    },
+    {
+      "preset": "salem-8",
+      "good": 347,
+      "evil": 653,
+      "decidedBy": {
+        "byLeader": 417,
+        "byScore": 578,
+        "byDouble": 5
+      }
+    },
+    {
+      "preset": "salem-9",
+      "good": 362,
+      "evil": 638,
+      "decidedBy": {
+        "byLeader": 402,
+        "byScore": 594,
+        "byDouble": 4
+      }
+    },
+    {
+      "preset": "salem-10",
+      "good": 250,
+      "evil": 750,
+      "decidedBy": {
+        "byLeader": 337,
+        "byScore": 663
+      }
+    }
+  ]
+}

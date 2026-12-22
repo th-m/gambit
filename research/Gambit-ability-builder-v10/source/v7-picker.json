@@ -1,0 +1,4620 @@
+{
+  "key": "c81c50a3c986abd13ebaf5bea9e76f9d736127ecab04b1181e33191f198a7116",
+  "seed": 20001,
+  "count": 10000,
+  "social": true,
+  "policy": "mixed",
+  "results": [
+    {
+      "size": 8,
+      "preset": "v7-av-sure",
+      "label": "Avalon · Certain mission shot",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "insider"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "seer",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "assassinCurve": [
+            100,
+            100,
+            100,
+            100,
+            100
+          ]
+        }
+      },
+      "wins": {
+        "default": 2404,
+        "aggressive": 1886,
+        "cautious": 2446,
+        "opportunistic": 2115,
+        "conservative": 3103,
+        "random": 3230
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-av-curve",
+      "label": "Avalon · Declining accuracy",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "insider"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "seer",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "assassinCurve": [
+            100,
+            80,
+            60,
+            40,
+            20
+          ]
+        }
+      },
+      "wins": {
+        "default": 2517,
+        "aggressive": 2028,
+        "cautious": 2879,
+        "opportunistic": 2661,
+        "conservative": 3238,
+        "random": 3168
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-av-witness",
+      "label": "Avalon · Add Witness",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "insider"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "seer",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "assassinCurve": [
+            100,
+            80,
+            60,
+            40,
+            20
+          ],
+          "witness": true
+        }
+      },
+      "wins": {
+        "default": 2601,
+        "aggressive": 2089,
+        "cautious": 2981,
+        "opportunistic": 2769,
+        "conservative": 3268,
+        "random": 3168
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-av-judge",
+      "label": "Avalon · Add Judge only",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": "judge"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "insider"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "seer",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "assassinCurve": [
+            100,
+            80,
+            60,
+            40,
+            20
+          ]
+        }
+      },
+      "wins": {
+        "default": 2942,
+        "aggressive": 2413,
+        "cautious": 3542,
+        "opportunistic": 3200,
+        "conservative": 3548,
+        "random": 3725
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-av-both",
+      "label": "Avalon · Witness and Judge",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": "judge"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "insider"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "seer",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "assassinCurve": [
+            100,
+            80,
+            60,
+            40,
+            20
+          ],
+          "witness": true
+        }
+      },
+      "wins": {
+        "default": 3162,
+        "aggressive": 2505,
+        "cautious": 3747,
+        "opportunistic": 3440,
+        "conservative": 3589,
+        "random": 3725
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-av-swaps",
+      "label": "Avalon · Vigilante and Saboteur",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": "judge"
+          },
+          {
+            "side": "good",
+            "r": "vigilante",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "insider"
+          },
+          {
+            "side": "evil",
+            "r": "saboteur",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "seer",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "assassinCurve": [
+            100,
+            80,
+            60,
+            40,
+            20
+          ],
+          "witness": true
+        }
+      },
+      "wins": {
+        "default": 3128,
+        "aggressive": 3101,
+        "cautious": 3742,
+        "opportunistic": 3457,
+        "conservative": 3664,
+        "random": 3375
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-av-long",
+      "label": "Avalon · Ten missions, steady decline",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "insider"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "seer",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "assassinCurve": [
+            100,
+            91,
+            82,
+            73,
+            64,
+            56,
+            47,
+            38,
+            29,
+            20
+          ],
+          "rounds": 10
+        }
+      },
+      "wins": {
+        "default": 3754,
+        "aggressive": 3118,
+        "cautious": 3241,
+        "opportunistic": 3179,
+        "conservative": 3161,
+        "random": 1939
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-av-floor",
+      "label": "Avalon · Ten missions, early drop",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "insider"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "seer",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "assassinCurve": [
+            100,
+            80,
+            60,
+            40,
+            20,
+            20,
+            20,
+            20,
+            20,
+            20
+          ],
+          "rounds": 10
+        }
+      },
+      "wins": {
+        "default": 3984,
+        "aggressive": 3224,
+        "cautious": 3584,
+        "opportunistic": 3837,
+        "conservative": 3520,
+        "random": 1738
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-court-curve",
+      "label": "Hidden Court · Declining accuracy",
+      "config": {
+        "seats": [
+          {
+            "r": "seer",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "oracle",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "guardian",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "vigilante",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "villager",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "assassin",
+            "side": "evil",
+            "office": null
+          },
+          {
+            "r": "sleeper",
+            "side": "evil",
+            "office": null
+          },
+          {
+            "r": "phantom",
+            "side": "evil",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "assassinCurve": [
+            100,
+            80,
+            60,
+            40,
+            20
+          ]
+        }
+      },
+      "wins": {
+        "default": 4598,
+        "aggressive": 4238,
+        "cautious": 5246,
+        "opportunistic": 5077,
+        "conservative": 5298,
+        "random": 3751
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-sh-scan",
+      "label": "Election · Early investigation",
+      "config": {
+        "seats": [
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "usurper"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "chamberlain"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "insider"
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "usurper"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "usurper": "investigate"
+        }
+      },
+      "wins": {
+        "default": 2018,
+        "aggressive": 1935,
+        "cautious": 2656,
+        "opportunistic": 2557,
+        "conservative": 2782,
+        "random": 2767
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-sh-crew",
+      "label": "Election · Approved crew",
+      "config": {
+        "seats": [
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "usurper"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "chamberlain"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "insider"
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "usurper"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "usurper": "crew"
+        }
+      },
+      "wins": {
+        "default": 1386,
+        "aggressive": 1268,
+        "cautious": 2057,
+        "opportunistic": 1921,
+        "conservative": 2213,
+        "random": 2533
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-sh-joint",
+      "label": "Election · Joint, captain claim",
+      "config": {
+        "seats": [
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "usurper"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "chamberlain"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "insider"
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "usurper"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "usurper": "joint"
+        }
+      },
+      "wins": {
+        "default": 2369,
+        "aggressive": 2469,
+        "cautious": 3062,
+        "opportunistic": 2943,
+        "conservative": 3164,
+        "random": 2767
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-sh-deputy",
+      "label": "Election · Joint, deputy claim",
+      "config": {
+        "seats": [
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "usurper"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "chamberlain"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "insider"
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "usurper"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "usurper": "deputy"
+        }
+      },
+      "wins": {
+        "default": 2359,
+        "aggressive": 2469,
+        "cautious": 3061,
+        "opportunistic": 2942,
+        "conservative": 3164,
+        "random": 2742
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-sh-orders",
+      "label": "Election · Private orders",
+      "config": {
+        "seats": [
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "usurper"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "chamberlain"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "insider"
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "usurper"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "usurper": "joint",
+          "orders": true
+        }
+      },
+      "wins": {
+        "default": 2618,
+        "aggressive": 2636,
+        "cautious": 3421,
+        "opportunistic": 3220,
+        "conservative": 3164,
+        "random": 2767
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-sh-term",
+      "label": "Election · Deputy term limits",
+      "config": {
+        "seats": [
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "usurper"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "chamberlain"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "insider"
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "usurper"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "usurper": "joint",
+          "termLimits": true
+        }
+      },
+      "wins": {
+        "default": 2300,
+        "aggressive": 2394,
+        "cautious": 2941,
+        "opportunistic": 2816,
+        "conservative": 3051,
+        "random": 2767
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-last-joint",
+      "label": "Last Election · Joint",
+      "config": {
+        "seats": [
+          {
+            "r": "villager",
+            "side": "good",
+            "office": "chancellor"
+          },
+          {
+            "r": "detective",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "inspector",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "guardian",
+            "side": "good",
+            "office": "kingmaker"
+          },
+          {
+            "r": "vigilante",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "usurper",
+            "side": "evil",
+            "office": null
+          },
+          {
+            "r": "insider",
+            "side": "evil",
+            "office": "censor"
+          },
+          {
+            "r": "wiretapper",
+            "side": "evil",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "usurper": "joint"
+        }
+      },
+      "wins": {
+        "default": 4388,
+        "aggressive": 4703,
+        "cautious": 4679,
+        "opportunistic": 4621,
+        "conservative": 4308,
+        "random": 3576
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-last-orders",
+      "label": "Last Election · Private orders",
+      "config": {
+        "seats": [
+          {
+            "r": "villager",
+            "side": "good",
+            "office": "chancellor"
+          },
+          {
+            "r": "detective",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "inspector",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "guardian",
+            "side": "good",
+            "office": "kingmaker"
+          },
+          {
+            "r": "vigilante",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "usurper",
+            "side": "evil",
+            "office": null
+          },
+          {
+            "r": "insider",
+            "side": "evil",
+            "office": "censor"
+          },
+          {
+            "r": "wiretapper",
+            "side": "evil",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "usurper": "joint",
+          "orders": true
+        }
+      },
+      "wins": {
+        "default": 4667,
+        "aggressive": 4931,
+        "cautious": 5118,
+        "opportunistic": 5003,
+        "conservative": 4308,
+        "random": 3576
+      }
+    },
+    {
+      "size": 5,
+      "preset": "v7-badges-5-2-hidden",
+      "label": "BANG! · Hidden Marshal 3–2",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "vigilante"
+          },
+          {
+            "office": null,
+            "side": "good",
+            "r": "guardian"
+          },
+          {
+            "office": null,
+            "objective": "last-witness",
+            "side": "good",
+            "r": "renegade"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "marshal": "hidden"
+        }
+      },
+      "wins": {
+        "default": 4142,
+        "aggressive": 3968,
+        "cautious": 4955,
+        "opportunistic": 4676,
+        "conservative": 5207,
+        "random": 3980
+      }
+    },
+    {
+      "size": 5,
+      "preset": "v7-badges-5-2-public",
+      "label": "BANG! · Public Marshal 3–2",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "vigilante"
+          },
+          {
+            "office": null,
+            "side": "good",
+            "r": "guardian"
+          },
+          {
+            "office": null,
+            "objective": "last-witness",
+            "side": "good",
+            "r": "renegade"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "marshal": "public"
+        }
+      },
+      "wins": {
+        "default": 5306,
+        "aggressive": 4391,
+        "cautious": 5998,
+        "opportunistic": 5868,
+        "conservative": 6101,
+        "random": 3980
+      }
+    },
+    {
+      "size": 6,
+      "preset": "v7-badges-6-2-hidden",
+      "label": "BANG! · Hidden Marshal 4–2",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "vigilante"
+          },
+          {
+            "office": null,
+            "side": "good",
+            "r": "guardian"
+          },
+          {
+            "office": null,
+            "objective": "last-witness",
+            "side": "good",
+            "r": "renegade"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "marshal": "hidden"
+        }
+      },
+      "wins": {
+        "default": 4423,
+        "aggressive": 4608,
+        "cautious": 4932,
+        "opportunistic": 4923,
+        "conservative": 4768,
+        "random": 3938
+      }
+    },
+    {
+      "size": 6,
+      "preset": "v7-badges-6-2-public",
+      "label": "BANG! · Public Marshal 4–2",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "vigilante"
+          },
+          {
+            "office": null,
+            "side": "good",
+            "r": "guardian"
+          },
+          {
+            "office": null,
+            "objective": "last-witness",
+            "side": "good",
+            "r": "renegade"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "marshal": "public"
+        }
+      },
+      "wins": {
+        "default": 6081,
+        "aggressive": 5324,
+        "cautious": 6426,
+        "opportunistic": 6759,
+        "conservative": 6298,
+        "random": 3938
+      }
+    },
+    {
+      "size": 6,
+      "preset": "v7-badges-6-3",
+      "label": "BANG! · Badges 3–3",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "vigilante"
+          },
+          {
+            "office": null,
+            "side": "good",
+            "r": "guardian"
+          },
+          {
+            "office": null,
+            "objective": "last-witness",
+            "side": "good",
+            "r": "renegade"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "vigilante",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {}
+      },
+      "wins": {
+        "default": 2336,
+        "aggressive": 2596,
+        "cautious": 2451,
+        "opportunistic": 2521,
+        "conservative": 2528,
+        "random": 3439
+      }
+    },
+    {
+      "size": 6,
+      "preset": "v7-badges-6-3-hidden",
+      "label": "BANG! · Hidden Marshal 3–3",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "vigilante"
+          },
+          {
+            "office": null,
+            "side": "good",
+            "r": "guardian"
+          },
+          {
+            "office": null,
+            "objective": "last-witness",
+            "side": "good",
+            "r": "renegade"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "marshal": "hidden"
+        }
+      },
+      "wins": {
+        "default": 1830,
+        "aggressive": 2224,
+        "cautious": 2403,
+        "opportunistic": 2201,
+        "conservative": 2444,
+        "random": 2997
+      }
+    },
+    {
+      "size": 6,
+      "preset": "v7-badges-6-3-public",
+      "label": "BANG! · Public Marshal 3–3",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "vigilante"
+          },
+          {
+            "office": null,
+            "side": "good",
+            "r": "guardian"
+          },
+          {
+            "office": null,
+            "objective": "last-witness",
+            "side": "good",
+            "r": "renegade"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "marshal": "public"
+        }
+      },
+      "wins": {
+        "default": 2295,
+        "aggressive": 2747,
+        "cautious": 2219,
+        "opportunistic": 2880,
+        "conservative": 2536,
+        "random": 2997
+      }
+    },
+    {
+      "size": 7,
+      "preset": "v7-badges-7-3-hidden",
+      "label": "BANG! · Hidden Marshal 4–3",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "vigilante"
+          },
+          {
+            "office": null,
+            "side": "good",
+            "r": "guardian"
+          },
+          {
+            "office": null,
+            "side": "good",
+            "r": "ferryman"
+          },
+          {
+            "office": null,
+            "objective": "last-witness",
+            "side": "good",
+            "r": "renegade"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "marshal": "hidden"
+        }
+      },
+      "wins": {
+        "default": 2824,
+        "aggressive": 2446,
+        "cautious": 3786,
+        "opportunistic": 2987,
+        "conservative": 4188,
+        "random": 3383
+      }
+    },
+    {
+      "size": 7,
+      "preset": "v7-badges-7-3-public",
+      "label": "BANG! · Public Marshal 4–3",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "vigilante"
+          },
+          {
+            "office": null,
+            "side": "good",
+            "r": "guardian"
+          },
+          {
+            "office": null,
+            "side": "good",
+            "r": "ferryman"
+          },
+          {
+            "office": null,
+            "objective": "last-witness",
+            "side": "good",
+            "r": "renegade"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "marshal": "public"
+        }
+      },
+      "wins": {
+        "default": 4167,
+        "aggressive": 3659,
+        "cautious": 5334,
+        "opportunistic": 4781,
+        "conservative": 5363,
+        "random": 3383
+      }
+    },
+    {
+      "size": 7,
+      "preset": "v7-static-easy",
+      "label": "BANG! · Badges easier goal",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "vigilante"
+          },
+          {
+            "office": null,
+            "side": "good",
+            "r": "guardian"
+          },
+          {
+            "office": null,
+            "side": "good",
+            "r": "ferryman"
+          },
+          {
+            "office": null,
+            "objective": "last-witness",
+            "side": "good",
+            "r": "renegade"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "vigilante",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "renegadeEasy": true
+        }
+      },
+      "wins": {
+        "default": 3115,
+        "aggressive": 2721,
+        "cautious": 3754,
+        "opportunistic": 3184,
+        "conservative": 4428,
+        "random": 3748
+      }
+    },
+    {
+      "size": 7,
+      "preset": "v7-static-escape",
+      "label": "BANG! · Badges escape",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "vigilante"
+          },
+          {
+            "office": null,
+            "side": "good",
+            "r": "guardian"
+          },
+          {
+            "office": null,
+            "side": "good",
+            "r": "ferryman"
+          },
+          {
+            "office": null,
+            "objective": "last-witness",
+            "side": "good",
+            "r": "renegade"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "vigilante",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "renegadeEscape": true
+        }
+      },
+      "wins": {
+        "default": 3269,
+        "aggressive": 2859,
+        "cautious": 3827,
+        "opportunistic": 3357,
+        "conservative": 4420,
+        "random": 3850
+      }
+    },
+    {
+      "size": 7,
+      "preset": "v7-static-both",
+      "label": "BANG! · Badges both changes",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "vigilante"
+          },
+          {
+            "office": null,
+            "side": "good",
+            "r": "guardian"
+          },
+          {
+            "office": null,
+            "side": "good",
+            "r": "ferryman"
+          },
+          {
+            "office": null,
+            "objective": "last-witness",
+            "side": "good",
+            "r": "renegade"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "vigilante",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "renegadeEasy": true,
+          "renegadeEscape": true
+        }
+      },
+      "wins": {
+        "default": 3269,
+        "aggressive": 2859,
+        "cautious": 3827,
+        "opportunistic": 3357,
+        "conservative": 4420,
+        "random": 3850
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-ww-scan",
+      "label": "Adapted · Investigator",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "lamplighter"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true
+        }
+      },
+      "wins": {
+        "default": 2286,
+        "aggressive": 1907,
+        "cautious": 2435,
+        "opportunistic": 2434,
+        "conservative": 2455,
+        "random": 2850
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-ww-hunt",
+      "label": "Adapted · Hunt",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "lamplighter"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true,
+          "hunt": true
+        }
+      },
+      "wins": {
+        "default": 756,
+        "aggressive": 191,
+        "cautious": 1152,
+        "opportunistic": 925,
+        "conservative": 1344,
+        "random": 2637
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-ww-day",
+      "label": "Adapted · Hunt and day vote",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "lamplighter"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true,
+          "hunt": true,
+          "dayVote": true
+        }
+      },
+      "wins": {
+        "default": 2761,
+        "aggressive": 2800,
+        "cautious": 2713,
+        "opportunistic": 2846,
+        "conservative": 2452,
+        "random": 2650
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-ww-long",
+      "label": "Adapted · Ten cycles",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "lamplighter"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true,
+          "hunt": true,
+          "dayVote": true,
+          "rounds": 10
+        }
+      },
+      "wins": {
+        "default": 2929,
+        "aggressive": 2547,
+        "cautious": 3281,
+        "opportunistic": 3189,
+        "conservative": 3362,
+        "random": 1107
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-ww-pack",
+      "label": "Adapted · Defeat the pack",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "lamplighter"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true,
+          "hunt": true,
+          "dayVote": true,
+          "rounds": 10,
+          "victory": {
+            "pack": {
+              "time": "immediate",
+              "lock": true
+            }
+          }
+        }
+      },
+      "wins": {
+        "default": 3155,
+        "aggressive": 3153,
+        "cautious": 3408,
+        "opportunistic": 3354,
+        "conservative": 3450,
+        "random": 1107
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-ww-parity",
+      "label": "Adapted · Parity",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "lamplighter"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true,
+          "hunt": true,
+          "dayVote": true,
+          "rounds": 10,
+          "victory": {
+            "parity": {
+              "time": "round",
+              "lock": false
+            }
+          }
+        }
+      },
+      "wins": {
+        "default": 1808,
+        "aggressive": 2013,
+        "cautious": 1525,
+        "opportunistic": 1758,
+        "conservative": 1233,
+        "random": 821
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-ww-both",
+      "label": "Adapted · Both endings",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "lamplighter"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true,
+          "hunt": true,
+          "dayVote": true,
+          "rounds": 10,
+          "victory": {
+            "parity": {
+              "time": "round",
+              "lock": false
+            },
+            "pack": {
+              "time": "immediate",
+              "lock": true
+            }
+          }
+        }
+      },
+      "wins": {
+        "default": 2034,
+        "aggressive": 2619,
+        "cautious": 1652,
+        "opportunistic": 1923,
+        "conservative": 1321,
+        "random": 821
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-lone",
+      "label": "One wolf · Original investigator",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "lamplighter"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {}
+      },
+      "wins": {
+        "default": 9578,
+        "aggressive": 9776,
+        "cautious": 9587,
+        "opportunistic": 9430,
+        "conservative": 9679,
+        "random": 7550
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-lone-scan",
+      "label": "One wolf · Investigator",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "lamplighter"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true
+        }
+      },
+      "wins": {
+        "default": 9771,
+        "aggressive": 9859,
+        "cautious": 9625,
+        "opportunistic": 9492,
+        "conservative": 9679,
+        "random": 7550
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-lone-hunt",
+      "label": "One wolf · Hunt",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "lamplighter"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true,
+          "hunt": true
+        }
+      },
+      "wins": {
+        "default": 4589,
+        "aggressive": 4404,
+        "cautious": 4397,
+        "opportunistic": 4435,
+        "conservative": 4226,
+        "random": 5627
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-lone-day",
+      "label": "One wolf · Hunt and day vote",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "lamplighter"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true,
+          "hunt": true,
+          "dayVote": true
+        }
+      },
+      "wins": {
+        "default": 8420,
+        "aggressive": 9088,
+        "cautious": 7673,
+        "opportunistic": 7853,
+        "conservative": 7262,
+        "random": 5593
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-lone-long",
+      "label": "One wolf · Ten cycles",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "lamplighter"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true,
+          "hunt": true,
+          "dayVote": true,
+          "rounds": 10
+        }
+      },
+      "wins": {
+        "default": 8495,
+        "aggressive": 9221,
+        "cautious": 7543,
+        "opportunistic": 7913,
+        "conservative": 6911,
+        "random": 4334
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-lone-pack",
+      "label": "One wolf · Defeat the pack",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "lamplighter"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true,
+          "hunt": true,
+          "dayVote": true,
+          "rounds": 10,
+          "victory": {
+            "pack": {
+              "time": "immediate",
+              "lock": true
+            }
+          }
+        }
+      },
+      "wins": {
+        "default": 8632,
+        "aggressive": 9384,
+        "cautious": 7659,
+        "opportunistic": 8041,
+        "conservative": 7008,
+        "random": 4525
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-lone-parity",
+      "label": "One wolf · Parity",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "lamplighter"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true,
+          "hunt": true,
+          "dayVote": true,
+          "rounds": 10,
+          "victory": {
+            "parity": {
+              "time": "round",
+              "lock": false
+            }
+          }
+        }
+      },
+      "wins": {
+        "default": 8282,
+        "aggressive": 9136,
+        "cautious": 7208,
+        "opportunistic": 7665,
+        "conservative": 6483,
+        "random": 4075
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-lone-both",
+      "label": "One wolf · Both endings",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "lamplighter"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true,
+          "hunt": true,
+          "dayVote": true,
+          "rounds": 10,
+          "victory": {
+            "parity": {
+              "time": "round",
+              "lock": false
+            },
+            "pack": {
+              "time": "immediate",
+              "lock": true
+            }
+          }
+        }
+      },
+      "wins": {
+        "default": 8419,
+        "aggressive": 9299,
+        "cautious": 7324,
+        "opportunistic": 7793,
+        "conservative": 6580,
+        "random": 4266
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow",
+      "label": "Two wolves · Original investigator",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {}
+      },
+      "wins": {
+        "default": 7793,
+        "aggressive": 7855,
+        "cautious": 8454,
+        "opportunistic": 8470,
+        "conservative": 8559,
+        "random": 5024
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow-scan",
+      "label": "Two wolves · Investigator",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true
+        }
+      },
+      "wins": {
+        "default": 6568,
+        "aggressive": 6679,
+        "cautious": 6522,
+        "opportunistic": 6551,
+        "conservative": 6547,
+        "random": 5024
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow-hunt",
+      "label": "Two wolves · Hunt",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true,
+          "hunt": true
+        }
+      },
+      "wins": {
+        "default": 1845,
+        "aggressive": 953,
+        "cautious": 1988,
+        "opportunistic": 1815,
+        "conservative": 2032,
+        "random": 4294
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow-day",
+      "label": "Two wolves · Hunt and day vote",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true,
+          "hunt": true,
+          "dayVote": true
+        }
+      },
+      "wins": {
+        "default": 5470,
+        "aggressive": 5754,
+        "cautious": 4768,
+        "opportunistic": 4713,
+        "conservative": 4552,
+        "random": 4239
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow-long",
+      "label": "Two wolves · Ten cycles",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true,
+          "hunt": true,
+          "dayVote": true,
+          "rounds": 10
+        }
+      },
+      "wins": {
+        "default": 5224,
+        "aggressive": 5580,
+        "cautious": 4390,
+        "opportunistic": 4428,
+        "conservative": 4075,
+        "random": 2662
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow-pack",
+      "label": "Two wolves · Defeat the pack",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true,
+          "hunt": true,
+          "dayVote": true,
+          "rounds": 10,
+          "victory": {
+            "pack": {
+              "time": "immediate",
+              "lock": true
+            }
+          }
+        }
+      },
+      "wins": {
+        "default": 5660,
+        "aggressive": 6718,
+        "cautious": 4664,
+        "opportunistic": 4763,
+        "conservative": 4247,
+        "random": 2708
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow-parity",
+      "label": "Two wolves · Parity",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true,
+          "hunt": true,
+          "dayVote": true,
+          "rounds": 10,
+          "victory": {
+            "parity": {
+              "time": "round",
+              "lock": false
+            }
+          }
+        }
+      },
+      "wins": {
+        "default": 4538,
+        "aggressive": 5035,
+        "cautious": 3455,
+        "opportunistic": 3643,
+        "conservative": 2966,
+        "random": 2263
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow-both",
+      "label": "Two wolves · Both endings",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true,
+          "hunt": true,
+          "dayVote": true,
+          "rounds": 10,
+          "victory": {
+            "parity": {
+              "time": "round",
+              "lock": false
+            },
+            "pack": {
+              "time": "immediate",
+              "lock": true
+            }
+          }
+        }
+      },
+      "wins": {
+        "default": 4974,
+        "aggressive": 6173,
+        "cautious": 3729,
+        "opportunistic": 3978,
+        "conservative": 3138,
+        "random": 2308
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow-rest",
+      "label": "Two wolves · Add rest",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true,
+          "hunt": true,
+          "dayVote": true,
+          "rounds": 10,
+          "victory": {
+            "parity": {
+              "time": "round",
+              "lock": false
+            },
+            "pack": {
+              "time": "immediate",
+              "lock": true
+            }
+          },
+          "packRest": true
+        }
+      },
+      "wins": {
+        "default": 6473,
+        "aggressive": 7952,
+        "cautious": 5246,
+        "opportunistic": 5526,
+        "conservative": 4646,
+        "random": 2955
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow-guard",
+      "label": "Two wolves · Add guard",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true,
+          "hunt": true,
+          "dayVote": true,
+          "rounds": 10,
+          "victory": {
+            "parity": {
+              "time": "round",
+              "lock": false
+            },
+            "pack": {
+              "time": "immediate",
+              "lock": true
+            }
+          },
+          "packRest": true,
+          "nightGuard": true
+        }
+      },
+      "wins": {
+        "default": 6954,
+        "aggressive": 8504,
+        "cautious": 5957,
+        "opportunistic": 6254,
+        "conservative": 5408,
+        "random": 3027
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow-rescue",
+      "label": "Two wolves · Add rescue",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true,
+          "hunt": true,
+          "dayVote": true,
+          "rounds": 10,
+          "victory": {
+            "parity": {
+              "time": "round",
+              "lock": false
+            },
+            "pack": {
+              "time": "immediate",
+              "lock": true
+            }
+          },
+          "packRest": true,
+          "nightGuard": true,
+          "nightRescue": true
+        }
+      },
+      "wins": {
+        "default": 7481,
+        "aggressive": 8751,
+        "cautious": 6316,
+        "opportunistic": 6527,
+        "conservative": 5787,
+        "random": 3221
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-hollow-strike",
+      "label": "Two wolves · Add strike",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "scan": true,
+          "hunt": true,
+          "dayVote": true,
+          "rounds": 10,
+          "victory": {
+            "parity": {
+              "time": "round",
+              "lock": false
+            },
+            "pack": {
+              "time": "immediate",
+              "lock": true
+            }
+          },
+          "packRest": true,
+          "nightGuard": true,
+          "nightRescue": true,
+          "healerStrike": true
+        }
+      },
+      "wins": {
+        "default": 7515,
+        "aggressive": 8572,
+        "cautious": 6197,
+        "opportunistic": 6440,
+        "conservative": 5708,
+        "random": 3877
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-salem-facts",
+      "label": "Night Watch · Advance disclosure",
+      "config": {
+        "seats": [
+          {
+            "r": "watch-captain",
+            "side": "good",
+            "office": null,
+            "extra": "inkreader"
+          },
+          {
+            "r": "examiner",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "magistrate",
+            "side": "good",
+            "office": null,
+            "extra": "vigilante"
+          },
+          {
+            "r": "sanctuary",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "twin-scribe",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "nightbinder",
+            "side": "evil",
+            "office": null,
+            "extra": "stonewall"
+          },
+          {
+            "r": "deflector",
+            "side": "evil",
+            "office": null
+          },
+          {
+            "r": "echo",
+            "side": "evil",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "salem": true
+        }
+      },
+      "wins": {
+        "default": 3836,
+        "aggressive": 3578,
+        "cautious": 4258,
+        "opportunistic": 4207,
+        "conservative": 4170,
+        "random": 4046
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-salem-secrets",
+      "label": "Night Watch · Reveal on a hit",
+      "config": {
+        "seats": [
+          {
+            "r": "watch-captain",
+            "side": "good",
+            "office": null,
+            "extra": "inkreader"
+          },
+          {
+            "r": "examiner",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "magistrate",
+            "side": "good",
+            "office": null,
+            "extra": "vigilante"
+          },
+          {
+            "r": "sanctuary",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "twin-scribe",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "nightbinder",
+            "side": "evil",
+            "office": null,
+            "extra": "stonewall"
+          },
+          {
+            "r": "deflector",
+            "side": "evil",
+            "office": null
+          },
+          {
+            "r": "echo",
+            "side": "evil",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "health": "secrets"
+        }
+      },
+      "wins": {
+        "default": 2729,
+        "aggressive": 2397,
+        "cautious": 3174,
+        "opportunistic": 3108,
+        "conservative": 4158,
+        "random": 3889
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-salem-wounds",
+      "label": "Night Watch · Wounds",
+      "config": {
+        "seats": [
+          {
+            "r": "watch-captain",
+            "side": "good",
+            "office": null,
+            "extra": "inkreader"
+          },
+          {
+            "r": "examiner",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "magistrate",
+            "side": "good",
+            "office": null,
+            "extra": "vigilante"
+          },
+          {
+            "r": "sanctuary",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "twin-scribe",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "nightbinder",
+            "side": "evil",
+            "office": null,
+            "extra": "stonewall"
+          },
+          {
+            "r": "deflector",
+            "side": "evil",
+            "office": null
+          },
+          {
+            "r": "echo",
+            "side": "evil",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "health": "wounds"
+        }
+      },
+      "wins": {
+        "default": 3052,
+        "aggressive": 2969,
+        "cautious": 3573,
+        "opportunistic": 3441,
+        "conservative": 2979,
+        "random": 3970
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-salem-medic",
+      "label": "Night Watch · Wounds and Medic",
+      "config": {
+        "seats": [
+          {
+            "r": "watch-captain",
+            "side": "good",
+            "office": null,
+            "extra": "inkreader"
+          },
+          {
+            "r": "examiner",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "magistrate",
+            "side": "good",
+            "office": null,
+            "extra": "vigilante"
+          },
+          {
+            "r": "sanctuary",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "twin-scribe",
+            "side": "good",
+            "office": null
+          },
+          {
+            "r": "nightbinder",
+            "side": "evil",
+            "office": null,
+            "extra": "stonewall"
+          },
+          {
+            "r": "deflector",
+            "side": "evil",
+            "office": null
+          },
+          {
+            "r": "echo",
+            "side": "evil",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "random",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "health": "wounds",
+          "medic": true
+        }
+      },
+      "wins": {
+        "default": 3046,
+        "aggressive": 2608,
+        "cautious": 3536,
+        "opportunistic": 3308,
+        "conservative": 2979,
+        "random": 3915
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-av-wounds",
+      "label": "Avalon · Persistent wound",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "insider"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "seer",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "assassinCurve": [
+            100,
+            100,
+            100,
+            100,
+            100
+          ],
+          "health": "wounds"
+        }
+      },
+      "wins": {
+        "default": 3077,
+        "aggressive": 2768,
+        "cautious": 3962,
+        "opportunistic": 3782,
+        "conservative": 4244,
+        "random": 3237
+      }
+    },
+    {
+      "size": 8,
+      "preset": "v7-av-secrets",
+      "label": "Avalon · Secret on hit",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "insider"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "seer",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "assassinCurve": [
+            100,
+            100,
+            100,
+            100,
+            100
+          ],
+          "health": "secrets"
+        }
+      },
+      "wins": {
+        "default": 3123,
+        "aggressive": 2758,
+        "cautious": 4121,
+        "opportunistic": 4006,
+        "conservative": 3103,
+        "random": 3027
+      }
+    },
+    {
+      "size": 5,
+      "preset": "v7-av-curve-5",
+      "label": "Avalon · Declining accuracy",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "insider"
+          }
+        ],
+        "leaders": {
+          "good": "seer",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "assassinCurve": [
+            100,
+            80,
+            60,
+            40,
+            20
+          ]
+        }
+      },
+      "wins": {
+        "default": 1888,
+        "aggressive": 1472,
+        "cautious": 2738,
+        "opportunistic": 1923,
+        "conservative": 2988,
+        "random": 3656
+      }
+    },
+    {
+      "size": 6,
+      "preset": "v7-av-curve-6",
+      "label": "Avalon · Declining accuracy",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "insider"
+          }
+        ],
+        "leaders": {
+          "good": "seer",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "assassinCurve": [
+            100,
+            80,
+            60,
+            40,
+            20
+          ]
+        }
+      },
+      "wins": {
+        "default": 3518,
+        "aggressive": 2904,
+        "cautious": 3513,
+        "opportunistic": 3713,
+        "conservative": 3798,
+        "random": 3554
+      }
+    },
+    {
+      "size": 7,
+      "preset": "v7-av-curve-7",
+      "label": "Avalon · Declining accuracy",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "insider"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "seer",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "assassinCurve": [
+            100,
+            80,
+            60,
+            40,
+            20
+          ]
+        }
+      },
+      "wins": {
+        "default": 1167,
+        "aggressive": 1274,
+        "cautious": 2085,
+        "opportunistic": 1484,
+        "conservative": 2287,
+        "random": 3291
+      }
+    },
+    {
+      "size": 9,
+      "preset": "v7-av-curve-9",
+      "label": "Avalon · Declining accuracy",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "insider"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "seer",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "assassinCurve": [
+            100,
+            80,
+            60,
+            40,
+            20
+          ]
+        }
+      },
+      "wins": {
+        "default": 3161,
+        "aggressive": 2929,
+        "cautious": 4017,
+        "opportunistic": 3449,
+        "conservative": 4247,
+        "random": 3630
+      }
+    },
+    {
+      "size": 10,
+      "preset": "v7-av-curve-10",
+      "label": "Avalon · Declining accuracy",
+      "config": {
+        "seats": [
+          {
+            "office": null,
+            "side": "good",
+            "r": "seer"
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "side": "good",
+            "r": "villager",
+            "office": null
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "assassin"
+          },
+          {
+            "office": null,
+            "side": "evil",
+            "r": "insider"
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          },
+          {
+            "side": "evil",
+            "r": "minion",
+            "office": null
+          }
+        ],
+        "leaders": {
+          "good": "seer",
+          "evil": "random"
+        },
+        "assassin": "shared",
+        "trialMode": "auto",
+        "rules": {
+          "assassinCurve": [
+            100,
+            80,
+            60,
+            40,
+            20
+          ]
+        }
+      },
+      "wins": {
+        "default": 1908,
+        "aggressive": 1777,
+        "cautious": 2586,
+        "opportunistic": 2225,
+        "conservative": 2934,
+        "random": 2630
+      }
+    }
+  ]
+}

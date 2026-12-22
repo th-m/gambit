@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Check, Clock, Copy, Crosshair, Crown, Eye, ScrollText, Shield, Swords, Users } from "lucide-react";
 import { Link } from "react-router";
-import { themeIds, type Mode, type Theme, type View } from "./game";
+import { themeIds, type InspectCatalog, type Mode, type Theme, type View } from "./game";
 import type { User } from "@supabase/supabase-js";
 import { HostSeats, NameCard, type TableProps } from "./lobby";
 import type { World } from "./themes/shared";
+import { readSetup, SetupEditor, VariantActions, VariantBanner, VariantRole, VariantScore } from "./variants";
 import { scenes } from "./themes/scenes";
 import "./themes/table.css";
 
@@ -77,11 +78,17 @@ function Roster({ view, world: { Disguise, Portrait, characters } }: { view: Vie
           <strong>{seatLabel(view,index)}{index === view.me && <span className="you">You</span>}</strong>
           <span className="seat-note">{[
             index === view.host && view.phase === "lobby" && "Host",
-            index === view.leader && view.phase !== "lobby" && view.phase !== "finished" && "Leader",
+            !view.variantView && index === view.leader && view.phase !== "lobby" && view.phase !== "finished" && "Leader",
             view.team.includes(index) && "On mission",
             view.phase === "lobby" && player.confirmed === false && (player.requested != null ? "Claim pending" : "Choosing a name"),
             view.phase === "lobby" && player.confirmed && "Ready",
             player.bot && "Bot",
+            player.away && "Away",
+            view.variantView?.players[index].equipment.join(", "),
+            view.phase === "finished" && (view.variantView?.players[index].roleName ?? view.variantView?.players[index].role),
+            view.phase === "finished" && view.variantView?.players[index].side,
+            view.phase === "finished" && view.variantView?.players[index].personalWin && "Personal win",
+            player.alive && player.wounded && "Wounded",
             !player.alive && "Eliminated",
             view.phase === "finished" && player.role,
           ].filter(Boolean).join(" · ")}</span>
@@ -90,7 +97,7 @@ function Roster({ view, world: { Disguise, Portrait, characters } }: { view: Vie
             <p>{characters[player.role].story}</p>
           </details>}
         </div>
-        {view.phase !== "lobby" && index === view.leader && <Crown size={17} className="gold" aria-hidden="true" />}
+        {!view.variantView && view.phase !== "lobby" && index === view.leader && <Crown size={17} className="gold" aria-hidden="true" />}
       </li>)}
       {reservations.map(seat => <li className="seat seat-open seat-reserved" key={`reserved-${seat.id}`}>
         <span className="seat-avatar" aria-hidden="true"><Users size={18} /></span>
@@ -103,57 +110,84 @@ function Roster({ view, world: { Disguise, Portrait, characters } }: { view: Vie
   </section>;
 }
 
-function LobbySettings({ view, busy, onAction }: TableProps) {
+function LobbySettings({ view, busy, onAction, inspect }: TableProps) {
   const [size, setSize] = useState(view.size);
   const [mode, setMode] = useState(view.mode);
+  const [raw, setRaw] = useState<string | null>(view.variant ? JSON.stringify(view.variant, null, 2) : null);
+  const draft = readSetup(raw);
+  const { config } = draft;
+  const needsHumans = !!config || view.classicBots === false;
+  function changeSetup(next: string | null) {
+    const parsed = readSetup(next);
+    // The guide exports {config,n}. Bind the suggested size once, then let
+    // the host edit it and the setup independently.
+    if (parsed.n && parsed.config) {
+      setSize(parsed.n);
+      setRaw(JSON.stringify(parsed.config, null, 2));
+    } else setRaw(next);
+  }
   const [theme, setTheme] = useState<Theme>(view.theme ?? "court");
   const saved = view.timers ?? { vote: 30, team: 60, action: 30 };
   const [inputs, setInputs] = useState({ vote: String(saved.vote), team: String(saved.team), action: String(saved.action) });
   const timers = { vote: Number(inputs.vote), team: Number(inputs.team), action: Number(inputs.action) };
   const clocks = { vote: "Voting", team: "Team", action: "Actions" } as const;
-  const dirty = size !== view.size || mode !== view.mode || theme !== (view.theme ?? "court")
+  const dirty = JSON.stringify(config) !== JSON.stringify(view.variant ?? null) || size !== view.size || mode !== view.mode || theme !== (view.theme ?? "court")
     || timers.vote !== saved.vote || timers.team !== saved.team || timers.action !== saved.action;
   const reserved = view.reservations?.length ?? 0;
   const occupied = view.players.length + reserved;
   const pending = view.players.filter(player => player.confirmed === false).length;
-  const blocked = reserved ? "Assign or release the remaining reservations."
+  // Bind a returned conflict to the exact draft. Changing the setup or
+  // table size must never leave a stale error blocking a different draft.
+  const [issue, setIssue] = useState<{key:string; message:string} | null>(null);
+  const check = useMemo<InspectCatalog | undefined>(() => !inspect ? undefined : async (rules, n, signal) => {
+    const result = await inspect(rules, n, signal);
+    if (!signal.aborted) setIssue(result.conflict ? {key:JSON.stringify([rules,n]), message:result.conflict} : null);
+    return result;
+  }, [inspect]);
+  const conflict = issue?.key === JSON.stringify([config,Math.max(size,occupied)]) ? issue.message : "";
+  const blocked = draft.error || conflict || (dirty ? "Save your settings before starting."
+    : reserved ? "Assign or release the remaining reservations."
     : pending ? `Waiting for ${pending} ${pending === 1 ? "player" : "players"} to confirm a name.`
+    : view.humanOnly && view.size > occupied ? `Waiting for ${view.size - occupied} more to join.`
     : !view.actions.includes("start") || view.canStart === false ? "Waiting for the table to be ready."
-    : dirty ? "Save your settings before starting." : "";
+    : "");
   return <section className="panel action-panel">
     <div className="panel-heading"><Crown size={20} aria-hidden="true" /><h2>Host controls</h2></div>
     {view.actions.includes("settings") && <form className="game-settings" onSubmit={(event) => {
       event.preventDefault();
-      onAction({ type: "settings", size: Math.max(size, occupied), mode, theme, timers });
+      if (!draft.error && !conflict) onAction({ type: "settings", size: Math.max(size, occupied), mode, theme, timers, variant: config });
     }}>
       <WorldPicker selected={theme} choose={setTheme} busy={busy} />
+      <SetupEditor inspect={check} raw={raw} draft={draft} change={changeSetup} seats={Math.max(size,occupied)} busy={busy} />
       <div className="settings-grid">
         <label>Table size<select value={Math.max(size, occupied)} onChange={(event) => setSize(Number(event.target.value))} disabled={busy}>
           {[5, 6, 7, 8, 9, 10].filter((seats) => seats >= occupied).map((seats) => <option key={seats} value={seats}>{seats} seats</option>)}
         </select></label>
-        <label>Assassin mode<select value={mode} onChange={(event) => setMode(event.target.value as Mode)} disabled={busy}>
+        {!config && <label>Assassin mode<select value={mode} onChange={(event) => setMode(event.target.value as Mode)} disabled={busy}>
           <option value="single">Single</option><option value="double">Double</option><option value="final">Final only</option>
-        </select></label>
+        </select></label>}
       </div>
-      <p className="subtle">{modes[mode]}</p>
+      {!config && <p className="subtle">{modes[mode]}</p>}
       <fieldset className="game-timers" disabled={busy}>
         <legend>Timers · 5–300 seconds</legend>
         <div>{(Object.keys(clocks) as Array<keyof typeof clocks>).map(key =>
           <label key={key}>{clocks[key]}<input required type="number" inputMode="numeric" step={1} min={5} max={300}
             data-testid={`timer-${key}`} value={inputs[key]} onChange={event => setInputs({ ...inputs, [key]: event.target.value })} /></label>)}</div>
       </fieldset>
-      <p className="subtle">A bot handles only the move you miss.</p>
-      <button type="submit" className="button button-secondary" disabled={busy || !dirty}>Save settings</button>
+      <p className="subtle">{needsHumans
+        ? "Every seat needs a player. Missed decisions use the rules’ timeouts."
+        : "A bot handles only the move you miss."}</p>
+      <button type="submit" className="button button-secondary" disabled={busy || !dirty || !!draft.error || !!conflict}>Save settings</button>
     </form>}
     <div className="host-start">
       <button type="button" data-testid="start-game" className="button button-primary" disabled={busy || !!blocked}
         onClick={() => onAction({ type: "start" })}><Swords size={18} aria-hidden="true" />Start game</button>
-      <p className="subtle" role="status">{blocked || "Empty seats fill with bots."}</p>
+      <p className="subtle" role="status">{blocked || (view.humanOnly ? "Everyone is ready." : "Empty seats fill with bots.")}</p>
     </div>
   </section>;
 }
 
-function ActionClock({ deadline, optional }: { deadline: number; optional: boolean }) {
+function ActionClock({ deadline, optional, fallback }: { deadline: number; optional: boolean; fallback?: string }) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 500);
@@ -163,19 +197,19 @@ function ActionClock({ deadline, optional }: { deadline: number; optional: boole
   return <div className="action-clock" data-testid="action-clock">
     <Clock size={18} aria-hidden="true" />
     <span role="timer">{seconds ? `${seconds}s left` : "Checking turn…"}</span>
-    <span className="subtle">{optional ? "Time out to skip this ability." : "A bot covers this move if time runs out."}</span>
+    <span className="subtle">{optional ? "Time out to skip this ability." : fallback ?? "A bot covers this move if time runs out."}</span>
   </div>;
 }
 
-function LeaveGame({ busy, onAction }: TableProps) {
+function LeaveGame({ view, busy, onAction }: TableProps) {
   const [confirming, setConfirming] = useState(false);
   return <div className="panel leave-game">
     {confirming ? <>
-      <p>A bot will play as you until you rejoin. The game can finish while you’re away.</p>
+      <p>{view.humanOnly ? "You can rejoin your seat. Missed decisions use the rules’ timeouts." : "A bot will play as you until you rejoin."} The game can finish while you’re away.</p>
       <div className="button-row">
         <button className="button button-secondary" disabled={busy} onClick={() => setConfirming(false)}>Stay</button>
         <button className="button button-risk" data-testid="confirm-leave" disabled={busy}
-          onClick={() => onAction({ type: "leave" })}>Leave with a bot</button>
+          onClick={() => onAction({ type: "leave" })}>{view.humanOnly ? "Leave table" : "Leave with a bot"}</button>
       </div>
     </> : <button className="button button-secondary" disabled={busy} data-testid="leave-game"
       onClick={() => setConfirming(true)}>Leave game</button>}
@@ -217,7 +251,10 @@ function GameActions({ view, busy, onAction, world: {Ballot, Disguise} }: TableP
   const selected = team.filter((seat) => view.players[seat]?.alive);
   return <section className="panel action-panel">
     <div className="panel-heading"><Swords size={20} aria-hidden="true" /><h2>Your move</h2></div>
-    {view.deadline != null && <ActionClock deadline={view.deadline} optional={actions.has("skip")} />}
+    {view.deadline != null && <ActionClock deadline={view.deadline} optional={actions.has("skip")} fallback={view.humanOnly ? ({
+        leader: "A missed vote counts as No.", team: "If time runs out, the captain is rejected.",
+        mission: "A missed mission vote counts as Pass.", final: "If time runs out, Good wins.",
+      } as Record<string, string>)[view.phase] : undefined} />}
     {(actions.has("ability") || actions.has("skip")) && <div className="action-group">
       <h3>Role ability</h3>
       {role && <p className="subtle">{roleDescriptions[role]}</p>}
@@ -310,21 +347,32 @@ function PhaseBanner({ view }: { view: View }) {
   </div>;
 }
 
-function GameTable({ view, busy, onAction, world }: TableProps & { world: World }) {
+function GameTable({ view, busy, onAction, world, inspect }: TableProps & { world: World }) {
   if (view.me < 0) return null;
   const Stage = world.default;
   const lobby = view.phase === "lobby";
   const props = { view, busy, onAction };
+  const game = view.variantView;
+  if (game) {
+    const clock = view.deadline != null && <ActionClock deadline={view.deadline} optional={false}
+      fallback="Your setup’s default applies if time runs out." />;
+    return <Stage {...props}
+      controls={<VariantActions {...props} key={game.wave} game={game} clock={clock} />}
+      banner={<VariantBanner view={view} game={game} />} invite={null}
+      score={<VariantScore game={game} view={view} />} roleCard={<VariantRole game={game} />}
+      roster={<Roster view={view} world={world} />} history={<History events={game.publicLog ?? []} />} />;
+  }
   const controls = !lobby
     ? <GameActions key={`${view.round}/${view.phase}/${view.leader}`} {...props} world={world} />
     : view.actions.includes("start") || view.actions.includes("settings")
       ? <div className="host-tools">
-        <LobbySettings key={`${view.size}/${view.mode}/${view.theme}/${JSON.stringify(view.timers)}`} {...props} />
+        <LobbySettings inspect={inspect} key={`${view.size}/${view.mode}/${view.theme}/${JSON.stringify(view.timers)}/${JSON.stringify(view.variant)}`} {...props} />
         <HostSeats {...props} />
       </div>
       : <section className="panel action-panel">
         <div className="panel-heading"><Crown size={20} aria-hidden="true" /><h2>Waiting for the host</h2></div>
-        <p className="subtle">Everyone must confirm a name before play. Empty seats fill with bots.</p>
+        {view.variant && <p><strong>{view.variant.title}</strong> · Rules v{view.variant.version} · Up to {view.variant.limit} rounds</p>}
+        <p className="subtle">Everyone must confirm a name before play. {view.humanOnly ? "All seats need players." : "Empty seats fill with bots."}</p>
         {view.timers && <p className="subtle">Voting {view.timers.vote}s · Team {view.timers.team}s · Actions {view.timers.action}s</p>}
       </section>;
   return <Stage {...props} controls={controls} banner={<PhaseBanner view={view} />}
@@ -354,7 +402,7 @@ export function Table({ user, ...props }: TableProps & { user?: User }) {
   return <>
     {lobby && <NameCard user={user} {...props} />}
     {missed > acknowledged && <div className="panel leave-game" role="status">
-      <p>A bot handled {missed - acknowledged === 1 ? "a missed move" : `${missed - acknowledged} missed moves`} for you. You still control your seat.</p>
+      <p>{view.humanOnly ? "The rules applied the default for" : "A bot handled"} {missed - acknowledged === 1 ? "a missed move" : `${missed - acknowledged} missed moves`} for you. You still control your seat.</p>
       <button className="button button-secondary" onClick={() => setAcknowledged(missed)}>Dismiss</button>
     </div>}
     <Suspense fallback={<p role="status">Opening the table…</p>}><Active {...props} /></Suspense>

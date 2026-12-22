@@ -1,0 +1,103 @@
+
+#sim-dialog{color:var(--ink,#16283b);color-scheme:light;--gs-line:#15273832;--gs-tint:#fff9e9;--gs-gold:#ffcb5a;--pad:clamp(14px,3vw,28px);line-height:1.45}
+#sim-dialog .sv-body{min-height:0;overflow-y:auto;overflow-x:hidden;font-size:15px}
+#sim-dialog :is(h2,h3,h4,p){margin:0}
+#sim-dialog h3{line-height:1.2}
+#sim-dialog :is(select,input:not([type=radio],[type=checkbox]),button.gs-btn){color:#12273c;background:var(--gs-tint);border:1px solid #162a4060;min-height:40px;padding:8px 11px;font:inherit;max-width:100%;border-radius:6px;min-width:0}
+#sim-dialog :is(select,input):focus-visible,#sim-dialog button:focus-visible,#sim-dialog summary:focus-visible,#sim-dialog [tabindex="0"]:focus-visible{outline:3px solid #c06319;outline-offset:2px}
+#sim-dialog button.gs-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;font-weight:750;font-size:14px;line-height:1.2}
+#sim-dialog button.gs-btn:hover{background:#fff2bc;border-color:#182b3d}
+#sim-dialog button.gs-small{min-height:32px;padding:6px 10px;font-size:13px}
+#sim-dialog button.gs-primary{background:var(--gs-gold);border:1px solid #ba8115;box-shadow:0 2px #14263a;padding-inline:18px}
+#sim-dialog button.gs-btn:disabled{opacity:.48;cursor:default}
+#sim-dialog .gs-tabs{display:flex;gap:clamp(10px,3vw,30px);background:#112438;padding:0 var(--pad)}
+#sim-dialog .gs-tabs button.gs-btn{border:0;border-radius:0;color:#f8eed7ce;background:none;padding:12px 0;border-bottom:3px solid transparent}
+#sim-dialog .gs-tabs button[aria-pressed=true]{color:var(--gs-gold);border-bottom-color:var(--gs-gold)}
+#sim-dialog .gs-tabs button:hover{color:#fff}
+#sim-dialog .gs-settings,#sim-dialog .gs-report,#sim-dialog .gs-session{padding:20px var(--pad);display:grid;gap:15px;grid-template-columns:minmax(0,1fr)}
+#sim-dialog .gs-report{border-top:1px solid var(--gs-line);background:#fff6df66}
+#sim-dialog .gs-row,#sim-dialog .gs-toolbar{display:flex;align-items:end;flex-wrap:wrap;gap:10px}
+#sim-dialog .gs-toolbar{padding:15px var(--pad);border-bottom:1px solid var(--gs-line);background:#16283b08}
+#sim-dialog .gs-toolbar button:first-child{margin-right:auto}
+#sim-dialog .gs-row .gs-primary{margin-left:auto}
+#sim-dialog .gs-row.gs-seed{flex:1 1 178px;flex-wrap:nowrap;min-width:0}
+#sim-dialog .gs-field{display:grid;min-width:0;max-width:100%;gap:5px;flex:1 1 115px}
+#sim-dialog .gs-field:has(#gs-seat){flex-basis:220px}
+#sim-dialog .gs-field:has(#gs-social){flex-basis:142px}
+#sim-dialog #gs-reasoning{margin-top:-4px}
+#sim-dialog .gs-field:has(#gs-index){max-width:155px}
+#sim-dialog .gs-field span,#sim-dialog .gs-stamp,#sim-dialog .gs-logbook h4{font:700 11px/1.45 var(--mono);letter-spacing:.4px;text-transform:uppercase;color:#485669}
+#sim-dialog :is(input[type=checkbox],input[type=radio]){width:18px;height:18px;flex:0 0 18px;accent-color:#16354b}
+#sim-dialog .gs-check{display:flex;gap:8px;align-items:center;cursor:pointer}
+#sim-dialog .gs-check small{color:#6f5841;margin-left:4px}
+#sim-dialog .gs-fold{border:1px solid var(--gs-line);border-radius:9px;background:#fff9e795;min-width:0;padding:0 15px;overflow-wrap:anywhere}
+#sim-dialog .gs-fold[open]{padding-bottom:15px}
+#sim-dialog .gs-fold summary{padding:13px 0;cursor:pointer;font-weight:750;line-height:1.3}
+#sim-dialog .gs-fold summary::marker{color:#ac671d}
+#sim-dialog .gs-fold[open]>summary{border-bottom:1px solid var(--gs-line);margin-bottom:12px}
+#sim-dialog .gs-fold pre{max-height:220px;overflow:auto}
+#sim-dialog #gs-strategy,#sim-dialog .gs-rule{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#sim-dialog .gs-rule{background:#16283b09;padding:14px;border-radius:7px;border:1px solid var(--gs-line)}
+#sim-dialog .gs-rule b{align-self:center;margin-right:auto}
+#sim-dialog .gs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:10px}
+#sim-dialog #gs-status:not(:empty),#sim-dialog .gs-banner,#sim-dialog .gs-compare{padding:12px var(--pad);background:#ffdfa0;color:#412a12;overflow-wrap:anywhere;font-weight:600}
+#sim-dialog #gs-status:not(:empty){position:sticky;top:0;z-index:1}
+#sim-dialog .gs-scores{display:flex;justify-content:space-between;gap:8px;font-size:18px;font-weight:700;color:var(--sv-good)}
+#sim-dialog .gs-scores>div:last-child{text-align:right;color:var(--sv-evil)}
+#sim-dialog .gs-scores b{font:normal clamp(24px,4vw,38px)/1 var(--display);padding-inline:6px}
+#sim-dialog .gs-scores small{font-weight:500;display:block}
+#sim-dialog .gs-meter{height:14px;border-radius:4px;overflow:hidden;background:var(--sv-evil);margin-top:-6px}
+#sim-dialog .gs-meter>div{height:100%;background:var(--sv-good);border-right:2px solid var(--gs-tint)}
+#sim-dialog .gs-behavior{background:var(--gs-tint);border:1px solid var(--gs-line);border-radius:9px;padding:12px 15px}
+#sim-dialog .gs-behavior dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:10px 0 0}
+#sim-dialog .gs-behavior dl>div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+#sim-dialog .gs-behavior dt{font-size:13px;color:#485669}
+#sim-dialog .gs-behavior dd{font:700 20px/1.25 var(--mono);margin:0}
+#sim-dialog .gs-scroll{overflow:auto;max-width:100%;scrollbar-width:thin}
+#sim-dialog table{border-collapse:collapse;width:100%;font-size:14px}
+#sim-dialog :is(th,td){padding:9px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--gs-line)}
+#sim-dialog :is(th,td):first-child{text-align:left;white-space:normal;min-width:128px}
+#sim-dialog th{font:700 11px/1.3 var(--mono);text-transform:uppercase;color:#53606e;padding-top:15px}
+#sim-dialog .gs-play{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;overflow-wrap:anywhere}
+#sim-dialog .gs-play>div{display:flex;flex-direction:column;gap:12px}
+#sim-dialog .gs-row.gs-log-head{align-items:center;justify-content:space-between}
+#sim-dialog .gs-logbook,#sim-dialog .gs-history{overflow:auto;max-height:min(50dvh,560px);scrollbar-width:thin;overscroll-behavior:contain;padding:0 6px 0 0}
+#sim-dialog .gs-logbook h4{border-bottom:1px solid var(--gs-line);padding:9px 0;background:#f8eed7;position:sticky;top:0}
+#sim-dialog .gs-log,#sim-dialog .gs-saved,#sim-dialog .gs-turn{padding:8px 0;border-bottom:1px solid var(--gs-line);font-size:14px}
+#sim-dialog .gs-log b{color:#684518;margin-right:5px}
+#sim-dialog .gs-saved strong{margin-right:auto}
+#sim-dialog .gs-turn{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#sim-dialog .gs-turn button{flex-shrink:0}
+#sim-dialog #gs-answer,#sim-dialog .gs-player,#sim-dialog .gs-verdict{background:var(--gs-tint);border:1px solid var(--gs-line);border-radius:10px;padding:17px;display:grid;gap:10px}
+#sim-dialog .gs-verdict{background:var(--sv-good);color:white}
+#sim-dialog .gs-verdict.gs-evil{background:var(--sv-evil)}
+#sim-dialog .gs-verdict .gs-stamp{color:white}
+#sim-dialog .gs-choices{display:grid;gap:6px}
+#sim-dialog .gs-choices label{display:flex;gap:9px;align-items:center;cursor:pointer;border:1px solid var(--gs-line);padding:9px;border-radius:6px}
+#sim-dialog .gs-choices label:has(input:checked){border-color:#805119;background:#ffe6a0}
+#sim-dialog #gs-answer .gs-primary{margin:0}
+#sim-dialog #gs-progress{accent-color:#236f74;align-self:center;flex:1;min-width:110px}
+@media(max-width:700px){
+ #sim-dialog .gs-behavior dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #sim-dialog .gs-play{grid-template-columns:minmax(0,1fr)}
+ #sim-dialog .gs-logbook{max-height:36dvh}
+ #sim-dialog .gs-toolbar{gap:7px}
+ #sim-dialog .gs-toolbar button.gs-btn{font-size:13px}
+ #sim-dialog .gs-row>.gs-primary{flex:1 0 100%}
+ #sim-dialog .gs-fold{padding-inline:10px}
+ #sim-dialog .gs-tabs button.gs-btn{font-size:13px}
+ #sim-dialog .gs-check{font-size:13px}
+ #sim-dialog .gs-grid{grid-template-columns:minmax(0,1fr)}
+ #sim-dialog .gs-choices{grid-template-columns:repeat(auto-fit,minmax(min(95px,100%),1fr))}
+}
+
+
+.gs-recipe{margin-block:18px;border:1px solid #14283a40;border-radius:9px;padding:13px 16px;background:#fff7e7;font-size:15px;color:#172b42;line-height:1.55}
+.gs-recipe summary{font-weight:750;cursor:pointer}
+.gs-recipe li{padding:3px 0}
+.gs-recipe p{margin:10px 0}
+#sim-dialog .gs-turn[hidden]{display:none}
+#sim-dialog .gs-turn strong{color:#165b7e}
+#sim-dialog .gs-rewind{margin:10px 0 6px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px}
+#sim-dialog .gs-rewind :is(input,select){width:100%}
+@media(max-width:540px){#sim-dialog .gs-rewind{grid-template-columns:minmax(0,1fr)}}

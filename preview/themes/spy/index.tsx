@@ -174,7 +174,7 @@ export default function Stage({view, controls, roster, history, roleCard, score,
     <div className="spy-case">
       <div className="spy-mast">
         <span><i aria-hidden="true"/>Bureau of Signals</span>
-        <span>{transmissions[view.phase]}</span>
+        <span>{view.variantView && !view.winner ? view.variantView.phase : transmissions[view.phase]}</span>
       </div>
       <div className="spy-jacket">
         <Cover />

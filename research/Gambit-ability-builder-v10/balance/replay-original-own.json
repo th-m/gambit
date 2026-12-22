@@ -1,0 +1,2078 @@
+{
+  "title": "Original · Own · Conservative",
+  "setup": {
+    "version": 2,
+    "cfg": {
+      "social": true,
+      "seats": [
+        {
+          "office": null,
+          "side": "good",
+          "r": 2
+        },
+        {
+          "side": "good",
+          "r": 20,
+          "office": 45
+        },
+        {
+          "side": "good",
+          "r": 20,
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": 20,
+          "office": null
+        },
+        {
+          "side": "good",
+          "r": 20,
+          "office": null
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": 28
+        },
+        {
+          "office": null,
+          "side": "evil",
+          "r": 62
+        },
+        {
+          "side": "evil",
+          "r": 31,
+          "office": null
+        }
+      ],
+      "leaders": {
+        "good": 2,
+        "evil": "random"
+      },
+      "assassin": "shared",
+      "trialMode": "auto",
+      "rules": {
+        "assassinCurve": [
+          100,
+          80,
+          60,
+          40,
+          20
+        ],
+        "witness": true
+      },
+      "policy": "mixed",
+      "tactics": true,
+      "preset": "custom",
+      "behavior": {
+        "coordination": 0,
+        "deduction": "expert",
+        "bluffing": "low",
+        "sharing": "open",
+        "mistakes": 0
+      },
+      "seed": 1691172581
+    },
+    "seed": 1691172581,
+    "strategy": {
+      "players": {},
+      "rules": [],
+      "preset": "conservative"
+    },
+    "book": [
+      {
+        "id": "oathkeeper",
+        "name": "Oathkeeper",
+        "side": "good"
+      },
+      {
+        "id": "standard-bearer",
+        "name": "Standard Bearer",
+        "side": "good"
+      },
+      {
+        "name": "Seer",
+        "id": "seer",
+        "side": "good",
+        "art": 2,
+        "definition": {
+          "id": "seer",
+          "name": "Seer",
+          "alignment": "good",
+          "identity": {
+            "slot": "character",
+            "reveal": "secret",
+            "leaderEligible": true,
+            "copies": "unique"
+          },
+          "knowledge": {
+            "atDeal": [
+              "own_side",
+              "own_role",
+              "own_leadership"
+            ],
+            "evilAllies": "none",
+            "extraOffice": "inherit_seat"
+          },
+          "ballot": "pass_only",
+          "powers": [
+            {
+              "kind": "start_information",
+              "event": "deal",
+              "seat": "any",
+              "unlock": null,
+              "requires": [],
+              "limit": {
+                "uses": 1,
+                "skipRounds": 0,
+                "sharedPool": null
+              },
+              "category": "information",
+              "ballot": "unchanged",
+              "illegal": false,
+              "from": 1,
+              "through": 5,
+              "id": "power-1",
+              "steps": [
+                {
+                  "op": "observe",
+                  "what": "visible_evil",
+                  "scope": "all",
+                  "set": "targets",
+                  "aggregate": "any",
+                  "save": "found",
+                  "when": "now",
+                  "round": 4,
+                  "missed": "next",
+                  "endgame": "expire",
+                  "missing": "expire"
+                },
+                {
+                  "op": "report",
+                  "value": "found",
+                  "audience": "holder",
+                  "role": "judge",
+                  "set": "targets",
+                  "anonymous": true,
+                  "channel": "private_report",
+                  "truth": "apparent",
+                  "chance": 50,
+                  "evidence": "none",
+                  "when": "now",
+                  "round": 4,
+                  "missed": "next",
+                  "endgame": "expire",
+                  "missing": "expire",
+                  "evidenceDelay": 0,
+                  "evidenceLife": 1,
+                  "transfer": "none",
+                  "evidenceUses": 1,
+                  "purpose": "both"
+                }
+              ],
+              "label": "Visible Evil players"
+            }
+          ],
+          "goal": null,
+          "roster": {
+            "requires": [],
+            "synergies": [
+              {
+                "character": "oracle",
+                "relation": "Required",
+                "why": "The Oracle needs the Seer in play. Without a Phantom, the Oracle learns the Seer’s identity. Warn the host at setup."
+              },
+              {
+                "character": "saboteur",
+                "relation": "Deception",
+                "why": "The Saboteur stays off the Seer’s opening list even when the Saboteur leads Evil."
+              },
+              {
+                "character": "phantom",
+                "relation": "Deception",
+                "why": "The Phantom poses as the Seer to the Oracle but still appears Evil on the Seer’s own list."
+              },
+              {
+                "character": "renegade",
+                "relation": "Clue",
+                "why": "A Seer can identify apparent Evil players. The Renegade can confirm that a mission included a leader. Neither clue alone identifies a leader’s seat."
+              },
+              {
+                "character": "sleeper",
+                "relation": "Clue",
+                "why": "An absent Evil contact can still appear in the Seer’s private list."
+              }
+            ]
+          },
+          "card": {
+            "summary": "See who appears Evil at the deal. The Saboteur slips by.",
+            "rule": "At deal, once. Try as leader opposite the Saboteur. Privately sees the players who appear Evil. No role or leadership labels.",
+            "limits": "Saboteur is missing from the list. With no disguise in play this gives away the entire Evil team.",
+            "evidence": null
+          }
+        }
+      },
+      {
+        "id": "oracle",
+        "name": "Oracle",
+        "side": "good"
+      },
+      {
+        "id": "lamplighter",
+        "name": "Lamplighter",
+        "side": "good"
+      },
+      {
+        "id": "surveyor",
+        "name": "Surveyor",
+        "side": "good"
+      },
+      {
+        "id": "archivist",
+        "name": "Archivist",
+        "side": "good"
+      },
+      {
+        "id": "writ-bearer",
+        "name": "Writ Bearer",
+        "side": "good"
+      },
+      {
+        "id": "vigilante",
+        "name": "Vigilante",
+        "side": "good"
+      },
+      {
+        "id": "guardian",
+        "name": "Guardian",
+        "side": "good"
+      },
+      {
+        "id": "soldier",
+        "name": "Soldier",
+        "side": "good"
+      },
+      {
+        "id": "ferryman",
+        "name": "Ferryman",
+        "side": "good"
+      },
+      {
+        "id": "locksmith",
+        "name": "Locksmith",
+        "side": "good"
+      },
+      {
+        "id": "second-chair",
+        "name": "Second Chair",
+        "side": "good"
+      },
+      {
+        "id": "tracker",
+        "name": "Tracker",
+        "side": "good"
+      },
+      {
+        "id": "courier",
+        "name": "Courier",
+        "side": "good"
+      },
+      {
+        "id": "bellkeeper",
+        "name": "Dead Man’s Switch",
+        "side": "good"
+      },
+      {
+        "id": "informant",
+        "name": "Informant",
+        "side": "good"
+      },
+      {
+        "id": "glassblower",
+        "name": "Glassblower",
+        "side": "good"
+      },
+      {
+        "id": "wakekeeper",
+        "name": "Wakekeeper",
+        "side": "good"
+      },
+      {
+        "name": "Villager",
+        "id": "villager",
+        "side": "good",
+        "art": 20,
+        "definition": {
+          "id": "villager",
+          "name": "Villager",
+          "alignment": "good",
+          "identity": {
+            "slot": "character",
+            "reveal": "secret",
+            "leaderEligible": true,
+            "copies": "repeatable"
+          },
+          "knowledge": {
+            "atDeal": [
+              "own_side",
+              "own_role",
+              "own_leadership"
+            ],
+            "evilAllies": "none",
+            "extraOffice": "inherit_seat"
+          },
+          "ballot": "pass_only",
+          "powers": [],
+          "goal": null,
+          "roster": {
+            "requires": [],
+            "synergies": [
+              {
+                "character": "standard-bearer",
+                "relation": "Pairing",
+                "why": "A Villager can claim to be the leader while the Standard Bearer quietly steers suspicion away from the real one."
+              },
+              {
+                "character": "minion",
+                "relation": "Pairing",
+                "why": "Villager and Minion are the repeatable plain roles. Both can Pass, but only the Minion can choose Fail."
+              }
+            ]
+          },
+          "card": {
+            "summary": "Pass on missions and use the public record to test everyone’s stories.",
+            "rule": "Repeatable plain Good. No power. Knows own side and public history. Receives a private notice if chosen to lead. On a mission must Pass.",
+            "limits": "No unusual tell. Can claim a more valuable role to draw a strike.",
+            "evidence": null
+          }
+        }
+      },
+      {
+        "id": "lookout",
+        "name": "Lookout",
+        "side": "good"
+      },
+      {
+        "id": "crosswind",
+        "name": "Crosswind",
+        "side": "good"
+      },
+      {
+        "id": "night-clerk",
+        "name": "Night Clerk",
+        "side": "good"
+      },
+      {
+        "id": "dissenter",
+        "name": "Dissenter",
+        "side": "good"
+      },
+      {
+        "id": "cartographer",
+        "name": "Cartographer",
+        "side": "good"
+      },
+      {
+        "id": "ash-regent",
+        "name": "Spy",
+        "side": "evil"
+      },
+      {
+        "id": "chamberlain",
+        "name": "Chamberlain",
+        "side": "evil"
+      },
+      {
+        "name": "Assassin",
+        "id": "assassin",
+        "side": "evil",
+        "art": 28,
+        "definition": {
+          "id": "assassin",
+          "name": "Assassin",
+          "alignment": "evil",
+          "identity": {
+            "slot": "character",
+            "reveal": "secret",
+            "leaderEligible": true,
+            "copies": "unique"
+          },
+          "knowledge": {
+            "atDeal": [
+              "own_side",
+              "own_role",
+              "own_leadership"
+            ],
+            "evilAllies": "if_evil_primary",
+            "extraOffice": "inherit_seat"
+          },
+          "ballot": "pass_or_fail",
+          "powers": [
+            {
+              "kind": "action",
+              "event": "mission_commit",
+              "seat": "on",
+              "unlock": null,
+              "requires": [
+                "mission_shot_enabled"
+              ],
+              "limit": {
+                "uses": 1,
+                "skipRounds": 0,
+                "sharedPool": "assassin_host_setting"
+              },
+              "category": "attack",
+              "ballot": "unchanged",
+              "illegal": true,
+              "from": 1,
+              "through": 5,
+              "id": "power-1",
+              "steps": [
+                {
+                  "op": "choose",
+                  "pool": "other_living",
+                  "count": 1,
+                  "min": 0,
+                  "save": "targets",
+                  "missing": "expire"
+                },
+                {
+                  "op": "strike",
+                  "wound": {
+                    "type": "persistent",
+                    "severity": 2,
+                    "treatment": "surgery"
+                  },
+                  "set": "targets",
+                  "when": "now",
+                  "round": 4,
+                  "missed": "next",
+                  "endgame": "expire",
+                  "missing": "expire"
+                }
+              ],
+              "label": "Strike"
+            },
+            {
+              "kind": "action",
+              "event": "final",
+              "seat": "any",
+              "unlock": null,
+              "requires": [
+                "evil_trails",
+                "final_shot_available"
+              ],
+              "limit": {
+                "uses": 1,
+                "skipRounds": 0,
+                "sharedPool": "assassin_host_setting"
+              },
+              "category": "attack",
+              "ballot": "unchanged",
+              "illegal": false,
+              "from": 1,
+              "through": 5,
+              "id": "power-2",
+              "steps": [
+                {
+                  "op": "choose",
+                  "pool": "other_living",
+                  "count": 1,
+                  "min": 0,
+                  "save": "targets",
+                  "missing": "expire"
+                },
+                {
+                  "op": "strike",
+                  "wound": {
+                    "type": "persistent",
+                    "severity": 2,
+                    "treatment": "surgery"
+                  },
+                  "set": "targets",
+                  "when": "now",
+                  "round": 4,
+                  "missed": "next",
+                  "endgame": "expire",
+                  "missing": "expire"
+                }
+              ],
+              "label": "Final strike"
+            }
+          ],
+          "goal": null,
+          "roster": {
+            "requires": [],
+            "synergies": [
+              {
+                "character": "standard-bearer",
+                "relation": "Caution",
+                "why": "If the Standard Bearer keeps defending the same friend, the Assassin may spot Good’s leader."
+              },
+              {
+                "character": "vigilante",
+                "relation": "Pairing",
+                "why": "If both leaders die in the same wave of mission strikes, that mission decides. For separate waves, including a later death effect, or two final kills, use the overall score."
+              },
+              {
+                "character": "guardian",
+                "relation": "Counter",
+                "why": "A Guardian shield can stop the Assassin’s mission strike while the Assassin’s independent Fail ballot still counts."
+              },
+              {
+                "character": "soldier",
+                "relation": "Counter",
+                "why": "The Soldier survives the first unblocked Assassin strike on a mission. Only the Soldier feels the pulse."
+              },
+              {
+                "character": "last-word",
+                "relation": "Caution",
+                "why": "If the Assassin kills Last Word by mistake, a living Good player still gets the false accusation."
+              },
+              {
+                "character": "renegade",
+                "relation": "Timing",
+                "why": "A final assassination can satisfy the Renegade’s leader condition. The Renegade still needs to survive with a success and a failure on their own missions."
+              },
+              {
+                "character": "tail",
+                "relation": "Clue",
+                "why": "An Assassin’s strike reads as Attack. An ordinary Fail alone looks quiet."
+              },
+              {
+                "character": "martyr",
+                "relation": "Counter",
+                "why": "An unblocked mission shot can expose the attacker to the Martyr. Saving the strike for the final avoids that reading."
+              },
+              {
+                "character": "thief",
+                "relation": "Caution",
+                "why": "If mission and final shots share a charge, the Thief cannot take either shot."
+              }
+            ]
+          },
+          "card": {
+            "summary": "Strike on a mission or take a final shot if the host’s rules allow.",
+            "rule": "In mission modes, choose any other living player while on the team. For this playtest a saved final shot is available when Evil trails. An unblocked mission or final strike kills the target and triggers their death effects. Pass or Fail independently on a mission. A final hit on the Good leader wins for Evil if the Evil leader survives. If the Evil leader already died, the kills cancel and the mission score decides.",
+            "limits": "At setup the host allows one shot for the whole game, separate mission and final shots, or a final shot only. A wrong guess can kill an ally.",
+            "evidence": null
+          }
+        }
+      },
+      {
+        "id": "saboteur",
+        "name": "Saboteur",
+        "side": "evil"
+      },
+      {
+        "id": "fixer",
+        "name": "Fixer",
+        "side": "evil"
+      },
+      {
+        "name": "Minion",
+        "id": "minion",
+        "side": "evil",
+        "art": 31,
+        "definition": {
+          "id": "minion",
+          "name": "Minion",
+          "alignment": "evil",
+          "identity": {
+            "slot": "character",
+            "reveal": "secret",
+            "leaderEligible": true,
+            "copies": "repeatable"
+          },
+          "knowledge": {
+            "atDeal": [
+              "own_side",
+              "own_role",
+              "own_leadership"
+            ],
+            "evilAllies": "none",
+            "extraOffice": "inherit_seat"
+          },
+          "ballot": "pass_or_fail",
+          "powers": [],
+          "goal": null,
+          "roster": {
+            "requires": [],
+            "synergies": [
+              {
+                "character": "villager",
+                "relation": "Pairing",
+                "why": "Villager and Minion are the repeatable plain roles. Both can Pass, but only the Minion can choose Fail."
+              },
+              {
+                "character": "chamberlain",
+                "relation": "Pairing",
+                "why": "If a Minion becomes Evil’s random leader, the Chamberlain knows whom to protect even though the Minion sees no allies."
+              },
+              {
+                "character": "insider",
+                "relation": "Alternative",
+                "why": "Both can submit Fail, but only the Insider starts with a list of visible allies."
+              }
+            ]
+          },
+          "card": {
+            "summary": "Pass or Fail on missions without a list of your Evil allies.",
+            "rule": "Repeatable plain Evil. No power. Sees own side and public history. Receives a private notice if chosen to lead. May Pass or Fail.",
+            "limits": "No ally list. Use the public vote totals to find allies without giving yourself away.",
+            "evidence": null
+          }
+        }
+      },
+      {
+        "id": "cardsharp",
+        "name": "Cardsharp",
+        "side": "evil"
+      },
+      {
+        "id": "phantom",
+        "name": "Phantom",
+        "side": "evil"
+      },
+      {
+        "id": "counterfeiter",
+        "name": "Counterfeiter",
+        "side": "evil"
+      },
+      {
+        "id": "mimic",
+        "name": "Signal Spoofer",
+        "side": "evil"
+      },
+      {
+        "id": "veilwright",
+        "name": "Veilwright",
+        "side": "evil"
+      },
+      {
+        "id": "smuggler",
+        "name": "Smuggler",
+        "side": "evil"
+      },
+      {
+        "id": "forger",
+        "name": "Forger",
+        "side": "evil"
+      },
+      {
+        "id": "eavesdropper",
+        "name": "Eavesdropper",
+        "side": "evil"
+      },
+      {
+        "id": "doorman",
+        "name": "Doorman",
+        "side": "evil"
+      },
+      {
+        "id": "tailor",
+        "name": "Tailor",
+        "side": "evil"
+      },
+      {
+        "id": "bookmaker",
+        "name": "Bookmaker",
+        "side": "evil"
+      },
+      {
+        "id": "undertaker",
+        "name": "Undertaker",
+        "side": "evil"
+      },
+      {
+        "id": "last-word",
+        "name": "Last Word",
+        "side": "evil"
+      },
+      {
+        "name": "Judge",
+        "id": "judge",
+        "side": "either",
+        "art": 45,
+        "definition": {
+          "id": "judge",
+          "name": "Judge",
+          "alignment": "either",
+          "identity": {
+            "slot": "character_or_office",
+            "reveal": "on_public_use",
+            "leaderEligible": true,
+            "copies": "unique"
+          },
+          "knowledge": {
+            "atDeal": [
+              "own_side",
+              "own_role",
+              "own_leadership"
+            ],
+            "evilAllies": "if_evil_primary",
+            "extraOffice": "inherit_seat"
+          },
+          "ballot": "by_assigned_side",
+          "powers": [
+            {
+              "kind": "action",
+              "event": "after_signals",
+              "seat": "any",
+              "unlock": null,
+              "requires": [
+                "credible_evidence",
+                "trial_slot_available"
+              ],
+              "limit": {
+                "uses": 1,
+                "skipRounds": 0,
+                "sharedPool": null
+              },
+              "category": "office",
+              "ballot": "unchanged",
+              "illegal": false,
+              "from": 1,
+              "through": 5,
+              "id": "power-1",
+              "steps": [
+                {
+                  "op": "choose",
+                  "pool": "other_living",
+                  "count": 1,
+                  "min": 0,
+                  "save": "targets",
+                  "missing": "expire"
+                },
+                {
+                  "op": "trial",
+                  "set": "targets"
+                }
+              ],
+              "label": "Trial"
+            }
+          ],
+          "goal": null,
+          "roster": {
+            "requires": [],
+            "synergies": [
+              {
+                "character": "tracker",
+                "relation": "Evidence",
+                "why": "After the buzz, a living recipient can report it anonymously. Neither the tip nor the noise identifies a culprit."
+              },
+              {
+                "character": "dissenter",
+                "relation": "Caution",
+                "why": "The Dissenter watches close captain votes. A Judge’s trial vote cannot trigger that clue."
+              },
+              {
+                "character": "chamberlain",
+                "relation": "Caution",
+                "why": "The Chamberlain can bluff in discussion. Knowing the leader never qualifies as evidence or unlocks a trial."
+              },
+              {
+                "character": "advocate",
+                "relation": "Counter",
+                "why": "The Advocate can delay the whole case. At the next mission only the surviving suspects return."
+              },
+              {
+                "character": "pardoner",
+                "relation": "Counter",
+                "why": "A Pardoner can spare one other convicted suspect. Separate votes can still sentence others."
+              },
+              {
+                "character": "charmer",
+                "relation": "Caution",
+                "why": "A trial can remove the last uncharmed player or the Charmer. An uncharmed suspect who survives a vote still counts against the personal goal."
+              },
+              {
+                "character": "mimic",
+                "relation": "Evidence",
+                "why": "A forged bell alone cannot open a case. A published Fail, a mission death or a verified witness can still give the Judge grounds to act."
+              },
+              {
+                "character": "bookmaker",
+                "relation": "Evidence",
+                "why": "A verified Fail or a positive activity count can start a case, even if the Fixer concealed the Fail."
+              },
+              {
+                "character": "detective",
+                "relation": "Evidence",
+                "why": "After detecting an Evil action, the Detective may send a verified tip and propose a suspect. Neither the witness nor the side is disclosed."
+              },
+              {
+                "character": "ash-regent",
+                "relation": "Evidence",
+                "why": "The Spy can anonymously report a Good mission power. A truthful tip can put an innocent suspect on trial."
+              },
+              {
+                "character": "cardsharp",
+                "relation": "Evidence",
+                "why": "A winning Cardsharp bet confirms another player submitted Fail. No record of the Cardsharp’s private categories reaches the Judge."
+              },
+              {
+                "character": "lookout",
+                "relation": "Evidence",
+                "why": "The Lookout’s positive report can support a tip. A report that everyone stayed quiet cannot."
+              },
+              {
+                "character": "sleuth",
+                "relation": "Evidence",
+                "why": "Even one active player among three can justify a tip. The count alone cannot identify the culprit."
+              },
+              {
+                "character": "tail",
+                "relation": "Evidence",
+                "why": "Each mission with a positive report can supply a fresh tip."
+              },
+              {
+                "character": "double-agent",
+                "relation": "Caution",
+                "why": "Neither half of the Double Agent’s report is reliable enough to justify a trial."
+              },
+              {
+                "character": "inspector",
+                "relation": "Evidence",
+                "why": "A confirmed Fail can reach the Judge anonymously before the trial opens."
+              },
+              {
+                "character": "special-prosecutor",
+                "relation": "Alternative",
+                "why": "A Judge and a Special Prosecutor share the limit of one trial per reveal."
+              },
+              {
+                "character": "gambler",
+                "relation": "Evidence",
+                "why": "A public wager proves activity even if the prediction was wrong."
+              }
+            ]
+          },
+          "card": {
+            "summary": "Use mission evidence to open one trial. Choose how the table votes.",
+            "rule": "Once per game, after a mission result and signals, use public evidence, your own observation or an anonymous verified tip to open a trial. Name one other living player. Witnesses may each add a suspect anonymously. Hear the defenses and choose separate votes on each suspect or one ballot for the entire group.",
+            "limits": "Each sentence takes more than half of all living players. Suspects may vote for themselves. Single ballot allows only one choice per voter. Your name and office become public when you open the trial. Individual votes and sources stay private.",
+            "evidence": null
+          }
+        }
+      },
+      {
+        "id": "advocate",
+        "name": "Advocate",
+        "side": "either"
+      },
+      {
+        "id": "pardoner",
+        "name": "Pardoner",
+        "side": "either"
+      },
+      {
+        "id": "herald",
+        "name": "Herald",
+        "side": "either"
+      },
+      {
+        "id": "coroner",
+        "name": "Coroner",
+        "side": "either"
+      },
+      {
+        "id": "charmer",
+        "name": "Charmer",
+        "side": "either"
+      },
+      {
+        "id": "renegade",
+        "name": "Renegade",
+        "side": "either"
+      },
+      {
+        "id": "detective",
+        "name": "Detective",
+        "side": "good"
+      },
+      {
+        "id": "sleuth",
+        "name": "Sleuth",
+        "side": "good"
+      },
+      {
+        "id": "tail",
+        "name": "Tail",
+        "side": "good"
+      },
+      {
+        "id": "double-agent",
+        "name": "Double Agent",
+        "side": "either"
+      },
+      {
+        "id": "wiretapper",
+        "name": "Wiretapper",
+        "side": "evil"
+      },
+      {
+        "id": "inspector",
+        "name": "Inspector",
+        "side": "good"
+      },
+      {
+        "id": "special-prosecutor",
+        "name": "Special Prosecutor",
+        "side": "either"
+      },
+      {
+        "id": "kingmaker",
+        "name": "Kingmaker",
+        "side": "either"
+      },
+      {
+        "id": "opportunist",
+        "name": "Opportunist",
+        "side": "either"
+      },
+      {
+        "id": "sleeper",
+        "name": "Sleeper",
+        "side": "evil"
+      },
+      {
+        "name": "Insider",
+        "id": "insider",
+        "side": "evil",
+        "art": 62,
+        "definition": {
+          "id": "insider",
+          "name": "Insider",
+          "alignment": "evil",
+          "identity": {
+            "slot": "character",
+            "reveal": "secret",
+            "leaderEligible": true,
+            "copies": "unique"
+          },
+          "knowledge": {
+            "atDeal": [
+              "own_side",
+              "own_role",
+              "own_leadership"
+            ],
+            "evilAllies": "if_evil_primary",
+            "extraOffice": "inherit_seat"
+          },
+          "ballot": "pass_or_fail",
+          "powers": [],
+          "goal": null,
+          "roster": {
+            "requires": [],
+            "synergies": [
+              {
+                "character": "sleeper",
+                "relation": "Deception",
+                "why": "The Insider sees other visible Evil players but misses the Sleeper. Neither can safely coordinate a Fail with the other."
+              },
+              {
+                "character": "minion",
+                "relation": "Alternative",
+                "why": "Both can submit Fail, but only the Insider starts with a list of visible allies."
+              },
+              {
+                "character": "usurper",
+                "relation": "Clue",
+                "why": "The Insider sees a teammate without learning which teammate needs the election. The Usurper has no list in return."
+              }
+            ]
+          },
+          "card": {
+            "summary": "Recognize visible Evil allies and coordinate without a special action.",
+            "rule": "At the deal, read the names of your visible partners. When you join a mission you can play Pass or Fail. Use your list to avoid wasting two Fails on an easy mission.",
+            "limits": "You learn no titles. The Sleeper is absent and gets no list in return.",
+            "evidence": null
+          }
+        }
+      },
+      {
+        "id": "usurper",
+        "name": "Usurper",
+        "side": "evil"
+      },
+      {
+        "id": "chancellor",
+        "name": "Chancellor",
+        "side": "either"
+      },
+      {
+        "id": "censor",
+        "name": "Censor",
+        "side": "either"
+      },
+      {
+        "id": "martyr",
+        "name": "Martyr",
+        "side": "good"
+      },
+      {
+        "id": "gambler",
+        "name": "Gambler",
+        "side": "either"
+      },
+      {
+        "id": "turncoat",
+        "name": "Turncoat",
+        "side": "either"
+      },
+      {
+        "id": "pickpocket",
+        "name": "Pickpocket",
+        "side": "evil"
+      },
+      {
+        "id": "thief",
+        "name": "Thief",
+        "side": "evil"
+      },
+      {
+        "id": "strategist",
+        "name": "Strategist",
+        "side": "good"
+      },
+      {
+        "id": "fortune-teller",
+        "name": "Fortune Teller",
+        "side": "good"
+      },
+      {
+        "id": "recluse",
+        "name": "Recluse",
+        "side": "either"
+      },
+      {
+        "id": "scavenger",
+        "name": "Scavenger",
+        "side": "evil"
+      },
+      {
+        "id": "sniper",
+        "name": "Sniper",
+        "side": "evil"
+      },
+      {
+        "id": "survivor",
+        "name": "Survivor",
+        "side": "either"
+      },
+      {
+        "id": "executioner",
+        "name": "Executioner",
+        "side": "evil"
+      },
+      {
+        "id": "improviser",
+        "name": "Improviser",
+        "side": "good"
+      },
+      {
+        "id": "inheritor",
+        "name": "Inheritor",
+        "side": "either"
+      },
+      {
+        "id": "gunslinger",
+        "name": "Gunslinger",
+        "side": "evil"
+      },
+      {
+        "id": "quartermaster",
+        "name": "Quartermaster",
+        "side": "good"
+      },
+      {
+        "id": "last-witness",
+        "name": "Last Witness",
+        "side": "either"
+      },
+      {
+        "id": "nightbinder",
+        "name": "Nightbinder",
+        "side": "evil"
+      },
+      {
+        "id": "watch-captain",
+        "name": "Watch Captain",
+        "side": "either"
+      },
+      {
+        "id": "deflector",
+        "name": "Deflector",
+        "side": "either"
+      },
+      {
+        "id": "inkreader",
+        "name": "Inkreader",
+        "side": "either"
+      },
+      {
+        "id": "barrister",
+        "name": "Barrister",
+        "side": "either"
+      },
+      {
+        "id": "twin-scribe",
+        "name": "Twin Scribe",
+        "side": "either"
+      },
+      {
+        "id": "stonewall",
+        "name": "Stonewall",
+        "side": "either"
+      },
+      {
+        "id": "estate-keeper",
+        "name": "Estate Keeper",
+        "side": "either"
+      },
+      {
+        "id": "echo",
+        "name": "Echo",
+        "side": "either"
+      },
+      {
+        "id": "unbound",
+        "name": "Unbound",
+        "side": "either"
+      },
+      {
+        "id": "gallery-clerk",
+        "name": "Gallery Clerk",
+        "side": "either"
+      },
+      {
+        "id": "recycler",
+        "name": "Recycler",
+        "side": "either"
+      },
+      {
+        "id": "salvager",
+        "name": "Salvager",
+        "side": "either"
+      },
+      {
+        "id": "magistrate",
+        "name": "Magistrate",
+        "side": "either"
+      },
+      {
+        "id": "augur",
+        "name": "Augur",
+        "side": "either"
+      },
+      {
+        "id": "examiner",
+        "name": "Examiner",
+        "side": "either"
+      },
+      {
+        "id": "sanctuary",
+        "name": "Sanctuary",
+        "side": "either"
+      }
+    ],
+    "ids": [
+      2,
+      20,
+      45,
+      28,
+      62,
+      31
+    ]
+  },
+  "mode": "review",
+  "answers": [
+    {
+      "id": "1/captain/0/-/captain//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/1/-/captain//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/2/-/captain//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/3/-/captain//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/4/-/captain//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/5/-/captain//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/6/-/captain//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/7/-/captain//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/0/-/captain//2",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/1/-/captain//2",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/2/-/captain//2",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/3/-/captain//2",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/4/-/captain//2",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/5/-/captain//2",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/6/-/captain//2",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/7/-/captain//2",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/0/-/captain//3",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/1/-/captain//3",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/2/-/captain//3",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/3/-/captain//3",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/4/-/captain//3",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/5/-/captain//3",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/6/-/captain//3",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/captain/7/-/captain//3",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/team/3/-/team//1",
+      "answer": [
+        "2",
+        "5"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/commit/5/5/character/0/activate//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/commit/3/-/ballot//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/commit/2/-/ballot//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/commit/5/-/ballot//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/reveal/0/-/claim//1",
+      "answer": [
+        "6"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/reveal/5/-/claim//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/reveal/7/-/claim//1",
+      "answer": [
+        "2"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/reveal/6/-/claim//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/reveal/2/-/claim//1",
+      "answer": [
+        "-4"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/reveal/1/-/claim//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/reveal/3/-/claim//1",
+      "answer": [
+        "-3"
+      ],
+      "manual": false
+    },
+    {
+      "id": "1/reveal/4/-/claim//1",
+      "answer": [
+        "-3"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/captain/0/-/captain//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/captain/1/-/captain//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/captain/2/-/captain//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/captain/3/-/captain//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/captain/4/-/captain//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/captain/5/-/captain//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/captain/6/-/captain//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/captain/7/-/captain//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/captain/0/-/captain//2",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/captain/1/-/captain//2",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/captain/2/-/captain//2",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/captain/3/-/captain//2",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/captain/4/-/captain//2",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/captain/5/-/captain//2",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/captain/6/-/captain//2",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/captain/7/-/captain//2",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/team/6/-/team//1",
+      "answer": [
+        "5",
+        "7",
+        "2"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/commit/5/5/character/0/activate//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/commit/5/5/character/0/target/5/character/0targets/1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/commit/6/-/ballot//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/commit/5/-/ballot//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/commit/7/-/ballot//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/commit/2/-/ballot//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/reveal/1/-/claim//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/reveal/3/-/claim//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/reveal/2/-/claim//1",
+      "answer": [
+        "-4"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/reveal/5/-/claim//1",
+      "answer": [
+        "-8"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/reveal/4/-/claim//1",
+      "answer": [
+        "-4"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/reveal/6/-/claim//1",
+      "answer": [
+        "-8"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/reveal/7/-/claim//1",
+      "answer": [
+        "-5"
+      ],
+      "manual": false
+    },
+    {
+      "id": "2/court/1/1/office/0/activate//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "3/captain/1/-/captain//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "3/captain/2/-/captain//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "3/captain/3/-/captain//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "3/captain/4/-/captain//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "3/captain/5/-/captain//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "3/captain/6/-/captain//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "3/captain/7/-/captain//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "3/team/7/-/team//1",
+      "answer": [
+        "6",
+        "5"
+      ],
+      "manual": false
+    },
+    {
+      "id": "3/commit/7/-/ballot//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "3/commit/6/-/ballot//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "3/commit/5/-/ballot//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "3/reveal/6/-/claim//1",
+      "answer": [
+        "6"
+      ],
+      "manual": false
+    },
+    {
+      "id": "3/reveal/7/-/claim//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "3/reveal/1/-/claim//1",
+      "answer": [
+        "6"
+      ],
+      "manual": false
+    },
+    {
+      "id": "3/reveal/2/-/claim//1",
+      "answer": [
+        "8"
+      ],
+      "manual": false
+    },
+    {
+      "id": "3/reveal/4/-/claim//1",
+      "answer": [
+        "8"
+      ],
+      "manual": false
+    },
+    {
+      "id": "3/reveal/5/-/claim//1",
+      "answer": [
+        "8"
+      ],
+      "manual": false
+    },
+    {
+      "id": "3/reveal/3/-/claim//1",
+      "answer": [
+        "8"
+      ],
+      "manual": false
+    },
+    {
+      "id": "3/court/1/1/office/0/activate//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "4/captain/1/-/captain//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "4/captain/2/-/captain//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "4/captain/3/-/captain//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "4/captain/4/-/captain//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "4/captain/5/-/captain//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "4/captain/6/-/captain//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "4/captain/7/-/captain//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "4/team/4/-/team//1",
+      "answer": [
+        "3",
+        "2",
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "4/commit/4/-/ballot//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "4/commit/3/-/ballot//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "4/commit/2/-/ballot//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "4/commit/1/-/ballot//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "4/reveal/7/-/claim//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "4/reveal/3/-/claim//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "4/reveal/6/-/claim//1",
+      "answer": [
+        "8"
+      ],
+      "manual": false
+    },
+    {
+      "id": "4/reveal/4/-/claim//1",
+      "answer": [
+        "6"
+      ],
+      "manual": false
+    },
+    {
+      "id": "4/reveal/5/-/claim//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "4/reveal/1/-/claim//1",
+      "answer": [
+        "8"
+      ],
+      "manual": false
+    },
+    {
+      "id": "4/reveal/2/-/claim//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "5/captain/1/-/captain//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "5/captain/2/-/captain//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "5/captain/3/-/captain//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "5/captain/4/-/captain//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "5/captain/5/-/captain//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "5/captain/6/-/captain//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "5/captain/7/-/captain//1",
+      "answer": [
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "5/team/2/-/team//1",
+      "answer": [
+        "3",
+        "4",
+        "1"
+      ],
+      "manual": false
+    },
+    {
+      "id": "5/commit/2/-/ballot//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "5/commit/3/-/ballot//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "5/commit/4/-/ballot//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "5/commit/1/-/ballot//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "5/reveal/4/-/claim//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "5/reveal/3/-/claim//1",
+      "answer": [
+        "8"
+      ],
+      "manual": false
+    },
+    {
+      "id": "5/reveal/7/-/claim//1",
+      "answer": [
+        "0"
+      ],
+      "manual": false
+    },
+    {
+      "id": "5/reveal/6/-/claim//1",
+      "answer": [
+        "2"
+      ],
+      "manual": false
+    },
+    {
+      "id": "5/reveal/2/-/claim//1",
+      "answer": [
+        "8"
+      ],
+      "manual": false
+    },
+    {
+      "id": "5/reveal/5/-/claim//1",
+      "answer": [
+        "8"
+      ],
+      "manual": false
+    },
+    {
+      "id": "5/reveal/1/-/claim//1",
+      "answer": [
+        "8"
+      ],
+      "manual": false
+    }
+  ],
+  "seat": 0,
+  "muted": -1
+}

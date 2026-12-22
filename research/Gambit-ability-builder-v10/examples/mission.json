@@ -1,0 +1,73 @@
+{
+  "config": {
+    "version": 1,
+    "mode": "mission",
+    "title": "Field hospital",
+    "limit": 5,
+    "phases": [
+      {
+        "type": "council",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "mission",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "trial",
+        "reaction": "sequential"
+      }
+    ],
+    "fallback": "draw",
+    "victory": [
+      {
+        "kind": "leaders",
+        "threshold": 1,
+        "timing": "end"
+      },
+      {
+        "kind": "points",
+        "threshold": 3,
+        "timing": "now"
+      }
+    ],
+    "wounds": true,
+    "roles": [
+      "seer",
+      "villager",
+      "crosswind",
+      "guardian",
+      "medic",
+      "assassin",
+      "insider",
+      "minion"
+    ],
+    "cards": {
+      "enabled": false,
+      "hands": false,
+      "discard": false,
+      "equipment": false,
+      "range": false,
+      "reactions": false,
+      "handSize": 3,
+      "reshuffle": true,
+      "deck": []
+    },
+    "abilities": [
+      {
+        "role": "medic",
+        "effect": "investigate",
+        "activate": "council",
+        "observe": "mission",
+        "resolve": "trial",
+        "clock": "round",
+        "enabled": true
+      }
+    ],
+    "objective": {
+      "protectBoth": true,
+      "survive": true
+    }
+  },
+  "n": 8
+}

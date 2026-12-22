@@ -43,13 +43,35 @@ impl Game {
     }
 
     pub(super) fn refresh_deadlines(&mut self, now_ms: u64) -> bool {
+        if let Some(v) = &self.variant {
+            // Only the transaction opening a wave assigns its deadline.
+            if self.phase != Mission || v.since != self.revision + 1 {
+                return false;
+            }
+            let seconds = match v.state["timer"].as_str() {
+                Some("vote") => self.timers.vote,
+                Some("team") => self.timers.team,
+                _ => self.timers.action,
+            };
+            let due = now_ms.saturating_add(1000 * seconds);
+            for (i, p) in self.players.iter_mut().enumerate() {
+                let projection = gambit_variants::view(&v.state, i);
+                p.deadline = projection["options"]
+                    .as_array()
+                    .is_some_and(|o| !o.is_empty())
+                    .then_some(due);
+            }
+            return true;
+        }
         let mut changed = false;
         for i in 0..self.players.len() {
             let p = &self.players[i];
             // A leave and immediate reclaim before the worker wakes must not
             // buy extra time. Retain this decision's timer until a bot acts.
             let seconds = if self.is_lobby()
-                || (p.actor.is_none() && (p.covered.is_none() || p.deadline.is_none()))
+                || (!self.human_only
+                    && p.actor.is_none()
+                    && (p.covered.is_none() || p.deadline.is_none()))
             {
                 None
             } else {
@@ -71,12 +93,33 @@ impl Game {
         changed
     }
 
+    // Hosted defaults never inspect secret information or choose a target.
+    fn classic_default(&mut self, i: usize) -> Result<(), String> {
+        match self.phase {
+            Leader | Mission => {
+                self.play(i, &json!({"type":"vote", "vote":self.phase == Mission}))?
+            }
+            Team => {
+                self.log
+                    .push("The captain missed the team deadline.".into());
+                self.phase = Leader;
+                self.resolve_leader();
+            }
+            Final => self.finish("good", "The final guess expired"),
+            _ => return Err("No pending decision.".into()),
+        }
+        Ok(())
+    }
+
     /// Process any due choices, permanent bots and automatic transitions. A
     /// single call commits at most one revision. Replays at the same timestamp
     /// cannot cast another ballot or refresh a running timer.
     pub fn advance_at(&mut self, now_ms: u64) -> Result<(), String> {
         if matches!(self.phase, Lobby | Finished) {
             return Ok(());
+        }
+        if self.variant.is_some() {
+            return self.timeout_wave(now_ms);
         }
         let mut changed = self.resolve_strike();
         // Older checkpoints may not have deadlines. Give each open decision
@@ -88,22 +131,23 @@ impl Game {
                 break;
             }
             if let Some(i) = self.players.iter().enumerate().position(|(i, p)| {
-                if p.actor.is_none() {
+                if !self.human_only && p.actor.is_none() {
                     !self.actions(i).is_empty()
                 } else {
                     p.deadline.is_some_and(|d| d <= now_ms)
                 }
             }) {
-                let timeout = self.players[i].actor.is_some();
+                let timeout = self.human_only || self.players[i].actor.is_some();
                 // A private optional prompt expires silently. A required move
                 // uses only this seat's filtered view, never the entire deck.
                 let skip = timeout && self.optional(i);
-                let decision = if skip {
-                    json!({"type":"skip"})
+                if skip {
+                    self.play(i, &json!({"type":"skip"}))?;
+                } else if self.human_only {
+                    self.classic_default(i)?;
                 } else {
-                    bot::decide(&self.view_at(i))
-                };
-                self.play(i, &decision)?;
+                    self.play(i, &bot::decide(&self.view_at(i)))?;
+                }
                 let p = &mut self.players[i];
                 p.deadline = None;
                 p.vote_since = None;

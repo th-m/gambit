@@ -1,0 +1,67 @@
+{
+  "config": {
+    "version": 1,
+    "catalog": 1,
+    "mode": "hearing",
+    "title": "The inquest",
+    "limit": 10,
+    "phases": [
+      {
+        "type": "disclose",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "strike",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "hearing",
+        "reaction": "sequential"
+      }
+    ],
+    "fallback": "draw",
+    "victory": [
+      {
+        "kind": "cleared",
+        "threshold": 1,
+        "timing": "now"
+      },
+      {
+        "kind": "goodGone",
+        "threshold": 1,
+        "timing": "now"
+      }
+    ],
+    "wounds": false,
+    "roles": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "recycler",
+      "stonewall",
+      "salvager",
+      "nightbinder",
+      "echo"
+    ],
+    "cards": {
+      "enabled": false,
+      "hands": false,
+      "discard": false,
+      "equipment": false,
+      "range": false,
+      "reactions": false,
+      "handSize": 3,
+      "reshuffle": true,
+      "deck": []
+    },
+    "abilities": [],
+    "objective": {
+      "protectBoth": true,
+      "survive": true
+    },
+    "sides": {
+      "echo": "evil"
+    }
+  },
+  "n": 8
+}

@@ -1,0 +1,140 @@
+replicate 5 50000 9646 ms
+[
+  [ "mission", 1451, 8549, 0 ], [ "election", 5374, 4626, 0 ], [ "hunt", 1836, 8164,
+    0
+  ], [ "hearing", 129, 5852, 4019 ], [ "marshal", 3038, 2884, 4078 ]
+]
+screen 345 345000 25045 ms
+[
+  {
+    id: "decoysHidden",
+    worst: 13.600000000000001,
+    mean: 8.050000000000002,
+  }, {
+    id: "election",
+    worst: 36.4,
+    mean: 23.250000000000004,
+  }, {
+    id: "one",
+    worst: 13.4,
+    mean: 10.725000000000001,
+  }, {
+    id: "inquest-recycler",
+    worst: 30.099999999999998,
+    mean: 15.4,
+  }, {
+    id: "guns-20",
+    worst: 38.3,
+    mean: 28.525,
+  }
+]
+validation 109 1090000 62132 ms
+mission stock 1466 8534 0
+mission informed 4708 5292 0
+mission guarded 5234 4766 0
+mission assertive 3018 6982 0
+mission mixed 4468 5532 0
+mission field 4004 5996 0
+election stock 5474 4526 0
+election informed 7055 2943 2
+election guarded 8656 1125 219
+election assertive 6725 3275 0
+election mixed 7152 2847 1
+election field 4839 5160 1
+hunt stock 1820 8180 0
+hunt informed 2807 7193 0
+hunt guarded 2735 7265 0
+hunt assertive 1867 8133 0
+hunt mixed 2420 7580 0
+hearing stock 140 5831 4029
+hearing informed 15 6438 3547
+hearing guarded 10 7450 2540
+hearing assertive 46 5953 4001
+hearing mixed 18 6433 3549
+marshal stock 3063 2911 4026
+marshal informed 8197 1308 495
+marshal guarded 5864 692 3444
+marshal assertive 8047 1637 316
+marshal mixed 7913 1231 856
+marshal field 4479 5311 210
+marshal escort 6042 3674 284
+hidden stock 2256 7744 0
+hidden informed 5246 4754 0
+hidden guarded 5735 4265 0
+hidden assertive 3616 6384 0
+hidden mixed 5144 4856 0
+hidden field 4462 5538 0
+decoysHidden stock 2324 7676 0
+decoysHidden informed 5439 4561 0
+decoysHidden guarded 6012 3988 0
+decoysHidden assertive 3762 6238 0
+decoysHidden mixed 5430 4570 0
+decoysHidden field 4620 5380 0
+one stock 5030 4970 0
+one informed 6319 3681 0
+one guarded 6150 3850 0
+one assertive 5795 4205 0
+one mixed 6125 3875 0
+inquest-recycler stock 2555 4798 2647
+inquest-recycler informed 4421 4409 1170
+inquest-recycler guarded 2055 5694 2251
+inquest-recycler assertive 5513 3792 695
+inquest-recycler mixed 4197 4508 1295
+soldier-20 stock 4537 3146 2317
+soldier-20 informed 8780 1153 67
+soldier-20 guarded 6643 652 2705
+soldier-20 assertive 8498 1457 45
+soldier-20 mixed 8666 1065 269
+soldier-20 field 4833 5135 32
+soldier-20 escort 6497 3466 37
+guns-20 stock 3741 4290 1969
+guns-20 informed 7540 2378 82
+guns-20 guarded 6405 1210 2385
+guns-20 assertive 7177 2774 49
+guns-20 mixed 7630 2124 246
+guns-20 field 2662 7313 25
+guns-20 escort 4621 5346 33
+decoys stock 1440 8560 0
+decoys mixed 4490 5510 0
+policy stock 6309 3691 0
+policy mixed 8367 1390 243
+cartographer stock 5474 4526 0
+cartographer mixed 7190 2808 2
+village stock 2220 7780 0
+village mixed 2189 7811 0
+villageEnd stock 2220 7780 0
+villageEnd mixed 2189 7811 0
+ward stock 1820 8180 0
+ward mixed 2420 7580 0
+second stock 968 5263 3769
+second mixed 1196 5019 3785
+watch stock 193 5847 3960
+watch mixed 25 6420 3555
+watch2 stock 1332 5151 3517
+watch2 mixed 1287 4933 3780
+hits-recycler stock 2358 5113 2529
+hits-recycler mixed 3946 4838 1216
+town stock 6184 3816 0
+town mixed 7445 2555 0
+cap stock 4374 3529 2097
+cap mixed 8465 1289 246
+west7 stock 2338 4269 3393
+west7 mixed 6385 2728 887
+west7long stock 3431 4831 1738
+west7long mixed 6972 2817 211
+soldier stock 3162 2590 4248
+soldier mixed 8104 1018 878
+guns stock 2566 3784 3650
+guns mixed 7076 2060 864
+mission noFire 2304 7696 0
+mission covert 2257 7743 0
+mission silent 4822 5178 0
+election silent 7341 2656 3
+hunt scatter 321 9679 0
+hunt private 563 9437 0
+hunt silent 2349 7651 0
+hunt hold 1114 8886 0
+hearing noCover 0 6943 3057
+hearing silent 33 6111 3856
+marshal noShield 3516 4550 1934
+marshal silent 8197 1308 495

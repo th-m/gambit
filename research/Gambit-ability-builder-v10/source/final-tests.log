@@ -1,0 +1,218 @@
+Gambit v8 · All 38 commands passed following the guide rebuild.
+$ node verify-catalog.cjs
+writ-bearer [
+  'Power 2 · This follow-up requires a warrant recorded earlier in the game.'
+]
+glassblower [
+  'Power 1 · Step 3 · An offer or visible effect could reveal the hidden result to a player.'
+]
+Validated legacy conversion plus 100 unique characters, 110 powers, all 24 step types, individual exports, legacy-free definitions and negative timing/reference/count cases.
+
+$ node catalog-baseline.cjs > baseline-results.txt
+
+$ head -16 baseline-results.txt
+
+$ tail -1 baseline-results.txt
+
+$ node catalog-scenarios.cjs 5000
+Ran 5000 games. Powers never used: []
+
+$ node pilots.cjs
+Crosswind · blank vs preset, 2/3/4 targets, observation vs delivery, delayed activation, skips and expiry passed
+Herald · Pass, Fail, Decline, timeout passed
+Writ Bearer · strike vs pardon, timeout, prior deaths, director rewind passed
+Bookmaker and Judge · no-evidence, anonymous credible tip, nominations, private votes, 4 vs 5 of 8 passed
+Group decisions · majority, unanimity, threshold, any, individual responses, ties, timeouts and absent role passed
+Double Agent, observation vs public belief, separate proof, expiry, transfer, delayed source and unreliable reports passed
+Target replacement, early final delivery, private branch prompts and decision metrics passed
+Anonymous decision · swapping a hidden owner and power ID preserves the recipient’s options and strategy.
+
+$ node runtime-v3.cjs
+Hidden allies, independent Seer information, three power slots and separate goals passed.
+Ability relocation, inheritance, shared/unbounded exclusions, charge conservation, recovery and cost gating passed.
+Election gates, claim priorities, rejected proposals, late revotes and immutable forced ballots passed.
+Mission targeting, stacked shields, attacker selection, shortlists and 50 deterministic replays passed.
+Built Sleeper, Insider, Chancellor, Censor, Usurper and reactive strike presets passed.
+
+$ node social-check.cjs
+Paired clues, later corroboration, contradiction, certain allies and deliberate bluff control passed.
+Apparent and forged reports, private Inspector results and anonymous group activity passed.
+v7 Starter 20009 · Silencing Mina changes Theo’s next team and flips a 1–3 Evil win to a 3–2 Good win.
+Tracker notification, public claims and private perspectives passed.
+Classic matches v3 results over 480 cross-preset games, including the random stress control.
+
+$ node tactics-check.cjs
+Style, exposure, ending score, multiple thresholds, shot confidence and changing hit curves passed.
+Private tactical notes, independent commitments, manual overrides, seat preferences and old snapshots passed.
+v8 Starter 20125 · Silencing Leo changes the next crew and reverses the winner.
+420 automatic games matched replays, including 650 urgent ballots, 767 cover votes and 369 Assassin shots.
+
+$ node salem-check.cjs
+Six civic lineups, legal targets, Evil-only votes, veto, guard, cooldown, skipped missions and trial margin passed.
+
+$ node copy-check.cjs
+Copy passed schema, trigger timing, independent charge, privacy, nested exclusions, refunds, replay, flow, map and Echo card checks.
+
+$ node expansion-check.cjs
+{"preset":"starter","good":214,"evil":786,"decidedBy":{"byLeader":269,"byScore":728,"byDouble":3}}
+{"preset":"hidden-court","good":430,"evil":570,"decidedBy":{"byScore":629,"byLeader":370,"byDouble":1}}
+{"preset":"last-election","good":421,"evil":579,"decidedBy":{"byScore":593,"byLeader":296,"byClaim":111}}
+{"preset":"crossfire","good":424,"evil":576,"decidedBy":{"byLeader":375,"byScore":622,"byDouble":3}}
+{"preset":"black-market","good":402,"evil":598,"decidedBy":{"byScore":533,"byLeader":457,"byDouble":10}}
+{"preset":"salem-5","good":290,"evil":710,"decidedBy":{"byScore":690,"byLeader":310}}
+{"preset":"salem-6","good":304,"evil":696,"decidedBy":{"byScore":676,"byLeader":324}}
+{"preset":"salem-7","good":286,"evil":714,"decidedBy":{"byScore":566,"byLeader":431,"byDouble":3}}
+{"preset":"salem-8","good":347,"evil":653,"decidedBy":{"byLeader":417,"byScore":578,"byDouble":5}}
+{"preset":"salem-9","good":362,"evil":638,"decidedBy":{"byLeader":402,"byScore":594,"byDouble":4}}
+{"preset":"salem-10","good":250,"evil":750,"decidedBy":{"byLeader":337,"byScore":663}}
+
+$ N=10000 node engine-check.cjs
+Mode parity and rewind 1280 winner flips 131
+Catalog played 10000 games. All roles with powers triggered.
+Repeated 1000 automatic deals and 500 across five other profiles, matching every replay.
+Paired runs 10000 Good 2094 Evil 7906 in 8659 ms
+
+$ node qa-saves.cjs
+legacy input errors []
+migration   178 [] []
+test library, notes, lineups, references, all 100 exports OK
+Schema sheet and unknown artwork handling OK
+
+$ node qa-salem-filter.cjs
+All 22 Salem cards, comparisons, original groups, reset, search, filtered seat choices, saved lineup and notes passed offline.
+
+$ node qa-win-target.cjs
+10,000-game verification matched exactly. Strategy isolation, rules, undo and target controls passed.
+Variation v7-ww-both · mixed verified 20.07% / 79.93% in 10,000 games. Scope matched 3 rulesets.
+378 ranked cases over 7 profiles and all 161 applied lineups passed.
+Responsive layout, stored target, restored lineup and offline access passed.
+
+$ node qa-v3.cjs
+Expanded schema download, four-power blank build, independent goals, office + second role persistence, 50 paired simulations, play as player, invalid seat recovery and mobile layout passed.
+
+$ node qa-editor-integration.cjs
+All 100 presets open, 110 total powers. Every character with powers supports edit and undo.
+Crosswind from blank matches the preset’s executable fields.
+Edited timing, selection size, validation jump, saved-group references and refresh passed.
+Nested branches, keyboard focus, 320–1280px layout, and Save & simulate passed.
+
+$ node qa-sim.cjs
+simulate true
+batch Good 20.6%
+206 wins
+Evil 79.4%
+794 wins
+player GOOD 0 — 3 EVIL
+Evil wins
+
+Mina is the only surviving leader.
+director GOOD 0 — 3 EVIL
+Evil wins
+
+Mina is the only surviving leader.
+10k Good 77.03%
+7703 wins
+Evil 22.97%
+2297 wins
+OK
+
+$ node qa-social-ui.cjs
+Simulator reasoning selector, v8 and v7 batch comparisons, v3/v7/v8 replay and rewind, and private seat view passed.
+
+$ node qa-story.cjs
+Crosswind link, delayed result, rewind filter, immutable saved replay after editing, same-deal strategy comparison, and schema recipe passed.
+
+$ node qa-flows.cjs
+Six distinct named diagrams, keyboard access and narrow-screen navigation passed.
+100 characters, 110 powers and all 23 step types match the catalog.
+Role details, live editing, undo, delayed reports, nested decisions, saved copies and preset isolation passed offline.
+
+$ node map-check.cjs
+Interaction map · 64 lineups, repeatable roles, seeded clues, hidden players and decoys passed.
+Interaction map · strikes, scans, counters, offices, evidence, custom decisions and activity scopes passed.
+Interaction map · active table rules, assignments, hidden roles and reset passed.
+
+$ node map-v3.cjs
+Interaction map and flow descriptions · hidden allies, extra roles, goals, elections, transfers and defenses passed.
+
+$ node qa-map.cjs
+All 64 originals and 67 tested variations match the game builder, including secondary characters, objectives and duplicate roles.
+All four expansion tables expose working role, election, goal and resource links.
+Directed intel, decoys, counters, trial triggers, seat selection and Tracker demo passed.
+Redeal, undo, blocking, custom recipient changes and reload passed.
+Player paths, opening deal, nested flowcharts, changes of link and direct bookmarks passed.
+Inline and expanded diagrams, keyboard navigation and 320–1280px widths passed offline.
+
+$ node victory-check.cjs
+{
+  met: 97,
+  independent: 74,
+  priority: 15,
+  changed: 171,
+  claimWins: 75,
+  lock: 1
+}
+Overall victories, exclusive scoring, achievements, lock vs recheck, immediate elections, priority, replay and batch totals passed.
+
+$ node experiments-check.cjs
+PASS · Closed gates and skipped missions
+PASS · Investigation and crew vote after actual mission failures only
+PASS · Joint elections check only the selected office after two failures
+PASS · Private orders, joint term limits, public counts, no extra ratification
+PASS · Investigator reads one private apparent side per played mission, including repeats
+PASS · Unanimity, rotating speakers and rest after veto, no rejected proposal as a night
+PASS · Guard rotation, independent healer charges, living-majority day votes
+PASS · All Salem players get private safe facts and can spend them even on a veto
+PASS · Marshal remains separate from secret leadership. Public and hidden nominations spend once.
+Matched games · 660
+PASS · Automatic, director and replay results agree across experiment configurations
+
+$ node injury-check.cjs
+Passed injury, timer, eligibility, healing, trial, retaliation, probabilities, Witness privacy and 180 replay checks. { seen: 49, failed: 31 }
+
+$ node qa-rules.cjs
+Wounds, curve, full setup reload [ 276, 224 ]
+3–3 parity blocker and round recheck [ 0, 100 ]
+Goal and priority [ 56, 739, 205 ]
+Compact viewport, 7 play styles, holdout data and offline access passed.
+
+$ node qa-experiments.cjs
+Interaction map · active rules, victory, health, duties, mobile and expanded views passed offline.
+
+$ node qa-injuries.cjs
+Wounds and curve controls, invalid chance, severity, recovery, 10-mission timer, treatment, 320–1280px widths and offline save/reload passed.
+
+$ node v7-study-check.cjs
+67 fixed browser configurations checked for all six strategies.
+4788 complete game objects matched across guide, source and outcome bytes for 798 cells.
+av-both mixed 3277 / 10000 Good. Winner counts and missions matched.
+av-both default 3162 / 10000 Good. Winner counts and missions matched.
+av-swaps mixed 3392 / 10000 Good. Winner counts and missions matched.
+av-swaps conservative 3664 / 10000 Good. Winner counts and missions matched.
+sh-crew aggressive 1268 / 10000 Good. Winner counts and missions matched.
+badges-6-3-hidden cautious 2403 / 10000 Good. Winner counts and missions matched.
+hollow-both opportunistic 3978 / 10000 Good. Winner counts and missions matched.
+salem-medic conservative 2979 / 10000 Good. Winner counts and missions matched.
+
+$ node v7-report-check.cjs
+102 comparison choices checked offline in Chromium, all seven profiles charted and widths through 320px passed.
+
+$ node v8-avalon.cjs --verify
+Read v7 picker and prior Avalon repeat archives.
+280,000 archived v7 winners reproduced individually.
+All 21 updated picker cells and 210,000 corresponding winner bytes matched.
+
+$ node avalon-chart.cjs
+Rendered 70 paired comparisons for Avalon.
+
+$ node qa-avalon-chart.cjs
+Offline Avalon chart verified for 70 paired comparisons, sample size, winner changes, links and four viewport widths.
+
+$ node qa-avalon-batches.cjs
+av-both v8 mixed 3265 / 6735 in 10000 games
+av-both v7 mixed 5044 / 4956 in 10000 games
+av-swaps v8 mixed 3336 / 6664 in 10000 games
+av-swaps v7 mixed 5602 / 4398 in 10000 games
+
+$ node qa-compatibility.cjs
+Pure healer, investigator + healing, wound-specific warning and missing win-rate data passed.

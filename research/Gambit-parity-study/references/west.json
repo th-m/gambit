@@ -1,0 +1,282 @@
+[
+  {
+    "game": "BANG!",
+    "id": "marshal",
+    "analog": "Sheriff",
+    "fit": "partial",
+    "reference": "Public law leader with extra health and first move.",
+    "actual": "The Marshal is named at the deal and must survive. Good wins once Evil is gone.",
+    "gap": "No life bonus or guaranteed opening move. Good can win with a living independent.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=2"
+  },
+  {
+    "game": "BANG!",
+    "id": "deputy",
+    "analog": "Deputy",
+    "fit": "partial",
+    "reference": "Hidden law ally who shares the Sheriff’s victory.",
+    "actual": "Defends the public Marshal on Good. The role stays secret until the result.",
+    "gap": "No role reveal at death or discard penalty if killed by the Marshal. An independent can survive a Good win.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=4"
+  },
+  {
+    "game": "BANG!",
+    "id": "outlaw",
+    "analog": "Outlaw",
+    "fit": "partial",
+    "reference": "Faction wins on Sheriff death except for an independent sole survivor.",
+    "actual": "The Marshal’s elimination gives Evil the game.",
+    "gap": "No independent exception, elimination reveal or three-card bounty.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=4"
+  },
+  {
+    "game": "BANG!",
+    "id": "renegade",
+    "analog": "Renegade",
+    "fit": "different",
+    "reference": "Win alone as the final survivor.",
+    "actual": "The independent can score alongside either team by surviving and shielding both sides.",
+    "gap": "A team win can coexist with this personal goal. Dodge City needs two competing independents at eight.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=4"
+  },
+  {
+    "game": "BANG!",
+    "id": "soldier",
+    "analog": "Jourdonnais",
+    "fit": "partial",
+    "reference": "Repeated chance to dodge incoming shots.",
+    "actual": "Automatically stops one otherwise unblocked hit and receives private confirmation.",
+    "gap": "This happens once after ordinary protection. There is no suit test.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=10"
+  },
+  {
+    "game": "BANG!",
+    "id": "martyr",
+    "analog": "Bart Cassidy",
+    "fit": "different",
+    "reference": "Draw for each life lost.",
+    "actual": "Resists a first unblocked hit and privately checks the attacker’s apparent faction.",
+    "gap": "No life is lost on that hit. A side clue replaces recurring hand replenishment.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=10"
+  },
+  {
+    "game": "BANG!",
+    "id": "gambler",
+    "analog": "Black Jack",
+    "fit": "different",
+    "reference": "A red second draw grants a bonus card.",
+    "actual": "Forecasts publicly or checks activity. A correct prediction grants a charge and a small private count.",
+    "gap": "A chosen forecast replaces the public card check.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=10"
+  },
+  {
+    "game": "BANG!",
+    "id": "turncoat",
+    "analog": "Calamity Janet",
+    "fit": "partial",
+    "reference": "Swap attack and dodge card functions.",
+    "actual": "Once, designate another player for an attack or protection.",
+    "gap": "No conversion from hand or reactive self-defense. The attack resolves after the card cycle.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=10"
+  },
+  {
+    "game": "BANG!",
+    "id": "pickpocket",
+    "analog": "El Gringo",
+    "fit": "partial",
+    "reference": "Take a random card from the damaging player.",
+    "actual": "Resists one hit and may move an unused ability charge from the attacker.",
+    "gap": "The transfer depends on eligible charges and skips taking damage.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=10"
+  },
+  {
+    "game": "BANG!",
+    "id": "thief",
+    "analog": "Jesse Jones",
+    "fit": "different",
+    "reference": "Replace the first draw with a hand theft.",
+    "actual": "Takes a transferable use for a later event. With no transferable role, reads an apparent faction.",
+    "gap": "No card leaves a hand. An exhausted target can yield nothing.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=10"
+  },
+  {
+    "game": "BANG!",
+    "id": "strategist",
+    "analog": "Kit Carlson",
+    "fit": "different",
+    "reference": "Select two of three deck cards.",
+    "actual": "Compares two eligible players’ apparent factions in private.",
+    "gap": "The active format has no three-card preview, top-deck return or classic shortlist.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=10"
+  },
+  {
+    "game": "BANG!",
+    "id": "fortune-teller",
+    "analog": "Lucky Duke",
+    "fit": "different",
+    "reference": "Choose between two random check results.",
+    "actual": "Privately reads one chosen player’s apparent faction.",
+    "gap": "The active format offers eligible players directly. No choice between two random draws.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=10"
+  },
+  {
+    "game": "BANG!",
+    "id": "recluse",
+    "analog": "Paul Regret",
+    "fit": "partial",
+    "reference": "Increases distance to the holder.",
+    "actual": "Only original adjacent seats may directly target the Recluse in this format.",
+    "gap": "Adjacency stays fixed through deaths and can impede friendly aid. Equipment cannot overcome the gate.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=10"
+  },
+  {
+    "game": "BANG!",
+    "id": "scavenger",
+    "analog": "Pedro Ramirez",
+    "fit": "different",
+    "reference": "Can draw from the discard pile.",
+    "actual": "A death can restore one spent activity check.",
+    "gap": "No choice of discard or standard draw, and the refill happens only once.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=10"
+  },
+  {
+    "game": "BANG!",
+    "id": "sniper",
+    "analog": "Rose Doolan",
+    "fit": "different",
+    "reference": "Reduces outgoing distance.",
+    "actual": "After a full cycle without an attack card, can take a special shot.",
+    "gap": "Normal card range is unchanged. The shot can remain unavailable for the entire game.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=10"
+  },
+  {
+    "game": "BANG!",
+    "id": "survivor",
+    "analog": "Sid Ketchum",
+    "fit": "partial",
+    "reference": "Trade two cards for a life point.",
+    "actual": "Two reserved checks can absorb one hit and secure a personal victory.",
+    "gap": "Consumes checks at impact. No repeated optional healing or card expenditure.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=10"
+  },
+  {
+    "game": "BANG!",
+    "id": "executioner",
+    "analog": "Slab the Killer",
+    "fit": "partial",
+    "reference": "Shots require two successful defenses.",
+    "actual": "After an attack-card cycle, one special strike demands two innate guards.",
+    "gap": "One Intercept card still cancels it. Ordinary shots keep the usual requirement.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=11"
+  },
+  {
+    "game": "BANG!",
+    "id": "improviser",
+    "analog": "Suzy Lafayette",
+    "fit": "different",
+    "reference": "Immediately replenish an empty hand.",
+    "actual": "Once, receives two checks after spending two activity checks.",
+    "gap": "Exhaustion concerns a private power pool and the refill waits for the cycle to end.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=11"
+  },
+  {
+    "game": "BANG!",
+    "id": "inheritor",
+    "analog": "Vulture Sam",
+    "fit": "partial",
+    "reference": "Collect the eliminated player’s cards.",
+    "actual": "The first death supplies one transferable power or a faction check.",
+    "gap": "Cards are discarded before inheritance. Later deaths supply no additional inheritance.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=11"
+  },
+  {
+    "game": "BANG!",
+    "id": "gunslinger",
+    "analog": "Willy the Kid",
+    "fit": "partial",
+    "reference": "Unlimited attack cards during a turn.",
+    "actual": "Earns up to two additional attacks across cycles containing attack cards.",
+    "gap": "One special choice per cycle. The ordinary one-card turn remains.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=11"
+  },
+  {
+    "game": "BANG!",
+    "id": "vigilante",
+    "analog": "Sheriff",
+    "fit": "different",
+    "reference": "Public law leader who starts play.",
+    "actual": "A Good character can commit one strike in the card cycle.",
+    "gap": "The separate Marshal carries the office. The Vigilante’s shot confers no leadership.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=2"
+  },
+  {
+    "game": "BANG!",
+    "id": "guardian",
+    "analog": "Deputy",
+    "fit": "partial",
+    "reference": "Secret law ally.",
+    "actual": "Grants another player a guard for one card cycle.",
+    "gap": "The special guard can aid opponents. The dedicated Deputy has no such power.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=4"
+  },
+  {
+    "game": "BANG!",
+    "id": "ferryman",
+    "analog": "Deputy",
+    "fit": "partial",
+    "reference": "Secret law ally.",
+    "actual": "Can intercept an otherwise unguarded shot for someone else.",
+    "gap": "One voluntary redirection can protect either faction. The Deputy has no interception power.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=4"
+  },
+  {
+    "game": "BANG!",
+    "id": "bellkeeper",
+    "analog": "Deputy reveal",
+    "fit": "different",
+    "reference": "An eliminated Deputy reveals allegiance.",
+    "actual": "Death rings a public bell and sends a device cue.",
+    "gap": "The alert omits the role. The penalty for a Sheriff eliminating a Deputy is absent.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=4"
+  },
+  {
+    "game": "BANG!",
+    "id": "assassin",
+    "analog": "Outlaw",
+    "fit": "partial",
+    "reference": "Eliminate the Sheriff.",
+    "actual": "On Evil, the Assassin knows certain allies and has a special shot with declining accuracy.",
+    "gap": "Adds an identity clue for a Witness and a power absent from the basic faction role.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=4"
+  },
+  {
+    "game": "BANG!",
+    "id": "last-word",
+    "analog": "Outlaw bounty",
+    "fit": "different",
+    "reference": "The eliminator receives three cards.",
+    "actual": "Death sends an accusation privately to a random living Good player.",
+    "gap": "The recipient and resource differ. The killer receives no reward.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=4"
+  },
+  {
+    "game": "BANG!",
+    "id": "last-witness",
+    "analog": "Renegade",
+    "fit": "different",
+    "reference": "Win alone as the final survivor.",
+    "actual": "Earns a personal win as the last living member of their own faction.",
+    "gap": "Still assigned to a team. Other factions can live and the team result stands.",
+    "url": "https://bang.dvgiochi.com/content/1/docs/01_bang_rules_EN.pdf#page=4"
+  },
+  {
+    "game": "BANG!",
+    "id": "",
+    "analog": "Second Renegade (Dodge City)",
+    "fit": "missing",
+    "reference": "A second independent competes separately at eight seats.",
+    "actual": "The setup validator rejects a duplicate Renegade. The starter seats a third Deputy instead.",
+    "gap": "No legal second independent. Last Witness still counts toward a faction.",
+    "url": "https://www.dvgiochi.com/giochi/dodgecity/download/bang_dodge_city-rules.pdf#page=3"
+  }
+]

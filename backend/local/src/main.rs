@@ -104,6 +104,15 @@ impl Rooms {
                 json!({"code":self.active(actor),"rejoin":self.rejoin.get(actor),"expired":self.expired.remove(actor)}),
             ));
         }
+        if kind == "inspectCatalog" {
+            let code = cmd["code"].as_str().ok_or_else(missing)?;
+            let room = self.games.get(code).ok_or_else(missing)?;
+            return room
+                .game
+                .inspect_catalog(actor, &cmd)
+                .map(Json)
+                .map_err(reject);
+        }
         let key = (actor.to_owned(), id.to_owned());
         if let Some((prior, code)) = self.receipts.get(&key) {
             if prior != &cmd {

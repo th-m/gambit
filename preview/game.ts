@@ -11,10 +11,43 @@ export type WaitingPlayer = { member: number; name: string; requested?: number }
 export type Player = {
   member?: number;
   confirmed?: boolean;
+  away?: boolean;
+  wounded?: boolean;
   requested?: number;
   suggestion?: string;
   name: string; bot: boolean; alive: boolean; disguise: number; role?: string; team?: Side; hint?: string };
+export type VariantSummary = {
+  version: number; mode: "mission" | "election" | "hunt" | "hearing" | "marshal";
+  title: string; limit: number;
+};
+export type VariantCharacter = {
+  id: string; name: string; alignment: Side | "either"; side: Side | "neutral";
+  ability: string; objective: string; phase: string; adapted: boolean; blocked: string;
+};
+export type VariantConfig = VariantSummary & {
+  catalog?: number;
+  wounds?: boolean;
+  sides?: Record<string, Side>;
+  fallback: string;
+  roles: string[];
+  phases: { type: string; reaction: string }[];
+};
+export type VariantView = {
+  character?: VariantCharacter;
+  beep?: number;
+  wave: number; phase: string; round: number;
+  prompt: string; options: string[]; log: string[];
+  role: string; side: string; hand: string[]; equipment: string[];
+  publicLog?: string[];
+  players: {name: string; alive: boolean; wounded:boolean; equipment:string[]; role?:string; roleName?:string; side?:string; personalWin?:boolean}[];
+  score?: {good: number; evil: number; strikes: number};
+  personalWin?: boolean;
+};
 export type View = {
+  variant?: VariantConfig | VariantSummary | null;
+  variantView?: VariantView;
+  humanOnly?: boolean;
+  classicBots?: boolean;
   code: string;
   revision: number;
   phase: Phase;
@@ -41,15 +74,18 @@ export type View = {
   deadline?: number;
   timeoutCount?: number;
   beep?: string;
-  winner?: Side;
+  winner?: Side | "draw";
   reason?: string;
   log: string[];
 };
 
 export type GameAction = {
   type: "create" | "join" | "view" | "leave" | "settings" | "start" | "vote" | "team" | "ability" | "skip" | "guess"
-    | "confirm" | "suggest" | "reserve" | "release" | "request" | "withdraw" | "approve" | "deny" | "assign" | "remove" | "rejoin";
+    | "respond" | "confirm" | "suggest" | "reserve" | "release" | "request" | "withdraw" | "approve" | "deny" | "assign" | "remove" | "rejoin";
   timers?: Timers;
+  variant?: VariantConfig | null;
+  wave?: number;
+  choice?: number;
   member?: number;
   reservation?: number;
   code?: string;
@@ -100,7 +136,20 @@ export class CommandError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
 }
 
-async function sendCommand(token: string, action: GameAction | { type: "active" }, signal?: AbortSignal) {
+type InspectAction = { type: "inspectCatalog"; code: string; size: number; variant: VariantConfig };
+export type CatalogPreview = {defaults: string[]; characters: VariantCharacter[]; conflict: string | null};
+export type InspectCatalog = (variant: VariantConfig, size: number, signal: AbortSignal) => Promise<CatalogPreview>;
+
+export async function inspectCatalog(token:string, code:string, variant: VariantConfig, size:number, signal:AbortSignal): Promise<CatalogPreview> {
+  const value = await sendCommand(token, {type: "inspectCatalog", code, variant, size}, signal);
+  if (!Array.isArray(value?.defaults) || value.defaults.length !== size || !Array.isArray(value?.characters) ||
+    !value.characters.every((c: VariantCharacter) => typeof c?.name === "string" && typeof c.id === "string")) {
+    throw new Error("The table could not preview these character rules.");
+  }
+  return value;
+}
+
+async function sendCommand(token: string, action: GameAction | InspectAction | { type: "active" }, signal?: AbortSignal) {
   const url = commandEndpoint();
   const body = JSON.stringify({ id: crypto.randomUUID(), ...action });
   const headers = { "Content-Type": "application/json", Authorization: `Bearer ${token}` };

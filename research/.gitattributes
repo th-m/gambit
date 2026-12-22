@@ -1,0 +1,9 @@
+# Preserve exact bytes for the two checksummed research snapshots.
+Gambit-ability-builder-v10/** -text
+Gambit-parity-study/** -text
+**/*.html linguist-generated
+**/*.json linguist-generated
+**/*.csv linguist-generated
+**/*.log linguist-generated
+**/.check.cjs linguist-generated
+**/shared/** linguist-vendored

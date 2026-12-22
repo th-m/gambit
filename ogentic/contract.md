@@ -13,7 +13,7 @@ Every request has a string `id` and `type`. Give each new action a unique ID. Re
 | `join` | `code` | Enters the lobby immediately as an unconfirmed member. Existing eight-character invitations also work. The server ignores legacy admission names. |
 | `view` | `code` | Returns the authorized player's latest view, including the same seat and accepted actions after reconnect. |
 | `rejoin` | `code` | Reclaims the same seat after explicit in-game departure, while the match and reclaim right remain active. |
-| `leave` | `code, revision` | Returns an empty roster. In a lobby, frees membership. During play, hands control to a publicly identified bot. |
+| `leave` | `code, revision` | Returns an empty roster. In a lobby, frees membership. During play, mark the seat away and keep pending deadlines. |
 
 One active membership per authenticated identity applies immediately, including waiting for a reservation. Simultaneous admissions across rooms must serialize. Removal, intentional departure, expiry and completion free that slot. Starting or entering a different room forfeits a previous reclaim right. Closing the page or losing connectivity never sends `leave`.
 
@@ -33,8 +33,8 @@ All commands below require `code` and `revision`. Use stable numeric `member` an
 | `assign` | `member, reservation` | The host directly assigns a reservation to an unconfirmed member without requiring a prior request. The player must still confirm. |
 | `release` | `reservation` | The host frees the seat and clears all requests against it. |
 | `remove` | `member` | The host removes another unconfirmed player or waiter. |
-| `settings` | Any of `size, mode, theme, timers` | Host only. Omitted settings retain their values. Invalid or stale updates change nothing. |
-| `start` | None | Host only. Every seated player must have confirmed a unique name and all reservations and waiting claims must be resolved. Fill remaining seats with uniquely named bots. Lock settings and names. |
+| `settings` | Any of `size, mode, theme, timers, variant` | Host only. Omitted settings retain their values. Invalid or stale updates change nothing. |
+| `start` | None | Host only. Every seated player must have confirmed a unique name and all reservations and waiting claims must be resolved. Require every seat to be filled in hosted rooms and all variants. Lock the rules version, settings and names. |
 
 A full lobby with reservations accepts up to ten waiters. Each sees the reservations and only their own waiting row, with `me = -1`. Only the host can see the full waiting list. When ordinary space opens, admit waiters in order. When the last reservation disappears, release any remaining waiters who cannot fit. A full lobby without reservations rejects admissions.
 
@@ -49,13 +49,33 @@ If the host intentionally leaves a lobby, transfer hosting to the earliest remai
 
 ### Match settings
 
-`size` is 5–10 including bots and reservations. Assassin `mode` is `single`, `double` or `final`. Shared `theme` is `court` (default), `orbit`, `bay` or `spy`. If supplied, `timers` must contain all three whole-second values between 5 and 300 inclusive. This example sets the defaults for the timers.
+`size` is 5–10 including reservations. Classic Assassin `mode` is `single`, `double` or `final`. Shared `theme` is `court` (default), `orbit`, `bay` or `spy`. If supplied, `timers` must contain all three whole-second values between 5 and 300 inclusive. This example sets the defaults for the timers.
 
 ```json
 {"id":"setup-1","type":"settings","code":"ABCDEF","revision":4,"size":8,"theme":"bay","mode":"final","timers":{"vote":30,"team":60,"action":30}}
 ```
 
-## Play and deadlines
+### Shared rules version 1
+
+Select a preset from [the five shared defaults](../preview/variant-defaults.json), edit its round limit, fallback and Wounds setting, or import a JSON file in **Import or edit setup**. The lobby accepts a bare configuration or the guide’s `{config,n}` export. It sends the configuration as `variant` and the player count as `size`. Omit `variant` to retain the current choice or send `null` to select classic play. The server validates the setup against the seat count before saving and again when dealing.
+
+The five starters enable `catalog: 1` for adaptive characters. An empty `roles` array uses the starter lineup for the current table size. An explicit array supplies one role ID per player, shuffled on dealing. Optional `sides` entries assign a flexible role to `good` or `evil`. The Marshal setup keeps the Renegade independent. Older setups omit `catalog` and retain the earlier rules until the host deliberately upgrades.
+
+Opening **Choose characters** issues the read-only `inspectCatalog` command with `id, code, size, variant`. Only the current lobby host can use it. The result contains `defaults` for this size, `characters` with the effective timing, abilities, objectives, sides and conflicts, and a nullable `conflict` for the whole setup. A preview has no player identities and makes no membership, deadline, revision or deal changes. Character eligibility is checked again when saving and at start.
+
+Each adaptive `variantView.character` describes only the viewer’s role. The private role disclosure displays its name, effective phase, ability and objective. Only the intended recipients of a signal get fresh `beep` IDs. A Tracker signal reaches its selected target and one member of the opposing side, while a bell can alert everyone. Client delivery uses vibration or a short tone when the device permits, with a dismissible message as fallback.
+
+Only the lobby host receives the full configuration. Other players receive the public summary with `version, mode, title, limit`. When play starts the Rust kernel owns every decision, random draw and win check. The outer phase remains `mission` for active-room membership and switches to `finished` at resolution. Use `variantView.phase` for the actual game phase. Its `players` and `publicLog` describe table events. At the result, the roster displays each public `roleName`, falling back to the role ID for older games. Its `role, side, hand, equipment, log, prompt, options` belong to the authenticated seat. Keep private clues behind the role reveal. Do not broadcast a seat projection or persist it as a shared event.
+
+Send the zero-based option index and the exact wave from that view. Empty options mean the seat has no pending choice.
+
+```json
+{"id":"decision-1","type":"respond","code":"ABCDEF","revision":18,"wave":1,"choice":0}
+```
+
+Responses may share the revision where their wave opened. The server requires a pending prompt for this player, the same wave, and a revision within that window. Duplicate IDs replay without counting again. A different ID cannot alter an accepted choice. Each wave has one absolute deadline. A timeout fills only missing choices via the kernel. An optional `timeout` map in the configuration associates phase names with default option indexes.
+
+## Classic play and deadlines
 
 Gameplay uses **current zero-based seat indexes**. Every action requires `code` and `revision`. The game accepts a stale `vote` only while the same seat has continuously held that exact ballot and the deadline has not passed. A new proposal, changed ownership or resolved ballot ends eligibility. Other stale mutations require a refreshed view.
 
@@ -66,7 +86,7 @@ Gameplay uses **current zero-based seat indexes**. Every action requires `code` 
 | `ability`, `skip` | `target` for targeted abilities. Skip declines for this phase. | `action` |
 | `guess` | Living `target` for the final Assassin guess | `action` |
 
-The server starts an absolute deadline when a choice becomes available. A different player's action, refresh or retry cannot extend it. A missed required decision invokes the bot policy once using that player's filtered view. Control stays with the human for the next decision. An expired optional prompt skips silently without consuming the ability. Subsequent required actions get their own full time. Explicit departure is different. A bot controls the seat until the owner reclaims it or the match ends. Reclaim restores the same name, disguise, role and submitted decisions.
+The server starts an absolute deadline when a choice becomes available. A different player's action, refresh or retry cannot extend it. New hosted rooms use fixed defaults. A missed captain vote counts as No, an unselected team rejects the captain, a missed mission vote counts as Pass and an expired final guess gives Good the win. Control stays with the human for the next decision. An expired optional prompt skips silently without consuming the ability. Subsequent required actions get their own full time. Departure preserves the timer and marks the seat away. Local classic games and pre-upgrade checkpoints retain bot handling. Reclaim restores the same name, disguise, role and submitted decisions.
 
 ## Filtered views
 
@@ -78,6 +98,6 @@ The server starts an absolute deadline when a choice becomes available. A differ
 
 ## Rust integration
 
-`backend/rules` owns the serializable, deterministic `gambit_rules::Game`. The adapter calls `Game::create_lobby(code, actor, seed)` and `submit_at(actor, command, eligible_host, now_ms)` with trusted identity and server time. Persist a successful command before invoking `advance_at(now_ms)`. Advancement resolves bots, deadlines and ready transitions, committing at most one additional revision. Repeating a wakeup without new work is a no-op. Use `deadline_ms()` to bound workflow waits, `actors()` for active members including waiters, and `can_reclaim(actor)` for a departed seat. Only `view(actor)` plus authorized lobby decorations may leave the server.
+`backend/rules` owns the serializable, deterministic `gambit_rules::Game`. The hosted adapter calls `Game::create_hosted_lobby(code, actor, seed)` while the loopback adapter calls `Game::create_lobby(code, actor, seed)`. Both call `submit_at(actor, command, eligible_host, now_ms)` with trusted identity and server time. Persist a successful command before invoking `advance_at(now_ms)`. Advancement resolves bots, deadlines and ready transitions, committing at most one additional revision. Repeating a wakeup without new work is a no-op. Use `deadline_ms()` to bound workflow waits, `actors()` for active members including waiters, and `can_reclaim(actor)` for a departed seat. Only `view(actor)` plus authorized lobby decorations may leave the server.
 
 Older checkpoints retain confirmed names, default to court when needed, and receive missing disguises and member IDs in roster order. Outstanding human choices without a saved deadline receive a full interval at the first server advancement. Roll out the new checkpoint readers to both the API and workflow before enabling the new client. Review conflicting existing memberships before migrating.

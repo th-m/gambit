@@ -1,0 +1,5492 @@
+[
+  {
+    "id": "mission",
+    "mode": "mission",
+    "title": "v10 starter",
+    "category": "starter",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "mission",
+      "title": "The silent crew",
+      "limit": 5,
+      "phases": [
+        {
+          "type": "council",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "mission",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "trial",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "leaders",
+          "threshold": 1,
+          "timing": "end"
+        },
+        {
+          "kind": "points",
+          "threshold": 3,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "seer",
+      "villager",
+      "villager",
+      "villager",
+      "villager",
+      "assassin",
+      "insider",
+      "minion"
+    ],
+    "n": 8
+  },
+  {
+    "id": "election",
+    "mode": "election",
+    "title": "v10 starter",
+    "category": "starter",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "election",
+      "title": "Orders under seal",
+      "limit": 12,
+      "phases": [
+        {
+          "type": "election",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "orders",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "usurper",
+          "threshold": 2,
+          "timing": "now"
+        },
+        {
+          "kind": "open",
+          "threshold": 4,
+          "timing": "now"
+        },
+        {
+          "kind": "quiet",
+          "threshold": 4,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "villager",
+      "villager",
+      "villager",
+      "villager",
+      "villager",
+      "usurper",
+      "insider",
+      "minion"
+    ],
+    "n": 8
+  },
+  {
+    "id": "hunt",
+    "mode": "hunt",
+    "title": "v10 starter",
+    "category": "starter",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hunt",
+      "title": "The midnight watch",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "hunt",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "investigate",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "dawn",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "vote",
+          "reaction": "simultaneous"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "packGone",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "parity",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "seer",
+      "hunter",
+      "villager",
+      "villager",
+      "villager",
+      "villager",
+      "wolf",
+      "wolf"
+    ],
+    "n": 8
+  },
+  {
+    "id": "hearing",
+    "mode": "hearing",
+    "title": "v10 starter",
+    "category": "starter",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "strikes",
+          "threshold": 3,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "examiner",
+      "magistrate",
+      "villager",
+      "villager",
+      "villager",
+      "nightbinder",
+      "minion",
+      "minion"
+    ],
+    "n": 8
+  },
+  {
+    "id": "marshal",
+    "mode": "marshal",
+    "title": "v10 starter",
+    "category": "starter",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "marshal",
+      "title": "Last train west",
+      "limit": 15,
+      "phases": [
+        {
+          "type": "turn",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "marshalDown",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "outlawsGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": true,
+      "roles": [],
+      "cards": {
+        "enabled": true,
+        "hands": true,
+        "discard": true,
+        "equipment": true,
+        "range": true,
+        "reactions": true,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": [
+          {
+            "name": "Intercept",
+            "effect": "shield",
+            "copies": 10,
+            "power": 1,
+            "target": "any",
+            "visibility": "private",
+            "phase": "turn"
+          },
+          {
+            "name": "Warning shot",
+            "effect": "attack",
+            "copies": 14,
+            "power": 1,
+            "target": "other",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Field kit",
+            "effect": "heal",
+            "copies": 5,
+            "power": 1,
+            "target": "any",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Long sight",
+            "effect": "reach",
+            "copies": 4,
+            "power": 2,
+            "target": "self",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Supply cache",
+            "effect": "draw",
+            "copies": 5,
+            "power": 2,
+            "target": "self",
+            "visibility": "private",
+            "phase": "turn"
+          }
+        ]
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "marshal",
+      "deputy",
+      "deputy",
+      "deputy",
+      "renegade",
+      "outlaw",
+      "outlaw",
+      "outlaw"
+    ],
+    "n": 8
+  },
+  {
+    "id": "hidden",
+    "mode": "mission",
+    "title": "Sleeper in place of Minion",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "mission",
+      "title": "The silent crew",
+      "limit": 5,
+      "phases": [
+        {
+          "type": "council",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "mission",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "trial",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "leaders",
+          "threshold": 1,
+          "timing": "end"
+        },
+        {
+          "kind": "points",
+          "threshold": 3,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "seer",
+        "villager",
+        "villager",
+        "villager",
+        "villager",
+        "assassin",
+        "insider",
+        "sleeper"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "seer",
+      "villager",
+      "villager",
+      "villager",
+      "villager",
+      "assassin",
+      "insider",
+      "sleeper"
+    ],
+    "n": 8
+  },
+  {
+    "id": "decoys",
+    "mode": "mission",
+    "title": "Oracle and Phantom",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "mission",
+      "title": "The silent crew",
+      "limit": 5,
+      "phases": [
+        {
+          "type": "council",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "mission",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "trial",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "leaders",
+          "threshold": 1,
+          "timing": "end"
+        },
+        {
+          "kind": "points",
+          "threshold": 3,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "seer",
+        "oracle",
+        "villager",
+        "villager",
+        "villager",
+        "assassin",
+        "insider",
+        "phantom"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "seer",
+      "oracle",
+      "villager",
+      "villager",
+      "villager",
+      "assassin",
+      "insider",
+      "phantom"
+    ],
+    "n": 8
+  },
+  {
+    "id": "decoysHidden",
+    "mode": "mission",
+    "title": "Oracle, Phantom and Sleeper",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "mission",
+      "title": "The silent crew",
+      "limit": 5,
+      "phases": [
+        {
+          "type": "council",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "mission",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "trial",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "leaders",
+          "threshold": 1,
+          "timing": "end"
+        },
+        {
+          "kind": "points",
+          "threshold": 3,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "seer",
+        "oracle",
+        "villager",
+        "villager",
+        "villager",
+        "assassin",
+        "phantom",
+        "sleeper"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "seer",
+      "oracle",
+      "villager",
+      "villager",
+      "villager",
+      "assassin",
+      "phantom",
+      "sleeper"
+    ],
+    "n": 8
+  },
+  {
+    "id": "policy",
+    "mode": "election",
+    "title": "Later mandate and longer tracks",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "election",
+      "title": "Orders under seal",
+      "limit": 12,
+      "phases": [
+        {
+          "type": "election",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "orders",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "usurper",
+          "threshold": 3,
+          "timing": "now"
+        },
+        {
+          "kind": "open",
+          "threshold": 5,
+          "timing": "now"
+        },
+        {
+          "kind": "quiet",
+          "threshold": 6,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "villager",
+      "villager",
+      "villager",
+      "villager",
+      "villager",
+      "usurper",
+      "insider",
+      "minion"
+    ],
+    "n": 8
+  },
+  {
+    "id": "clerk",
+    "mode": "election",
+    "title": "Archivist in place of Villager",
+    "category": "diagnostic",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "election",
+      "title": "Orders under seal",
+      "limit": 12,
+      "phases": [
+        {
+          "type": "election",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "orders",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "usurper",
+          "threshold": 2,
+          "timing": "now"
+        },
+        {
+          "kind": "open",
+          "threshold": 4,
+          "timing": "now"
+        },
+        {
+          "kind": "quiet",
+          "threshold": 4,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "archivist",
+        "villager",
+        "villager",
+        "villager",
+        "villager",
+        "usurper",
+        "insider",
+        "minion"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "archivist",
+      "villager",
+      "villager",
+      "villager",
+      "villager",
+      "usurper",
+      "insider",
+      "minion"
+    ],
+    "n": 8
+  },
+  {
+    "id": "cartographer",
+    "mode": "election",
+    "title": "Cartographer in place of Villager",
+    "category": "diagnostic",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "election",
+      "title": "Orders under seal",
+      "limit": 12,
+      "phases": [
+        {
+          "type": "election",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "orders",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "usurper",
+          "threshold": 2,
+          "timing": "now"
+        },
+        {
+          "kind": "open",
+          "threshold": 4,
+          "timing": "now"
+        },
+        {
+          "kind": "quiet",
+          "threshold": 4,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "cartographer",
+        "villager",
+        "villager",
+        "villager",
+        "villager",
+        "usurper",
+        "insider",
+        "minion"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "cartographer",
+      "villager",
+      "villager",
+      "villager",
+      "villager",
+      "usurper",
+      "insider",
+      "minion"
+    ],
+    "n": 8
+  },
+  {
+    "id": "village",
+    "mode": "hunt",
+    "title": "Two wolves without protection",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hunt",
+      "title": "The midnight watch",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "hunt",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "investigate",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "dawn",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "vote",
+          "reaction": "simultaneous"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "packGone",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "parity",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "seer",
+        "villager",
+        "villager",
+        "villager",
+        "villager",
+        "villager",
+        "wolf",
+        "wolf"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "seer",
+      "villager",
+      "villager",
+      "villager",
+      "villager",
+      "villager",
+      "wolf",
+      "wolf"
+    ],
+    "n": 8
+  },
+  {
+    "id": "villageEnd",
+    "mode": "hunt",
+    "title": "Two wolves, elimination ending",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hunt",
+      "title": "The midnight watch",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "hunt",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "investigate",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "dawn",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "vote",
+          "reaction": "simultaneous"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "packGone",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "seer",
+        "villager",
+        "villager",
+        "villager",
+        "villager",
+        "villager",
+        "wolf",
+        "wolf"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "seer",
+      "villager",
+      "villager",
+      "villager",
+      "villager",
+      "villager",
+      "wolf",
+      "wolf"
+    ],
+    "n": 8
+  },
+  {
+    "id": "one",
+    "mode": "hunt",
+    "title": "One wolf, parity ending",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hunt",
+      "title": "The midnight watch",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "hunt",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "investigate",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "dawn",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "vote",
+          "reaction": "simultaneous"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "packGone",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "parity",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "seer",
+        "villager",
+        "villager",
+        "villager",
+        "villager",
+        "villager",
+        "villager",
+        "wolf"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "seer",
+      "villager",
+      "villager",
+      "villager",
+      "villager",
+      "villager",
+      "villager",
+      "wolf"
+    ],
+    "n": 8
+  },
+  {
+    "id": "ward",
+    "mode": "hunt",
+    "title": "Two wolves and a Guardian",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hunt",
+      "title": "The midnight watch",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "hunt",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "investigate",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "dawn",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "vote",
+          "reaction": "simultaneous"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "packGone",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "parity",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "seer",
+        "guardian",
+        "villager",
+        "villager",
+        "villager",
+        "villager",
+        "wolf",
+        "wolf"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "seer",
+      "guardian",
+      "villager",
+      "villager",
+      "villager",
+      "villager",
+      "wolf",
+      "wolf"
+    ],
+    "n": 8
+  },
+  {
+    "id": "oneWatch",
+    "mode": "hunt",
+    "title": "One wolf and a Guardian",
+    "category": "diagnostic",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hunt",
+      "title": "The midnight watch",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "hunt",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "investigate",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "dawn",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "vote",
+          "reaction": "simultaneous"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "packGone",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "parity",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "seer",
+        "guardian",
+        "villager",
+        "villager",
+        "villager",
+        "villager",
+        "villager",
+        "wolf"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "seer",
+      "guardian",
+      "villager",
+      "villager",
+      "villager",
+      "villager",
+      "villager",
+      "wolf"
+    ],
+    "n": 8
+  },
+  {
+    "id": "second",
+    "mode": "hearing",
+    "title": "Two Evil seats",
+    "category": "diagnostic",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "strikes",
+          "threshold": 3,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "examiner",
+        "magistrate",
+        "villager",
+        "villager",
+        "villager",
+        "villager",
+        "nightbinder",
+        "minion"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "examiner",
+      "magistrate",
+      "villager",
+      "villager",
+      "villager",
+      "villager",
+      "nightbinder",
+      "minion"
+    ],
+    "n": 8
+  },
+  {
+    "id": "watch",
+    "mode": "hearing",
+    "title": "Add Watch Captain",
+    "category": "diagnostic",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "strikes",
+          "threshold": 3,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "examiner",
+        "magistrate",
+        "watch-captain",
+        "villager",
+        "villager",
+        "nightbinder",
+        "minion",
+        "minion"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "examiner",
+      "magistrate",
+      "watch-captain",
+      "villager",
+      "villager",
+      "nightbinder",
+      "minion",
+      "minion"
+    ],
+    "n": 8
+  },
+  {
+    "id": "watch2",
+    "mode": "hearing",
+    "title": "Watch Captain with two Evil seats",
+    "category": "diagnostic",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "strikes",
+          "threshold": 3,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "examiner",
+        "magistrate",
+        "watch-captain",
+        "villager",
+        "villager",
+        "villager",
+        "nightbinder",
+        "minion"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "examiner",
+      "magistrate",
+      "watch-captain",
+      "villager",
+      "villager",
+      "villager",
+      "nightbinder",
+      "minion"
+    ],
+    "n": 8
+  },
+  {
+    "id": "inquest-echo",
+    "mode": "hearing",
+    "title": "Two Evil seats with echo",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "sanctuary",
+        "twin-scribe",
+        "deflector",
+        "nightbinder",
+        "echo"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "echo": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "sanctuary",
+      "twin-scribe",
+      "deflector",
+      "nightbinder",
+      "echo"
+    ],
+    "n": 8
+  },
+  {
+    "id": "hits-echo",
+    "mode": "hearing",
+    "title": "Three-hit track with echo",
+    "category": "diagnostic",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "strikes",
+          "threshold": 3,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "sanctuary",
+        "twin-scribe",
+        "deflector",
+        "nightbinder",
+        "echo"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "echo": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "sanctuary",
+      "twin-scribe",
+      "deflector",
+      "nightbinder",
+      "echo"
+    ],
+    "n": 8
+  },
+  {
+    "id": "inquest-stonewall",
+    "mode": "hearing",
+    "title": "Two Evil seats with stonewall",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "sanctuary",
+        "twin-scribe",
+        "deflector",
+        "nightbinder",
+        "stonewall"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "stonewall": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "sanctuary",
+      "twin-scribe",
+      "deflector",
+      "nightbinder",
+      "stonewall"
+    ],
+    "n": 8
+  },
+  {
+    "id": "hits-stonewall",
+    "mode": "hearing",
+    "title": "Three-hit track with stonewall",
+    "category": "diagnostic",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "strikes",
+          "threshold": 3,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "sanctuary",
+        "twin-scribe",
+        "deflector",
+        "nightbinder",
+        "stonewall"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "stonewall": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "sanctuary",
+      "twin-scribe",
+      "deflector",
+      "nightbinder",
+      "stonewall"
+    ],
+    "n": 8
+  },
+  {
+    "id": "inquest-recycler",
+    "mode": "hearing",
+    "title": "Two Evil seats with recycler",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "sanctuary",
+        "twin-scribe",
+        "deflector",
+        "nightbinder",
+        "recycler"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "recycler": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "sanctuary",
+      "twin-scribe",
+      "deflector",
+      "nightbinder",
+      "recycler"
+    ],
+    "n": 8
+  },
+  {
+    "id": "hits-recycler",
+    "mode": "hearing",
+    "title": "Three-hit track with recycler",
+    "category": "diagnostic",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "strikes",
+          "threshold": 3,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "sanctuary",
+        "twin-scribe",
+        "deflector",
+        "nightbinder",
+        "recycler"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "recycler": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "sanctuary",
+      "twin-scribe",
+      "deflector",
+      "nightbinder",
+      "recycler"
+    ],
+    "n": 8
+  },
+  {
+    "id": "inquest-estate-keeper",
+    "mode": "hearing",
+    "title": "Two Evil seats with estate-keeper",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "sanctuary",
+        "twin-scribe",
+        "deflector",
+        "nightbinder",
+        "estate-keeper"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "estate-keeper": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "sanctuary",
+      "twin-scribe",
+      "deflector",
+      "nightbinder",
+      "estate-keeper"
+    ],
+    "n": 8
+  },
+  {
+    "id": "hits-estate-keeper",
+    "mode": "hearing",
+    "title": "Three-hit track with estate-keeper",
+    "category": "diagnostic",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "strikes",
+          "threshold": 3,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "sanctuary",
+        "twin-scribe",
+        "deflector",
+        "nightbinder",
+        "estate-keeper"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "estate-keeper": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "sanctuary",
+      "twin-scribe",
+      "deflector",
+      "nightbinder",
+      "estate-keeper"
+    ],
+    "n": 8
+  },
+  {
+    "id": "inquest-unbound",
+    "mode": "hearing",
+    "title": "Two Evil seats with unbound",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "sanctuary",
+        "twin-scribe",
+        "deflector",
+        "nightbinder",
+        "unbound"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "unbound": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "sanctuary",
+      "twin-scribe",
+      "deflector",
+      "nightbinder",
+      "unbound"
+    ],
+    "n": 8
+  },
+  {
+    "id": "hits-unbound",
+    "mode": "hearing",
+    "title": "Three-hit track with unbound",
+    "category": "diagnostic",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "strikes",
+          "threshold": 3,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "sanctuary",
+        "twin-scribe",
+        "deflector",
+        "nightbinder",
+        "unbound"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "unbound": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "sanctuary",
+      "twin-scribe",
+      "deflector",
+      "nightbinder",
+      "unbound"
+    ],
+    "n": 8
+  },
+  {
+    "id": "inquest-reservesecho",
+    "mode": "hearing",
+    "title": "reserves with echo",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "sanctuary",
+        "recycler",
+        "estate-keeper",
+        "nightbinder",
+        "echo"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "echo": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "sanctuary",
+      "recycler",
+      "estate-keeper",
+      "nightbinder",
+      "echo"
+    ],
+    "n": 8
+  },
+  {
+    "id": "hits-reservesecho",
+    "mode": "hearing",
+    "title": "Three-hit track · reserves with echo",
+    "category": "diagnostic",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "strikes",
+          "threshold": 3,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "sanctuary",
+        "recycler",
+        "estate-keeper",
+        "nightbinder",
+        "echo"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "echo": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "sanctuary",
+      "recycler",
+      "estate-keeper",
+      "nightbinder",
+      "echo"
+    ],
+    "n": 8
+  },
+  {
+    "id": "inquest-reservesunbound",
+    "mode": "hearing",
+    "title": "reserves with unbound",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "sanctuary",
+        "recycler",
+        "estate-keeper",
+        "nightbinder",
+        "unbound"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "unbound": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "sanctuary",
+      "recycler",
+      "estate-keeper",
+      "nightbinder",
+      "unbound"
+    ],
+    "n": 8
+  },
+  {
+    "id": "hits-reservesunbound",
+    "mode": "hearing",
+    "title": "Three-hit track · reserves with unbound",
+    "category": "diagnostic",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "strikes",
+          "threshold": 3,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "sanctuary",
+        "recycler",
+        "estate-keeper",
+        "nightbinder",
+        "unbound"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "unbound": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "sanctuary",
+      "recycler",
+      "estate-keeper",
+      "nightbinder",
+      "unbound"
+    ],
+    "n": 8
+  },
+  {
+    "id": "inquest-protectionecho",
+    "mode": "hearing",
+    "title": "protection with echo",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "stonewall",
+        "sanctuary",
+        "deflector",
+        "nightbinder",
+        "echo"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "echo": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "stonewall",
+      "sanctuary",
+      "deflector",
+      "nightbinder",
+      "echo"
+    ],
+    "n": 8
+  },
+  {
+    "id": "hits-protectionecho",
+    "mode": "hearing",
+    "title": "Three-hit track · protection with echo",
+    "category": "diagnostic",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "strikes",
+          "threshold": 3,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "stonewall",
+        "sanctuary",
+        "deflector",
+        "nightbinder",
+        "echo"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "echo": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "stonewall",
+      "sanctuary",
+      "deflector",
+      "nightbinder",
+      "echo"
+    ],
+    "n": 8
+  },
+  {
+    "id": "inquest-protectionunbound",
+    "mode": "hearing",
+    "title": "protection with unbound",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "stonewall",
+        "sanctuary",
+        "deflector",
+        "nightbinder",
+        "unbound"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "unbound": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "stonewall",
+      "sanctuary",
+      "deflector",
+      "nightbinder",
+      "unbound"
+    ],
+    "n": 8
+  },
+  {
+    "id": "hits-protectionunbound",
+    "mode": "hearing",
+    "title": "Three-hit track · protection with unbound",
+    "category": "diagnostic",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "strikes",
+          "threshold": 3,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "stonewall",
+        "sanctuary",
+        "deflector",
+        "nightbinder",
+        "unbound"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "unbound": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "stonewall",
+      "sanctuary",
+      "deflector",
+      "nightbinder",
+      "unbound"
+    ],
+    "n": 8
+  },
+  {
+    "id": "inquest-testimonyecho",
+    "mode": "hearing",
+    "title": "testimony with echo",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "recycler",
+        "stonewall",
+        "salvager",
+        "nightbinder",
+        "echo"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "echo": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "recycler",
+      "stonewall",
+      "salvager",
+      "nightbinder",
+      "echo"
+    ],
+    "n": 8
+  },
+  {
+    "id": "hits-testimonyecho",
+    "mode": "hearing",
+    "title": "Three-hit track · testimony with echo",
+    "category": "diagnostic",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "strikes",
+          "threshold": 3,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "recycler",
+        "stonewall",
+        "salvager",
+        "nightbinder",
+        "echo"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "echo": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "recycler",
+      "stonewall",
+      "salvager",
+      "nightbinder",
+      "echo"
+    ],
+    "n": 8
+  },
+  {
+    "id": "inquest-testimonyunbound",
+    "mode": "hearing",
+    "title": "testimony with unbound",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "recycler",
+        "stonewall",
+        "salvager",
+        "nightbinder",
+        "unbound"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "unbound": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "recycler",
+      "stonewall",
+      "salvager",
+      "nightbinder",
+      "unbound"
+    ],
+    "n": 8
+  },
+  {
+    "id": "hits-testimonyunbound",
+    "mode": "hearing",
+    "title": "Three-hit track · testimony with unbound",
+    "category": "diagnostic",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "strikes",
+          "threshold": 3,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "recycler",
+        "stonewall",
+        "salvager",
+        "nightbinder",
+        "unbound"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "unbound": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "recycler",
+      "stonewall",
+      "salvager",
+      "nightbinder",
+      "unbound"
+    ],
+    "n": 8
+  },
+  {
+    "id": "inquest-recordsecho",
+    "mode": "hearing",
+    "title": "records with echo",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "estate-keeper",
+        "twin-scribe",
+        "inkreader",
+        "nightbinder",
+        "echo"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "echo": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "estate-keeper",
+      "twin-scribe",
+      "inkreader",
+      "nightbinder",
+      "echo"
+    ],
+    "n": 8
+  },
+  {
+    "id": "hits-recordsecho",
+    "mode": "hearing",
+    "title": "Three-hit track · records with echo",
+    "category": "diagnostic",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "strikes",
+          "threshold": 3,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "estate-keeper",
+        "twin-scribe",
+        "inkreader",
+        "nightbinder",
+        "echo"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "echo": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "estate-keeper",
+      "twin-scribe",
+      "inkreader",
+      "nightbinder",
+      "echo"
+    ],
+    "n": 8
+  },
+  {
+    "id": "inquest-recordsunbound",
+    "mode": "hearing",
+    "title": "records with unbound",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "estate-keeper",
+        "twin-scribe",
+        "inkreader",
+        "nightbinder",
+        "unbound"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "unbound": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "estate-keeper",
+      "twin-scribe",
+      "inkreader",
+      "nightbinder",
+      "unbound"
+    ],
+    "n": 8
+  },
+  {
+    "id": "hits-recordsunbound",
+    "mode": "hearing",
+    "title": "Three-hit track · records with unbound",
+    "category": "diagnostic",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "strikes",
+          "threshold": 3,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "estate-keeper",
+        "twin-scribe",
+        "inkreader",
+        "nightbinder",
+        "unbound"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      },
+      "sides": {
+        "unbound": "evil"
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "estate-keeper",
+      "twin-scribe",
+      "inkreader",
+      "nightbinder",
+      "unbound"
+    ],
+    "n": 8
+  },
+  {
+    "id": "town",
+    "mode": "hearing",
+    "title": "Single Witch holder",
+    "category": "diagnostic",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "hearing",
+      "title": "The inquest",
+      "limit": 10,
+      "phases": [
+        {
+          "type": "disclose",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "strike",
+          "reaction": "simultaneous"
+        },
+        {
+          "type": "hearing",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "cleared",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "goodGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": false,
+      "roles": [
+        "watch-captain",
+        "examiner",
+        "magistrate",
+        "sanctuary",
+        "twin-scribe",
+        "deflector",
+        "stonewall",
+        "nightbinder"
+      ],
+      "cards": {
+        "enabled": false,
+        "hands": false,
+        "discard": false,
+        "equipment": false,
+        "range": false,
+        "reactions": false,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": []
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "watch-captain",
+      "examiner",
+      "magistrate",
+      "sanctuary",
+      "twin-scribe",
+      "deflector",
+      "stonewall",
+      "nightbinder"
+    ],
+    "n": 8
+  },
+  {
+    "id": "cap",
+    "mode": "marshal",
+    "title": "20 rounds, original roles",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "marshal",
+      "title": "Last train west",
+      "limit": 20,
+      "phases": [
+        {
+          "type": "turn",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "marshalDown",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "outlawsGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": true,
+      "roles": [],
+      "cards": {
+        "enabled": true,
+        "hands": true,
+        "discard": true,
+        "equipment": true,
+        "range": true,
+        "reactions": true,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": [
+          {
+            "name": "Intercept",
+            "effect": "shield",
+            "copies": 10,
+            "power": 1,
+            "target": "any",
+            "visibility": "private",
+            "phase": "turn"
+          },
+          {
+            "name": "Warning shot",
+            "effect": "attack",
+            "copies": 14,
+            "power": 1,
+            "target": "other",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Field kit",
+            "effect": "heal",
+            "copies": 5,
+            "power": 1,
+            "target": "any",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Long sight",
+            "effect": "reach",
+            "copies": 4,
+            "power": 2,
+            "target": "self",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Supply cache",
+            "effect": "draw",
+            "copies": 5,
+            "power": 2,
+            "target": "self",
+            "visibility": "private",
+            "phase": "turn"
+          }
+        ]
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "marshal",
+      "deputy",
+      "deputy",
+      "deputy",
+      "renegade",
+      "outlaw",
+      "outlaw",
+      "outlaw"
+    ],
+    "n": 8
+  },
+  {
+    "id": "west7",
+    "mode": "marshal",
+    "title": "Seven-seat control",
+    "category": "diagnostic",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "marshal",
+      "title": "Last train west",
+      "limit": 15,
+      "phases": [
+        {
+          "type": "turn",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "marshalDown",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "outlawsGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": true,
+      "roles": [
+        "marshal",
+        "deputy",
+        "deputy",
+        "renegade",
+        "outlaw",
+        "outlaw",
+        "outlaw"
+      ],
+      "cards": {
+        "enabled": true,
+        "hands": true,
+        "discard": true,
+        "equipment": true,
+        "range": true,
+        "reactions": true,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": [
+          {
+            "name": "Intercept",
+            "effect": "shield",
+            "copies": 10,
+            "power": 1,
+            "target": "any",
+            "visibility": "private",
+            "phase": "turn"
+          },
+          {
+            "name": "Warning shot",
+            "effect": "attack",
+            "copies": 14,
+            "power": 1,
+            "target": "other",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Field kit",
+            "effect": "heal",
+            "copies": 5,
+            "power": 1,
+            "target": "any",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Long sight",
+            "effect": "reach",
+            "copies": 4,
+            "power": 2,
+            "target": "self",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Supply cache",
+            "effect": "draw",
+            "copies": 5,
+            "power": 2,
+            "target": "self",
+            "visibility": "private",
+            "phase": "turn"
+          }
+        ]
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "marshal",
+      "deputy",
+      "deputy",
+      "renegade",
+      "outlaw",
+      "outlaw",
+      "outlaw"
+    ],
+    "n": 7
+  },
+  {
+    "id": "west7long",
+    "mode": "marshal",
+    "title": "Seven-seat control, 20 rounds",
+    "category": "diagnostic",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "marshal",
+      "title": "Last train west",
+      "limit": 20,
+      "phases": [
+        {
+          "type": "turn",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "marshalDown",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "outlawsGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": true,
+      "roles": [
+        "marshal",
+        "deputy",
+        "deputy",
+        "renegade",
+        "outlaw",
+        "outlaw",
+        "outlaw"
+      ],
+      "cards": {
+        "enabled": true,
+        "hands": true,
+        "discard": true,
+        "equipment": true,
+        "range": true,
+        "reactions": true,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": [
+          {
+            "name": "Intercept",
+            "effect": "shield",
+            "copies": 10,
+            "power": 1,
+            "target": "any",
+            "visibility": "private",
+            "phase": "turn"
+          },
+          {
+            "name": "Warning shot",
+            "effect": "attack",
+            "copies": 14,
+            "power": 1,
+            "target": "other",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Field kit",
+            "effect": "heal",
+            "copies": 5,
+            "power": 1,
+            "target": "any",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Long sight",
+            "effect": "reach",
+            "copies": 4,
+            "power": 2,
+            "target": "self",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Supply cache",
+            "effect": "draw",
+            "copies": 5,
+            "power": 2,
+            "target": "self",
+            "visibility": "private",
+            "phase": "turn"
+          }
+        ]
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "marshal",
+      "deputy",
+      "deputy",
+      "renegade",
+      "outlaw",
+      "outlaw",
+      "outlaw"
+    ],
+    "n": 7
+  },
+  {
+    "id": "soldier",
+    "mode": "marshal",
+    "title": "Character pair · soldier",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "marshal",
+      "title": "Last train west",
+      "limit": 15,
+      "phases": [
+        {
+          "type": "turn",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "marshalDown",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "outlawsGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": true,
+      "roles": [
+        "marshal",
+        "deputy",
+        "deputy",
+        "soldier",
+        "renegade",
+        "outlaw",
+        "outlaw",
+        "outlaw"
+      ],
+      "cards": {
+        "enabled": true,
+        "hands": true,
+        "discard": true,
+        "equipment": true,
+        "range": true,
+        "reactions": true,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": [
+          {
+            "name": "Intercept",
+            "effect": "shield",
+            "copies": 10,
+            "power": 1,
+            "target": "any",
+            "visibility": "private",
+            "phase": "turn"
+          },
+          {
+            "name": "Warning shot",
+            "effect": "attack",
+            "copies": 14,
+            "power": 1,
+            "target": "other",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Field kit",
+            "effect": "heal",
+            "copies": 5,
+            "power": 1,
+            "target": "any",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Long sight",
+            "effect": "reach",
+            "copies": 4,
+            "power": 2,
+            "target": "self",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Supply cache",
+            "effect": "draw",
+            "copies": 5,
+            "power": 2,
+            "target": "self",
+            "visibility": "private",
+            "phase": "turn"
+          }
+        ]
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "marshal",
+      "deputy",
+      "deputy",
+      "soldier",
+      "renegade",
+      "outlaw",
+      "outlaw",
+      "outlaw"
+    ],
+    "n": 8
+  },
+  {
+    "id": "soldier-20",
+    "mode": "marshal",
+    "title": "20 rounds · soldier",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "marshal",
+      "title": "Last train west",
+      "limit": 20,
+      "phases": [
+        {
+          "type": "turn",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "marshalDown",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "outlawsGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": true,
+      "roles": [
+        "marshal",
+        "deputy",
+        "deputy",
+        "soldier",
+        "renegade",
+        "outlaw",
+        "outlaw",
+        "outlaw"
+      ],
+      "cards": {
+        "enabled": true,
+        "hands": true,
+        "discard": true,
+        "equipment": true,
+        "range": true,
+        "reactions": true,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": [
+          {
+            "name": "Intercept",
+            "effect": "shield",
+            "copies": 10,
+            "power": 1,
+            "target": "any",
+            "visibility": "private",
+            "phase": "turn"
+          },
+          {
+            "name": "Warning shot",
+            "effect": "attack",
+            "copies": 14,
+            "power": 1,
+            "target": "other",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Field kit",
+            "effect": "heal",
+            "copies": 5,
+            "power": 1,
+            "target": "any",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Long sight",
+            "effect": "reach",
+            "copies": 4,
+            "power": 2,
+            "target": "self",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Supply cache",
+            "effect": "draw",
+            "copies": 5,
+            "power": 2,
+            "target": "self",
+            "visibility": "private",
+            "phase": "turn"
+          }
+        ]
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "marshal",
+      "deputy",
+      "deputy",
+      "soldier",
+      "renegade",
+      "outlaw",
+      "outlaw",
+      "outlaw"
+    ],
+    "n": 8
+  },
+  {
+    "id": "guns",
+    "mode": "marshal",
+    "title": "Character pair · guns",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "marshal",
+      "title": "Last train west",
+      "limit": 15,
+      "phases": [
+        {
+          "type": "turn",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "marshalDown",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "outlawsGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": true,
+      "roles": [
+        "marshal",
+        "deputy",
+        "deputy",
+        "deputy",
+        "renegade",
+        "outlaw",
+        "outlaw",
+        "gunslinger"
+      ],
+      "cards": {
+        "enabled": true,
+        "hands": true,
+        "discard": true,
+        "equipment": true,
+        "range": true,
+        "reactions": true,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": [
+          {
+            "name": "Intercept",
+            "effect": "shield",
+            "copies": 10,
+            "power": 1,
+            "target": "any",
+            "visibility": "private",
+            "phase": "turn"
+          },
+          {
+            "name": "Warning shot",
+            "effect": "attack",
+            "copies": 14,
+            "power": 1,
+            "target": "other",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Field kit",
+            "effect": "heal",
+            "copies": 5,
+            "power": 1,
+            "target": "any",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Long sight",
+            "effect": "reach",
+            "copies": 4,
+            "power": 2,
+            "target": "self",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Supply cache",
+            "effect": "draw",
+            "copies": 5,
+            "power": 2,
+            "target": "self",
+            "visibility": "private",
+            "phase": "turn"
+          }
+        ]
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "marshal",
+      "deputy",
+      "deputy",
+      "deputy",
+      "renegade",
+      "outlaw",
+      "outlaw",
+      "gunslinger"
+    ],
+    "n": 8
+  },
+  {
+    "id": "guns-20",
+    "mode": "marshal",
+    "title": "20 rounds · guns",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "marshal",
+      "title": "Last train west",
+      "limit": 20,
+      "phases": [
+        {
+          "type": "turn",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "marshalDown",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "outlawsGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": true,
+      "roles": [
+        "marshal",
+        "deputy",
+        "deputy",
+        "deputy",
+        "renegade",
+        "outlaw",
+        "outlaw",
+        "gunslinger"
+      ],
+      "cards": {
+        "enabled": true,
+        "hands": true,
+        "discard": true,
+        "equipment": true,
+        "range": true,
+        "reactions": true,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": [
+          {
+            "name": "Intercept",
+            "effect": "shield",
+            "copies": 10,
+            "power": 1,
+            "target": "any",
+            "visibility": "private",
+            "phase": "turn"
+          },
+          {
+            "name": "Warning shot",
+            "effect": "attack",
+            "copies": 14,
+            "power": 1,
+            "target": "other",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Field kit",
+            "effect": "heal",
+            "copies": 5,
+            "power": 1,
+            "target": "any",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Long sight",
+            "effect": "reach",
+            "copies": 4,
+            "power": 2,
+            "target": "self",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Supply cache",
+            "effect": "draw",
+            "copies": 5,
+            "power": 2,
+            "target": "self",
+            "visibility": "private",
+            "phase": "turn"
+          }
+        ]
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "marshal",
+      "deputy",
+      "deputy",
+      "deputy",
+      "renegade",
+      "outlaw",
+      "outlaw",
+      "gunslinger"
+    ],
+    "n": 8
+  },
+  {
+    "id": "duel",
+    "mode": "marshal",
+    "title": "Character pair · duel",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "marshal",
+      "title": "Last train west",
+      "limit": 15,
+      "phases": [
+        {
+          "type": "turn",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "marshalDown",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "outlawsGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": true,
+      "roles": [
+        "marshal",
+        "deputy",
+        "deputy",
+        "soldier",
+        "renegade",
+        "outlaw",
+        "outlaw",
+        "gunslinger"
+      ],
+      "cards": {
+        "enabled": true,
+        "hands": true,
+        "discard": true,
+        "equipment": true,
+        "range": true,
+        "reactions": true,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": [
+          {
+            "name": "Intercept",
+            "effect": "shield",
+            "copies": 10,
+            "power": 1,
+            "target": "any",
+            "visibility": "private",
+            "phase": "turn"
+          },
+          {
+            "name": "Warning shot",
+            "effect": "attack",
+            "copies": 14,
+            "power": 1,
+            "target": "other",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Field kit",
+            "effect": "heal",
+            "copies": 5,
+            "power": 1,
+            "target": "any",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Long sight",
+            "effect": "reach",
+            "copies": 4,
+            "power": 2,
+            "target": "self",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Supply cache",
+            "effect": "draw",
+            "copies": 5,
+            "power": 2,
+            "target": "self",
+            "visibility": "private",
+            "phase": "turn"
+          }
+        ]
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "marshal",
+      "deputy",
+      "deputy",
+      "soldier",
+      "renegade",
+      "outlaw",
+      "outlaw",
+      "gunslinger"
+    ],
+    "n": 8
+  },
+  {
+    "id": "duel-20",
+    "mode": "marshal",
+    "title": "20 rounds · duel",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "marshal",
+      "title": "Last train west",
+      "limit": 20,
+      "phases": [
+        {
+          "type": "turn",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "marshalDown",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "outlawsGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": true,
+      "roles": [
+        "marshal",
+        "deputy",
+        "deputy",
+        "soldier",
+        "renegade",
+        "outlaw",
+        "outlaw",
+        "gunslinger"
+      ],
+      "cards": {
+        "enabled": true,
+        "hands": true,
+        "discard": true,
+        "equipment": true,
+        "range": true,
+        "reactions": true,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": [
+          {
+            "name": "Intercept",
+            "effect": "shield",
+            "copies": 10,
+            "power": 1,
+            "target": "any",
+            "visibility": "private",
+            "phase": "turn"
+          },
+          {
+            "name": "Warning shot",
+            "effect": "attack",
+            "copies": 14,
+            "power": 1,
+            "target": "other",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Field kit",
+            "effect": "heal",
+            "copies": 5,
+            "power": 1,
+            "target": "any",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Long sight",
+            "effect": "reach",
+            "copies": 4,
+            "power": 2,
+            "target": "self",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Supply cache",
+            "effect": "draw",
+            "copies": 5,
+            "power": 2,
+            "target": "self",
+            "visibility": "private",
+            "phase": "turn"
+          }
+        ]
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "marshal",
+      "deputy",
+      "deputy",
+      "soldier",
+      "renegade",
+      "outlaw",
+      "outlaw",
+      "gunslinger"
+    ],
+    "n": 8
+  },
+  {
+    "id": "martyr",
+    "mode": "marshal",
+    "title": "Character pair · martyr",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "marshal",
+      "title": "Last train west",
+      "limit": 15,
+      "phases": [
+        {
+          "type": "turn",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "marshalDown",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "outlawsGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": true,
+      "roles": [
+        "marshal",
+        "deputy",
+        "deputy",
+        "martyr",
+        "renegade",
+        "outlaw",
+        "outlaw",
+        "gunslinger"
+      ],
+      "cards": {
+        "enabled": true,
+        "hands": true,
+        "discard": true,
+        "equipment": true,
+        "range": true,
+        "reactions": true,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": [
+          {
+            "name": "Intercept",
+            "effect": "shield",
+            "copies": 10,
+            "power": 1,
+            "target": "any",
+            "visibility": "private",
+            "phase": "turn"
+          },
+          {
+            "name": "Warning shot",
+            "effect": "attack",
+            "copies": 14,
+            "power": 1,
+            "target": "other",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Field kit",
+            "effect": "heal",
+            "copies": 5,
+            "power": 1,
+            "target": "any",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Long sight",
+            "effect": "reach",
+            "copies": 4,
+            "power": 2,
+            "target": "self",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Supply cache",
+            "effect": "draw",
+            "copies": 5,
+            "power": 2,
+            "target": "self",
+            "visibility": "private",
+            "phase": "turn"
+          }
+        ]
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "marshal",
+      "deputy",
+      "deputy",
+      "martyr",
+      "renegade",
+      "outlaw",
+      "outlaw",
+      "gunslinger"
+    ],
+    "n": 8
+  },
+  {
+    "id": "martyr-20",
+    "mode": "marshal",
+    "title": "20 rounds · martyr",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "marshal",
+      "title": "Last train west",
+      "limit": 20,
+      "phases": [
+        {
+          "type": "turn",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "marshalDown",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "outlawsGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": true,
+      "roles": [
+        "marshal",
+        "deputy",
+        "deputy",
+        "martyr",
+        "renegade",
+        "outlaw",
+        "outlaw",
+        "gunslinger"
+      ],
+      "cards": {
+        "enabled": true,
+        "hands": true,
+        "discard": true,
+        "equipment": true,
+        "range": true,
+        "reactions": true,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": [
+          {
+            "name": "Intercept",
+            "effect": "shield",
+            "copies": 10,
+            "power": 1,
+            "target": "any",
+            "visibility": "private",
+            "phase": "turn"
+          },
+          {
+            "name": "Warning shot",
+            "effect": "attack",
+            "copies": 14,
+            "power": 1,
+            "target": "other",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Field kit",
+            "effect": "heal",
+            "copies": 5,
+            "power": 1,
+            "target": "any",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Long sight",
+            "effect": "reach",
+            "copies": 4,
+            "power": 2,
+            "target": "self",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Supply cache",
+            "effect": "draw",
+            "copies": 5,
+            "power": 2,
+            "target": "self",
+            "visibility": "private",
+            "phase": "turn"
+          }
+        ]
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "marshal",
+      "deputy",
+      "deputy",
+      "martyr",
+      "renegade",
+      "outlaw",
+      "outlaw",
+      "gunslinger"
+    ],
+    "n": 8
+  },
+  {
+    "id": "trade",
+    "mode": "marshal",
+    "title": "Character pair · trade",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "marshal",
+      "title": "Last train west",
+      "limit": 15,
+      "phases": [
+        {
+          "type": "turn",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "marshalDown",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "outlawsGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": true,
+      "roles": [
+        "marshal",
+        "deputy",
+        "deputy",
+        "improviser",
+        "renegade",
+        "outlaw",
+        "outlaw",
+        "thief"
+      ],
+      "cards": {
+        "enabled": true,
+        "hands": true,
+        "discard": true,
+        "equipment": true,
+        "range": true,
+        "reactions": true,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": [
+          {
+            "name": "Intercept",
+            "effect": "shield",
+            "copies": 10,
+            "power": 1,
+            "target": "any",
+            "visibility": "private",
+            "phase": "turn"
+          },
+          {
+            "name": "Warning shot",
+            "effect": "attack",
+            "copies": 14,
+            "power": 1,
+            "target": "other",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Field kit",
+            "effect": "heal",
+            "copies": 5,
+            "power": 1,
+            "target": "any",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Long sight",
+            "effect": "reach",
+            "copies": 4,
+            "power": 2,
+            "target": "self",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Supply cache",
+            "effect": "draw",
+            "copies": 5,
+            "power": 2,
+            "target": "self",
+            "visibility": "private",
+            "phase": "turn"
+          }
+        ]
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "marshal",
+      "deputy",
+      "deputy",
+      "improviser",
+      "renegade",
+      "outlaw",
+      "outlaw",
+      "thief"
+    ],
+    "n": 8
+  },
+  {
+    "id": "trade-20",
+    "mode": "marshal",
+    "title": "20 rounds · trade",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "marshal",
+      "title": "Last train west",
+      "limit": 20,
+      "phases": [
+        {
+          "type": "turn",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "marshalDown",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "outlawsGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": true,
+      "roles": [
+        "marshal",
+        "deputy",
+        "deputy",
+        "improviser",
+        "renegade",
+        "outlaw",
+        "outlaw",
+        "thief"
+      ],
+      "cards": {
+        "enabled": true,
+        "hands": true,
+        "discard": true,
+        "equipment": true,
+        "range": true,
+        "reactions": true,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": [
+          {
+            "name": "Intercept",
+            "effect": "shield",
+            "copies": 10,
+            "power": 1,
+            "target": "any",
+            "visibility": "private",
+            "phase": "turn"
+          },
+          {
+            "name": "Warning shot",
+            "effect": "attack",
+            "copies": 14,
+            "power": 1,
+            "target": "other",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Field kit",
+            "effect": "heal",
+            "copies": 5,
+            "power": 1,
+            "target": "any",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Long sight",
+            "effect": "reach",
+            "copies": 4,
+            "power": 2,
+            "target": "self",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Supply cache",
+            "effect": "draw",
+            "copies": 5,
+            "power": 2,
+            "target": "self",
+            "visibility": "private",
+            "phase": "turn"
+          }
+        ]
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "marshal",
+      "deputy",
+      "deputy",
+      "improviser",
+      "renegade",
+      "outlaw",
+      "outlaw",
+      "thief"
+    ],
+    "n": 8
+  },
+  {
+    "id": "cards",
+    "mode": "marshal",
+    "title": "Character pair · cards",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "marshal",
+      "title": "Last train west",
+      "limit": 15,
+      "phases": [
+        {
+          "type": "turn",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "marshalDown",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "outlawsGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": true,
+      "roles": [
+        "marshal",
+        "deputy",
+        "deputy",
+        "gambler",
+        "renegade",
+        "outlaw",
+        "outlaw",
+        "pickpocket"
+      ],
+      "cards": {
+        "enabled": true,
+        "hands": true,
+        "discard": true,
+        "equipment": true,
+        "range": true,
+        "reactions": true,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": [
+          {
+            "name": "Intercept",
+            "effect": "shield",
+            "copies": 10,
+            "power": 1,
+            "target": "any",
+            "visibility": "private",
+            "phase": "turn"
+          },
+          {
+            "name": "Warning shot",
+            "effect": "attack",
+            "copies": 14,
+            "power": 1,
+            "target": "other",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Field kit",
+            "effect": "heal",
+            "copies": 5,
+            "power": 1,
+            "target": "any",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Long sight",
+            "effect": "reach",
+            "copies": 4,
+            "power": 2,
+            "target": "self",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Supply cache",
+            "effect": "draw",
+            "copies": 5,
+            "power": 2,
+            "target": "self",
+            "visibility": "private",
+            "phase": "turn"
+          }
+        ]
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "marshal",
+      "deputy",
+      "deputy",
+      "gambler",
+      "renegade",
+      "outlaw",
+      "outlaw",
+      "pickpocket"
+    ],
+    "n": 8
+  },
+  {
+    "id": "cards-20",
+    "mode": "marshal",
+    "title": "20 rounds · cards",
+    "category": "candidate",
+    "config": {
+      "version": 1,
+      "catalog": 1,
+      "mode": "marshal",
+      "title": "Last train west",
+      "limit": 20,
+      "phases": [
+        {
+          "type": "turn",
+          "reaction": "sequential"
+        }
+      ],
+      "fallback": "draw",
+      "victory": [
+        {
+          "kind": "marshalDown",
+          "threshold": 1,
+          "timing": "now"
+        },
+        {
+          "kind": "outlawsGone",
+          "threshold": 1,
+          "timing": "now"
+        }
+      ],
+      "wounds": true,
+      "roles": [
+        "marshal",
+        "deputy",
+        "deputy",
+        "gambler",
+        "renegade",
+        "outlaw",
+        "outlaw",
+        "pickpocket"
+      ],
+      "cards": {
+        "enabled": true,
+        "hands": true,
+        "discard": true,
+        "equipment": true,
+        "range": true,
+        "reactions": true,
+        "handSize": 3,
+        "reshuffle": true,
+        "deck": [
+          {
+            "name": "Intercept",
+            "effect": "shield",
+            "copies": 10,
+            "power": 1,
+            "target": "any",
+            "visibility": "private",
+            "phase": "turn"
+          },
+          {
+            "name": "Warning shot",
+            "effect": "attack",
+            "copies": 14,
+            "power": 1,
+            "target": "other",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Field kit",
+            "effect": "heal",
+            "copies": 5,
+            "power": 1,
+            "target": "any",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Long sight",
+            "effect": "reach",
+            "copies": 4,
+            "power": 2,
+            "target": "self",
+            "visibility": "public",
+            "phase": "turn"
+          },
+          {
+            "name": "Supply cache",
+            "effect": "draw",
+            "copies": 5,
+            "power": 2,
+            "target": "self",
+            "visibility": "private",
+            "phase": "turn"
+          }
+        ]
+      },
+      "abilities": [],
+      "objective": {
+        "protectBoth": true,
+        "survive": true
+      }
+    },
+    "roster": [
+      "marshal",
+      "deputy",
+      "deputy",
+      "gambler",
+      "renegade",
+      "outlaw",
+      "outlaw",
+      "pickpocket"
+    ],
+    "n": 8
+  }
+]

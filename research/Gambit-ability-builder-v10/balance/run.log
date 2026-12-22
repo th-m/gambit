@@ -1,0 +1,120 @@
+baseline 280000 games 10 workers
+baseline complete 280000 8s
+All 140,000 v8 outcomes and all 14 independent counts and paired winner changes match.
+All 140,000 v8 outcomes and all 14 independent counts and paired winner changes match.
+single 2100000 games 10 workers
+single 1000000 21s
+single 2000000 43s
+single complete 2100000 45s
+single Shared 100-expert-medium-selective-0 av-both/aggressive 18.31pp | Original 100-expert-medium-selective-0 av-both/aggressive 18.31pp | Swaps 0-intermediate-medium-selective-0 av-swaps/aggressive 9.79pp
+screen 2835000 games 10 workers
+screen 30000 1s
+screen 60000 2s
+screen 90000 3s
+screen 120000 4s
+screen 150000 5s
+screen 180000 5s
+screen 210000 6s
+screen 240000 7s
+screen 270000 8s
+screen 300000 8s
+screen 330000 9s
+screen 360000 10s
+screen 390000 10s
+screen 420000 11s
+screen 450000 12s
+screen 480000 12s
+screen 510000 13s
+screen 540000 14s
+screen 570000 15s
+screen 600000 15s
+screen 630000 16s
+screen 660000 17s
+screen 690000 17s
+screen 720000 18s
+screen 750000 19s
+screen 780000 19s
+screen 810000 20s
+screen 840000 21s
+screen 870000 21s
+screen 900000 22s
+screen 930000 23s
+screen 960000 24s
+screen 990000 24s
+screen 1020000 25s
+screen 1050000 26s
+screen 1080000 26s
+screen 1110000 27s
+screen 1140000 28s
+screen 1170000 28s
+screen 1200000 29s
+screen 1230000 30s
+screen 1260000 30s
+screen 1290000 31s
+screen 1320000 32s
+screen 1350000 33s
+screen 1380000 33s
+screen 1410000 34s
+screen 1440000 35s
+screen 1470000 36s
+screen 1500000 36s
+screen 1530000 37s
+screen 1560000 38s
+screen 1590000 38s
+screen 1620000 39s
+screen 1650000 40s
+screen 1680000 40s
+screen 1710000 41s
+screen 1740000 42s
+screen 1770000 42s
+screen 1800000 43s
+screen 1830000 44s
+screen 1860000 45s
+screen 1890000 45s
+screen 1920000 46s
+screen 1950000 47s
+screen 1980000 47s
+screen 2010000 48s
+screen 2040000 49s
+screen 2070000 49s
+screen 2100000 50s
+screen 2130000 51s
+screen 2160000 51s
+screen 2190000 52s
+screen 2220000 53s
+screen 2250000 54s
+screen 2280000 54s
+screen 2310000 55s
+screen 2340000 56s
+screen 2370000 57s
+screen 2400000 57s
+screen 2430000 58s
+screen 2460000 59s
+screen 2490000 59s
+screen 2520000 60s
+screen 2550000 61s
+screen 2580000 61s
+screen 2610000 62s
+screen 2640000 63s
+screen 2670000 64s
+screen 2700000 64s
+screen 2730000 65s
+screen 2760000 66s
+screen 2790000 66s
+screen 2820000 67s
+screen complete 2835000 68s
+screen Shared 0-expert-low-open-10 av-both/aggressive 9.33pp | Original 0-expert-low-open-0 av-both/aggressive 9.33pp | Swaps 0-expert-medium-selective-10 av-swaps/aggressive 4.33pp
+refine 680400 games 10 workers
+refine 180000 6s
+refine 360000 10s
+refine 540000 14s
+refine complete 680400 17s
+refine Shared 25-expert-low-open-0 av-swaps/default 12.00pp | Original 0-expert-low-open-0 av-both/aggressive 11.00pp | Swaps 25-expert-low-selective-5 av-swaps/aggressive 6.17pp
+qualify 1260000 games 10 workers
+qualify 1000000 24s
+qualify complete 1260000 30s
+qualify Shared 25-expert-low-open-0 av-both/conservative 10.97pp | Original 0-expert-low-open-0 av-both/conservative 9.59pp | Swaps 25-expert-low-open-5 av-swaps/conservative 5.84pp
+validate 700000 games 10 workers
+validate complete 700000 18s
+validate Shared 25-expert-low-open-0 av-both/conservative 12.13pp | Original 0-expert-low-open-0 av-both/conservative 11.45pp | Swaps 25-expert-low-open-5 av-swaps/conservative 6.59pp
+Validated decisions on 700000 replays in 16 seconds

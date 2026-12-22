@@ -13,7 +13,8 @@ use lambda_http::{Body, Error, Request, Response, http::StatusCode, service_fn};
 use rand::{RngCore, rngs::OsRng};
 use serde_json::{Value, json};
 
-const MAX_COMMAND_BYTES: usize = 16 * 1024;
+// The kernel accepts 32 KiB setups plus the settings command envelope.
+const MAX_COMMAND_BYTES: usize = 33 * 1024;
 
 struct Api {
     store: Supabase,
@@ -225,6 +226,18 @@ impl Api {
             .and_then(invitation_code)
             .ok_or_else(|| ApiError::bad("Enter a valid invitation code"))?;
         command["code"] = json!(code);
+        if kind == "inspectCatalog" {
+            let snapshot = self.store.load(&code, None).await?;
+            match snapshot.status.as_str() {
+                "expired" => return Err(ApiError::expired()),
+                "missing" => return Err(ApiError::missing()),
+                _ => {}
+            }
+            return snapshot
+                .game()?
+                .inspect_catalog(&actor, &command)
+                .map_err(ApiError::bad);
+        }
         if kind == "view" {
             let snapshot = self.store.load(&code, None).await?;
             return private_view(&snapshot, &actor, &code, &kind);
@@ -254,7 +267,7 @@ impl Api {
         let command = admission("create", id, None);
         for _ in 0..4 {
             let (code, seed) = new_invitation();
-            let game = Game::create_lobby(&code, &actor, seed).map_err(ApiError::bad)?;
+            let game = Game::create_hosted_lobby(&code, &actor, seed).map_err(ApiError::bad)?;
             let snapshot: Snapshot = self
                 .store
                 .rpc(
@@ -345,7 +358,7 @@ impl Api {
             match snapshot.status.as_str() {
                 "active" => return Err(ApiError::active()),
                 "expired" => return Err(ApiError::expired()),
-                "stale" if matches!(kind, "join" | "rejoin" | "vote") => continue,
+                "stale" if matches!(kind, "join" | "rejoin" | "vote" | "respond") => continue,
                 "stale" => return Err(ApiError::conflict()),
                 "missing" => return Err(ApiError::missing()),
                 "finished" => return Err(ApiError::new(StatusCode::CONFLICT, "Game has finished")),

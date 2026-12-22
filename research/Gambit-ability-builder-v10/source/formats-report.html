@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Gambit · Five-format playtest</title>
+<style>
+:root{--night:#091320;--steel:#142335;--line:#2b4056;--muted:#adbed2;--paper:#fff5de;--gold:#ffce6c;--good:#73d1ed;--evil:#ff8e72;--draw:#9dabc1;--green:#9fe4c3;color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:var(--night);color:var(--paper)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 83% 0, #1d344c 0,transparent 45rem)}
+.wrap{max-width:1190px;margin:auto;padding:0 clamp(14px,3.8vw,46px)}
+a{color:var(--gold);text-underline-offset:4px}
+button,a,input,select,summary{touch-action:manipulation}
+button,summary,select{cursor:pointer}
+button,input,select,.download{color:var(--paper);font:inherit;font-size:.92rem;padding:.56em .87em;border-radius:6px;background:var(--steel);border:1px solid #405972;max-width:100%;line-height:1.45}
+button:hover,select:hover,button[aria-pressed=true],.download:hover{border-color:var(--gold)}
+button[aria-pressed=true]{background:var(--gold);color:var(--night);font-weight:700}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+header{border-bottom:1px solid var(--line);background:#08131ee6}
+header .wrap,nav,.row,.line,.controls,.legend{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header .wrap,.line{justify-content:space-between}
+header .wrap{min-height:66px;padding-block:14px}
+nav{gap:24px;font-size:.93rem}
+.brand{letter-spacing:.14em;font-weight:950;font-size:1.12rem;display:flex;align-items:center;gap:9px}
+.brand svg{color:var(--gold)}
+h1,h2,h3,p,details{margin:0}
+h1,h2,h3{line-height:1.07;letter-spacing:-.038em;text-wrap:balance}
+h1{font-size:clamp(2.35rem,5.3vw,4.15rem);max-width:930px;margin:.25em 0;font-weight:830}
+h2{font-size:clamp(1.64rem,3.1vw,2.2rem);margin:.2em 0 .4em}
+h3{font-size:1.33rem}
+p{color:var(--muted);max-width:76ch}
+.hero{padding:clamp(24px,5vw,54px) 0 18px}
+.tag,th,dt,.num,.tiny{font:700 .76rem/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--gold)}
+.hero p{font-size:clamp(1rem,2.1vw,1.14rem);color:#dbe6f3}
+.num,.tiny{letter-spacing:0}
+section{margin:38px 0 0}
+.legend{padding:12px 0;gap:19px;font-size:.87rem}
+.legend i{display:inline-block;width:.68em;height:.68em;border-radius:50%;margin-right:.42em;background:currentColor}
+.good{color:var(--good)}.evil{color:var(--evil)}.draw{color:var(--draw)}.neutral{color:var(--gold)}
+.box,.record,dialog{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#112033}
+.stacked{display:flex;height:14px;border-radius:5px;overflow:hidden;gap:0;background:var(--line)}
+.stacked span{background:currentColor}
+.measure{display:grid;grid-template-columns:minmax(127px,1.2fr) 3.3fr repeat(3,minmax(5em,.73fr)) 17px;gap:16px;align-items:center}
+button.measure,.scale{width:100%;padding:16px 20px;font-size:1rem;font-variant-numeric:tabular-nums}
+button.measure{border-radius:0;border:0;border-left:4px solid transparent;border-top:1px solid var(--line);padding-left:16px;background:transparent;text-align:left}
+button.measure[aria-pressed=true]{background:#1d3147;border-left-color:var(--gold);color:var(--paper)}
+button.measure:hover{background:#21354d}
+.measure strong,.measure small{display:block}
+.measure small{color:var(--muted);font-size:.8rem;font-weight:450}
+.measure .rate{font-size:1.14rem;text-align:right;font-weight:720}
+.scale span{text-align:right;text-transform:uppercase;letter-spacing:.06em;font-size:.78rem;color:var(--muted);font-weight:650}
+.scale span:first-child,.scale span:nth-child(2){text-align:left}
+.scale{background:#0a1725;padding-block:10px}
+.measure svg{width:14px;height:14px;color:var(--gold)}
+.record,.card-pad{padding:clamp(14px,2vw,25px)}
+.record{margin-top:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:16px 0 10px}
+dd{font-size:1.46rem;font-weight:740;margin:1px 0;line-height:1.3;font-variant-numeric:tabular-nums}
+dd small{font-size:.8rem;color:var(--muted)}
+dt{color:var(--muted);font-size:.7rem}
+.bars{display:grid;gap:10px}
+.bars .line{font-size:.88rem;gap:7px;margin-bottom:4px}
+.bars b{font-variant-numeric:tabular-nums}
+.bars .stacked{height:7px}
+.bars .stacked span{color:var(--gold)}
+sub{font:inherit;font-size:.85em;color:var(--muted);vertical-align:baseline}
+#why{padding-bottom:5px}
+#why .grid{margin-top:20px}
+#why p,#why .tag{margin:5px 0}
+#why table{font-size:.89rem}
+table{border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums;width:100%;font-size:.945rem}
+th,td{white-space:nowrap;padding:10px 13px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);background:#0d1b2a;font-size:.7rem}
+td:last-child,th:last-child{text-align:right}
+tr:last-child td{border:none}
+td button{padding:0;background:transparent;border:none;text-decoration:underline;text-underline-offset:4px;color:var(--gold);font-weight:660}
+td button:hover{text-decoration-color:var(--paper)}
+.controls{margin:15px 0;gap:8px}
+.controls label{display:grid;gap:4px;color:var(--muted);font-size:.82rem}
+.controls label:first-child{flex:1;min-width:195px}
+input[type=search]{width:100%}
+.list{overflow:auto;max-height:560px;scrollbar-color:#536983 #0d1926}
+.list th{position:sticky;top:0;z-index:2}
+.list :is(th,td):first-child{position:sticky;left:0;background:#101e2e;border-right:1px solid var(--line);max-width:188px;white-space:normal;min-width:132px}
+.list th:first-child{z-index:3}
+.list button{text-align:left}
+.list tbody tr:hover td{background-color:#182b40}
+.meta,.note{font-size:.88rem;color:var(--muted)}
+#matches{font-size:.85rem;margin-bottom:10px}
+#groups{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+#groups .record{margin:0;display:flex;flex-direction:column;gap:10px}
+#groups .record:first-child{grid-column:span 2}
+#groups p,.rule p{font-size:.92rem}
+#groups .stacked{margin:auto 0 0}
+.download{color:var(--gold);text-decoration:none;display:inline-block}
+#groups .row{gap:9px;font-weight:700;font-variant-numeric:tabular-nums}
+#groups .line .num{color:#fff}
+#followups{margin-top:.5em}
+footer{margin-top:40px;border-top:1px solid var(--line);padding:28px 0 60px}
+details{margin:14px 0}
+details p{margin-top:8px}
+summary{color:var(--gold);font-weight:680}
+dialog{position:fixed;max-width:min(690px,96vw);max-height:92dvh;overflow:auto;padding:20px;background:#102035;color:var(--paper);box-shadow:0 26px 82px #0008;overscroll-behavior:contain}
+dialog::backdrop{background:#000a}
+dialog p{margin:.55em 0}
+dialog .rule{padding:14px 15px;border-radius:8px;background:#1d3147}
+dialog .rule .tag{font-weight:780}
+dialog h2{margin:.35em 0}
+dialog .stats{margin-bottom:16px}
+#detailTop{position:sticky;top:-20px;background:#102035;padding:11px 0;z-index:1}
+#detailTop button{font-size:.86rem}
+.mini p{font-size:.9rem}
+@media(max-width:760px){
+  nav{gap:14px;font-size:.87rem}header .wrap{gap:8px}
+  .scale{display:none}
+  .measure{grid-template-columns:repeat(3,1fr);gap:7px}
+  button.measure{padding:12px 13px 11px}
+  button.measure .label{grid-column:span 3;display:flex;align-items:baseline;justify-content:space-between;gap:7px}
+  .measure .stacked{grid-column:span 3}
+  .measure .rate{text-align:left;font-size:1rem}
+  .measure .rate:nth-child(4){text-align:center}
+  .measure .rate:nth-child(5){text-align:right}
+  .measure svg{display:none}
+  .grid,#groups{grid-template-columns:1fr}
+  #groups .record:first-child{grid-column:span 1}
+  #why th,#why td{padding:8px}
+}
+@media(max-width:410px){
+  .controls label{flex:1 1 100%}
+  .measure small{font-size:.73rem}
+  .legend{gap:12px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stats dd{font-size:1.15rem}
+  .list :is(th,td):first-child{min-width:108px;padding-inline:9px}
+}
+</style>
+<header><div class="wrap"><div class="brand"><svg width="29" height="25" viewBox="0 0 52 42" aria-hidden="true"><path d="M26 1 51 16v10L26 41 1 26V16Z" fill="currentColor"/><path d="M7 21Q26 0 45 21Q26 42 7 21" fill="#0b1320"/><circle cx="26" cy="21" r="8" fill="currentColor"/><circle cx="26" cy="21" r="4" fill="#0b1320"/></svg>GAMBIT</div><nav><a href="../gambit-characters.html#formats">Open game formats</a><a href="#roles">Characters</a><a href="#method">Method &amp; data</a></nav></div></header>
+<main class="wrap">
+<div class="hero">
+<div class="tag">8 players &nbsp;/&nbsp; 5 formats &nbsp;/&nbsp; 100&nbsp;characters</div>
+<h1>How each table ends</h1>
+<p id="lede"></p>
+</div>
+<div class="line"><div class="legend"><span class="good"><i></i>Good</span><span class="evil"><i></i>Evil</span><span class="draw"><i></i>Draw</span></div><p class="meta">Select a row to see how the game ended.</p></div>
+<div class="box"><div class="measure scale"><span>Preset</span><span>All games</span><span>Good</span><span>Evil</span><span>Draw</span><span></span></div><div id="presets"></div></div>
+<div class="record" id="why" aria-live="polite"></div>
+<section id="roles">
+<div class="tag">Controlled substitutions</div>
+<h2>What changes with a different role?</h2>
+<p id="overview"></p><p class="note" id="followups"></p>
+<div id="filters" class="controls" aria-label="Filter by format"></div>
+<div class="controls">
+ <label>Find a character<input type="search" id="search" placeholder="Name or ability" autocomplete="off"></label>
+ <label>Comparison<select id="side"><option value="role">Default alignment</option><option value="reverse">Alternate alignment</option><option value="any">Both sides</option><option value="support">Follow-up tables</option></select></label>
+ <label>Sort by<select id="sort"><option value="effect">Largest shift</option><option value="name">Character name</option><option value="activation">Effect recorded</option><option value="draws">Draws first</option><option value="goals">Personal wins</option></select></label>
+</div>
+<div class="line" id="matches" aria-live="polite"></div>
+<div class="box list" tabindex="0" aria-label="Character results">
+<table><thead><tr><th>Character</th><th>Side</th><th>Good</th><th>Evil</th><th>Draw</th><th>Good shift</th><th>Seat event</th><th>Personal</th><th>Timing</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+<p class="note" style="margin-top:12px">Select a name for its active ability, objective and matching setup file. A shift compares Good’s share of all games with the same preset on the same seeds. The event column includes clues, powers, objectives, offices and faction actions. A seat can take part in an Evil strike or hold the Judge office without using its own power. Passive rules can apply without leaving an event.</p>
+</section>
+<details id="sensitivity">
+<summary>Which roles changed most when they switched sides?</summary>
+<p>These comparisons use the same seeds on both sides. Keeping team sizes fixed means the two versions replace different basic seats. Players can also make different choices. Treat these as examples for playtesting.</p>
+<div class="box list" tabindex="0" aria-label="Largest shifts when changing faction">
+<table><thead><tr><th>Format</th><th>Role</th><th>Good wins with role on Good</th><th>Good wins with role on Evil</th><th>Change</th></tr></thead><tbody id="shifts"></tbody></table>
+</div><p class="note">Each row shows the largest observed difference in that format. Select either percentage to inspect that setup.</p>
+</details>
+<details id="pilot" hidden>
+<summary>Which decisions changed after the pilot?</summary>
+<p>In the first run the Chancellor always rejected elections. The new strategy protects allies and weighs unknown nominees. Each veto expires after one proposal. In an extra execution vote, players now protect themselves and known allies. Good players also defend the public Marshal.</p>
+<p>Each row compares 500 games using the same seeds and setups. The pilot games stay outside the main results.</p>
+<div class="box list" tabindex="0" aria-label="Pilot comparisons">
+<table><thead><tr><th>Character</th><th>Side</th><th>Preset</th><th>Pilot G / E / Draw</th><th>Current G / E / Draw</th></tr></thead><tbody id="pilotRows"></tbody></table>
+</div>
+</details>
+<section id="pairs">
+<div class="tag">Interaction tests</div>
+<h2>Seven tables with overlapping powers</h2>
+<p id="paired"></p>
+<div id="groups"></div>
+</section>
+<footer id="method">
+<div class="tag">Methods</div><h2>Reproduce a result</h2>
+<p id="methodLine"></p>
+<details><summary>What the numbers mean</summary>
+<p>Each preset’s percentages include every game. Good, Evil and draw are mutually exclusive. A personal objective can succeed alongside any team outcome. All seat names are synthetic. The automatic chooser uses its own information, the public table and legal options. It cannot model the quality of human discussion. Evil tends to play Fail and favor Quiet orders. Automated players often approve votes and can concentrate the daytime vote on the same suspect. The separate Avalon lab studies a different mission simulator with configurable player strategies.</p>
+<p>The separate guide checks exercise four situations that were rare in the simulations. A 4–4 vote gives the Dissenter a private clue in two formats. An Assassin can fire at an ally with Sanctuary. A quiet night lets the Cartographer compare apparent sides. Those checks also verify who receives each message.</p>
+<p>Intervals for team rates use Wilson’s method. For a change in Good wins, each pair contributes +1, 0 or −1, with a 95% interval from the paired sample standard error. The report omits the interval if no outcome switched to or from Good. These ranges describe sampling variation under the model. With hundreds of comparisons, apparent extremes need independent confirmation.</p>
+<p>Each character enters in place of a basic seat from that faction. Roles already present confirm that an explicit roster reproduces the preset. Changing the faction of a role already in the preset can affect two slots. A new role can change later decisions and initial random draws. Using common seed numbers helps compare setups but does not guarantee identical hidden deals. Group tests change several roles at once.</p>
+</details>
+<div class="row"><a class="download" href="preset-results.csv">Presets CSV</a><a class="download" href="character-effects.csv">Characters CSV</a><a class="download" href="interaction-results.csv">Groups CSV</a><a class="download" href="support-results.csv">Follow-ups CSV</a><a class="download" href="summary.json">Results JSON</a><a class="download" href="archive.json.gz">Game records</a><a class="download" href="README.md">Run instructions</a></div>
+</footer>
+</main>
+<dialog id="detail" aria-labelledby="detailTitle"><div class="line" id="detailTop"><div class="tag" id="cap"></div><form method="dialog"><button>Close</button></form></div><div id="content"></div></dialog>
+<script type="application/json" id="measurements"><!--DATA--></script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const data=JSON.parse($("measurements").textContent)
+const {bases,variations,interactions,supports,overview,seats,seed,modes,names}=data
+const esc=v=>String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"','&quot;')
+const fmt=n=>Number(n).toLocaleString("en-US")
+const title=v=>esc(v).replaceAll("-"," ").replace(/\b[a-z]/g,c=>c.toUpperCase())
+const pct=n=>Number(n).toFixed(2)+"%"
+const change=v=>(v<0?"−":v>0?"+":"")+Math.abs(v).toFixed(2)+" pp"
+const interval=r=>pct(r[0])+" – "+pct(r[1])
+const teamNames={good:"Good",evil:"Evil",draw:"Draw",neutral:"Independent"}
+const parties=["good","evil","draw"]
+const allNames=Object.fromEntries(variations.map(r=>[r.id,r.name]))
+const friendly=id=>allNames[id]?esc(allNames[id]):title(id)
+const party=(side,body)=>'<span class="'+side+'">'+body+'</span>'
+const roster=slots=>slots.map(friendly).join(" · ")
+function endpointNote(r){
+ const e=r.ends
+ if(!e)return ""
+ if(r.mode==="hearing"&&e.draws)return fmt(e.drawsWithoutNightbinder)+" of "+fmt(e.draws)+" draws ended without a living Nightbinder. Only the Nightbinder can propose the preset’s night strike."
+ if(r.mode==="marshal"&&e.draws)return fmt(e.drawsAtCap)+" of "+fmt(e.draws)+" draws reached the "+r.setup.limit+"-round limit. In "+fmt(e.drawsWithBothSides)+" draws members of both factions survived."
+ if(r.mode==="hunt")return "A day vote can give Evil a win at parity. The pack was eliminated in "+fmt(e.noEvil)+" games."
+ if(r.mode==="mission")return "The table completed "+e.meanMissions.toFixed(2)+" missions on average. Leader deaths can override the mission score at the reveal."
+ if(r.mode==="election")return "An election after enough Quiet orders can settle the game before either order track fills."
+ return ""
+}
+const bars=r=>'<div aria-hidden="true" class="stacked">'+parties.map(k=>'<span class="'+k+'" style="width:'+r[k+"Pct"]+'%"></span>').join("")+'</div>'
+const rates=r=>parties.map(k=>party(k,teamNames[k]+" "+pct(r[k+"Pct"]))).join("")
+const entry=(heading,value)=>'<div><dt>'+esc(heading)+'</dt><dd>'+esc(value)+'</dd></div>'
+const comparison=r=>r.swing95?change(r.swing95[0])+" to "+change(r.swing95[1]):"No switches to or from Good"
+const lookup=mode=>bases.find(r=>r.mode===mode)
+const safeRatio=(n,d)=>d?pct(100*n/d):"—"
+const report=overview.base.games
+const imbalance=bases.slice().sort((a,b)=>Math.abs(a.good-a.evil)-Math.abs(b.good-b.evil))
+const decisive=imbalance.find(r=>r.draw===0)||imbalance[0]
+const tied=bases.slice().sort((a,b)=>b.drawPct-a.drawPct)[0]
+$("lede").textContent=fmt(report)+" simulated games across five starting setups. "+names[decisive.mode]+" came closest to an even split among the draw-free presets, at "+pct(decisive.goodPct)+" Good and "+pct(decisive.evilPct)+" Evil. "+(tied.draw?names[tied.mode]+" ended in a draw "+pct(tied.drawPct)+" of the time.":"")
+const main=overview.role
+$("overview").textContent=fmt(main.valid)+" of 500 default character and format combinations ran, plus "+fmt(overview.reverse.valid)+" on the alternate side. Each used "+fmt(variations.find(v=>v.count).count)+" games. "+fmt(main.marked)+" default combinations logged a seat event at least once."
+$("followups").textContent=fmt(supports.length)+" follow-up rosters added allies or threats when an event or personal win went unobserved. Review those tests under Comparison."
+$("paired").textContent="Each combination uses "+fmt(interactions[0].count)+" shared seed numbers. Select a group to see the whole lineup, the paired result and which roles registered an event."
+$("methodLine").textContent="Use Game formats in the guide. Start an eight-seat batch at seed "+String(seed)+" with "+fmt(bases[0].count)+" games. For a tested lineup, import its setup first and use its listed game count. The seed increases by one after each game."
+const arrow='<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="2" d="M3 1l6 6-6 6"/></svg>'
+$("presets").innerHTML=bases.map(r=>'<button class="measure" data-mode="'+r.mode+'"><span class="label"><strong>'+names[r.mode]+'</strong><small>'+esc(r.title)+'</small></span>'+bars(r)+parties.map(k=>'<span class="rate '+k+'">'+pct(r[k+"Pct"])+'</span>').join("")+arrow+'</button>').join("")
+$("filters").innerHTML=modes.map(m=>'<button data-mode="'+m+'">'+names[m]+'</button>').join("")
+let mode="mission"
+function explain(m){
+ mode=m
+ document.querySelectorAll("[data-mode]").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.mode===m)))
+ const r=lookup(m)
+ const events=Object.entries(r.reasons).sort((a,b)=>b[1]-a[1])
+ const n=r.good+r.evil
+ $("why").innerHTML='<div class="line"><h3>'+names[m]+' · '+esc(r.title)+'</h3><div class="tag">'+fmt(r.count)+' games</div></div>'+
+ '<div class="grid"><div><p>'+roster(r.roster)+'</p><dl class="stats">'+entry("Mean rounds",r.avgRound.toFixed(2))+entry("Personal wins",fmt(r.personal))+entry("Good if decisive",safeRatio(r.good,n))+'</dl>'+
+ '<table><thead><tr><th>Result</th><th>Games</th><th>95% interval</th></tr></thead><tbody>'+parties.map(k=>'<tr><td>'+party(k,teamNames[k])+'</td><td>'+fmt(r[k])+'</td><td>'+interval(r[k+"95"])+'</td></tr>').join("")+'</tbody></table></div>'+
+ '<div><div class="tag">End conditions</div><div class="bars">'+events.map(([why,hits])=>'<div><div class="line"><span>'+esc(why)+'</span><b>'+fmt(hits)+' <sub>· '+safeRatio(hits,r.count)+'</sub></b></div><div class="stacked"><span style="width:'+100*hits/r.count+'%"></span></div></div>').join("")+'</div>'+
+ '<p class="note">Personal wins count games with at least one extra winner. The decisive rate leaves out draws.</p><p class="note">'+esc(endpointNote(r))+'</p><button id="openPreset">Inspect this setup</button></div></div>'
+ $("openPreset").onclick=()=>inspect(r)
+ showRows()
+}
+const key=r=>[r.mode,r.id||r.name,r.kind].join(":")
+const byKey=new Map([...variations,...interactions,...supports].map(r=>[key(r),r]))
+const rowButton=(r,label)=>'<button data-role="'+esc(key(r))+'">'+esc(label)+'</button>'
+const switchPairs=variations.filter(r=>r.kind==="reverse"&&!r.blocked).map(alt=>{
+ const first=variations.find(r=>r.kind==="role"&&!r.blocked&&r.id===alt.id&&r.mode===alt.mode)
+ if(!first)return null
+ const [a,b]=[first,alt].sort((a,b)=>Number(a.side==="evil")-Number(b.side==="evil"))
+ return {a,b,delta:b.goodPct-a.goodPct}
+}).filter(Boolean).sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta))
+$("shifts").innerHTML=modes.map(m=>{
+ const pair=switchPairs.find(x=>x.a.mode===m)
+ if(!pair)return ""
+ const {a,b,delta}=pair
+ return '<tr><td>'+names[m]+'</td><td>'+esc(a.name)+'</td><td>'+rowButton(a,pct(a.goodPct))+'</td><td>'+rowButton(b,pct(b.goodPct))+'</td><td>'+change(delta)+'</td></tr>'
+}).join("")
+if(data.pilotCheck?.length){
+ $("pilot").hidden=false
+ $("pilotRows").innerHTML=data.pilotCheck.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+party(r.side,teamNames[r.side])+'</td><td>'+names[r.mode]+'</td><td>'+r.before.join(" / ")+'</td><td>'+r.after.join(" / ")+'</td></tr>').join("")
+}
+function showRows(){
+ const q=$("search").value.trim().toLocaleLowerCase(),side=$("side").value,sort=$("sort").value
+ const rows=(side==="support"?supports:variations).filter(r=>r.mode===mode&&(side==="any"||r.kind===side)&&(!q||[r.id,r.name,r.rule?.ability,r.rule?.objective,r.rule?.phase].join(" ").toLocaleLowerCase().includes(q)))
+ const stat=(r)=>r.blocked?-1:sort==="effect"?Math.abs(r.swing):sort==="activation"?r.activatedPct:sort==="draws"?r.drawPct:sort==="goals"?r.goalsPct:0
+ rows.sort((a,b)=>stat(b)-stat(a)||a.name.localeCompare(b.name))
+ const bad=rows.filter(r=>r.blocked).length, seen=rows.filter(r=>r.activated>0).length
+ $("matches").innerHTML='<span>'+names[mode]+' · '+fmt(rows.length)+' setups · '+fmt(bad)+' blocked</span><span>'+fmt(seen)+' with a recorded seat event</span>'
+ $("rows").innerHTML=rows.map(r=>'<tr><td>'+rowButton(r,r.name)+'</td><td>'+party(r.side,teamNames[r.side])+'</td>'+(r.blocked?'<td colspan="7">'+esc(r.blocked)+'</td>':
+ parties.map(k=>'<td class="'+k+'">'+pct(r[k+"Pct"])+'</td>').join("")+
+ '<td>'+change(r.swing)+'</td><td>'+fmt(r.activated)+'</td><td>'+fmt(r.goals)+'</td><td>'+title(r.rule.phase)+'</td>')+'</tr>').join("")||'<tr><td colspan="9">No matches. Try a different name, side or format.</td></tr>'
+}
+$("groups").innerHTML=interactions.map(r=>'<div class="record"><div class="line"><div class="tag">'+names[r.mode]+'</div><span class="num">'+change(r.swing)+' Good</span></div><h3>'+esc(r.name)+'</h3><p>'+esc(r.detail)+'</p>'+bars(r)+'<div class="row">'+rates(r)+'</div>'+rowButton(r,"Inspect group")+'</div>').join("")
+function triggerNote(r){
+ if(r.blocked||r.activated||!r.id)return ""
+ const note=
+ ["villager","minion"].includes(r.id)?"This basic role has no dedicated power. It can still receive an office or act with its faction.":
+ r.id==="dissenter"?"The automatic voters favor approval. A separate test produced a 4–4 vote and confirmed the private clue.":
+ r.id==="sanctuary"?"The Assassin ordinarily avoids an ally. A separate test targeted this seat and confirmed the shield and private notice.":
+ r.id==="cartographer"?"The comparison requires a favorable night and a later chance to act. A separate test skipped a strike and confirmed the private answer.":"The trigger may require a specific combination of events."
+ return '<p class="note">'+note+'</p>'
+}
+function inspect(r){
+ $("cap").textContent=names[r.mode]+" / "+(r.kind==="combo"?"Interaction":r.kind==="base"?"Preset":teamNames[r.side])
+ const stats='<dl class="stats">'+parties.map(k=>entry(teamNames[k],pct(r[k+"Pct"]))).join("")+entry("Games",fmt(r.count))+'</dl>'
+ const role=r.rule
+ const check=supports.find(x=>x.id===r.id&&x.mode===r.mode)
+ const pairedFollowup=(check&&r.kind==="role")?'<p>'+rowButton(check,"Open follow-up table")+'</p>':r.kind==="support"?'<div class="rule"><div class="tag">Follow-up table</div><p>'+esc(r.detail)+' This is a separate experiment.</p></div>':""
+ const links=r.id?'<div class="controls">'+modes.map(m=>{
+    const available=variations.filter(x=>x.id===r.id&&x.mode===m)
+    const match=(r.kind==="support"?supports.find(x=>x.mode===m&&x.id===r.id):available.find(x=>x.kind===r.kind))||available[0]
+    return '<button aria-pressed="'+String(m===r.mode)+'" data-role="'+esc(key(match))+'">'+esc(names[m])+'</button>'
+ }).join("")+'</div>':""
+ const card=role?'<div class="rule"><div class="tag">'+title(role.phase)+' · '+(role.adapted?"Adapted rule":"Active rule")+'</div><p>'+esc(role.ability)+'</p><div class="tag">Objective</div><p>'+esc(role.objective)+'</p></div>':""
+ const other=role&&variations.find(x=>x.id===r.id&&x.mode===r.mode&&x.side!==r.side&&!x.blocked)
+ const switchLink=other?'<p>'+rowButton(other,"View "+role.name+" on "+teamNames[other.side])+'</p>':""
+ const compare=r.kind==="base"?"":'<h3>Same-seed comparison</h3><p>Good won '+pct(r.controlPct)+' in the preset and '+pct(r.goodPct)+' here, a shift of '+change(r.swing)+'. '+fmt(r.up)+' outcomes moved to Good and '+fmt(r.down)+' away. '+fmt(r.changed)+' outcomes changed in total.</p><p class="note">Paired 95% interval · '+comparison(r)+'</p>'
+ const explain=role?'<p>'+fmt(r.activated)+' games logged a seat event. In '+fmt(r.goals)+' games this role achieved a personal objective. '+(r.changes.length?'Roster edits · '+esc(r.changes.join(", ")):"This character was already present in the preset.")+'</p>':""
+ const markers=Object.entries(r.activationCounts||{}).map(([k,v])=>friendly(k)+" "+fmt(v)).join(" · ")||"None recorded."
+ const personal=Object.entries(r.objectiveCounts||{}).map(([k,v])=>friendly(k)+" "+fmt(v)).join(" · ")||"None recorded."
+ $("content").innerHTML='<h2 id="detailTitle">'+esc(r.name||r.title)+'</h2>'+links+(r.blocked?'<p>'+esc(r.blocked)+'</p>':
+ card+switchLink+pairedFollowup+stats+bars(r)+'<div class="mini">'+explain+triggerNote(r)+compare+'<h3>Lineup</h3><p>'+roster(r.roster)+'</p><p>Seed '+String(r.seed)+' · '+r.avgRound.toFixed(2)+' rounds on average</p>'+
+ '<button id="getSetup">Download game setup</button><details><summary>Role events and personal wins</summary><p>Games with a recorded effect per role</p><p>'+markers+'</p><p>Personal objective completions</p><p>'+personal+'</p></details></div>')
+ if(!r.blocked)$("getSetup").onclick=()=>{
+   const k=lookup(r.mode)
+   const config={...k.setup,roles:r.kind==="base"?[]:r.roster,...(r.kind==="reverse"?{sides:{[r.id]:r.side}}:{})}
+   const url=URL.createObjectURL(new Blob([JSON.stringify({n:seats,config},null,2)],{type:"application/json"}))
+   const link=document.createElement("a")
+   link.href=url;link.download="gambit-"+r.mode+"-"+(r.id||r.kind)+"-"+(r.side||"playtest")+".json";link.click()
+   setTimeout(()=>URL.revokeObjectURL(url),3000)
+ }
+ if(!$("detail").open)$("detail").showModal()
+ else $("detailTop").querySelector("button").focus()
+ $("detail").scrollTop=0
+}
+document.addEventListener("click",e=>{
+ const btn=e.target.closest("button")
+ if(!btn)return
+ if(btn.dataset.mode)explain(btn.dataset.mode)
+ if(btn.dataset.role)inspect(byKey.get(btn.dataset.role))
+})
+$("search").addEventListener("input",showRows)
+for(const id of ["side","sort"])$(id).addEventListener("change",showRows)
+explain(mode)
+</script>
+</html>

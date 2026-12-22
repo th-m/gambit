@@ -43,6 +43,11 @@ jobs:
         run: bun --no-env-file ogentic/hosted-build.ts
       - name: Verify match state, replay and privacy
         run: cargo test --manifest-path backend/Cargo.toml --workspace --locked
+      - name: Test shared game rules and compile the offline guide engine
+        run: |
+          cargo test --manifest-path backend/variants/Cargo.toml --locked
+          rustup target add wasm32-unknown-unknown
+          cargo build --manifest-path backend/variants/Cargo.toml --target wasm32-unknown-unknown --release --locked
       - name: Exercise the lobby and play in Chromium
         run: |
           bun --bun playwright install --with-deps chromium

@@ -1,0 +1,227 @@
+[
+  {
+    "mode": "mission",
+    "id": "decoysHidden",
+    "trial": "hidden",
+    "style": "mixed",
+    "ranked": [
+      {
+        "id": "decoysHidden",
+        "worst": 13.600000000000001,
+        "mean": 8.050000000000002
+      },
+      {
+        "id": "hidden",
+        "worst": 15.000000000000002,
+        "mean": 6.400000000000002
+      },
+      {
+        "id": "mission",
+        "worst": 21.400000000000002,
+        "mean": 8.975000000000001
+      },
+      {
+        "id": "decoys",
+        "worst": 21.800000000000004,
+        "mean": 8.600000000000003
+      }
+    ]
+  },
+  {
+    "mode": "election",
+    "id": "election",
+    "trial": "election",
+    "style": "stock",
+    "ranked": [
+      {
+        "id": "election",
+        "worst": 36.4,
+        "mean": 23.250000000000004
+      },
+      {
+        "id": "policy",
+        "worst": 48,
+        "mean": 37.1
+      }
+    ]
+  },
+  {
+    "mode": "hunt",
+    "id": "one",
+    "trial": "one",
+    "style": "stock",
+    "ranked": [
+      {
+        "id": "one",
+        "worst": 13.4,
+        "mean": 10.725000000000001
+      },
+      {
+        "id": "ward",
+        "worst": 30.500000000000004,
+        "mean": 24.875
+      },
+      {
+        "id": "village",
+        "worst": 33.599999999999994,
+        "mean": 27.375
+      },
+      {
+        "id": "villageEnd",
+        "worst": 33.599999999999994,
+        "mean": 27.375
+      }
+    ]
+  },
+  {
+    "mode": "hearing",
+    "id": "inquest-recycler",
+    "trial": "inquest-recycler",
+    "style": "informed",
+    "ranked": [
+      {
+        "id": "inquest-recycler",
+        "worst": 30.099999999999998,
+        "mean": 15.4
+      },
+      {
+        "id": "inquest-reservesecho",
+        "worst": 31.6,
+        "mean": 18.025000000000002
+      },
+      {
+        "id": "inquest-reservesunbound",
+        "worst": 31.900000000000002,
+        "mean": 18.2
+      },
+      {
+        "id": "inquest-testimonyecho",
+        "worst": 32.2,
+        "mean": 16.55
+      },
+      {
+        "id": "inquest-testimonyunbound",
+        "worst": 32.300000000000004,
+        "mean": 16.750000000000004
+      },
+      {
+        "id": "inquest-echo",
+        "worst": 38.2,
+        "mean": 31.4
+      },
+      {
+        "id": "inquest-protectionecho",
+        "worst": 39.1,
+        "mean": 32
+      },
+      {
+        "id": "inquest-estate-keeper",
+        "worst": 39.1,
+        "mean": 33.199999999999996
+      },
+      {
+        "id": "inquest-unbound",
+        "worst": 39.2,
+        "mean": 33.9
+      },
+      {
+        "id": "inquest-protectionunbound",
+        "worst": 39.7,
+        "mean": 33.575
+      },
+      {
+        "id": "inquest-recordsecho",
+        "worst": 40,
+        "mean": 33.45
+      },
+      {
+        "id": "inquest-recordsunbound",
+        "worst": 40.5,
+        "mean": 34.925
+      },
+      {
+        "id": "inquest-stonewall",
+        "worst": 46.599999999999994,
+        "mean": 39.949999999999996
+      }
+    ]
+  },
+  {
+    "mode": "marshal",
+    "id": "guns-20",
+    "trial": "soldier-20",
+    "style": "field",
+    "ranked": [
+      {
+        "id": "guns-20",
+        "worst": 38.3,
+        "mean": 28.525
+      },
+      {
+        "id": "guns",
+        "worst": 39.300000000000004,
+        "mean": 29.225
+      },
+      {
+        "id": "duel-20",
+        "worst": 40.6,
+        "mean": 31.525000000000002
+      },
+      {
+        "id": "martyr-20",
+        "worst": 40.6,
+        "mean": 31.525000000000002
+      },
+      {
+        "id": "duel",
+        "worst": 41.2,
+        "mean": 31.95
+      },
+      {
+        "id": "martyr",
+        "worst": 41.2,
+        "mean": 31.95
+      },
+      {
+        "id": "cards-20",
+        "worst": 41.400000000000006,
+        "mean": 34
+      },
+      {
+        "id": "trade-20",
+        "worst": 42.8,
+        "mean": 36.099999999999994
+      },
+      {
+        "id": "cards",
+        "worst": 43.1,
+        "mean": 35.075
+      },
+      {
+        "id": "cap",
+        "worst": 43.4,
+        "mean": 36.575
+      },
+      {
+        "id": "trade",
+        "worst": 43.8,
+        "mean": 36.9
+      },
+      {
+        "id": "marshal",
+        "worst": 44,
+        "mean": 37.1
+      },
+      {
+        "id": "soldier-20",
+        "worst": 44.2,
+        "mean": 39.099999999999994
+      },
+      {
+        "id": "soldier",
+        "worst": 45.1,
+        "mean": 39.474999999999994
+      }
+    ]
+  }
+]

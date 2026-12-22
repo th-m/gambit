@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Gambit · Balance and role review</title>
+<style>
+*{box-sizing:border-box}html{background:#0b1725;color:#f2eee4;color-scheme:dark;font:16px/1.55 system-ui,sans-serif;--paper:#fff1d0;--ink:#12263d;--yellow:#ffca5c;--e:#ff917a;--g:#70daeb;--d:#8494ac;--line:#32465d;--muted:#b3c2d6}body{margin:0}main,header,footer{margin:auto;width:min(1180px,94%)}header,nav,.line,.tags,.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem}header,.line{justify-content:space-between}header{padding:20px 0;border-bottom:1px solid var(--line)}header b{font-size:22px;letter-spacing:.13em;font-weight:950}b svg{vertical-align:-4px}header span,.eyebrow,small,summary,.tag,.colheads{font:700 .79rem/1.4 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}.eyebrow,header span,a{color:var(--yellow)}h1,h2,h3{letter-spacing:-.04em;line-height:1.09;margin:.5em 0;font-weight:850}h1{font-size:clamp(2.3rem,5vw,4.35rem);color:var(--paper);margin:.25em 0}h2{font-size:clamp(1.7rem,3vw,2.36rem)}h3{font-size:1.27rem}a{text-underline-offset:4px}p{margin:.5rem 0 1rem}button,input,select,.dl{font:inherit;color:inherit;background:#172a40;border:1px solid #536982;padding:.54em .86em;border-radius:7px;max-width:100%}button,select,summary,.dl{cursor:pointer}button:hover,button[aria-pressed=true],.dl{background:var(--yellow);color:#111f33;border-color:var(--yellow)}button,.dl{font-weight:730;text-decoration:none}button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #52d5fa;outline-offset:3px}.intro{margin:2.25rem 0 1.4rem}.intro p{max-width:79ch;font-size:1.1rem;color:var(--muted)}.muted,footer,small,label,.colheads{color:var(--muted)}.card{border-radius:14px;background:#112338;border:1px solid var(--line);padding:clamp(.9rem,2vw,1.6rem);min-width:0}.bar{display:flex;overflow:hidden;height:15px;border-radius:4px;position:relative;background:#263850}.bar:after{content:'';position:absolute;left:50%;height:100%;border-left:2px solid #06172a}.good{color:var(--g)}.evil{color:var(--e)}.draw{color:#c1cce0}.bar i:first-child{background:var(--g)}.bar i:nth-child(2){background:var(--e)}.bar i:last-child{background:var(--d)}.score{display:grid;width:100%;align-items:center;text-align:right;grid-template-columns:minmax(148px,1fr) minmax(110px,2.2fr) repeat(3,minmax(60px,.54fr));gap:1rem;padding:.95rem .85rem;font-variant-numeric:tabular-nums}button.score{background:transparent;color:inherit;border:none;border-top:1px solid var(--line);border-radius:0}button.score:is(:hover,[aria-pressed=true]){background:#203853;box-shadow:inset 4px 0 var(--yellow)}.score>:first-child{text-align:left}.score strong{display:block;font-size:1.06rem}.score small{letter-spacing:0;text-transform:none;font:500 .86rem/1.35 system-ui}.colheads{padding-block:.5rem}.board{margin-top:1rem}.toolbar{margin:1rem 0}label{display:block;font-size:.9rem}input,select{display:block;margin-top:.35rem;color:#f9f4e7;min-width:0}label:has(input){flex:1 1 210px}input{width:100%}.twocol{display:grid;grid-template-columns:1.15fr 1fr;gap:1rem;margin-top:1rem}.cream{background:var(--paper);color:var(--ink);border:0}.cream .eyebrow,.cream a{color:#79460c}.cream a{font-weight:730}.cream hr{border:none;border-top:1px solid #c9bc9a;margin:1.1rem 0}.tag{letter-spacing:0;font-size:.76rem;display:inline-block;border:1px solid #536982;border-radius:4px;padding:.17rem .45rem}.tags{gap:.45rem}.roster{margin-bottom:1.1rem}.roster span{font-weight:640;padding:.24rem .5rem;border:1px solid;border-radius:4px;font-size:.91rem}.wide{margin-top:1.3rem}.results{font-size:.92rem;font-variant-numeric:tabular-nums}.results .score{grid-template-columns:1.5fr 1fr repeat(3,4.7em);gap:8px;padding:.63rem .15rem;border-top:1px solid var(--line)}summary{color:var(--yellow);padding:.7rem 0}.note{color:var(--muted);font-size:.94rem}details{border-bottom:1px solid var(--line)}details p{max-width:82ch}.rolegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:.8rem}.rolegrid h3{margin:.72rem 0 .2rem}.rolegrid p{font-size:.96rem}.rolegrid b{color:#ffd685}.rolegrid a{font-size:.92rem}.close{color:var(--g)}.partial{color:var(--yellow)}.different,.missing{color:var(--e)}.rolegrid .card{display:flex;flex-direction:column}.rolegrid .card>a{margin-top:auto}.table{width:100%;border-collapse:collapse;font-size:.94rem}.table :is(td,th){padding:.66rem .5rem;text-align:right;vertical-align:top;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.table :is(td,th):first-child{text-align:left}.table th{color:var(--muted)}footer{border-top:1px solid var(--line);padding:1.5rem 0 3rem;margin-top:2rem;font-size:.96rem}a,td,th{overflow-wrap:anywhere}.tight{margin:0}.tools a{margin-right:1rem}.tools{line-height:2.2}
+@media(max-width:830px){.twocol{grid-template-columns:1fr}.score{gap:.65rem;grid-template-columns:minmax(104px,1fr) minmax(70px,1.25fr) repeat(3,4em);font-size:.9rem;padding:.87rem .44rem}.score strong{font-size:1rem}header{gap:.4rem}nav button{font-size:.94rem}.table{font-size:.86rem}}
+@media(max-width:615px){.intro{margin-top:1.5rem}.score,.results .score{grid-template-columns:1fr 1fr 1fr;gap:.48rem;padding:.8rem .6rem;font-size:.92rem}.score>:first-child,.score>:nth-child(2){grid-column:1/-1}.score>:nth-child(3){text-align:left}.score>:nth-child(4){text-align:center}.score small{display:inline;margin-left:.5rem}.colheads>:nth-child(-n+2){display:none}.colheads{font-size:.72rem}.toolbar label,.toolbar select{width:100%;flex:auto}header b{font-size:18px}nav{gap:.4rem}nav button{padding:.5rem;font-size:.86rem}.board{padding:.7rem}.table{font-size:.79rem}.table :is(td,th){padding:.53rem .15rem}.table th:first-child{width:31%}.table button{padding:.28rem .38rem}.intro p{font-size:1rem}.line{gap:.25rem}.tag{font-size:.69rem}}
+</style></head><body>
+<header><b><svg viewBox="0 0 40 30" width="35" height="26" aria-hidden="true"><path fill="#ffca5c" d="M1 10 20 0 39 10V20L20 30 1 20Z"/><path fill="#0b1725" d="M4 15Q20 -2 36 15Q20 32 4 15"/><circle fill="#ffca5c" cx="20" cy="15" r="6"/><circle fill="#0b1725" cx="20" cy="15" r="3"/></svg> GAMBIT</b><nav id="nav"><button data-page="balance">Results</button><button data-page="runs">Experiments</button><button data-page="roles">Role audit</button><button data-page="method">Method</button></nav><span>V10 · Local study</span></header>
+<main id="main"></main>
+<footer>Offline research copy · Eight seats unless labeled · Draws stay in the denominator. The Gambit formats use their own rules. Simulated results depend on player decisions.<br><div class="tools"><a href="all-results.csv">All experiments</a><a href="paired.csv">Paired changes</a><a href="reference-audit.csv">Role audit CSV</a><a href="README.md">Reproduce</a></div></footer>
+<script>
+const data=/*DATA*/;
+const {rows,games,setups,catalog,audit,selected}=data, byId=Object.fromEntries(setups.map(s=>[s.id,s])),names=Object.fromEntries(catalog.map(c=>[c.id,c.name]))
+const q=s=>document.querySelector(s),esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const percent=(a,b=10000)=>(100*a/b).toFixed(2)+'%', p=(r,k)=>percent(r[k],r.count)
+const styles={stock:'Guide default',mixed:'Mixed seats',informed:'Evidence-led',assertive:'Assertive',guarded:'Cautious',field:'Tactical',escort:'Escort',reserve:'Half patrol',patrol:'Full patrol',patrolQuiet:'Patrol, Evil passes',withhold:'Recycler passes',private:'Private clues',scatter:'Scattered votes',silent:'No discussion',covert:'Covert ballots',noFire:'Hold the shot',noCover:'No disclosure',noShield:'Self-defense only',hold:'First-night truce',selfOnly:'Personal shields'}
+const notes={
+mission:['The mission ballots matter most','An Evil player joined 80.39% of crews and Evil seats submitted Fail on 92.98% of their ballots. Holding the Assassin’s shot moved Good from 14.84% to 22.94%. The original roster with mixed decisions reached 44.53%. The Sleeper raised that to 50.62%.','Swap Minion for Sleeper. Evil allies lose mutual recognition of this seat. Mix bluffing, caution and evidence use across individual seats.','Gambit votes on the captain before crew selection. The captain must go. The Assassin fires during missions and either leader can fall. Avalon has a final shot at Merlin after three successes.','https://www.rulespal.com/rulebooks/resistance-avalon.pdf#page=6'],
+election:['Voting changes the result','Keep the same identities. Tactical voters use a looser nomination policy while uninformed Evil voters are more likely to oppose a ticket. With the guide default, raising the thresholds alone moved Good from 53.86% to 61.99%.','Five Villagers, Usurper, Insider and Minion. The tactical comparison keeps the starter’s victory tracks.','The Usurper checks the captain after two Quiet orders. The reference checks the elected Chancellor after three fascist policies. A 5 / 6 track and a later trigger still leave the office and draw model different.','https://www.secrethitler.com/assets/Secret_Hitler_Rules.pdf#page=2'],
+hunt:['The first vote often removes a villager','The guide default eliminated Good on 75.52% of first votes. Its rotating seat preference can outweigh a private clue. When a living Seer knew a living wolf, the majority still targeted Good in 3,504 of 5,443 votes. Evidence-led play lifted the starter to 28.24% Good.','One Wolf, one Seer and six Villagers, following the Ultimate basic count. The two-wolf Miller’s Hollow lineup gave Good 21.82% using the same chooser. The editions answer different questions.','Gambit allows a first-night strike and checks parity after the vote. Ultimate begins with recognition and inspection. Miller’s Hollow normally uses a plurality.','https://board-game-rules.com/wp-content/uploads/2025/01/ultimate-werewolf-ultimate-edition_Official-Rules.pdf#page=1'],
+hearing:['The last accusation needs evidence','All 3,945 starter draws lost the Nightbinder. No other seat could propose a night attack. The Magistrate remained alive but could run out of credible actions. The new table creates more chances for evidence. It still lost the Nightbinder in 921 of 922 draws.','Use two Evil seats and remove the three-hit win. A Good Watch Captain protects another eligible seat on half of opportunities. Echo is Evil. Good keeps the Recycler so progress depends less on an enemy volunteering evidence.','Salem uses concealed Tryal cards, including two Witch cards at eight, and a public town ability. Gambit binds one role to a fixed side. Full patrol here yields 51.67% Good. A silent rival changes that to 51.66%.','https://www.facadegames.com/files/rulebooks/salem-1692-rulebook-english.pdf#page=3'],
+marshal:['Protection stretches the game','All 4,063 starter draws reached the limit with both sides alive. Shields stopped 265,303 of 440,040 card attacks. Increasing the cap alone cut draws to 21.62%. Tactical play on the original table cut them to 1.79%.','Replace a Deputy with Soldier. Allow 20 rounds. Faction players save shields for themselves. Outlaws conserve some shots until the Marshal is in range. The Renegade still pursues a personal objective.','Dodge City requires two independent Renegades at eight seats. Gambit permits one. Good won 1,614 of these games with the Renegade alive. Seven-seat control with the same tactics gave Good 32.25%, Evil 65.64% and draws 2.11%.','https://www.dvgiochi.com/giochi/dodgecity/download/bang_dodge_city-rules.pdf#page=3']}
+function find(id,style){return rows.find(r=>r.stage==='review'&&r.id===id&&r.style===style)}
+function bar(r){return '<span class="bar" aria-hidden="true">'+['G','E','D'].map(k=>'<i style="width:'+p(r,k)+'"></i>').join('')+'</span>'}
+function score(r,title,attrs='',small=''){
+ const el=attrs?'button':'div'
+ return '<'+el+' class="score" '+attrs+'><span><strong>'+esc(title)+'</strong>'+(small?'<small>'+esc(small)+'</small>':'')+'</span>'+bar(r)+'<span class="good">'+p(r,'G')+'</span><span class="evil">'+p(r,'E')+'</span><span class="draw">'+p(r,'D')+'</span></'+el+'>'
+}
+const cols='<div class="colheads score"><span>Table</span><span>Share of all games</span><span class="good">Good</span><span class="evil">Evil</span><span class="draw">Draw</span></div>'
+const intro=(tag,title,desc)=>'<div class="intro"><div class="eyebrow">'+tag+'</div><h1>'+title+'</h1><p>'+desc+'</p></div>'
+const menu=(id,label,choices,v)=>'<label>'+label+'<select id="'+id+'">'+Object.entries(choices).map(([k,a])=>'<option value="'+esc(k)+'" '+(k===v?'selected':'')+'>'+esc(a)+'</option>').join('')+'</select></label>'
+function roster(s){
+ const groups={}
+ for(const id of s.roster){groups[id]=(groups[id]||0)+1}
+ return '<div class="tags roster">'+Object.entries(groups).map(([id,n])=>{
+ const base=catalog.find(c=>c.id===id).alignment,side=s.config.sides?.[id]||base
+ const cls=side==='evil'?'evil':id==='renegade'&&s.mode==='marshal'?'draw':'good'
+ return '<span class="'+cls+'">'+esc(names[id])+(n===1?'':' × '+n)+'</span>'
+ }).join('')+'</div>'
+}
+let mode='mission',slice='review'
+const review=m=>selected.find(([k])=>k===m)
+function results(){
+ q('#main').innerHTML=intro('Balance review · 10,000 games per row','How close is each table to even?','Four playtests put both teams between 45% and 55%. Salem still stalled in 922 games. Change the comparison to see how much of each result comes from player decisions.')+
+ '<div class="line"><div class="toolbar" id="slices">'+Object.entries({review:'Playtest picks',base:'Original starters',same:'Setup changes only',behavior:'Strategy changes only'}).map(([k,n])=>'<button data-slice="'+k+'" aria-pressed="'+(slice===k)+'">'+n+'</button>').join('')+'</div><small>8 players · matched seeds</small></div><section class="card board">'+cols+
+ selected.map(([m,id,s])=>{const r=find(['behavior','base'].includes(slice)?m:id,['same','base'].includes(slice)?'stock':s);return score(r,games[m],'data-mode="'+m+'" aria-pressed="'+(m===mode)+'"',styles[r.style])}).join('')+
+ '<p class="note tight">Select a game to see the evidence. All four comparisons use the last block of fresh seeds. Setup changes include any listed victory or round-limit changes.</p></section><div id="focus"></div>'
+ focusGame()
+}
+function focusGame(){
+ const [m,id,s]=review(mode),r=find(id,s),a=notes[m]
+ const list=[...new Set(['stock',s,'informed','guarded','assertive','mixed'])].map(k=>find(id,k)).filter(Boolean)
+ q('#focus').innerHTML='<div class="twocol"><article class="card cream"><div class="eyebrow">'+games[m]+' · Why it happens</div><h2>'+a[0]+'</h2><p>'+a[1]+'</p><hr><h3>Try this setup</h3><p>'+a[2]+'</p><h3>Reference differences</h3><p>'+a[3]+'</p><a href="'+a[4]+'" target="_blank" rel="noopener">Check the reference rules ↗</a></article><section class="card"><div class="eyebrow">Playtest pick · '+games[m]+'</div><h2>'+styles[s]+'</h2>'+roster(byId[id])+
+ '<div class="results">'+cols+list.map(l=>score(l,styles[l.style])).join('')+'</div><p class="note">Good among decided games '+percent(r.G,r.G+r.E)+'. Good across all games '+p(r,'G')+' (95% interval '+r.band.join('–')+'%).'+(m==='marshal'?' Personal objective achieved in '+percent(r.personal)+' of games.':'')+'</p><div class="toolbar"><button data-download="'+id+'" class="dl">Save v10 setup</button><button data-audit="'+m+'">Review roles</button></div><p class="note tight">Import through Saved games. A setup carries roles and rules. Alternative decision strategies run only in this study.</p></section></div>'
+}
+
+const phases={review:'Final review · 10,000',replicate:'Original verification · 10,000',screen:'Initial screen · 1,000',validation:'Validation · 10,000',diagnostic:'Diagnostics · 10,000',confirm:'Confirmation · 10,000',sensitivity:'Sensitivity · 10,000',watchScreen:'Patrol screen · 1,000',watch:'Patrol test · 10,000',check:'Repeat checks · 10,000'}
+let group='all',stage='review',filter='all'
+function runs(){
+ q('#main').innerHTML=intro('Experiment archive · 61 setups','Compare the runs','Each comparison holds the seed sequence fixed within a stage. Changing a roster may shift who is dealt a role. Open a setup to see its seats, rules and exact counts.')+
+ '<div class="toolbar">'+menu('batch','Stage',phases,stage)+menu('format','Preset',{all:'All presets',...games},group)+menu('style','Decisions',{all:'All strategies',...styles},filter)+'<label>Find a character or setup<input type="search" id="search" placeholder="Sleeper, soldier…"></label></div><div class="toolbar">'+menu('order','Order by',{gap:'Closest to even',draw:'Fewest draws',good:'Highest Good rate',default:'Experiment order'},'gap')+'<span id="total"></span></div><section id="runs" class="card"></section>'
+ const render=()=>{
+  stage=q('#batch').value;group=q('#format').value;filter=q('#style').value
+  const match=q('#search').value.toLowerCase()
+  let arr=rows.filter(r=>r.stage===stage&&(group==='all'||group===r.mode)&&(filter==='all'||filter===r.style)&&[byId[r.id].title,...byId[r.id].roster.map(x=>names[x]),r.id,games[r.mode]].join(' ').toLowerCase().includes(match))
+  const order=q('#order').value
+  const gap=r=>Math.max(Math.abs(.5-r.G/r.count),Math.abs(.5-r.E/r.count))
+  if(order!=='default')arr.sort((a,b)=>order==='gap'?gap(a)-gap(b):order==='draw'?a.D-b.D:b.G-a.G)
+  q('#total').textContent=arr.length+' comparisons'
+  q('#runs').innerHTML=arr.length?arr.map(r=>{
+   const c=byId[r.id]
+   return '<details><summary>'+esc(games[r.mode]+' · '+c.title+' · '+styles[r.style])+'</summary><div class="results">'+score(r,r.n+' seats')+'</div>'+roster(c)+'<p>Good '+r.G.toLocaleString()+' / Evil '+r.E.toLocaleString()+' / Draw '+r.D.toLocaleString()+'. First seed '+r.seed+'. Good 95% interval '+r.band.join('–')+'%.</p><p class="note">'+c.config.limit+' rounds maximum · '+c.config.victory.map(v=>esc(v.kind)+' × '+v.threshold).join(' · ')+' · '+c.category+'</p><button data-download="'+r.id+'">Save setup</button></details>'
+  }).join(''):'<p>No runs match these filters. Try another stage or strategy.</p>'
+ }
+ q('#main').oninput=render;render()
+}
+const fitNames={close:'Close',partial:'Partial',different:'Different',missing:'Missing',unlinked:'No link'}
+function roles(){
+ q('#main').innerHTML=intro('114 gallery links · 5 support roles · 6 gaps','What carries over?','Compare game functions, timing, information and victory rules. A close rating means the core function survives in the right cast. Every format has differences. Use the full catalog to inspect a character outside its reference group.')+
+ '<div class="toolbar">'+menu('format','Reference game',{all:'All games',...games},group)+menu('fit','Comparison',{all:'Mapped roles and gaps',...fitNames,full:'Full catalog by format'},'all')+'<label>Search names and powers<input id="search" type="search" placeholder="Merlin, Tracker, trial…"></label></div><p class="note">The 15 Salem town comparisons use the prior translated card inventory and remain provisional. Activity counts show seats with a recorded effect, clue, shared duty or objective. They cannot certify a specific power.</p><div id="summary"></div><div id="cards" class="rolegrid"></div>'
+ const render=()=>{
+  group=q('#format').value
+  const fit=q('#fit').value
+  const match=q('#search').value.trim().toLowerCase()
+  let list=audit.refs
+  if(['unlinked','full'].includes(fit)){
+   list=data.matrix.filter(c=>c.kind==='role').map(c=>audit.refs.find(r=>r.id===c.id&&r.game===games[c.mode])||{game:games[c.mode],id:c.id,name:names[c.id],fit:'unlinked',analog:'Outside this reference group',actual:c.card.ability,gap:'Available for custom games. Excluded from matching-role substitutions.',gameChecks:[]})
+  }
+  const filtered=list.filter(x=>(group==='all'||x.game===games[group])&&(fit==='all'||fit==='full'||x.fit===fit)&&[x.game,x.analog,x.name,x.actual,x.gap,x.reference].join(' ').toLowerCase().includes(match))
+  q('#summary').innerHTML='<p>'+filtered.length+' comparisons · '+Object.entries(fitNames).map(([k,v])=>filtered.filter(x=>x.fit===k).length+' '+v).join(' / ')+'</p>'
+  q('#cards').innerHTML=filtered.map(x=>{
+   const refmode=Object.keys(games).find(k=>games[k]===x.game)
+   const mapped=data.matrix.filter(v=>v.mode===refmode&&v.id===x.id)
+   const provenance=x.provisional?' · provisional':''
+   return '<article class="card"><div class="line"><span class="eyebrow">'+esc(x.game+provenance)+'</span><span class="tag '+x.fit+'">'+fitNames[x.fit]+'</span></div><h3>'+esc(x.name)+'</h3><p class="muted">'+esc(x.analog)+'</p>'+(x.reference?'<p><b>Reference</b> '+esc(x.reference)+'</p>':'')+'<p><b>Gambit</b> '+esc(x.actual)+'</p><p><b>Difference</b> '+esc(x.gap)+'</p>'+(mapped.length?'<details><summary>In the simulator</summary>'+mapped.map(v=>'<p>'+esc(v.side)+' · '+esc(v.card.phase)+' · '+v.marked+' of '+v.n+' marked</p><p>'+esc(v.card.ability)+'</p><p>'+esc(v.card.objective)+'</p>').join('')+'</details>':'')+(x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">Reference material ↗</a>':'')+'</article>'
+  }).join('')||'<p>No matching roles.</p>'
+ }
+ q('#main').oninput=render;render()
+}
+function method(){
+ q('#main').innerHTML=intro('Method and caveats','What the percentages measure','Gambit v10 simulation results describe a set of automated choices. They cannot establish human win rates or certify parity with the published games.')+
+ '<div class="twocol"><article class="card"><h2>Study design</h2><p>First reproduce the prior 50,000 outcomes. Screen the legal setups on 1,000 deals per comparison. Test candidates on 10,000 fresh deals, then confirm them on another independent block. Probe defensive choices and isolate the effect of patrols in Salem.</p><p>Freeze one setup and one strategy per game. Use a final block of 10,000 new deals beginning at seed 894520000 for each comparison, including the starter controls. Each batch advances by one seed per game. Matched cases reuse seeds and are correlated.</p><p>Rank by the larger distance of Good or Evil from 50% of all games. A 30/30/40 result is 20 points away. Draws and personal wins stay visible. A separate robustness check compares mixed, cautious, evidence-led and assertive play. No proposed table was balanced across all four.</p><p>Rates have 95% Wilson intervals. At 10,000 games the largest margin is about one point. Paired changes use the standard error of the difference by seed. These are exploratory estimates, without a multiple-comparison adjustment.</p></article>'+
+ '<article class="card"><h2>Decision strategies</h2><p><b>Guide default</b> uses v10’s original recommendations. This is the only policy the guide’s automatic batch button reproduces directly.</p><p><b>Evidence-led</b> weighs each player’s private readings, publicly seen results and unverified claims. Other players can bluff. <b>Cautious</b> and <b>Assertive</b> change risks, disclosures and willingness to act. <b>Mixed seats</b> draws one of those three styles independently for each seat.</p><p><b>Tactical</b> uses the game’s own options. In the election, unknown nominees get fewer reputation penalties and Evil can oppose tickets. In the card game, faction players save shields for themselves, Outlaws can conserve ammunition, and the Renegade keeps the default independent strategy.</p><p><b>Half patrol</b> combines evidence-led decisions with a Watch Captain who guards a random legal player on 50% of opportunities. Full patrol takes every opportunity. Other abilities use v10 choices unless the study explicitly changes the decision.</p></article></div>'+
+ '<article class="card wide"><h2>Checks and sources</h2><p>Verified '+data.trace.rulesFiles+' source inputs. Replayed '+data.trace.steps.toLocaleString()+' choices across '+data.trace.plays+' sample games using the unmodified guide. Verified 500 built-in character and format combinations plus 174 side alternatives against 337,000 archived outcomes. These repeats provide technical checks only.</p><p>The audit covers all gallery links in the five groups. The remaining original characters can still be inspected in the full catalog. Assigning a seat, delivering its text and recording activity cannot establish that every branch works.</p><div class="tools"><a href="references/council.md">Avalon and election sources</a><a href="references/night.md">Werewolf and Salem sources</a><a href="references/west.md">BANG! sources</a><a href="review.json">Raw final counts</a><a href="review-plan.json">Final comparisons</a></div></article>'
+}
+function go(){
+ const page=['runs','roles','method'].includes(location.hash.slice(1))?location.hash.slice(1):'balance'
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.page===page))
+ q('#main').oninput=null
+ ;({balance:results,runs,roles,method})[page]()
+ window.scrollTo(0,0)
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ const d=b.dataset
+ if(d.page){group='all';if(location.hash==='#'+d.page)go();else location.hash=d.page}
+ if(d.audit){group=d.audit;location.hash='roles'}
+ if(d.slice){slice=d.slice;results()}
+ if(d.mode){
+   mode=d.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===mode)));focusGame()
+   if(q('#focus').getBoundingClientRect().top>innerHeight*.8)q('#focus').scrollIntoView()
+ }
+ if(d.download){
+   const {config,n}=byId[d.download],a=document.createElement('a')
+   a.href=URL.createObjectURL(new Blob([JSON.stringify({config,n},null,2)],{type:'application/json'}))
+   a.download='gambit-'+d.download+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+ }
+})
+window.onhashchange=go;go()
+</script></body></html>

@@ -1,0 +1,11 @@
+.b-layers {margin:16px 0 20px;padding:14px;border:1px solid #9a876866;background:#fcf4df;border-radius:8px;container-type:inline-size}
+.b-layers>div:first-child {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.b-layers label {min-width:0}
+.b-layers .label {display:block;color:#554c3c;font-size:11px;letter-spacing:.07em;margin-bottom:6px}
+.b-layers .b-select {display:block;color:var(--ink);background:#fffaf0;border-color:#87775099;height:39px}
+.b-layers small {display:block;font-size:13px;line-height:1.45;color:#5c5447;margin-top:10px}
+.b-layers h3,.b-layers .b-mission {margin:12px 0 4px;padding-top:12px;border-top:1px solid #9a876855}
+.b-layers p {font-size:15px;line-height:1.42}
+.b-layers .b-inline {margin-top:8px}
+@container (max-width:340px){.b-layers>div:first-child {grid-template-columns:1fr}}
+.b-who small {overflow-wrap:anywhere}

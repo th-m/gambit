@@ -1,0 +1,1062 @@
+[
+  {
+    "id": "oathkeeper",
+    "name": "Oathkeeper",
+    "alignment": "good",
+    "ability": "Learn two other names in random order, one from each side.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "deal"
+  },
+  {
+    "id": "standard-bearer",
+    "name": "Standard Bearer",
+    "alignment": "good",
+    "ability": "Learn the name of the Good leader in private.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "deal"
+  },
+  {
+    "id": "seer",
+    "name": "Seer",
+    "alignment": "good",
+    "ability": "See the Evil players at the deal, except the Saboteur.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "deal"
+  },
+  {
+    "id": "oracle",
+    "name": "Oracle",
+    "alignment": "good",
+    "ability": "See the Seer and any Phantom as unmarked candidates. If no Seer is in play, seek the Good leader.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "deal"
+  },
+  {
+    "id": "lamplighter",
+    "name": "Lamplighter",
+    "alignment": "good",
+    "ability": "Inspect one player's apparent side after two adverse results.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "on",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "surveyor",
+    "name": "Surveyor",
+    "alignment": "good",
+    "ability": "Learn whether the first two groups shared an Evil participant.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "second_mission_reveal"
+  },
+  {
+    "id": "archivist",
+    "name": "Archivist",
+    "alignment": "good",
+    "ability": "Check if the original adverse choices differ from the published result.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "off",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "writ-bearer",
+    "name": "Writ Bearer",
+    "alignment": "good",
+    "ability": "Serve a private warrant. At the next opportunity, decide whether to strike that target.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "on",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "vigilante",
+    "name": "Vigilante",
+    "alignment": "good",
+    "ability": "Take one shot alongside your mission ballot.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "on",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "guardian",
+    "name": "Guardian",
+    "alignment": "good",
+    "ability": "Shield another player against direct hits.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "soldier",
+    "name": "Soldier",
+    "alignment": "good",
+    "ability": "Stop your first unblocked strike and receive a private pulse.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "unblocked_mission_strike"
+  },
+  {
+    "id": "ferryman",
+    "name": "Ferryman",
+    "alignment": "good",
+    "ability": "Take another player's next unblocked strike in their place.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "on",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "locksmith",
+    "name": "Locksmith",
+    "alignment": "good",
+    "ability": "Protect an investigator from false readings. Learn if a reading was changed.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "off",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "second-chair",
+    "name": "Second Chair",
+    "alignment": "good",
+    "ability": "Inherit the last private report of the first fallen Good investigator.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "first_other_death"
+  },
+  {
+    "id": "tracker",
+    "name": "Tracker",
+    "alignment": "good",
+    "ability": "Choose a player. They and a random opponent receive a private signal. You never see the partner.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "on",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "courier",
+    "name": "Courier",
+    "alignment": "good",
+    "ability": "Send a private, anonymous note of trust.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "on",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "bellkeeper",
+    "name": "Dead Man’s Switch",
+    "alignment": "good",
+    "ability": "Ring a public bell when eliminated without revealing your role.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "self_death"
+  },
+  {
+    "id": "informant",
+    "name": "Informant",
+    "alignment": "good",
+    "ability": "Choose an heir. On your death they learn whether that event had an adverse choice.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "on",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "glassblower",
+    "name": "Glassblower",
+    "alignment": "good",
+    "ability": "Watch two players. Both get a private alert if either used a power.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "off",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "wakekeeper",
+    "name": "Wakekeeper",
+    "alignment": "good",
+    "ability": "Learn whether the first eliminated player had a recorded adverse choice.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "first_other_death"
+  },
+  {
+    "id": "villager",
+    "name": "Villager",
+    "alignment": "good",
+    "ability": "Use public events, discussion and votes. No special action.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "passive"
+  },
+  {
+    "id": "lookout",
+    "name": "Lookout",
+    "alignment": "good",
+    "ability": "Privately check whether any participant used a power.",
+    "objective": "Win with your side.",
+    "uses": 2,
+    "scope": "off",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "crosswind",
+    "name": "Crosswind",
+    "alignment": "good",
+    "ability": "Select two players. At the next matching event, learn if either used a power.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "night-clerk",
+    "name": "Night Clerk",
+    "alignment": "good",
+    "ability": "Learn whether someone made an adverse choice in both of the first two events.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "second_mission_reveal"
+  },
+  {
+    "id": "dissenter",
+    "name": "Dissenter",
+    "alignment": "good",
+    "ability": "On a narrow rejection learn whether any Evil player voted Yes.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "first_captain_loss_by_one"
+  },
+  {
+    "id": "cartographer",
+    "name": "Cartographer",
+    "alignment": "good",
+    "ability": "After a favorable result, compare two apparent sides.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "on",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "ash-regent",
+    "name": "Spy",
+    "alignment": "evil",
+    "ability": "Each event, learn whether Good used a power. A positive report can support a trial.",
+    "objective": "Win with your side.",
+    "uses": 0,
+    "scope": "any",
+    "trigger": "mission_reveal"
+  },
+  {
+    "id": "chamberlain",
+    "name": "Chamberlain",
+    "alignment": "evil",
+    "ability": "Learn the name of the Evil leader in private.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "deal"
+  },
+  {
+    "id": "assassin",
+    "name": "Assassin",
+    "alignment": "evil",
+    "ability": "Once on a mission, combine a shot with either ballot. Accuracy falls from 100% to 20%.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "on",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "saboteur",
+    "name": "Saboteur",
+    "alignment": "evil",
+    "ability": "Hide from the Seer at the deal. Once, submit an extra Fail.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "deal"
+  },
+  {
+    "id": "fixer",
+    "name": "Fixer",
+    "alignment": "evil",
+    "ability": "Once, clear the published Fail count. The original submissions stay on record.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "minion",
+    "name": "Minion",
+    "alignment": "evil",
+    "ability": "Work against Good with public facts and your own ballot.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "passive"
+  },
+  {
+    "id": "cardsharp",
+    "name": "Cardsharp",
+    "alignment": "evil",
+    "ability": "If someone else made an adverse choice, learn which types of Good powers targeted you.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "on",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "phantom",
+    "name": "Phantom",
+    "alignment": "evil",
+    "ability": "Appear as an unmarked candidate beside the Seer in the Oracle’s report.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "deal"
+  },
+  {
+    "id": "counterfeiter",
+    "name": "Counterfeiter",
+    "alignment": "evil",
+    "ability": "Send a private imitation of a warrant. It cannot be executed.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "mimic",
+    "name": "Signal Spoofer",
+    "alignment": "evil",
+    "ability": "Sound a false death bell. The bell alone cannot authorize a trial.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "on",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "veilwright",
+    "name": "Veilwright",
+    "alignment": "evil",
+    "ability": "Invert one player's apparent alignment in direct scans for this event.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "smuggler",
+    "name": "Smuggler",
+    "alignment": "evil",
+    "ability": "Conceal your adverse choice from record checks. The actual result stands.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "on",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "forger",
+    "name": "Forger",
+    "alignment": "evil",
+    "ability": "Send the same unsigned trust note as a Courier.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "on",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "eavesdropper",
+    "name": "Eavesdropper",
+    "alignment": "evil",
+    "ability": "Check if your target received an investigation report, without reading it.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "off",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "doorman",
+    "name": "Doorman",
+    "alignment": "evil",
+    "ability": "A private knock warns you the first time you are directly scanned.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "first_direct_scan"
+  },
+  {
+    "id": "tailor",
+    "name": "Tailor",
+    "alignment": "evil",
+    "ability": "Learn if either of two targets received protection.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "bookmaker",
+    "name": "Bookmaker",
+    "alignment": "evil",
+    "ability": "Predict the result. A correct forecast reveals the number of active participants, capped at two.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "off",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "undertaker",
+    "name": "Undertaker",
+    "alignment": "evil",
+    "ability": "Learn whether the first eliminated player had a limited use left.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "first_elimination"
+  },
+  {
+    "id": "last-word",
+    "name": "Last Word",
+    "alignment": "evil",
+    "ability": "On elimination, send one random living Good player a private warning.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "self_death"
+  },
+  {
+    "id": "judge",
+    "name": "Judge",
+    "alignment": "either",
+    "ability": "Use evidence to open a sentencing vote against a suspect.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "after_signals"
+  },
+  {
+    "id": "advocate",
+    "name": "Advocate",
+    "alignment": "either",
+    "ability": "Postpone a case for one hearing. If no hearing follows, the case expires.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "trial_open"
+  },
+  {
+    "id": "pardoner",
+    "name": "Pardoner",
+    "alignment": "either",
+    "ability": "Spare one player who would be sentenced. Reveal your office only on a save.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "trial_vote"
+  },
+  {
+    "id": "herald",
+    "name": "Herald",
+    "alignment": "either",
+    "ability": "Forecast the result publicly. The table sees whether your call was right.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "before_captain_vote"
+  },
+  {
+    "id": "coroner",
+    "name": "Coroner",
+    "alignment": "either",
+    "ability": "Publish whether a dead player had a recorded adverse choice. Reveal no side or role.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "after_elimination"
+  },
+  {
+    "id": "charmer",
+    "name": "Charmer",
+    "alignment": "either",
+    "ability": "Charm up to two new players each event. They learn only that they were charmed.",
+    "objective": "survive · other_survivor_exists · all_other_survivors_charmed",
+    "uses": 0,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "renegade",
+    "name": "Renegade",
+    "alignment": "either",
+    "ability": "Protect both factions with cards and pursue an independent objective.",
+    "objective": "survive · served_on_pass · served_on_failure · leader_died",
+    "uses": 1,
+    "scope": "on",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "detective",
+    "name": "Detective",
+    "alignment": "good",
+    "ability": "Each event, learn whether Evil used a power. A positive report can support a trial.",
+    "objective": "Win with your side.",
+    "uses": 0,
+    "scope": "any",
+    "trigger": "mission_reveal"
+  },
+  {
+    "id": "sleuth",
+    "name": "Sleuth",
+    "alignment": "good",
+    "ability": "Pick three players. Learn how many used a power.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "tail",
+    "name": "Tail",
+    "alignment": "good",
+    "ability": "Track one player’s actions in this event and the next.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "double-agent",
+    "name": "Double Agent",
+    "alignment": "either",
+    "ability": "Read activity on both sides. One answer flips half the time.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "wiretapper",
+    "name": "Wiretapper",
+    "alignment": "evil",
+    "ability": "Find out whether a player supplied credible evidence.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "inspector",
+    "name": "Inspector",
+    "alignment": "good",
+    "ability": "Inspect one player's original adverse choice, including a bonus Fail.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "failed_mission_reveal"
+  },
+  {
+    "id": "special-prosecutor",
+    "name": "Special Prosecutor",
+    "alignment": "either",
+    "ability": "After two adverse results, open a case on verified evidence.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "after_signals"
+  },
+  {
+    "id": "kingmaker",
+    "name": "Kingmaker",
+    "alignment": "either",
+    "ability": "After two favorable results, nominate the next captain.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "before_captain_vote"
+  },
+  {
+    "id": "opportunist",
+    "name": "Opportunist",
+    "alignment": "either",
+    "ability": "When the opposition has two favorable results, inspect one apparent side.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "sleeper",
+    "name": "Sleeper",
+    "alignment": "evil",
+    "ability": "Stay off the Evil contact list. You receive no list yourself.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "passive"
+  },
+  {
+    "id": "insider",
+    "name": "Insider",
+    "alignment": "evil",
+    "ability": "Recognize other Evil players privately, except the Sleeper.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "passive"
+  },
+  {
+    "id": "usurper",
+    "name": "Usurper",
+    "alignment": "evil",
+    "ability": "Win by being elected after the required number of Quiet orders.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "captain_elected"
+  },
+  {
+    "id": "chancellor",
+    "name": "Chancellor",
+    "alignment": "either",
+    "ability": "Ratify or reject a proposed captain before the crew is chosen.",
+    "objective": "Win with your side.",
+    "uses": 0,
+    "scope": "any",
+    "trigger": "team_proposed"
+  },
+  {
+    "id": "censor",
+    "name": "Censor",
+    "alignment": "either",
+    "ability": "After two adverse results, require a fresh vote before the result is announced.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "ballots_locked"
+  },
+  {
+    "id": "martyr",
+    "name": "Martyr",
+    "alignment": "good",
+    "ability": "Survive the first unblocked strike and privately inspect the attacker.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "unblocked_mission_strike"
+  },
+  {
+    "id": "gambler",
+    "name": "Gambler",
+    "alignment": "either",
+    "ability": "Bet publicly. A correct call restores an activity scan and tells you how many acted.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "turncoat",
+    "name": "Turncoat",
+    "alignment": "either",
+    "ability": "Choose whether to strike or guard your target.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "on",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "pickpocket",
+    "name": "Pickpocket",
+    "alignment": "evil",
+    "ability": "Scan activity. On your first hit, survive and take one spare charge from the attacker.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "thief",
+    "name": "Thief",
+    "alignment": "evil",
+    "ability": "Steal an unspent, transferable power. Use it at a later eligible event.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "strategist",
+    "name": "Strategist",
+    "alignment": "good",
+    "ability": "Compare two players’ apparent sides.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "fortune-teller",
+    "name": "Fortune Teller",
+    "alignment": "good",
+    "ability": "Choose one player to read their apparent side.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "recluse",
+    "name": "Recluse",
+    "alignment": "either",
+    "ability": "Only fellow participants may target you with a direct power.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "deal"
+  },
+  {
+    "id": "scavenger",
+    "name": "Scavenger",
+    "alignment": "evil",
+    "ability": "Check one target for activity. A death can replenish one spent check.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "sniper",
+    "name": "Sniper",
+    "alignment": "evil",
+    "ability": "After one favorable result, shoot a participant from outside the group.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "off",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "survivor",
+    "name": "Survivor",
+    "alignment": "either",
+    "ability": "Spend up to three scans on activity. Two reserved scans let you escape one hit.",
+    "objective": "Win with your side.",
+    "uses": 3,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "executioner",
+    "name": "Executioner",
+    "alignment": "evil",
+    "ability": "After one adverse result, strike a target. Two protections are needed to stop the hit.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "on",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "improviser",
+    "name": "Improviser",
+    "alignment": "good",
+    "ability": "Watch a target for activity twice. Recover both checks once after spending both.",
+    "objective": "Win with your side.",
+    "uses": 2,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "inheritor",
+    "name": "Inheritor",
+    "alignment": "either",
+    "ability": "Inherit an unused, transferable power following a death.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "after_elimination"
+  },
+  {
+    "id": "gunslinger",
+    "name": "Gunslinger",
+    "alignment": "evil",
+    "ability": "Gain a shot after one adverse result and another after two.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "on",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "quartermaster",
+    "name": "Quartermaster",
+    "alignment": "good",
+    "ability": "Use two activity scans or give one charge to another limited ability.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "last-witness",
+    "name": "Last Witness",
+    "alignment": "either",
+    "ability": "Earn a personal win as the sole survivor.",
+    "objective": "sole_survivor",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "passive"
+  },
+  {
+    "id": "nightbinder",
+    "name": "Nightbinder",
+    "alignment": "evil",
+    "ability": "Propose a strike for unanimous authorization by living Evil players.",
+    "objective": "Win with your side.",
+    "uses": 0,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "watch-captain",
+    "name": "Watch Captain",
+    "alignment": "either",
+    "ability": "Shield a player each event. Choose a different target next time.",
+    "objective": "Win with your side.",
+    "uses": 0,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "deflector",
+    "name": "Deflector",
+    "alignment": "either",
+    "ability": "Watch for a voluntary action. A positive report protects you through the following vote.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "inkreader",
+    "name": "Inkreader",
+    "alignment": "either",
+    "ability": "When first scanned, receive a knock and inspect the scanner in return.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "first_direct_scan"
+  },
+  {
+    "id": "barrister",
+    "name": "Barrister",
+    "alignment": "either",
+    "ability": "Make a conviction require one extra vote against someone else.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "trial_vote"
+  },
+  {
+    "id": "twin-scribe",
+    "name": "Twin Scribe",
+    "alignment": "either",
+    "ability": "If either of two players acted, compare their apparent sides.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "stonewall",
+    "name": "Stonewall",
+    "alignment": "either",
+    "ability": "Convicting you requires one extra vote.",
+    "objective": "Win with your side.",
+    "uses": 0,
+    "scope": "any",
+    "trigger": "trial_vote"
+  },
+  {
+    "id": "estate-keeper",
+    "name": "Estate Keeper",
+    "alignment": "either",
+    "ability": "Inspect the first death for an unused action and inherit it if transferable.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "first_other_death"
+  },
+  {
+    "id": "echo",
+    "name": "Echo",
+    "alignment": "either",
+    "ability": "Copy a transferable action for a later event. Its owner retains it.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "unbound",
+    "name": "Unbound",
+    "alignment": "either",
+    "ability": "Only fellow participants can target you. Resist retaliatory hits.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "deal"
+  },
+  {
+    "id": "gallery-clerk",
+    "name": "Gallery Clerk",
+    "alignment": "either",
+    "ability": "Learn how many other players used powers when a case opens.",
+    "objective": "Win with your side.",
+    "uses": 0,
+    "scope": "any",
+    "trigger": "trial_open"
+  },
+  {
+    "id": "recycler",
+    "name": "Recycler",
+    "alignment": "either",
+    "ability": "Scan one player for activity and replenish the charge up to twice.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "salvager",
+    "name": "Salvager",
+    "alignment": "either",
+    "ability": "Check adverse choices twice. Recover one spent check after an adverse result.",
+    "objective": "Win with your side.",
+    "uses": 2,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "magistrate",
+    "name": "Magistrate",
+    "alignment": "either",
+    "ability": "Use evidence to nominate a suspect for a public hearing.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "after_signals"
+  },
+  {
+    "id": "augur",
+    "name": "Augur",
+    "alignment": "either",
+    "ability": "Name a candidate for the next captaincy and forecast the outcome.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "mission_reveal"
+  },
+  {
+    "id": "examiner",
+    "name": "Examiner",
+    "alignment": "either",
+    "ability": "Observe attempted strikes. Report verified involvement privately to the Magistrate.",
+    "objective": "Win with your side.",
+    "uses": 2,
+    "scope": "any",
+    "trigger": "mission_commit"
+  },
+  {
+    "id": "sanctuary",
+    "name": "Sanctuary",
+    "alignment": "either",
+    "ability": "Survive one otherwise lethal attack and receive a private notice.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "unblocked_mission_strike"
+  },
+  {
+    "id": "medic",
+    "name": "Medic",
+    "alignment": "good",
+    "ability": "Treat a wound before an attack resolves.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "passive"
+  },
+  {
+    "id": "hunter",
+    "name": "Hunter",
+    "alignment": "good",
+    "ability": "Shield another player during the hunt.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "passive"
+  },
+  {
+    "id": "wolf",
+    "name": "Wolf",
+    "alignment": "evil",
+    "ability": "Coordinate with Evil players to authorize a hunt.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "passive"
+  },
+  {
+    "id": "marshal",
+    "name": "Marshal",
+    "alignment": "good",
+    "ability": "Your office is public. Survive until the last outlaw falls.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "passive"
+  },
+  {
+    "id": "deputy",
+    "name": "Deputy",
+    "alignment": "good",
+    "ability": "Protect the Marshal with your cards and votes.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "passive"
+  },
+  {
+    "id": "outlaw",
+    "name": "Outlaw",
+    "alignment": "evil",
+    "ability": "Bring down the Marshal.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "passive"
+  }
+]

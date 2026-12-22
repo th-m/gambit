@@ -1,5 +1,6 @@
 [workspace]
 members = ["rules", "game-api", "match-workflow", "local"]
+exclude = ["variants"]
 resolver = "3"
 
 [profile.release]
