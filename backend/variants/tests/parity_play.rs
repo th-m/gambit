@@ -1,0 +1,144 @@
+//! Every reference table must reach a result through legal choices, whoever
+//! makes them, and must never tell a seat something it may not know.
+use gambit_variants::{
+    act, advance_timeout, autoplay, catalog, defaults, recommend, start, validate, view,
+};
+use serde_json::{Value, json};
+
+mod common;
+use common::*;
+
+/// Independent of the engine's own stream, so bots and dealing never align.
+struct Dice(u64);
+impl Dice {
+    fn pick(&mut self, n: usize) -> usize {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        (self.0 % n as u64) as usize
+    }
+}
+fn random_game(cfg: &Value, n: usize, seed: u32) -> (Value, usize) {
+    let mut g = start(cfg, names(n), seed).unwrap();
+    let mut dice = Dice(u64::from(seed) * 7919 + 11);
+    let mut moves = 0;
+    while g["winner"].is_null() {
+        let seats = pending(&g);
+        let i = seats[dice.pick(seats.len())];
+        let options = view(&g, i)["options"].as_array().unwrap().len();
+        act(&mut g, i, dice.pick(options)).unwrap();
+        moves += 1;
+        assert!(
+            moves < 60_000,
+            "{} {n} {seed}: no end in sight",
+            cfg["mode"]
+        );
+    }
+    (g, moves)
+}
+
+#[test]
+fn random_legal_play_always_reaches_a_reference_result() {
+    let mut jobs = vec![];
+    for mode in MODES {
+        for n in 5..=10 {
+            for seed in 1..=12 {
+                jobs.push(move || {
+                    let (g, _) = random_game(&preset(mode), n, seed);
+                    assert_ne!(g["stalled"], true, "{mode} {n} {seed}: {}", g["reason"]);
+                    assert!(!g["winners"].as_array().unwrap().is_empty());
+                    String::new()
+                });
+            }
+        }
+    }
+    parallel(jobs);
+}
+
+#[test]
+fn bots_and_expired_timers_also_finish() {
+    let mut jobs = vec![];
+    for mode in MODES {
+        for n in 5..=10 {
+            for seed in 1..=12 {
+                jobs.push(move || {
+                    let r = autoplay(&preset(mode), names(n), seed).unwrap();
+                    assert_eq!(r["stalled"], false, "{mode} {n} {seed} {r}");
+                    if seed <= 3 {
+                        let mut g = start(&preset(mode), names(n), seed).unwrap();
+                        for _ in 0..60_000 {
+                            if g["winner"].is_string() {
+                                break;
+                            }
+                            advance_timeout(&mut g).unwrap();
+                        }
+                        assert!(
+                            g["winner"].is_string(),
+                            "{mode} {n} {seed}: timers never end"
+                        );
+                    }
+                    String::new()
+                });
+            }
+        }
+    }
+    parallel(jobs);
+}
+
+#[test]
+fn all_characters_play_in_all_formats() {
+    let library = library();
+    let mut jobs = vec![];
+    for mode in MODES {
+        for id in &library {
+            jobs.push(move || {
+                let mut cfg = preset(mode);
+                let mut roles = defaults(&cfg, 8).unwrap();
+                if !roles.contains(id) {
+                    let spare = if mode == "hunt" || side(&cfg, id) != "evil" {
+                        3
+                    } else {
+                        7
+                    };
+                    roles[spare] = id.clone();
+                }
+                cfg["roles"] = json!(roles);
+                if id == "medic" {
+                    cfg["wounds"] = json!(true);
+                }
+                validate(&cfg, 8).unwrap_or_else(|e| panic!("{mode} {id}: {e}"));
+                for seed in 1..=3 {
+                    let r = autoplay(&cfg, names(8), seed)
+                        .unwrap_or_else(|e| panic!("{mode} {id}: {e}"));
+                    assert_eq!(r["stalled"], false, "{mode} {id} {seed} {r}");
+                }
+                String::new()
+            });
+        }
+    }
+    parallel(jobs);
+}
+fn side(cfg: &Value, id: &str) -> String {
+    catalog(cfg, 8)
+        .unwrap()
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["id"] == *id)
+        .unwrap()["side"]
+        .as_str()
+        .unwrap()
+        .to_owned()
+}
+
+#[test]
+fn recommendations_are_always_legal() {
+    for mode in MODES {
+        let mut g = start(&preset(mode), names(8), 77).unwrap();
+        for _ in 0..300 {
+            let Some(&i) = pending(&g).first() else { break };
+            let c = recommend(&g, i);
+            act(&mut g, i, c).unwrap();
+        }
+    }
+}

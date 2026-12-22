@@ -29,18 +29,18 @@ fn draft(v: &Value, n: usize) -> Result<Config, String> {
     if !matches!(
         c.mode.as_str(),
         "mission" | "hunt" | "hearing" | "election" | "marshal"
-    ) || c.limit > 20
+    ) || c.limit > if c.rules == 1 { 100 } else { 20 }
         || c.phases.len() > 24
     {
         return Err("Check format, round limit and phase count.".into());
     }
     if c.roles.is_empty() {
-        c.roles = config::standards(&c.mode, n)
+        c.roles = c.lineup(n)
     }
     Ok(c)
 }
 pub fn defaults(config: &Value, n: usize) -> Result<Vec<String>, String> {
-    Ok(config::standards(&draft(config, n)?.mode, n))
+    Ok(draft(config, n)?.lineup(n))
 }
 pub fn catalog(config: &Value, n: usize) -> Result<Value, String> {
     let c = draft(config, n)?;
@@ -234,6 +234,9 @@ impl Config {
             .find(|a| a.role == id && a.effect == effect)
     }
     pub(super) fn binding(&self, r: &str) -> &str {
+        if let Some((phase, _)) = self.reference_text(r) {
+            return phase;
+        }
         if self.civil_text(r).is_some() && r != "last-witness" {
             return "orders";
         }
@@ -274,6 +277,7 @@ impl Config {
     }
     pub(super) fn objective_text(&self, id: &str) -> String {
         let side = self.allegiance(id);
+        let reference = self.rules == 1;
         let claims = self
             .victory
             .iter()
@@ -296,7 +300,9 @@ impl Config {
                 })
             })
             .collect::<Vec<_>>();
-        let mut goal = if side == "neutral" {
+        let mut goal = if reference {
+            self.reference_objective(id)
+        } else if side == "neutral" {
             String::new()
         } else if claims.is_empty() {
             format!("Win with {side} under the table’s fallback rules.")
@@ -318,6 +324,7 @@ impl Config {
                 "Spend two reserved scans to stop a Quiet order while in office."
             }
             "survivor" => "Escape a hit by spending two reserved scans.",
+            "renegade" if reference => "",
             "renegade" => match (
                 self.objective.survive,
                 self.objective.protect_both,
@@ -559,6 +566,9 @@ impl Config {
         {
             ability = "Preset effect replaced.".into();
             phase = &a.activate;
+        }
+        if let Some((when, text)) = self.reference_text(id) {
+            (phase, ability, adapted) = (when, text.into(), false);
         }
         for a in self.abilities.iter().filter(|a| a.role == id) {
             adapted = true;

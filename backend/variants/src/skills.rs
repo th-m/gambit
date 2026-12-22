@@ -31,6 +31,7 @@ impl Game {
             ("seer", "investigate", "investigate"),
         ] {
             if self.cfg.uses(role)
+                && !self.cfg.mapped(role)
                 && self.cfg.has(phase)
                 && !self.cfg.custom(role, effect)
                 && (effect != "heal" || self.cfg.wounds)
@@ -59,10 +60,15 @@ impl Game {
     fn ability_targets(&self, i: usize, a: &Skill) -> Options {
         let mut opts = vec![skip()];
         for t in self.live() {
-            if !self.reachable(i, t) || t == i && a.effect != "heal" {
+            if !self.reachable(i, t)
+                || t == i && !matches!(a.effect.as_str(), "heal") && !self.self_guard(a)
+            {
                 continue;
             }
-            if a.effect == "heal" && self.players[t].injuries.is_empty() {
+            if self.repeat_guard(i, t, a) {
+                continue;
+            }
+            if a.effect == "heal" && !self.hurt(t) {
                 continue;
             }
             if a.effect == "crosswind" {
@@ -137,7 +143,10 @@ impl Game {
                 if a.effect == "heal" {
                     self.heal(answer.target, 1)
                 } else {
-                    self.data.guards.push(answer.target)
+                    self.data.guards.push(answer.target);
+                    if self.cfg.rules == 1 {
+                        self.players[i].history.guarded = Some(answer.target)
+                    }
                 }
             } else {
                 let tick = self.tick;

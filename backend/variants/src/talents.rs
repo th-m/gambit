@@ -234,7 +234,11 @@ impl Game {
                 .take()
                 .filter(|t| !self.players[*t].dead)
             {
-                self.data.captain = t
+                if let Some(c) = &mut self.data.cabinet {
+                    c.special = Some(t)
+                } else {
+                    self.data.captain = t
+                }
             }
         }
     }
@@ -259,6 +263,9 @@ impl Game {
             && ((def.scope == "on" && !self.crew.contains(&i))
                 || (def.scope == "off" && self.crew.contains(&i)))
         {
+            return false;
+        }
+        if self.cfg.mapped(r) {
             return false;
         }
         if !copy
@@ -310,7 +317,7 @@ impl Game {
     pub(super) fn reachable(&self, i: usize, t: usize) -> bool {
         self.cfg.catalog != 1
             || i == t
-            || !matches!(self.players[t].role.as_str(), "unbound" | "recluse")
+            || !matches!(self.talent(t), "unbound" | "recluse")
             || self.crew_mates(i, t)
     }
     fn skill_menu(&self, i: usize, r: &str) -> Options {
@@ -627,7 +634,9 @@ impl Game {
         self.ledger.decisions.iter().find(|c| c.role == id)
     }
     fn apparent(&self, i: usize, t: usize) -> bool {
-        let e = self.players[t].evil;
+        // The pack's helper is a villager to every inspection.
+        let e =
+            self.players[t].evil && !(self.village.is_some() && self.players[t].role == "minion");
         if self.ledger.locks.contains(&i) {
             return e;
         }
@@ -641,7 +650,7 @@ impl Game {
         self.data.ledger.scanned.push(t);
         if !self.players[t].spent("firstScan") {
             self.players[t].mark("firstScan");
-            match self.players[t].role.as_str() {
+            match self.talent(t).to_owned().as_str() {
                 "doorman" => {
                     self.fired(t);
                     self.pulse(t, "Knock · someone scanned you.")
@@ -838,7 +847,7 @@ impl Game {
             let total = self.ledger.counts.iter().sum::<usize>()
                 + usize::from(matches!(self.phase(), "hunt" | "strike"));
             for i in self.live() {
-                let r = self.players[i].role.clone();
+                let r = self.talent(i).to_owned();
                 if let Some(t) = self.players[i].history.watch.take() {
                     if r == "crosswind" {
                         let seen = active.contains(&(t / 10)) || active.contains(&(t % 10));
@@ -1163,10 +1172,13 @@ impl Game {
             )
         }
         if primary {
+            let cfg = self.cfg.clone();
+            let mapped = |r: &str| cfg.mapped(r);
             for i in self.live() {
                 let p = &mut self.players[i];
                 let h = &mut p.history;
                 let n = match p.role.as_str() {
+                    r if mapped(r) => 0,
                     "improviser" if h.charges >= 2 && h.recovered == 0 => 2,
                     "recycler" if h.charges > h.recovered && h.recovered < 2 => 1,
                     "salvager" if bad && h.charges > 0 && h.recovered == 0 => 1,
@@ -1187,7 +1199,7 @@ impl Game {
         let previous = self.players[t].history.recorded;
         let unused = self.remaining(t) > 0;
         let last = self.players[t].history.last_clue.clone();
-        match self.players[t].role.as_str() {
+        match self.talent(t).to_owned().as_str() {
             "bellkeeper" => {
                 self.fired(t);
                 self.ring()
@@ -1218,7 +1230,7 @@ impl Game {
             _ => (),
         }
         for i in self.live() {
-            let r = self.players[i].role.clone();
+            let r = self.talent(i).to_owned();
             let h = &self.players[i].history;
             if r == "scavenger" && h.charges > 0 && h.recovered == 0 {
                 self.players[i].history.recovered = 1;
@@ -1271,7 +1283,7 @@ impl Game {
     pub(super) fn personal_goal(&self, i: usize) -> bool {
         let p = &self.players[i];
         let h = &p.history;
-        match p.role.as_str() {
+        match self.talent(i) {
             "survivor" => h.claim,
             "charmer" => {
                 !p.dead
@@ -1348,7 +1360,7 @@ impl Game {
     }
     pub(super) fn resist_hit(&mut self, a: &Attack) -> bool {
         let t = a.target;
-        let r = self.players[t].role.clone();
+        let r = self.talent(t).to_owned();
         if self.players[t].spent("resist") {
             return false;
         }
@@ -1377,6 +1389,15 @@ impl Game {
         self.players[t].mark("resist");
         self.fired(t);
         true
+    }
+    /// The Gambit talent a seat plays, or nothing when the table itself runs
+    /// that character's reference power.
+    pub(super) fn talent(&self, i: usize) -> &str {
+        let r = self.players[i].role.as_str();
+        if self.cfg.mapped(r) { "" } else { r }
+    }
+    pub(super) fn gifted(&self, id: &str) -> Option<usize> {
+        self.role(id).filter(|_| !self.cfg.mapped(id))
     }
     pub(super) fn recast(&mut self, step: &str) -> bool {
         if self.ledger.vetoed || self.cast("censor").is_none() {
@@ -1441,7 +1462,7 @@ impl Game {
             self.goto("lock");
             return;
         }
-        if let Some(i) = self.role("gallery-clerk") {
+        if let Some(i) = self.gifted("gallery-clerk") {
             self.report(
                 i,
                 format!(
@@ -1460,7 +1481,7 @@ impl Game {
     }
     pub(super) fn convict(&mut self, t: usize, count: usize) {
         let mut needed = self.live().len() / 2 + 1;
-        if self.players[t].role == "stonewall" {
+        if self.talent(t) == "stonewall" {
             needed += 1;
             self.fired(t)
         }
@@ -1471,14 +1492,25 @@ impl Game {
             self.public("There were not enough votes to convict.");
             return;
         }
+        if self.stayed(t) {
+            return;
+        }
+        if self.tryal.is_some() {
+            self.tryal_convict(t)
+        } else {
+            self.kill(t)
+        }
+    }
+    /// A pardon or a protected vote cancels a sentence that would have passed.
+    pub(super) fn stayed(&mut self, t: usize) -> bool {
         if self.players[t].history.protected_vote
             || self.cast("pardoner").is_some_and(|c| c.targets[0] == t)
             || self.phase() == "vote" && self.cast("advocate").is_some_and(|c| c.targets[0] == t)
         {
             self.public(format!("The sentence against {} was stayed.", self.name(t)));
-            return;
+            return true;
         }
-        self.kill(t)
+        false
     }
 }
 

@@ -12,6 +12,9 @@ mod wasm;
 struct Player {
     name: String,
     role: String,
+    /// Hidden allegiance card, where it is dealt apart from the character.
+    #[serde(default, skip_serializing_if = "config::is_default")]
+    identity: String,
     #[serde(default)]
     independent: bool,
     #[serde(default)]
@@ -131,10 +134,17 @@ mod config;
 mod talents;
 pub use catalog::{catalog, defaults};
 use config::{Config, Skill, evil};
+mod cabinet;
 mod cards;
+mod duel;
 mod ending;
+mod policy;
+mod quest;
+mod reference;
 mod rounds;
 mod skills;
+mod tryal;
+mod village;
 
 #[derive(Default, Debug, Serialize, Deserialize)]
 struct Session {
@@ -192,6 +202,25 @@ struct Session {
     ending_vote: bool,
     #[serde(default)]
     ledger: talents::Ledger,
+    // Reference rules only. Omitted from classic checkpoints.
+    #[serde(default, skip_serializing_if = "config::is_default")]
+    winners: Vec<usize>,
+    #[serde(default, skip_serializing_if = "config::is_default")]
+    stalled: bool,
+    #[serde(default, skip_serializing_if = "config::is_default")]
+    errands: Vec<reference::Errand>,
+    #[serde(default, skip_serializing_if = "config::is_default")]
+    resume: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    quest: Option<quest::Quest>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    cabinet: Option<cabinet::Cabinet>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    village: Option<village::Village>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    tryal: Option<tryal::Tryal>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    duel: Option<duel::Duel>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -226,6 +255,7 @@ pub fn start(config: &Value, names: Vec<String>, seed: u32) -> Result<Value, Str
             evil: cfg.allegiance(r) == "evil",
             independent: cfg.independent(r),
             judge: cfg.has("trial")
+                && (cfg.rules == 0 || cfg.uses("judge"))
                 && (if cfg.uses("judge") {
                     r == "judge"
                 } else {
@@ -237,6 +267,10 @@ pub fn start(config: &Value, names: Vec<String>, seed: u32) -> Result<Value, Str
     let mut random = Draw(seed);
     seats.sort_by_key(|p| p.evil);
     for side in [false, true] {
+        if cfg.rules == 1 {
+            reference::appoint_leader(&cfg, &mut seats, &mut random, side);
+            continue;
+        }
         let indices = seats
             .iter()
             .enumerate()
@@ -320,7 +354,7 @@ pub fn advance_timeout(state: &mut Value) -> Result<(), String> {
         return Err("Game has finished.".into());
     }
     let default = g.cfg.timeout.get(g.phase()).copied();
-    if default.is_none() && matches!(g.step.as_str(), "crew" | "nominate") {
+    if g.cfg.rules == 0 && default.is_none() && matches!(g.step.as_str(), "crew" | "nominate") {
         let step = if g.step == "nominate" {
             "elect"
         } else {
@@ -418,6 +452,10 @@ impl Game {
             .into_iter()
             .filter(|i| self.players[*i].evil)
             .collect::<Vec<_>>();
+        if self.cfg.rules == 1 {
+            self.reference_deal();
+            return;
+        }
         for i in self.live() {
             let p = &self.players[i];
             let knows = matches!(
@@ -525,6 +563,9 @@ impl Game {
         if done && p.role == "renegade" {
             v["protected"] = json!(p.protected)
         }
+        if self.cfg.rules == 1 {
+            self.reference_view(seat, &mut v)
+        }
         v
     }
     fn personal_win(&self, p: &Player) -> bool {
@@ -576,6 +617,9 @@ impl Game {
             if self.prompts.iter().any(Prompt::pending) {
                 return Ok(());
             }
+            if self.serve_errand() {
+                continue;
+            }
             let answers: Answers = self
                 .prompts
                 .iter()
@@ -590,8 +634,9 @@ impl Game {
                 "support" => self.support(answers),
                 "extraVote" => {
                     self.sentence_extra(answers);
-                    self.advance()
+                    self.conclude()
                 }
+                "advance" => self.advance(),
 
                 "skill" => self.offer_skills(),
                 "chosen" => self.select_skills(answers),
@@ -603,6 +648,7 @@ impl Game {
                 "endTurn" => self.end_turn(),
                 "complete" => self.complete(),
                 "fallback" => self.fallback(),
+                step if self.reference_step(step, &answers) => (),
                 step => self.resolve_round(step, answers)?,
             }
         }
@@ -688,7 +734,7 @@ impl Game {
             self.vote(format!("Sentence {}?", self.name(t)), "extraVote");
             return;
         }
-        self.advance();
+        self.conclude();
     }
 }
 impl Player {
@@ -717,13 +763,16 @@ pub fn autoplay(config: &Value, names: Vec<String>, seed: u32) -> Result<Value, 
                 .enumerate()
                 .filter_map(|(i, p)| g.personal_win(p).then_some(i))
                 .collect::<Vec<_>>();
-            return Ok(
-                json!({"winner":g.winner,"reason":g.reason,"round":g.round,"personalWins":personal,
+            let mut out = json!({"winner":g.winner,"reason":g.reason,"round":g.round,"personalWins":personal,
                 "personalRoles":personal.iter().map(|i|&g.players[*i].role).collect::<Vec<_>>(),
                 "activated":g.players.iter().enumerate().filter(|(i,p)|p.history.activated||g.personal_goal(*i)).map(|(_,p)|&p.role).collect::<Vec<_>>(),
                 "standing":(["good","evil","independent"].map(|s|g.players.iter().filter(|p|!p.dead&&p.side()==s).count())),
-                "nightHits":g.strikes,"played":g.missions,"nightbinderAlive":g.role("nightbinder").is_some()}),
-            );
+                "nightHits":g.strikes,"played":g.missions,"nightbinderAlive":g.role("nightbinder").is_some()});
+            if g.cfg.rules == 1 {
+                out["winners"] = json!(g.winners);
+                out["stalled"] = json!(g.stalled);
+            }
+            return Ok(out);
         }
         for i in 0..g.players.len() {
             if g.prompts[i].pending() {

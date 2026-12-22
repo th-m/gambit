@@ -3,7 +3,7 @@ use serde_json::{Value, json};
 
 fn setup(mode: &str, cast: &[(usize, &str)]) -> Value {
     let presets: Value =
-        serde_json::from_str(include_str!("../../../preview/variant-defaults.json")).unwrap();
+        serde_json::from_str(include_str!("../../../preview/variant-classic.json")).unwrap();
     let mut cfg = presets[mode].clone();
     cfg["roles"] = json!(defaults(&cfg, 8).unwrap());
     for &(seat, id) in cast {
