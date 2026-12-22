@@ -104,14 +104,15 @@ fn the_pack_hunts_together_and_the_minion_never_does() {
     let v = view(&g, minion)["log"].to_string();
     assert!(wolves.iter().all(|&w| v.contains(&name(w))));
     until(&mut g, "packVote");
-    assert_eq!(pending(&g), wolves);
+    assert_eq!(acting(&g), wolves);
     // A pack that never agrees goes hungry.
     let prey = seats(&g, "villager");
-    for _ in 0..3 {
+    for _ in 0..2 {
+        sleep(&mut g);
         choose(&mut g, wolves[0], &name(prey[0]));
         choose(&mut g, wolves[1], &name(prey[1]));
     }
-    assert_ne!(g["step"], "packVote");
+    assert_ne!(g["step"], "packSettle");
     until(&mut g, "plurality");
     assert!(
         g["players"]
@@ -130,7 +131,7 @@ fn the_kill_survives_the_death_of_any_wolf() {
     vote_out(&mut g, wolves[0]);
     assert_eq!(g["players"][wolves[0]]["dead"], true);
     until(&mut g, "packVote");
-    assert_eq!(pending(&g), wolves[1..]);
+    assert_eq!(acting(&g), wolves[1..]);
 }
 
 #[test]
@@ -315,9 +316,10 @@ fn lovers_die_together_and_a_mixed_couple_wins_alone() {
     let mut g = deal(&setup(&EIGHT, "millers", &["lovers"]), 8, 7);
     until(&mut g, "bond");
     let (w, v) = (seats(&g, "wolf")[0], seats(&g, "villager")[0]);
-    let cupid = pending(&g)[0];
+    let cupid = acting(&g)[0];
     let (a, b) = (w.min(v), w.max(v));
     choose(&mut g, cupid, &format!("{} and {}", name(a), name(b)));
+    sleep(&mut g);
     for i in 0..8 {
         let told = view(&g, i)["log"].to_string().contains("are Lovers");
         assert_eq!(told, i == a || i == b);
@@ -326,7 +328,7 @@ fn lovers_die_together_and_a_mixed_couple_wins_alone() {
     // The pack hunts somebody else tonight.
     until(&mut g, "packVote");
     let prey = name(seats(&g, "minion")[0]);
-    everyone(&mut g, &prey);
+    agree(&mut g, &prey);
     let mut linked = g.clone();
     until(&mut linked, "plurality");
     // A Lover may never vote against their partner.

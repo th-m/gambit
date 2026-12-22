@@ -7,14 +7,12 @@ use reference::Errand;
 
 #[derive(Default, Debug, Serialize, Deserialize)]
 pub(super) struct Village {
-    pub tries: usize,
     pub nominees: Vec<usize>,
     pub cupid: Option<usize>,
     pub lovers: Vec<usize>,
     pub sheriff: Option<usize>,
     pub polled: usize,
 }
-const TRIES: usize = 3;
 
 impl Game {
     fn town(&mut self) -> &mut Village {
@@ -73,16 +71,17 @@ impl Game {
                 }
             }
             self.open("bond", "action");
-            return self.ask(i, "Choose the Lovers", pairs);
+            self.ask(i, "Choose the Lovers", pairs);
+            return self.veil();
         }
         if self.round == 1 && !self.millers() {
             self.public("The first night passes without a hunt.");
             return self.goto("lock");
         }
-        self.town().tries = 0;
-        self.pack_ballot()
+        self.pack_ballot(None)
     }
-    fn pack_ballot(&mut self) {
+    /// The pack always votes twice, so nobody outside learns whether it agreed.
+    fn pack_ballot(&mut self, first: Option<&Answers>) {
         let pack = self.pack();
         let prey: Vec<_> = self
             .live()
@@ -92,31 +91,19 @@ impl Game {
         if pack.is_empty() || prey.is_empty() {
             return self.goto("lock");
         }
-        self.open("packVote", "action");
-        for i in pack {
-            self.ask(
-                i,
-                "Agree on tonight’s victim with your pack",
-                self.targets(&prey, "prey"),
-            )
-        }
+        self.group_vote(
+            &pack,
+            &prey,
+            "prey",
+            first,
+            ["packVote", "packSettle"],
+            "tonight’s victim",
+        )
     }
     fn pack_votes(&mut self, a: &Answers) {
         let t = safe_one(a);
         let pack: Vec<_> = a.iter().map(|(i, _)| *i).collect();
         if a.iter().any(|(_, o)| o.target != t) {
-            let picks = a
-                .iter()
-                .map(|(i, o)| format!("{} chose {}", self.name(*i), self.name(o.target)))
-                .collect::<Vec<_>>()
-                .join(". ");
-            for &i in &pack {
-                self.note(i, format!("{picks}."))
-            }
-            self.town().tries += 1;
-            if self.village.as_ref().unwrap().tries < TRIES {
-                return self.pack_ballot();
-            }
             for i in pack {
                 self.note(i, "The pack never agreed. Nobody is hunted tonight.")
             }
@@ -246,7 +233,8 @@ impl Game {
                 }
                 self.pack_wakes()
             }
-            "packVote" => self.pack_votes(a),
+            "packVote" => self.pack_ballot(Some(a)),
+            "packSettle" => self.pack_votes(a),
             "badge" => {
                 let votes = self.tally(a, false);
                 if let Some(t) = Self::leader_of(&votes) {

@@ -647,9 +647,55 @@ impl Game {
         }
         .into()
     }
+    /// A secret group decision in two fixed rounds. The second shows the group
+    /// its first choices, and only confirms them where they already agree.
+    pub(super) fn group_vote(
+        &mut self,
+        group: &[usize],
+        targets: &[usize],
+        action: &str,
+        first: Option<&Answers>,
+        [open, settle]: [&str; 2],
+        what: &str,
+    ) {
+        let (mut step, mut title) = (open, format!("Agree on {what}"));
+        let mut options = self.targets(targets, action);
+        if let Some(a) = first {
+            step = settle;
+            let t = safe_one(a);
+            if a.iter().all(|(_, o)| o.target == t) {
+                title = format!("Your choice for {what} is settled");
+                options = vec![OptionItem::new(
+                    format!("Confirm {}", self.name(t)),
+                    action,
+                    t,
+                )]
+            } else {
+                title = format!("Last chance to agree on {what}");
+                let picks = a
+                    .iter()
+                    .map(|(i, o)| format!("{} chose {}", self.name(*i), self.name(o.target)))
+                    .collect::<Vec<_>>()
+                    .join(". ");
+                for (i, _) in a {
+                    self.note(*i, format!("{picks}."))
+                }
+            }
+        }
+        self.open(step, "action");
+        for &i in group {
+            self.ask(i, title.clone(), options.clone())
+        }
+        self.veil()
+    }
     pub(super) fn reference_view(&self, seat: usize, v: &mut Value) {
         v["objective"] = json!(self.seat_objective(seat));
         v["rules"] = json!(1);
+        // Tells only this seat that its prompt is a formality.
+        let p = &self.prompts[seat];
+        if p.pending() && p.options[0].action == COVER {
+            v["idle"] = json!(true)
+        }
         let done = self.winner.is_some();
         if done {
             v["winners"] = json!(self.winners);

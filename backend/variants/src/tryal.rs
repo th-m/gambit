@@ -20,7 +20,6 @@ pub(super) const EFFECTS: &[&str] = &[
     "conspiracy",
     "night",
 ];
-const TRIES: usize = 3;
 const FORESIGHT: usize = 5;
 
 #[derive(Default, Debug, Clone, Serialize, Deserialize)]
@@ -52,7 +51,6 @@ pub(super) struct Tryal {
     pub fresh: Vec<usize>,
     pub bonus: bool,
     pub reform: bool,
-    pub tries: usize,
     pub drawer: usize,
     pub accused: usize,
     pub source: usize,
@@ -192,30 +190,26 @@ impl Game {
             }
         }
     }
-    fn coven_ballot(&mut self, step: &str, title: &str) {
-        let all = self.live();
-        self.open(step, "action");
-        for i in self.coven() {
-            self.ask(i, title, self.targets(&all, "coven"))
-        }
+    /// Witches always vote twice, so nobody outside learns whether they agreed.
+    fn coven_ballot(&mut self, dawn: bool, first: Option<&Answers>) {
+        let (steps, what) = if dawn {
+            (
+                ["tryalDawn", "tryalDawnSettle"],
+                "who receives the Black Cat",
+            )
+        } else {
+            (["tryalCoven", "tryalCovenSettle"], "tonight’s victim")
+        };
+        let (coven, all) = (self.coven(), self.live());
+        self.group_vote(&coven, &all, "coven", first, steps, what)
     }
-    /// Witches settle on one answer. After three splits, chance picks between
-    /// their latest choices so the table never stalls.
-    fn coven_agrees(&mut self, a: &Answers) -> Option<usize> {
+    /// If the second vote is split too, chance picks between those choices.
+    fn coven_settles(&mut self, a: &Answers) -> usize {
         let t = safe_one(a);
         if a.iter().all(|(_, o)| o.target == t) {
-            return Some(t);
+            return t;
         }
-        self.court().tries += 1;
-        let picks = a
-            .iter()
-            .map(|(i, o)| format!("{} chose {}", self.name(*i), self.name(o.target)))
-            .collect::<Vec<_>>()
-            .join(". ");
-        for (i, _) in a {
-            self.note(*i, format!("{picks}."))
-        }
-        (self.court_ref().tries >= TRIES).then(|| a[self.data.random.pick(a.len())].1.target)
+        a[self.data.random.pick(a.len())].1.target
     }
 
     // ---- Day ----
@@ -225,8 +219,7 @@ impl Game {
         }
         if !self.court_ref().started {
             self.wake_coven();
-            self.court().tries = 0;
-            return self.coven_ballot("tryalDawn", "Agree on who receives the Black Cat");
+            return self.coven_ballot(true, None);
         }
         if std::mem::take(&mut self.court().reform) {
             self.stack_deck();
@@ -801,8 +794,7 @@ impl Game {
     // ---- Night ----
     pub(super) fn tryal_night(&mut self) {
         self.wake_coven();
-        self.court().tries = 0;
-        self.coven_ballot("tryalCoven", "Agree on tonight’s victim")
+        self.coven_ballot(false, None)
     }
     fn call_constable(&mut self) {
         let holder = self
@@ -818,7 +810,8 @@ impl Game {
             i,
             "Protect another player tonight",
             self.targets(&others, "protect"),
-        )
+        );
+        self.veil()
     }
     fn call_confessions(&mut self) {
         self.open("tryalConfess", "action");
@@ -866,20 +859,18 @@ impl Game {
     // ---- Shared ----
     pub(super) fn tryal_step(&mut self, step: &str, a: &Answers) -> bool {
         match step {
-            "tryalDawn" => {
-                if let Some(t) = self.coven_agrees(a) {
-                    let cat = self.unique("cat");
-                    self.players[t].gear.push(cat);
-                    self.public(format!(
-                        "{} receives the Black Cat and goes first.",
-                        self.name(t)
-                    ));
-                    let c = self.court();
-                    (c.started, c.seat) = (true, t);
-                    self.goto("turn")
-                } else {
-                    self.coven_ballot("tryalDawn", "Agree on who receives the Black Cat")
-                }
+            "tryalDawn" => self.coven_ballot(true, Some(a)),
+            "tryalDawnSettle" => {
+                let t = self.coven_settles(a);
+                let cat = self.unique("cat");
+                self.players[t].gear.push(cat);
+                self.public(format!(
+                    "{} receives the Black Cat and goes first.",
+                    self.name(t)
+                ));
+                let c = self.court();
+                (c.started, c.seat) = (true, t);
+                self.goto("turn")
             }
             "tryalMenu" => {
                 let o = a[0].1.clone();
@@ -914,14 +905,11 @@ impl Game {
             }
             "tryalSwapOpen" => self.open_swap(),
             "tryalSwap" => self.swap(a),
-            "tryalCoven" => {
-                if let Some(t) = self.coven_agrees(a) {
-                    self.data.threat = Some(t);
-                    self.data.attempts = a.iter().map(|(i, _)| *i).collect();
-                    self.call_constable()
-                } else {
-                    self.coven_ballot("tryalCoven", "Agree on tonight’s victim")
-                }
+            "tryalCoven" => self.coven_ballot(false, Some(a)),
+            "tryalCovenSettle" => {
+                self.data.threat = Some(self.coven_settles(a));
+                self.data.attempts = a.iter().map(|(i, _)| *i).collect();
+                self.call_constable()
             }
             "tryalGuard" => {
                 let t = safe_one(a);

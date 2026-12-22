@@ -108,6 +108,48 @@ pub(super) fn transferable(r: &str) -> bool {
             | "ferryman"
     )
 }
+/// Roles whose powers never need a prompt of their own.
+fn idle(r: &str) -> bool {
+    matches!(
+        r,
+        "surveyor"
+            | "night-clerk"
+            | "ash-regent"
+            | "detective"
+            | "cardsharp"
+            | "gallery-clerk"
+            | "dissenter"
+            | "stonewall"
+            | "soldier"
+            | "sanctuary"
+            | "martyr"
+            | "doorman"
+            | "recluse"
+            | "unbound"
+            | "inkreader"
+            | "deputy"
+            | "outlaw"
+            | "minion"
+            | "villager"
+            | "last-witness"
+            | "wolf"
+            | "marshal"
+            | "sleeper"
+            | "insider"
+            | "phantom"
+            | "chamberlain"
+            | "oracle"
+            | "oathkeeper"
+            | "standard-bearer"
+            | "undertaker"
+            | "last-word"
+            | "inheritor"
+            | "estate-keeper"
+            | "second-chair"
+            | "bellkeeper"
+            | "wakekeeper"
+    )
+}
 impl Game {
     pub(super) fn fired(&mut self, i: usize) {
         if self.cfg.catalog == 1 {
@@ -305,6 +347,45 @@ impl Game {
             _ => true,
         }
     }
+    /// Whether the table could still believe someone living holds this role.
+    pub(super) fn may_hold(&self, r: &str) -> bool {
+        // A copied power can outlive the player who first held it.
+        let copied = self.gains(&["echo", "thief"]);
+        let shown = self.village.is_some() || self.cfg.separate_identity();
+        self.cfg.uses(r) && (copied || !shown || self.role(r).is_some())
+    }
+    /// Whether a character here can pick up another power during play.
+    fn gains(&self, roles: &[&str]) -> bool {
+        roles
+            .iter()
+            .any(|r| self.cfg.uses(r) && !self.cfg.mapped(r))
+    }
+    /// Whether this role could act now, judged by public facts alone.
+    fn may_call(&self, r: &str) -> bool {
+        let [good, bad] = self.ledger.counts;
+        self.may_hold(r)
+            && self.cfg.binding(r) == self.phase()
+            && !self.cfg.mapped(r)
+            && !self.cfg.natural(r)
+            && self.cfg.replacement(r).is_none()
+            && match r {
+                "lamplighter" | "censor" | "special-prosecutor" | "usurper" => bad >= 2,
+                "cartographer" | "sniper" => good >= 1,
+                "gunslinger" | "executioner" => bad >= 1,
+                "kingmaker" => good + bad >= 1,
+                "opportunist" => good >= 2 || bad >= 2,
+                "coroner" => false,
+                "phantom" => !self.cfg.uses("oracle") && !self.cfg.has_scans(),
+                _ => !idle(r),
+            }
+    }
+    fn may_act(&self) -> bool {
+        // Some heirs gain a side check from a death.
+        let heir = self.gains(&["inheritor", "estate-keeper"])
+            && self.players.iter().any(|p| p.dead)
+            && self.cfg.binding("fortune-teller") == self.phase();
+        self.cfg.rules == 1 && (heir || self.cfg.roles.iter().any(|r| self.may_call(r)))
+    }
     fn crew_mates(&self, i: usize, t: usize) -> bool {
         if self.phase() == "mission" {
             self.crew.contains(&i) && self.crew.contains(&t)
@@ -419,13 +500,7 @@ impl Game {
                     opts.push(pick(t, "single", "Send false trust note"))
                 }
             }
-            "surveyor" | "night-clerk" | "ash-regent" | "detective" | "cardsharp"
-            | "gallery-clerk" | "dissenter" | "stonewall" => (),
-            "soldier" | "sanctuary" | "martyr" | "doorman" | "recluse" | "unbound"
-            | "inkreader" | "deputy" | "outlaw" | "minion" | "villager" | "last-witness"
-            | "wolf" | "marshal" | "sleeper" | "insider" | "phantom" | "chamberlain" | "oracle"
-            | "oathkeeper" | "standard-bearer" | "undertaker" | "last-word" | "inheritor"
-            | "estate-keeper" | "second-chair" | "bellkeeper" | "wakekeeper" => (),
+            r if idle(r) => (),
             _ => {
                 for t in targets {
                     let (kind, desc) = match r {
@@ -472,13 +547,18 @@ impl Game {
             }
         }
         if offers.is_empty() {
-            self.goto("base");
+            if self.may_act() {
+                self.open_empty("talents")
+            } else {
+                self.goto("base")
+            }
             return;
         }
         self.open("talents", "action");
         for (i, s, o) in offers {
             self.ask(i, s, o)
         }
+        self.veil()
     }
     pub(super) fn commit_catalog(&mut self, answers: Answers) {
         let choices: Vec<Cast> = answers
@@ -603,6 +683,9 @@ impl Game {
                     )
                 }
             }
+            self.veil()
+        } else if self.cfg.rules == 1 && self.may_call("nightbinder") {
+            self.open_empty("support")
         } else {
             self.goto("base")
         }

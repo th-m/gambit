@@ -280,7 +280,7 @@ impl Game {
             let friend = me.evil && clue(t) == Some(true);
             let harm = if friend { -60 } else { 40 + common(t) / 3 };
             return Some(match action {
-                "coven" if self.step == "tryalDawn" => common(t),
+                "coven" if self.step.starts_with("tryalDawn") => common(t),
                 "coven" => {
                     if clue(t) == Some(true) || t == i {
                         -50

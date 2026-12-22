@@ -58,7 +58,11 @@ fn submit(g: &mut Game, i: usize, action: Value, now: u64) -> Result<(), String>
 }
 
 fn room(config: &Value) -> Game {
-    let mut game = Game::create_hosted_lobby("ABCDEFGH", &actor(0), 2954).unwrap();
+    room_from(config, 2954)
+}
+
+fn room_from(config: &Value, seed: u64) -> Game {
+    let mut game = Game::create_hosted_lobby("ABCDEFGH", &actor(0), seed).unwrap();
     submit(
         &mut game,
         0,
@@ -649,5 +653,72 @@ fn every_catalog_role_reaches_its_own_seat_in_every_format() {
                 assert!(found, "{label}/{id}");
             }
         }
+    }
+}
+
+/// The room adds a revision, a deadline and a live update to every submission.
+/// None of them may show an outsider whether a secret group agreed.
+#[test]
+fn a_room_never_shows_whether_a_secret_vote_was_split() {
+    let (g, coven) = (1..50)
+        .map(|seed| {
+            let mut g = room_from(&presets()["hearing"], seed);
+            submit(&mut g, 0, json!({"type":"start"}), 1000).unwrap();
+            let state = &g.variant.as_ref().unwrap().state;
+            let coven: Vec<_> = (0..g.players.len())
+                .filter(|&i| state["players"][i]["evil"] == true)
+                .collect();
+            (g, coven)
+        })
+        .find(|(_, coven)| coven.len() == 2)
+        .unwrap();
+    let others: Vec<_> = (0..g.players.len())
+        .filter(|i| !coven.contains(i))
+        .collect();
+    let run = |split: bool, late: bool| {
+        let mut g = serde_json::from_value::<Game>(serde_json::to_value(&g).unwrap()).unwrap();
+        let log = g.view(&actor(others[0])).unwrap()["variantView"]["publicLog"].clone();
+        let mut seen = vec![];
+        let mut now = 2000;
+        for _ in 0..2 {
+            for i in pending(&g) {
+                now += 700;
+                if late && i == others[1] {
+                    continue;
+                }
+                let wave = g.view(&actor(i)).unwrap()["variantView"]["wave"].clone();
+                let options = g.view(&actor(i)).unwrap()["variantView"]["options"].clone();
+                let second = split && i == coven[1] && options.as_array().unwrap().len() > 1;
+                let choice = usize::from(second);
+                submit(
+                    &mut g,
+                    i,
+                    json!({"type":"respond","wave":wave,"choice":choice}),
+                    now,
+                )
+                .unwrap();
+                for &o in &others {
+                    let v = g.view(&actor(o)).unwrap();
+                    if v["variantView"]["publicLog"] != log {
+                        return seen;
+                    }
+                    seen.push(v)
+                }
+            }
+            if late {
+                now = g.deadline_ms().unwrap();
+                g.advance_at(now).unwrap();
+                let v = g.view(&actor(others[0])).unwrap();
+                if v["variantView"]["publicLog"] == log {
+                    seen.push(v)
+                }
+            }
+        }
+        seen
+    };
+    for late in [false, true] {
+        let agreed = run(false, late);
+        assert!(agreed.len() > 2 * others.len());
+        assert_eq!(agreed, run(true, late));
     }
 }
