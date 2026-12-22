@@ -305,8 +305,9 @@ impl Game {
         match o.action.as_str() {
             "lift" => {
                 self.fired(i);
-                self.take_random(i, o.target);
-                self.draw(i, 1)
+                self.push("pull", i, i);
+                self.push("grab", i, o.target);
+                return self.resolve_then("duelMenu");
             }
             "salvage" => {
                 self.fired(i);
@@ -592,14 +593,8 @@ impl Game {
                     } else {
                         self.spend(g)
                     }
-                } else if keep {
-                    self.take_random(i, t)
                 } else {
-                    let k = self.data.random.pick(self.players[t].hand.len());
-                    let id = self.players[t].hand.remove(k);
-                    self.public(format!("{} lost {}.", self.name(t), self.card(id).name));
-                    self.spend(id);
-                    self.refill(t)
+                    self.push(if keep { "grab" } else { "toss" }, i, t)
                 }
             }
         }
@@ -724,8 +719,41 @@ impl Game {
                 self.open("duelStore", "action");
                 self.ask(t, "Choose one card on offer", options)
             }
+            "grab" | "toss" => self.reach_into(e),
+            "pull" => {
+                self.done();
+                self.draw(t, 1)
+            }
             _ => self.apply_wound(e),
         }
+    }
+    /// Someone reaches for a random card. A Survivor may spend cards first.
+    fn reach_into(&mut self, e: Effect) {
+        let (i, t) = (e.from.unwrap(), e.to);
+        if self.players[t].hand.is_empty() {
+            self.done();
+            return;
+        }
+        if e.tried == 0
+            && self.hurt(t)
+            && let Some(mend) = self.mend_option(t)
+        {
+            self.open("duelGuard", "action");
+            return self.ask(
+                t,
+                format!("{} is about to take a card from your hand", self.name(i)),
+                vec![OptionItem::new("Let them take a card", "skip", 0), mend],
+            );
+        }
+        self.done();
+        if e.kind == "grab" {
+            return self.take_random(i, t);
+        }
+        let k = self.data.random.pick(self.players[t].hand.len());
+        let id = self.players[t].hand.remove(k);
+        self.public(format!("{} lost {}.", self.name(t), self.card(id).name));
+        self.spend(id);
+        self.refill(t)
     }
     /// Give back one life while a fatal wound waits. It still counts as lost.
     fn soften(&mut self) {
@@ -748,11 +776,9 @@ impl Game {
             if self.plays_as(t, "pickpocket")
                 && let Some(f) = e.from.filter(|f| *f != t && !self.players[*f].dead)
             {
+                self.fired(t);
                 for _ in 0..lost {
-                    if !self.players[f].hand.is_empty() {
-                        self.fired(t);
-                        self.take_random(t, f)
-                    }
+                    self.push("grab", t, f)
                 }
             }
             return;
@@ -881,7 +907,8 @@ impl Game {
                     }
                 }
             }
-            "duelDodge" | "duelReturn" if o.action == "mend" => self.offer_mend(i),
+            "duelDodge" | "duelReturn" | "duelGuard" if o.action == "mend" => self.offer_mend(i),
+            "duelGuard" => self.arena().stack.last_mut().unwrap().tried = 1,
             "duelDodge" => {
                 if o.action == "skip" {
                     let e = self.done();

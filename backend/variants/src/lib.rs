@@ -362,7 +362,7 @@ pub fn act(state: &mut Value, seat: usize, choice: usize) -> Result<(), String> 
     if !p.pending() || choice >= p.options.len() {
         return Err("Unavailable choice.".into());
     }
-    p.answer = Some(choice);
+    game.answer(seat, choice);
     game.run()?;
     *state = serde_json::to_value(game).map_err(|e| e.to_string())?;
     Ok(())
@@ -400,6 +400,8 @@ pub fn advance_timeout(state: &mut Value) -> Result<(), String> {
 }
 
 type Answers = Vec<(usize, OptionItem)>;
+/// Open steps where the first player to speak up settles it for everyone.
+const FIRST_COME: &[&str] = &["floor", "seconding"];
 /// The only choice of a player with nothing to do in a secret step.
 const COVER: &str = "cover";
 fn skip() -> OptionItem {
@@ -417,6 +419,19 @@ fn safe_one(answers: &Answers) -> usize {
 }
 
 impl Game {
+    /// Record one answer. In an open step it may settle the matter at once.
+    fn answer(&mut self, seat: usize, choice: usize) {
+        let p = &mut self.data.prompts[seat];
+        p.answer = Some(choice);
+        let spoke = p.options[choice].action != "skip";
+        if spoke && FIRST_COME.contains(&self.step.as_str()) {
+            for (i, p) in self.data.prompts.iter_mut().enumerate() {
+                if i != seat {
+                    *p = Prompt::default()
+                }
+            }
+        }
+    }
     fn phase(&self) -> &str {
         if self.ending_vote {
             return "vote";
@@ -821,7 +836,7 @@ pub fn autoplay(config: &Value, names: Vec<String>, seed: u32) -> Result<Value, 
         for i in 0..g.players.len() {
             if g.prompts[i].pending() {
                 let choice = g.recommend(i);
-                g.data.prompts[i].answer = Some(choice);
+                g.answer(i, choice);
             }
         }
         g.run()?;

@@ -183,6 +183,10 @@ fn eight_human_seats_match_kernel_decisions_and_private_views_through_every_pres
                 g.advance_at(now).unwrap();
                 assert_eq!(g.revision, after);
                 gambit_variants::act(&mut direct, i, choice).unwrap();
+                // An open nomination settles as soon as one player speaks up.
+                if direct["wave"] != wave {
+                    break;
+                }
             }
             assert!(g.revision < 2500, "{mode} stalled");
         }
@@ -737,4 +741,40 @@ fn a_room_never_shows_whether_a_secret_vote_was_split() {
         assert!(agreed.len() > 2 * others.len());
         assert_eq!(agreed, run(true, late));
     }
+}
+
+/// Two players name someone at the same moment. The first one counts, and the
+/// other is told to look again instead of having the click land somewhere else.
+#[test]
+fn only_the_first_open_nomination_counts() {
+    let mut g = room(&presets()["hunt"]);
+    submit(&mut g, 0, json!({"type":"start"}), 1000).unwrap();
+    let mut now = 1000;
+    while g.variant.as_ref().unwrap().state["step"] != "floor" {
+        let i = pending(&g)[0];
+        let wave = g.variant.as_ref().unwrap().state["wave"].clone();
+        now += 1;
+        submit(
+            &mut g,
+            i,
+            json!({"type":"respond","wave":wave,"choice":0}),
+            now,
+        )
+        .unwrap();
+    }
+    let wave = g.variant.as_ref().unwrap().state["wave"].clone();
+    let seen = command(&g, json!({"type":"respond","wave":wave,"choice":1}));
+    let (first, late) = (pending(&g)[2], pending(&g)[5]);
+    g.submit_at(&actor(first), &seen, false, now + 1).unwrap();
+    let state = g.variant.as_ref().unwrap().state.clone();
+    assert_eq!(state["step"], "seconding");
+    assert!(g.submit_at(&actor(late), &seen, false, now + 2).is_err());
+    assert_eq!(g.variant.as_ref().unwrap().state, state);
+    assert!(!pending(&g).contains(&first));
+    // Silence from everyone else reopens the floor when the timer runs out.
+    let due = g.deadline_ms().unwrap();
+    g.advance_at(due).unwrap();
+    let state = &g.variant.as_ref().unwrap().state;
+    assert_eq!(state["step"], "floor");
+    assert!(!pending(&g).contains(&first));
 }

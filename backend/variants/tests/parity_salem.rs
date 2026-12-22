@@ -703,3 +703,62 @@ fn the_augur_reads_the_deck_alone_and_sets_the_next_draws() {
     // Only once per game.
     assert!(!view(&g, 0)["options"].to_string().contains("Look through"));
 }
+#[test]
+fn the_augur_may_put_the_whole_deck_in_any_order() {
+    let mut g = town(&[(0, "augur")]);
+    choose(&mut g, 0, "Look through");
+    let before = g["deck"].as_array().unwrap().clone();
+    let mut wanted = vec![];
+    // Take the last name offered every time, which no single rule produces.
+    for k in 0..before.len() {
+        let options = view(&g, 0)["options"].as_array().unwrap().clone();
+        let lifts: Vec<_> = (1..options.len())
+            .filter(|&i| !options[i].as_str().unwrap().contains("bottom"))
+            .collect();
+        if g["step"] != "tryalForesee" {
+            assert_eq!(k, before.len() - 1, "only the last card places itself");
+            break;
+        }
+        let at = *lifts.last().unwrap();
+        wanted.push(options[at].clone());
+        act(&mut g, 0, at).unwrap();
+    }
+    let deck = g["deck"].as_array().unwrap();
+    let sorted = |v: &[Value]| {
+        let mut v: Vec<_> = v.iter().map(|x| x.as_u64().unwrap()).collect();
+        v.sort();
+        v
+    };
+    assert_eq!(sorted(deck), sorted(&before), "no card is lost");
+    let mut names = vec![];
+    for c in g["cfg"]["cards"]["deck"].as_array().unwrap() {
+        for _ in 0..c["copies"].as_u64().unwrap() {
+            names.push(c["name"].clone())
+        }
+    }
+    let order: Vec<_> = deck
+        .iter()
+        .rev()
+        .map(|id| names[id.as_u64().unwrap() as usize].clone())
+        .collect();
+    assert_eq!(order[..wanted.len()], wanted[..]);
+}
+#[test]
+fn the_augur_can_bury_the_night_card() {
+    let mut g = town(&[(0, "augur")]);
+    let (night, plot) = (card_id(&g, "night"), card_id(&g, "conspiracy"));
+    stack(&mut g, night);
+    choose(&mut g, 0, "Look through");
+    choose(&mut g, 0, "Night to the bottom");
+    assert_eq!(g["deck"][0], night);
+    if g["deck"].as_array().unwrap().contains(&json!(plot)) {
+        choose(&mut g, 0, "Conspiracy to the bottom");
+        assert_eq!(
+            (&g["deck"][0], &g["deck"][1]),
+            (&json!(night), &json!(plot))
+        );
+    }
+    assert!(!view(&g, 0)["options"].to_string().contains("Night"));
+    choose(&mut g, 0, "Keep the rest");
+    assert_eq!(g["step"], "tryalMenu");
+}

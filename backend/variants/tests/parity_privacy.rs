@@ -93,7 +93,11 @@ fn nobody_can_tell_whether_the_witches_agreed() {
 }
 
 /// Steps where the table can already see who is deciding.
-const OPEN: [&str; 24] = [
+const OPEN: [&str; 28] = [
+    "floor",
+    "seconding",
+    "questPick",
+    "duelGuard",
     "crewPick",
     "ballot",
     "finalGuess",
@@ -308,5 +312,26 @@ fn nobody_can_tell_what_the_hedge_witch_did_before_dawn() {
             let n = quiet.len().min(other.len());
             assert_eq!(quiet[..n], other[..n], "seat {seat} choice {c}");
         }
+    }
+}
+#[test]
+fn nobody_can_tell_whom_the_wolves_recruited() {
+    let mut c = preset("hunt");
+    c["options"] = json!(["recruit"]);
+    c["roles"] = json!([
+        "seer", "guardian", "hunter", "villager", "villager", "villager", "wolf", "wolf"
+    ]);
+    let mut g = deal(&c, 8, 7);
+    bots_until(&mut g, |g| g["step"] == "recruitVote");
+    let pack: Vec<_> = (0..8)
+        .filter(|&i| g["players"][i]["role"] == "wolf")
+        .collect();
+    let others: Vec<_> = (0..8).filter(|i| !pack.contains(i)).collect();
+    // A seat that is recruited in neither game sees two identical nights.
+    for &seat in &others[2..] {
+        let run = |t| watch(&mut g.clone(), seat, vote_for(&pack, t));
+        let quiet = run([others[0], others[0]]);
+        assert_eq!(quiet, run([others[1], others[1]]));
+        assert_eq!(quiet, run([others[0], others[1]]));
     }
 }

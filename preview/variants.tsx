@@ -31,9 +31,18 @@ const descriptions = {
 };
 
 // Optional modules for the reference rules. Every label names a table rule.
-const modules: Partial<Record<VariantConfig["mode"], [string, string][]>> = {
-  mission: [["lady", "Lantern · one player examines another after missions 2, 3 and 4"], ["extraFail", "Saboteur’s extra Fail"]],
-  hunt: [["sheriff", "Elect a Sheriff whose vote counts twice"]],
+// A third entry limits the module to one edition.
+const modules: Partial<Record<VariantConfig["mode"], [string, string, string?][]>> = {
+  mission: [["lady", "Lantern · one player examines another after missions 2, 3 and 4"], ["extraFail", "Saboteur’s extra Fail"], ["anyOrder", "The captain also chooses which mission to attempt"]],
+  hunt: [
+    ["sheriff", "Elect a Sheriff whose vote counts twice"],
+    ["recruit", "Wolves recruit a Minion on the first night, who keeps their role", "ultimate"],
+    ["together", "Everyone nominates at once, for shorter days", "ultimate"],
+  ],
+};
+const fits = (option: string, edition?: string) => {
+  const only = Object.values(modules).flat().find(([id]) => id === option)?.[2];
+  return !only || only === edition;
 };
 const editions = {
   ultimate: [["packGone", 1], ["parity", 1]],
@@ -122,13 +131,13 @@ export function SetupEditor({raw, draft, busy, change, seats, inspect}: {
       {config.rules === 1 && config.mode === "hunt" && <label>Edition
         <select data-testid="edition" value={config.edition} onChange={e => {
           const edition = e.target.value as keyof typeof editions;
-          edit({edition, victory: editions[edition].map(([kind, threshold]) => ({kind, threshold, timing: "now"}))});
+          edit({edition, options: config.options?.filter(o => fits(o, edition)), victory: editions[edition].map(([kind, threshold]) => ({kind, threshold, timing: "now"}))});
         }}>
           <option value="ultimate">Quiet first night, majority vote, wolves win at parity</option>
           <option value="millers">Nightly hunts, plurality vote, wolves must outlast everyone</option>
         </select>
       </label>}
-      {config.rules === 1 && modules[config.mode]?.map(([id, label]) => <label key={id} className="variant-module">
+      {config.rules === 1 && modules[config.mode]?.filter(([id]) => fits(id, config.edition)).map(([id, label]) => <label key={id} className="variant-module">
         <input type="checkbox" checked={config.options?.includes(id) ?? false} onChange={e =>
           edit({options: e.target.checked ? [...config.options ?? [], id] : config.options?.filter(o => o !== id)})} />
         <span>{label}</span>
@@ -206,7 +215,9 @@ export function VariantScore({game, view}: {game:VariantView; view:View}) {
   if (table) {
     const facts = [
       mode === "mission" && `Passed ${score.good}`, mode === "mission" && `Failed ${score.evil}`,
-      mode === "mission" && `Crew of ${table.crewSize}`, mode === "mission" && `Rejected in a row ${table.rejections} of 5`,
+      !!table.mission && `Mission ${table.mission}`,
+      !!table.board && `Missions left ${table.board.flatMap((done, i) => done === null ? [i + 1] : []).join(", ") || "none"}`,
+      mode === "mission" && table.mission !== null && `Crew of ${table.crewSize}`, mode === "mission" && `Rejected in a row ${table.rejections} of 5`,
       mode === "election" && `Open ${table.open}`, mode === "election" && `Quiet ${table.quiet}`,
       mode === "election" && `Failed governments ${table.failures} of 3`,
       mode !== "mission" && mode !== "election" && `${alive.length} alive`,

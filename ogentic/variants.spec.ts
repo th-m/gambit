@@ -62,7 +62,9 @@ async function finish(page: Page, table: Pick<Awaited<ReturnType<typeof openRoom
     }
     const pending = views.filter(v => v.actions.includes("respond"));
     expect(pending.length).toBeGreaterThan(0);
-    await Promise.all(pending.map(v => {
+    // The first player to nominate or second settles that step for everyone.
+    const open = /^(Nominate a player|Second the nomination)/.test(pending[0].variantView!.prompt);
+    await Promise.all((open ? pending.slice(0,1) : pending).map(v => {
       const {options, wave} = v.variantView!;
       return table.play(v.me,{type:"respond",revision:v.revision,wave,choice:v.variant!.rules ? (step*7+v.me*3)%options.length : Math.max(0,options.indexOf("Yes"))});
     }));
@@ -283,6 +285,45 @@ test("the reference Changeling chooses a spare role while the table sleeps", asy
     expect(JSON.stringify(v.variantView!.table ?? {})).not.toContain("spare");
   }
   await page.screenshot({path:info.outputPath("swap.png"),fullPage:true});
+  await finish(page,{read,play},8);
+});
+
+test("reference Werewolf lets the first nomination interrupt the day", async ({page,request},info) => {
+  const {fill,read,play,send} = await openRoom(page,request);
+  await page.getByTestId("game-setup").selectOption("hunt");
+  await page.getByLabel("Table size").selectOption("8");
+  await page.getByText("Wolves recruit a Minion").click();
+  await page.getByText("Everyone nominates at once").click();
+  await page.getByTestId("edition").selectOption("millers");
+  await expect(page.getByText("Everyone nominates at once")).toHaveCount(0);
+  await page.getByTestId("edition").selectOption("ultimate");
+  await page.getByText("Wolves recruit a Minion").click();
+  await fits(page);
+  await page.screenshot({path:info.outputPath("modules.png"),fullPage:true});
+  await page.getByRole("button",{name:"Save settings"}).click();
+  await expect.poll(async () => (await read(0)).variant).toMatchObject({mode:"hunt",options:["recruit"]});
+  await fill(8);
+  await page.reload();
+  await page.getByTestId("start-game").click();
+  await expect(page.getByTestId("variant-phase")).toBeVisible();
+  const all = () => Promise.all(Array.from({length:8},(_,i)=>read(i)));
+  let views = await all();
+  for (let step=0; step<30 && !views[0].variantView!.prompt.startsWith("Nominate"); step++) {
+    await Promise.all(views.filter(v=>v.actions.includes("respond")).map(v =>
+      play(v.me,{type:"respond",revision:v.revision,wave:v.variantView!.wave,choice:0})));
+    views = await all();
+  }
+  expect(views.every(v=>v.variantView!.options[0] === "Nominate nobody")).toBe(true);
+  const name = (v:View, choice:number) => ({type:"respond",revision:v.revision,wave:v.variantView!.wave,choice});
+  await play(3,name(views[3],2));
+  expect((await send(5,name(views[5],2))).status()).toBe(409);
+  views = await all();
+  expect(views[3].actions).toEqual([]);
+  await page.reload();
+  await expect(page.getByText("Second the nomination of Guest 1?")).toBeVisible();
+  await expect(page.getByTestId("variant-choice")).toHaveText(["Do not second","Second against Guest 1"]);
+  await fits(page);
+  await page.screenshot({path:info.outputPath("nomination.png"),fullPage:true});
   await finish(page,{read,play},8);
 });
 

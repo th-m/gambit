@@ -20,7 +20,6 @@ pub(super) const EFFECTS: &[&str] = &[
     "conspiracy",
     "night",
 ];
-const FORESIGHT: usize = 5;
 
 #[derive(Default, Debug, Clone, Serialize, Deserialize)]
 pub(super) struct Trial {
@@ -56,6 +55,9 @@ pub(super) struct Tryal {
     pub source: usize,
     pub card: usize,
     pub picks: usize,
+    /// Cards the Augur has sent to the bottom, below everything still loose.
+    #[serde(default)]
+    pub buried: usize,
     pub last_converted: Vec<usize>,
 }
 
@@ -202,6 +204,9 @@ impl Game {
         };
         let (coven, all) = (self.coven(), self.live());
         self.group_vote(&coven, &all, "coven", first, steps, what)
+    }
+    pub(super) fn court_picks(&self) -> usize {
+        self.court_ref().picks
     }
     /// If the second vote is split too, chance picks between those choices.
     fn coven_settles(&mut self, a: &Answers) -> usize {
@@ -399,22 +404,30 @@ impl Game {
             .collect();
         self.ask(i, "Take a card from the discards", options)
     }
-    /// Privately reads the whole deck, then lifts up to five cards to the top.
+    /// Privately reads the whole deck, then rebuilds it from the top down. Any
+    /// order is possible. Night and the Conspiracy can also go to the bottom.
     fn offer_foresight(&mut self) {
         let i = self.court_ref().seat;
         let done = self.court_ref().picks;
         let mut names: Vec<&str> = vec![];
         let mut options = vec![OptionItem::new("Keep the rest in order", "skip", 0)];
-        for &id in &self.deck[..self.deck.len().saturating_sub(done)] {
-            let name = self.card(id).name.as_str();
-            if !names.contains(&name) {
-                names.push(name);
-                options.push(OptionItem::new(name, "lift", 0).card(id))
-            }
-        }
-        if done == FORESIGHT || options.len() == 1 {
+        let loose = &self.deck[self.court_ref().buried..self.deck.len() - done];
+        if loose.len() < 2 {
             return self.tryal_menu();
         }
+        let mut sink = vec![];
+        for &id in loose {
+            let c = self.card(id);
+            if !names.contains(&c.name.as_str()) {
+                names.push(&c.name);
+                options.push(OptionItem::new(&c.name, "lift", 0).card(id))
+            }
+            if matches!(c.effect.as_str(), "night" | "conspiracy") {
+                let label = format!("{} to the bottom", c.name);
+                sink.push(OptionItem::new(label, "bury", 0).card(id))
+            }
+        }
+        options.extend(sink);
         self.open("tryalForesee", "action");
         self.ask(
             i,
@@ -459,7 +472,7 @@ impl Game {
                     .collect::<Vec<_>>()
                     .join(", ");
                 self.note(i, format!("The deck from the top · {order}."));
-                self.court().picks = 0;
+                (self.court().picks, self.court().buried) = (0, 0);
                 return self.offer_foresight();
             }
             _ => (),
@@ -888,11 +901,16 @@ impl Game {
             "tryalForesee" if a[0].1.action == "skip" => self.tryal_menu(),
             "tryalForesee" => {
                 let id = a[0].1.card;
-                let done = self.court_ref().picks;
                 self.data.deck.retain(|k| *k != id);
-                let at = self.deck.len() - done;
-                self.data.deck.insert(at, id);
-                self.court().picks += 1;
+                if a[0].1.action == "bury" {
+                    let at = self.court_ref().buried;
+                    self.data.deck.insert(at, id);
+                    self.court().buried += 1
+                } else {
+                    let at = self.deck.len() - self.court_ref().picks;
+                    self.data.deck.insert(at, id);
+                    self.court().picks += 1
+                }
                 self.offer_foresight()
             }
             "tryalExpose" => self.accused(safe_one(a)),

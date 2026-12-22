@@ -253,3 +253,77 @@ fn no_side_leaks_before_the_end() {
         }
     }
 }
+/// A table whose captain picks the mission as well as the crew.
+fn free(n: usize, seed: u32) -> Value {
+    let mut c = preset("mission");
+    c["options"] = json!(["anyOrder"]);
+    deal(&c, n, seed)
+}
+fn aim(g: &mut Value, k: usize) {
+    let c = g["captain"].as_u64().unwrap() as usize;
+    assert_eq!(
+        (g["step"].as_str(), pending(g)),
+        (Some("questPick"), vec![c])
+    );
+    choose(g, c, &format!("Mission {k}"));
+}
+fn offered_missions(g: &Value) -> Vec<usize> {
+    let c = g["captain"].as_u64().unwrap() as usize;
+    let options = view(g, c)["options"].to_string();
+    (1..=5)
+        .filter(|k| options.contains(&format!("Mission {k}")))
+        .collect()
+}
+#[test]
+fn the_captain_may_attempt_missions_in_any_order() {
+    let mut g = free(8, 2);
+    // The fifth stays closed until two others have passed.
+    assert_eq!(offered_missions(&g), [1, 2, 3, 4]);
+    aim(&mut g, 3);
+    assert_eq!(size(&g), 4);
+    let crew: Vec<_> = (0..4).collect();
+    propose(&mut g, &crew);
+    assert!(
+        view(&g, 0)["prompt"]
+            .as_str()
+            .unwrap()
+            .contains("mission 3")
+    );
+    everyone(&mut g, "Reject");
+    // The next captain chooses afresh.
+    assert_eq!(offered_missions(&g), [1, 2, 3, 4]);
+    aim(&mut g, 4);
+    mission(&mut g, 1);
+    assert_eq!(
+        g["points"],
+        json!([1, 0]),
+        "the fourth still needs two Fails"
+    );
+    assert!(public_log(&g).contains("Mission 4 passed"));
+    assert_eq!(
+        view(&g, 0)["table"]["board"],
+        json!([null, null, null, true, null])
+    );
+    assert_eq!(offered_missions(&g), [1, 2, 3]);
+    aim(&mut g, 2);
+    mission(&mut g, 1);
+    assert_eq!(
+        g["points"],
+        json!([1, 1]),
+        "one Fail sinks any other mission"
+    );
+    assert_eq!(offered_missions(&g), [1, 3]);
+    aim(&mut g, 1);
+    mission(&mut g, 0);
+    assert_eq!(offered_missions(&g), [3, 5]);
+    aim(&mut g, 5);
+    assert_eq!(size(&g), 5);
+    mission(&mut g, 0);
+    assert_eq!(g["step"], "finalGuess");
+}
+#[test]
+fn missions_run_in_order_without_the_option() {
+    let g = table(8, 2);
+    assert_eq!(g["step"], "crewPick");
+    assert!(view(&g, 0)["table"]["board"].is_null());
+}

@@ -8,7 +8,8 @@ const NAMES: [&str; 8] = ["Ada", "Beck", "Cy", "Dara", "Eli", "Finn", "Gia", "Hu
 
 fn replay(rules: &str, mode: &str, cfg: &Value, seed: u32, wild: bool) -> Result<(), String> {
     let mut state = start(cfg, NAMES.iter().map(|n| n.to_string()).collect(), seed)?;
-    let custom = cfg["roles"].as_array().is_some_and(|r| !r.is_empty());
+    let filled = |k: &str| cfg[k].as_array().is_some_and(|r| !r.is_empty());
+    let custom = filled("roles") || filled("options");
     let setup = custom.then_some(cfg);
     let mut dice = u64::from(seed) * 7919 + 11;
     for _ in 0..4096 {
@@ -71,6 +72,16 @@ fn main() -> Result<(), String> {
     let cfg = nightfolk(&reference["hunt"]);
     for (seed, wild) in [(31, false), (37, true)] {
         replay("reference", "hunt", &cfg, seed, wild)?
+    }
+    for (mode, options) in [
+        ("hunt", json!(["recruit", "sheriff"])),
+        ("mission", json!(["anyOrder"])),
+    ] {
+        let mut cfg = reference[mode].clone();
+        cfg["options"] = options;
+        for (seed, wild) in [(41, false), (43, true)] {
+            replay("reference", mode, &cfg, seed, wild)?
+        }
     }
     Ok(())
 }
