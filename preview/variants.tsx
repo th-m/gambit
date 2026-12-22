@@ -4,18 +4,43 @@ import { Link } from "react-router";
 import type { InspectCatalog, VariantConfig, VariantView, View } from "./game";
 import { CharacterLineup, RuleSummary } from "./character-lineup";
 import type { TableProps } from "./lobby";
+import classic from "./variant-classic.json";
 import defaults from "./variant-defaults.json";
 import "./variants.css";
 
-const presets = defaults as Record<VariantConfig["mode"], VariantConfig>;
+type Presets = Record<VariantConfig["mode"], VariantConfig>;
+const presets = defaults as Presets;
+const classics = classic as Presets;
+const starter = (config: VariantConfig) => (config.rules === 1 ? presets : classics)[config.mode];
 const modes = Object.keys(presets) as Array<keyof typeof presets>;
 const descriptions = {
-  mission: "Select a crew and vote in secret. The fates of the leaders can change the outcome.",
-  election: "Elect a government and decide which orders to enact.",
-  hunt: "Hunt at night, investigate and vote at dawn.",
-  hearing: "Expose secrets and bring suspects to a hearing.",
-  marshal: "Use cards, equipment and range to outlast your opponents.",
+  classic: {
+    mission: "Select a crew and vote in secret. The fates of the leaders can change the outcome.",
+    election: "Elect a government and decide which orders to enact.",
+    hunt: "Hunt at night, investigate and vote at dawn.",
+    hearing: "Expose secrets and bring suspects to a hearing.",
+    marshal: "Use cards, equipment and range to outlast your opponents.",
+  },
+  reference: {
+    mission: "Vote on each full crew. After three passed missions, Evil has one guess at the Seer.",
+    election: "Elect a captain and deputy, enact orders from a shared deck and use the powers they unlock.",
+    hunt: "The wolves agree on a victim each night. The village accuses and votes by day.",
+    hearing: "Accuse players to reveal their hidden trial cards. Allegiances can change hands.",
+    marshal: "Everyone’s character is public and their identity is secret. Play cards to outlast your enemies.",
+  },
 };
+
+// Optional modules for the reference rules. Every label names a table rule.
+const modules: Partial<Record<VariantConfig["mode"], [string, string][]>> = {
+  mission: [["lady", "Lantern · one player examines another after missions 2, 3 and 4"], ["extraFail", "Saboteur’s extra Fail"]],
+  hunt: [["sheriff", "Elect a Sheriff whose vote counts twice"], ["lovers", "Lovers · a villager links two players on the first night"]],
+};
+const editions = {
+  ultimate: [["packGone", 1], ["parity", 1]],
+  millers: [["packGone", 1], ["goodGone", 1]],
+} as const;
+const identityNames: Record<string, string> = {marshal:"Marshal", deputy:"Deputy", outlaw:"Outlaw", renegade:"Renegade"};
+export const identityName = (id: string) => identityNames[id] ?? id;
 
 type Draft = { config: VariantConfig | null; n?: number; error?: string };
 
@@ -36,6 +61,10 @@ export function readSetup(raw: string | null): Draft {
       return {config: null, error: "Use a version 1 setup from the game builder."};
     if (config.catalog !== undefined && config.catalog !== 1 && config.catalog !== 0)
       return {config:null, error:"This catalog version is unavailable."};
+    if (config.rules !== undefined && config.rules !== 0 && config.rules !== 1)
+      return {config:null, error:"These rules need a newer version of the game."};
+    if (config.options !== undefined && (!Array.isArray(config.options) || !config.options.every((o: unknown) => typeof o === "string")))
+      return {config:null, error:"Use a version 1 setup from the game builder."};
     if (config.sides !== undefined && (!config.sides || typeof config.sides !== "object" || Array.isArray(config.sides) ||
       Object.values(config.sides).some(s => s !== "evil" && s !== "good")))
       return {config:null, error:"Set character sides to good or evil."};
@@ -55,11 +84,22 @@ export function SetupEditor({raw, draft, busy, change, seats, inspect}: {
   const [uploadError, setUploadError] = useState("");
   const {config, error} = draft;
   // Keep drafts only for this open editor. Never write host data to storage.
-  const drafts = useRef(new Map<VariantConfig["mode"], string>());
+  const drafts = useRef(new Map<string, string>());
   function selectPreset(mode: VariantConfig["mode"] | "classic") {
-    if (config) drafts.current.set(config.mode, JSON.stringify({config, n:seats}));
+    if (config) keep(config);
     setUploadError("");
     change(mode === "classic" ? null : drafts.current.get(mode) ?? JSON.stringify(presets[mode], null, 2));
+  }
+  // Each ruleset keeps its own draft, so switching back loses nothing.
+  function keep(current: VariantConfig) {
+    const saved = JSON.stringify({config:current, n:seats});
+    drafts.current.set(current.mode, saved);
+    drafts.current.set(current.mode + "/" + (current.rules ?? 0), saved);
+  }
+  function selectRules(rules: number) {
+    if (!config) return;
+    keep(config);
+    change(drafts.current.get(config.mode + "/" + rules) ?? JSON.stringify((rules ? presets : classics)[config.mode], null, 2));
   }
   const title = (key: keyof typeof presets) => config?.mode === key && config.title.trim() ? config.title : presets[key].title;
   const edit = (patch: Partial<VariantConfig>) => change(JSON.stringify({...config, ...patch}, null, 2));
@@ -73,10 +113,29 @@ export function SetupEditor({raw, draft, busy, change, seats, inspect}: {
       </select>
     </label>
     {config && <>
-      <p className="subtle">{descriptions[config.mode]}</p>
+      <label>Rules
+        <select data-testid="ruleset" value={config.rules ?? 0} onChange={e => selectRules(Number(e.target.value))}>
+          <option value={1}>Reference rules</option><option value={0}>Gambit classic</option>
+        </select>
+      </label>
+      <p className="subtle">{descriptions[config.rules === 1 ? "reference" : "classic"][config.mode]}</p>
+      {config.rules === 1 && config.mode === "hunt" && <label>Edition
+        <select data-testid="edition" value={config.edition} onChange={e => {
+          const edition = e.target.value as keyof typeof editions;
+          edit({edition, victory: editions[edition].map(([kind, threshold]) => ({kind, threshold, timing: "now"}))});
+        }}>
+          <option value="ultimate">Quiet first night, majority vote, wolves win at parity</option>
+          <option value="millers">Nightly hunts, plurality vote, wolves must outlast everyone</option>
+        </select>
+      </label>}
+      {config.rules === 1 && modules[config.mode]?.map(([id, label]) => <label key={id} className="variant-module">
+        <input type="checkbox" checked={config.options?.includes(id) ?? false} onChange={e =>
+          edit({options: e.target.checked ? [...config.options ?? [], id] : config.options?.filter(o => o !== id)})} />
+        <span>{label}</span>
+      </label>)}
       <div className="variant-phases">{config.phases.map(({type}, i) => <span key={i}>{type}</span>)}</div>
       <div className="settings-grid">
-        <label>Round limit<input type="number" required min="1" max="20" step="1" value={config.limit || ""}
+        <label>Round limit<input type="number" required min="1" max={config.rules === 1 ? 100 : 20} step="1" value={config.limit || ""}
           onChange={e => edit({limit: Number(e.target.value)})} /></label>
         <label>At the limit<select value={config.fallback} onChange={e => edit({fallback: e.target.value})}>
           <option value="draw">Draw</option><option value="survivors">Survivors</option>
@@ -90,7 +149,7 @@ export function SetupEditor({raw, draft, busy, change, seats, inspect}: {
           <p className="subtle">Earlier setup · {config.roles.length ? config.roles.join(", ") : "Automatic roles"}</p>
           <button type="button" className="button button-secondary button-small" onClick={() => edit({catalog:1})}>Use adaptive characters</button>
         </div>}
-      <p className="subtle">Rules v{config.version} · Settings lock when the game begins.</p>
+      <p className="subtle">{config.rules === 1 ? "Reference rules" : "Gambit classic"} · Settings lock when the game begins.</p>
     </>}
     <details>
       <summary>Import or edit setup</summary>
@@ -110,7 +169,7 @@ export function SetupEditor({raw, draft, busy, change, seats, inspect}: {
         <div className="button-row">
           <button type="button" className="button button-secondary button-small" onClick={() => {
             setUploadError("");
-            change(config ? JSON.stringify(presets[config.mode], null, 2) : null);
+            change(config ? JSON.stringify(starter(config), null, 2) : null);
           }}>Reset preset</button>
           {config && <a className="button button-secondary button-small" download="gambit-setup.json"
             href={"data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify({config,n:seats}, null, 2))}>Export setup</a>}
@@ -123,11 +182,14 @@ export function SetupEditor({raw, draft, busy, change, seats, inspect}: {
 
 export function VariantBanner({view, game}: {view:View; game:VariantView}) {
   const winner = view.winner;
+  const names = game.winners?.map(i => game.players[i].name).join(", ");
+  const result = game.stalled ? "Game stopped" : winner === "draw" ? "A draw" : winner === "independent" ? names + " wins alone" : winner + " wins";
   return <div className="phase-banner variant-banner">
     <div>
-      <p className="eyebrow">{view.variant?.title} · Rules v{view.variant?.version}</p>
-      <h1 data-testid="variant-phase">{winner ? winner === "draw" ? "A draw" : winner + " wins" : game.phase}</h1>
+      <p className="eyebrow">{view.variant?.title} · {view.variant?.rules === 1 ? "Reference rules" : "Gambit classic"}</p>
+      <h1 data-testid="variant-phase">{winner ? result : game.phase}</h1>
       <p>{winner ? view.reason : "Round " + game.round + " of " + view.variant?.limit}</p>
+      {winner && names && winner !== "independent" && <p>Winners · {names}</p>}
       {winner && game.personalWin && <p>You completed your personal objective.</p>}
     </div>
     <span className="phase-emblem" aria-hidden="true"><BookOpen /></span>
@@ -139,6 +201,23 @@ export function VariantScore({game, view}: {game:VariantView; view:View}) {
   if (!score) return null;
   const mode = view.variant?.mode;
   const alive = game.players.filter(p => p.alive);
+  const table = game.table;
+  const seat = (i?: number | null) => i == null ? undefined : game.players[i]?.name;
+  if (table) {
+    const facts = [
+      mode === "mission" && `Passed ${score.good}`, mode === "mission" && `Failed ${score.evil}`,
+      mode === "mission" && `Crew of ${table.crewSize}`, mode === "mission" && `Rejected in a row ${table.rejections} of 5`,
+      mode === "election" && `Open ${table.open}`, mode === "election" && `Quiet ${table.quiet}`,
+      mode === "election" && `Failed governments ${table.failures} of 3`,
+      mode !== "mission" && mode !== "election" && `${alive.length} alive`,
+      seat(table.captain) && `Captain ${seat(table.captain)}`, seat(table.deputy) && `Deputy ${seat(table.deputy)}`,
+      !!table.crew?.length && `Crew ${table.crew.map(seat).join(", ")}`,
+      seat(table.lantern) && `Lantern ${seat(table.lantern)}`, seat(table.sheriff) && `Sheriff ${seat(table.sheriff)}`,
+      seat(table.turn) && `Turn ${seat(table.turn)}`,
+      table.deck !== undefined && `Deck ${table.deck}`, table.discard !== undefined && `Discards ${table.discard}`,
+    ].filter(Boolean);
+    return <div className="score variant-phases" aria-label="Score">{facts.map(fact => <span key={fact as string}>{fact}</span>)}</div>;
+  }
   const wounded = alive.filter(p => p.wounded).length;
   return <div className="score variant-phases" aria-label="Score">
     {mode === "mission" || mode === "election" || !!(score.good + score.evil) ? <>
@@ -155,9 +234,11 @@ export function VariantRole({game}: {game:VariantView}) {
   return <details className="panel role-card variant-role">
     <summary><Eye size={16} aria-hidden="true" />Your role and clues</summary>
     <div className="role-heading">
-      <div><p className="eyebrow">{game.side}</p><h2 data-testid="variant-role">{game.character?.name ?? game.role}</h2></div>
+      <div><p className="eyebrow">{game.identity ? identityName(game.identity) : game.side}</p><h2 data-testid="variant-role">{game.character?.name ?? game.role}</h2></div>
     </div>
-    {game.character && <RuleSummary character={game.character} />}
+    {game.character && <RuleSummary character={game.objective ? {...game.character, objective: game.objective} : game.character} />}
+    {!!game.trials?.length && <div className="variant-phases" aria-label="Your trial cards">{game.trials.map((card,i) =>
+      <span key={i}>{card.name}{card.revealed && " · revealed"}</span>)}</div>}
     {!!game.hand.length && <div className="variant-phases" aria-label="Your cards">{game.hand.map((card,i) => <span key={i}>{card}</span>)}</div>}
     {!!game.equipment.length && <p>Equipped · {game.equipment.join(", ")}</p>}
     {!!notes.length && <ol className="variant-notes" aria-label="Private clues">

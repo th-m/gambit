@@ -91,28 +91,33 @@ function RosterEditor(props: Props) {
       </div>
     </div>;
   }
+  // Reference BANG! and Salem deal sides apart from characters.
+  const secret = config.rules === 1 && (config.mode === "marshal" || config.mode === "hearing");
   const totals = {good:0, evil:0, neutral:0};
   for (const role of roles) {
     const c = characters.get(role);
     if (c) totals[c.side]++;
   }
   return <div className="character-editor" aria-busy={loading}>
-    <p className="subtle">Choose a slot and change its character. Players receive these roles at random.</p>
+    <p className="subtle">Choose a slot and change its character. {secret && !config.roles.length ?
+      "Until you do, each game deals characters at random from the whole reference set." : "Players receive these roles at random."}</p>
     <label>Wounds<select value={config.wounds ? "on" : "off"} onChange={e=>edit({wounds:e.target.value==="on"})}>
       <option value="off">Off · Direct elimination</option>
       <option value="on">On · Allow treatment</option>
     </select></label>
     <div aria-label="Team sizes" className="variant-phases">
-      <span>{totals.good} Good</span>
-      <span>{totals.evil} Evil</span>
-      {totals.neutral > 0 && <span>{totals.neutral} Independent</span>}
+      {secret ? <span>Sides dealt in secret</span> : <>
+        <span>{totals.good} Good</span>
+        <span>{totals.evil} Evil</span>
+        {totals.neutral > 0 && <span>{totals.neutral} Independent</span>}
+      </>}
     </div>
     <div role="group" aria-label="Character slots" className="character-slots">
       {roles.map((id,i) => {
         const c = characters.get(id);
         return <button key={i} type="button" data-testid={"role-slot-"+i} aria-pressed={slot===i} onClick={()=>choose(i)}>
           <span>{i+1} · {c?.name ?? id}</span>
-          {c && <small>{sideName[c.side]}</small>}
+          {c && !secret && <small>{sideName[c.side]}</small>}
         </button>;
       })}
     </div>
@@ -134,7 +139,7 @@ function RosterEditor(props: Props) {
     </label>
     <p className="subtle" role="status">{loading ? "Checking this setup…" :
       options.length ? options.length+" of "+characters.size+" options" : "No matches. Clear the search or choose a different alignment."}</p>
-    {character?.alignment === "either" && character.side !== "neutral" &&
+    {!secret && character?.alignment === "either" && character.side !== "neutral" &&
       <label>Side for {character.name}<select data-testid="slot-side" value={sides[character.id] ?? ""}
         onChange={e=>{
           const next = {...sides};

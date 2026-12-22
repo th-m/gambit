@@ -19,6 +19,9 @@ export type Player = {
 export type VariantSummary = {
   version: number; mode: "mission" | "election" | "hunt" | "hearing" | "marshal";
   title: string; limit: number;
+  // Absent or 0 keeps Gambit classic. 1 follows the reference game.
+  rules?: number;
+  edition?: string;
 };
 export type VariantCharacter = {
   id: string; name: string; alignment: Side | "either"; side: Side | "neutral";
@@ -29,8 +32,16 @@ export type VariantConfig = VariantSummary & {
   wounds?: boolean;
   sides?: Record<string, Side>;
   fallback: string;
+  options?: string[];
+  victory?: { kind: string; threshold: number; timing: string }[];
   roles: string[];
   phases: { type: string; reaction: string }[];
+};
+export type VariantSeat = {
+  name: string; alive: boolean; wounded: boolean; equipment: string[];
+  role?: string; roleName?: string; side?: string; personalWin?: boolean;
+  identity?: string; health?: number; maxHealth?: number; handCount?: number;
+  trialsHidden?: number; trialsShown?: string[]; accusations?: number; stocks?: number;
 };
 export type VariantView = {
   character?: VariantCharacter;
@@ -39,7 +50,16 @@ export type VariantView = {
   prompt: string; options: string[]; log: string[];
   role: string; side: string; hand: string[]; equipment: string[];
   publicLog?: string[];
-  players: {name: string; alive: boolean; wounded:boolean; equipment:string[]; role?:string; roleName?:string; side?:string; personalWin?:boolean}[];
+  players: VariantSeat[];
+  // Present only under reference rules.
+  rules?: number; objective?: string; identity?: string;
+  trials?: {name: string; revealed: boolean}[];
+  table?: {
+    captain?: number; deputy?: number | null; crew?: number[]; crewSize?: number; rejections?: number; lantern?: number;
+    open?: number; quiet?: number; failures?: number; deck?: number; discard?: number; veto?: boolean;
+    sheriff?: number | null; turn?: number; marshal?: number;
+  };
+  winners?: number[]; stalled?: boolean;
   score?: {good: number; evil: number; strikes: number};
   personalWin?: boolean;
 };
@@ -74,7 +94,7 @@ export type View = {
   deadline?: number;
   timeoutCount?: number;
   beep?: string;
-  winner?: Side | "draw";
+  winner?: Side | "draw" | "independent";
   reason?: string;
   log: string[];
 };

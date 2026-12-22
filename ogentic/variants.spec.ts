@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { chooseTheme } from "./eight";
 import { ports } from "./ports";
 import defaults from "../preview/variant-defaults.json";
+import classic from "../preview/variant-classic.json";
 import type { View } from "../preview/game";
 
 const endpoint = ports(4417).apiOrigin + "/command";
@@ -39,7 +40,7 @@ async function openRoom(page: Page, request: APIRequestContext) {
 // Loopback only. Use each player’s own options, without consulting private
 // state or arranging the deal. Test the normal command path through reveal.
 async function finish(page: Page, table: Pick<Awaited<ReturnType<typeof openRoom>>,"play"|"read">, n:number) {
-  for (let step=0; step<400; step++) {
+  for (let step=0; step<2000; step++) {
     const views = await Promise.all(Array.from({length:n},(_,seat)=>table.read(seat)));
     const {phase, winner, reason} = views[0];
     if (phase === "finished") {
@@ -63,7 +64,7 @@ async function finish(page: Page, table: Pick<Awaited<ReturnType<typeof openRoom
     expect(pending.length).toBeGreaterThan(0);
     await Promise.all(pending.map(v => {
       const {options, wave} = v.variantView!;
-      return table.play(v.me,{type:"respond",revision:v.revision,wave,choice:Math.max(0,options.indexOf("Yes"))});
+      return table.play(v.me,{type:"respond",revision:v.revision,wave,choice:v.variant!.rules ? (step*7+v.me*3)%options.length : Math.max(0,options.indexOf("Yes"))});
     }));
   }
   throw Error("The setup failed to reach a result.");
@@ -73,7 +74,7 @@ async function fits(page:Page) {
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 }
 
-test("import a guide setup and race seven guests against a mobile host and a retry", async ({page, request}, info) => {
+test("import a classic guide setup and race seven guests against a mobile host and a retry", async ({page, request}, info) => {
   const {send,play,read,fill,ids} = await openRoom(page, request);
   const save = page.getByRole("button",{name:"Save settings"});
   const setup = page.getByTestId("game-setup");
@@ -83,8 +84,9 @@ test("import a guide setup and race seven guests against a mobile host and a ret
   await json.fill("{");
   await expect(save).toBeDisabled();
   await expect(page.getByRole("alert")).toContainText("complete setup");
-  await json.fill(JSON.stringify({config:{...defaults.mission,title:"Night shift"},n:8}));
+  await json.fill(JSON.stringify({config:{...classic.mission,title:"Night shift"},n:8}));
   await expect(page.getByLabel("Table size")).toHaveValue("8");
+  await expect(page.getByTestId("ruleset")).toHaveValue("0");
   await page.getByLabel("Round limit").fill("3");
   const [download] = await Promise.all([
     page.waitForEvent("download"),
@@ -92,7 +94,7 @@ test("import a guide setup and race seven guests against a mobile host and a ret
   ]);
   const path = await download.path();
   const wrapper = JSON.parse(await readFile(path, "utf8"));
-  expect(wrapper).toEqual({config:{...defaults.mission,title:"Night shift",limit:3},n:8});
+  expect(wrapper).toEqual({config:{...classic.mission,title:"Night shift",limit:3},n:8});
   await setup.selectOption("classic");
   await page.locator("input[type=file]").setInputFiles(path);
   await expect(page.getByLabel("Round limit")).toHaveValue("3");
@@ -151,47 +153,104 @@ test("import a guide setup and race seven guests against a mobile host and a ret
   await finish(page,{read,play},8);
 });
 
-for (const [index, mode] of (["marshal","hunt","hearing","election"] as const).entries()) {
+for (const rules of [1,0]) for (const [index, mode] of (["marshal","hunt","hearing","election"] as const).entries()) {
   const theme = (["spy","bay","orbit","court"] as const)[index];
-  test(`play the ${mode} setup on mobile in ${theme}`, async ({page,request},info) => {
+  test(`play the ${rules ? "reference" : "classic"} ${mode} setup on mobile in ${theme}`, async ({page,request},info) => {
     const {fill,read,play} = await openRoom(page,request);
     await chooseTheme(page,theme);
     await page.getByTestId("game-setup").selectOption(mode);
+    await expect(page.getByTestId("ruleset")).toHaveValue("1");
+    await page.getByTestId("ruleset").selectOption(String(rules));
     await page.getByLabel("Table size").selectOption("8");
+    if (rules && (mode === "marshal" || mode === "hearing")) {
+      await page.locator(".character-lineup summary").click();
+      await expect(page.getByLabel("Team sizes")).toHaveText("Sides dealt in secret");
+    }
     await fits(page);
     const save = page.getByRole("button",{name:"Save settings"});
     await save.click();
     await expect.poll(async () => (await read(0)).variant?.mode).toBe(mode);
     await fill(8);
     await page.reload();
+    await expect(page.getByTestId("ruleset")).toHaveValue(String(rules));
     await fits(page);
     await page.getByTestId("start-game").click();
     await expect(page.getByTestId("variant-phase")).toBeVisible();
     await fits(page);
     await page.screenshot({path:info.outputPath(mode+".png"),fullPage:true});
     const players = await Promise.all(Array.from({length:8}, (_,i)=>read(i)));
+    // BANG! and Salem characters are public. Identities and trial cards are not.
+    const open = !!rules && (mode === "marshal" || mode === "hearing");
     for (const v of players) {
       expect(v.variant?.mode).toBe(mode);
+      expect(v.variant?.rules ?? 0).toBe(rules);
       expect(v.theme).toBe(theme);
-      expect(v.variantView!.character?.id).toBe(v.variantView!.role);
-      expect(v.variantView!.players.every(p=>!("character" in p || "roleName" in p || "side" in p || "role" in p))).toBe(true);
-      expect(v.variantView!.players.some(p => "hand" in p)).toBe(false);
+      const table = v.variantView!;
+      expect(table.character?.id).toBe(table.role);
+      expect(table.players.every(p=>!("character" in p || "side" in p || "hand" in p || "trials" in p))).toBe(true);
+      expect(table.players.every(p=>("role" in p) === open && ("roleName" in p) === open)).toBe(true);
+      const known = table.players.filter(p=>p.identity);
+      expect(known.map(p=>p.identity)).toEqual(rules && mode === "marshal" ? ["marshal"] : []);
       if (mode === "marshal") {
-        const {hand,log,publicLog,role} = v.variantView!;
+        const {hand,log,publicLog,role} = table;
         expect(hand.length).toBeGreaterThan(0);
-        expect(publicLog?.some(line => line.includes(" drew "))).toBe(false);
-        const draws = log.filter(line => line.includes(" drew "));
-        expect(draws.every(line => line.includes(v.players[v.me].name + " drew "))).toBe(true);
-        if (role === "renegade") expect(v.variantView).not.toHaveProperty("protected");
+        if (!rules) {
+          expect(publicLog?.some(line => line.includes(" drew "))).toBe(false);
+          const draws = log.filter(line => line.includes(" drew "));
+          expect(draws.every(line => line.includes(v.players[v.me].name + " drew "))).toBe(true);
+          if (role === "renegade") expect(table).not.toHaveProperty("protected");
+        }
       }
+      if (rules && mode === "hearing") {
+        expect(table.trials).toHaveLength(4);
+        expect(table.trials!.every(t=>!t.revealed)).toBe(true);
+      }
+    }
+    if (rules && mode === "marshal") {
+      const dealt = players.map(v=>v.variantView!.identity).sort();
+      expect(dealt).toEqual(["deputy","deputy","marshal","outlaw","outlaw","outlaw","renegade","renegade"]);
     }
     const answers = players.filter(v => v.actions.includes("respond"));
     expect(answers.length).toBeGreaterThan(0);
     await Promise.all(answers.map(v => play(v.me,{type:"respond",revision:v.revision,wave:v.variantView!.wave,choice:0})));
     expect((await read(0)).revision).toBe(players[0].revision+answers.length);
     await finish(page,{read,play},8);
+    await page.screenshot({path:info.outputPath(mode+"-end.png"),fullPage:true});
   });
 }
+
+test("the reference captain names a full crew before anyone votes", async ({page,request},info) => {
+  const {fill,read,play} = await openRoom(page,request);
+  await page.getByTestId("game-setup").selectOption("mission");
+  await page.getByLabel("Table size").selectOption("8");
+  await page.getByRole("button",{name:"Save settings"}).click();
+  await expect.poll(async () => (await read(0)).variant?.rules).toBe(1);
+  await fill(8);
+  await page.reload();
+  await page.getByTestId("start-game").click();
+  await expect(page.getByTestId("variant-phase")).toBeVisible();
+  let captain = -1;
+  for (let step=0; step<8; step++) {
+    const views = await Promise.all(Array.from({length:8},(_,i)=>read(i)));
+    const pending = views.filter(v=>v.actions.includes("respond"));
+    if (pending.length > 1) {
+      expect(pending).toHaveLength(8);
+      const {crew,crewSize} = views[0].variantView!.table!;
+      expect(crew).toHaveLength(crewSize!);
+      for (const v of views) {
+        expect(v.variantView!.table!.crew).toEqual(crew);
+        expect(v.variantView!.players.every(p=>!p.role)).toBe(true);
+      }
+      await page.screenshot({path:info.outputPath("crew-vote.png"),fullPage:true});
+      return finish(page,{read,play},8);
+    }
+    expect(pending).toHaveLength(1);
+    if (captain < 0) captain = pending[0].me;
+    expect(pending[0].me).toBe(captain);
+    await play(captain,{type:"respond",revision:pending[0].revision,wave:pending[0].variantView!.wave,choice:0});
+  }
+  throw Error("The crew never reached a vote.");
+});
 
 test("adaptive catalog is host-only, preserves the draft and resolves private character rules", async ({page,request},info) => {
   const {play, read, send, fill} = await openRoom(page, request);
@@ -277,7 +336,7 @@ test("adaptive catalog is host-only, preserves the draft and resolves private ch
 test("old setup upgrades on request and the host can repair an invalid custom lineup", async ({page,request})=>{
   const {read,send} = await openRoom(page,request);
   await page.getByText("Import or edit setup").click();
-  const legacy = {...defaults.election,catalog:undefined};
+  const legacy = {...classic.election,catalog:undefined};
   const source = page.getByTestId("setup-json");
   await source.fill(JSON.stringify({config:legacy,n:8}));
   await expect(page.locator(".character-lineup")).toHaveCount(0);

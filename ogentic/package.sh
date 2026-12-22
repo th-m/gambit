@@ -16,7 +16,7 @@ fi
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/gambit-lambda-build.XXXXXX")
 trap 'rm -rf "$scratch"' EXIT
 mkdir "$scratch/source" "$scratch/binaries" "$scratch/preview"
-cp "$root/preview/variant-catalog.json" "$root/preview/variant-defaults.json" "$scratch/preview/"
+cp "$root/preview/variant-catalog.json" "$root/preview/variant-classic.json" "$root/preview/variant-defaults.json" "$scratch/preview/"
 tar -C "$root/backend" --exclude='./target' --exclude='./variants/target' -cf - . | tar -C "$scratch/source" -xf -
 
 # The ARM64 musl toolchain emits static binaries that do not require Lambda's glibc.
