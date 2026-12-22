@@ -117,6 +117,7 @@ rule("Werewolf", "First night", "Ultimate has no kill. Miller’s Hollow does.",
 rule("Werewolf", "Day vote · Ultimate", "A nomination, a second, then more than half. Nominations continue after an acquittal.", "Single absolute majority vote.", "Everyone nominates once at the same time. Each seconded player gets a vote, most-nominated first.", "intentional adaptation", "a_nominee_needs_a_second_and_more_than_half", ultimate);
 rule("Werewolf", "Day vote · Miller’s Hollow", "Most votes. A tie spares everyone.", "Single absolute majority vote.", "Reference behavior.", F, "a_tied_plurality_spares_everyone_in_millers", pact);
 rule("Werewolf", "Wolf victory", "Ultimate at parity after any death. Miller’s Hollow when nobody else is left.", "Parity only after a day vote.", "Follows the edition.", F, "parity_ends_ultimate_but_not_millers");
+rule("Werewolf", "Witch’s two potions", "One healing and one poison potion per game.", "Absent. The Writ Bearer is only a loose match.", "Absent.", "unsupported", "", pact);
 rule("Werewolf", "Role reveal", "On death.", "Hidden.", "Revealed.", F, "deaths_reveal_roles_and_the_hunter_fires_last");
 rule("Salem", "Dead end after the Nightbinder dies", "Any living witch can choose the night victim.", "Seed 894520007 could never finish.", "Finishes. The kill belongs to all current Witches.", F, "the_reported_dead_end_now_reaches_a_result");
 rule("Salem", "Trial cards", "3 to 5 hidden cards each, by table size.", "Fixed Good or Evil roles.", "Reference counts.", F, "trial_cards_follow_the_published_counts");

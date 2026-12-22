@@ -1,12 +1,12 @@
 # Gambit mechanical parity · Report
 
-[Comparison matrix](matrix.csv) · [Roadmap](ROADMAP.md) · [Verification](VERIFICATION.md) · [Guide v11](../Gambit-ability-builder-v11/gambit-characters.html#formats)
+[Comparison matrix](matrix.csv) · [Roadmap](ROADMAP.md) · [Verification](VERIFICATION.md) · [Completion plan](PLAN.md) · [Guide v11](../Gambit-ability-builder-v11/gambit-characters.html#formats)
 
 All five formats now play by their reference games’ rules by default. The old behavior is kept as **Gambit classic**. Nothing has been deployed, and no balance tuning was done.
 
 ## Result
 
-The matrix covers 125 character comparisons and 43 format rules.
+The matrix covers 125 character comparisons and 44 format rules.
 
 | Outcome | Characters | Format rules |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ The matrix covers 125 character comparisons and 43 format rules.
 | Already matched | 5 | 2 |
 | Intentional adaptation | 64 | 4 |
 | Provisional, source not confirmed | 8 | 3 |
-| Unsupported | 2 | 1 |
+| Unsupported | 2 | 2 |
 
 Most of the 64 adaptations are loose thematic pairings from the earlier study. Those characters keep their own Gambit powers.
 
@@ -39,6 +39,7 @@ Reference rules are the default. Salem uses trial cards. Werewolf defaults to Ul
 
 ### Not built
 
+- Werewolf’s Witch, with one healing and one poison potion. The Writ Bearer is only a loose match.
 - Werewolf’s Thief needs spare roles set aside before the deal. The Little Girl relies on physical peeking.
 - Avalon’s variant that lets the leader choose the quest order.
 
@@ -51,7 +52,7 @@ Reference rules are the default. Salem uses trial cards. Werewolf defaults to Ul
 ### Adapted for online play
 
 - Ultimate Werewolf nominations happen at the same time, one per player.
-- The Sheriff option uses Miller’s heir rule in both editions. Wolves and the Minion know each other, which is a printed alternate.
+- The Sheriff option uses Miller’s heir rule in both editions. The Minion is dealt as a role, which is a printed alternate.
 - Salem Witches who disagree three times get one of their own choices at random. The Augur can lift five cards, where the reference allows any order.
 - The BANG! Survivor can heal whenever they are prompted, though not in moments with no prompt.
 - BANG! at 9–10 seats extends the published ratio, as no such game is published.
@@ -63,7 +64,6 @@ Reference rules are the default. Salem uses trial cards. Werewolf defaults to Ul
 - An unattended BANG! room can reach the 100-round safety stop. It is reported as stalled.
 - The server and web app must be released together. An older server ignores the ruleset and would play classic.
 
-## Your call later
+## Next
 
-1. Whether the eight provisional Salem powers should stay as they are or wait for a physical copy of the cards.
-2. Whether 9–10 seat BANG! should remain available under reference rules.
+The [completion plan](PLAN.md) covers every remaining difference and lists four decisions for you.
