@@ -402,7 +402,7 @@ function installFormats(){
      else add('Everyone','Most votes','A tie spares everyone')
      add('Death','Role revealed',uses('hunter')?'Hunter may take a last shot':'Check for a winner')
      if(option('sheriff')&&game.edition==='ultimate'&&!option('together'))add('Sheriff nominee','Another player seconds','More than half elects')
-     add('Night deaths','All announced together','Then the Hunter and Lovers follow')
+     if(uses('hunter')||option('sheriff'))add('Night deaths','All settled together','Then '+[uses('hunter')&&'the Hunter',option('sheriff')&&'the Sheriff’s badge'].filter(Boolean).join(' and '))
      if(option('sheriff'))add('Sheriff','Vote counts twice',game.edition==='ultimate'?'Village elects the next one':'Names an heir')
      if(option('recruit'))add('Wolves','Recruit a player on the first night','Minion who keeps their role')
      if(uses('changeling'))add('Changeling','Sees two spare roles','May become one of them')
@@ -549,6 +549,8 @@ function installFormats(){
  function toolsFor(group,i,label){
    const buttons=[['up','↑','Move up',!i],['down','↓','Move down',i+1===game[group].length],['remove','×','Remove',false]]
    if(group==='phases')buttons.splice(2,0,['repeat','+','Repeat',game.phases.length>=24])
+   // Reference goals are all checked at once, so their order means nothing.
+   if(group==='victory'&&isReference())buttons.splice(0,2)
    return `<div class="v9-tools">${buttons.map(([op,s,ex,dis])=>btn(op+':'+group+':'+i,s,'',dis,ex+' '+label+' '+(i+1))).join('')}</div>`
  }
  function phaseEditor(){
@@ -561,8 +563,8 @@ function installFormats(){
  }
  function winEditor(){
    const extra=Object.fromEntries(Object.keys(goals).filter(k=>!game.victory.some(v=>v.kind===k)&&(!isReference()||newGoals[mode].includes(k))).map(k=>[k,goalText(k)]))
-   return heading('Who wins?')+note(isReference()?'Reference goals are checked as soon as they happen, whatever their order here.':'Check eligible conditions in priority order. Move a higher priority condition up. At the round limit, the fallback applies only when no condition decides the result.')+
-     game.victory.map((v,i)=>section(line(stamp('Priority '+(i+1)),toolsFor('victory',i,'rule')),`<h4>${text(goalText(v.kind))}</h4>`,
+   return heading('Who wins?')+note(isReference()?'Goals are checked as soon as they happen. Their order here does not matter.':'Check eligible conditions in priority order. Move a higher priority condition up. At the round limit, the fallback applies only when no condition decides the result.')+
+     game.victory.map((v,i)=>section(line(stamp((isReference()?'Goal ':'Priority ')+(i+1)),toolsFor('victory',i,'rule')),`<h4>${text(goalText(v.kind))}</h4>`,
        row(needValue(v.kind)?number('Threshold',`victory.${i}.threshold`,v.threshold):'',isReference()?'':menu('Check',`victory.${i}.timing`,timing,v.timing)))).join('')+
      (Object.keys(extra).length?row(menu('New condition','goalNew',extra,Object.keys(extra)[0]),btn('add:victory','+ Add condition')):'')+
      section(row(number('Round limit','limit',game.limit,1,isReference()?100:20),menu('Fallback','fallback',fallback,game.fallback)),note(isReference()?'The round limit is a safety stop. A game that reaches it with “Declare a draw” is reported as stalled, never as a normal result.':'If a final vote, tied survivor count or sudden death still leaves a tie, record a draw.'))

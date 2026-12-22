@@ -14,12 +14,12 @@ const everyone = "play:all_characters_play_in_all_formats";
 // key: game/id or game//analog for a rule with no character
 const rows: Record<string, Row> = {
   "Avalon/seer": ["fixed", "Learns every Evil player except the Saboteur. Can only be attacked by the guess after three passes.", "knowledge_matches_the_reference"],
-  "Avalon/oracle": ["matches", "Sees the Seer and the Phantom unmarked.", "knowledge_matches_the_reference"],
+  "Avalon/oracle": ["fixed", "Sees the Seer and the Phantom unmarked. Without a Seer, no Good player stands in.", "an_oracle_without_a_seer_learns_no_good_player"],
   "Avalon/villager": ["matches", "No information and no power.", "knowledge_matches_the_reference"],
   "Avalon/assassin": ["fixed", "Never shoots during a mission. Names the Seer once, after three passed missions.", "three_passes_leave_one_guess_at_the_seer"],
-  "Avalon/saboteur": ["fixed", "Hidden from the Seer. The extra Fail is an optional rule and is off by default.", "knowledge_matches_the_reference"],
+  "Avalon/saboteur": ["fixed", "Hidden from the Seer. The extra Fail is a Gambit house rule and is off by default.", "knowledge_matches_the_reference"],
   "Avalon/minion": ["fixed", "Evil players know one another, apart from the Sleeper.", "knowledge_matches_the_reference"],
-  "Avalon/phantom": ["fixed", "Appears beside the Seer to the Oracle.", "knowledge_matches_the_reference"],
+  "Avalon/phantom": ["fixed", "Appears beside the Seer to the Oracle. Without an Oracle, an ordinary Evil player.", "a_phantom_without_an_oracle_is_an_ordinary_evil_player"],
   "Avalon/sleeper": ["matches", "Unknown to other Evil players, and does not know them.", "knowledge_matches_the_reference"],
   "Avalon/insider": ["matches", "Knows its allies, like any ordinary Evil player.", "knowledge_matches_the_reference"],
   "Avalon/tracker": ["intentional adaptation", "Keeps its Gambit power. The reference token is now the optional Lantern, which any seat can hold.", "the_lantern_passes_after_the_second_mission"],
@@ -29,12 +29,12 @@ const rows: Record<string, Row> = {
   "Secret Hitler/insider": ["fixed", "Knows the Usurper and the rest of Evil.", "the_usurper_knows_allies_only_at_small_tables"],
   "Werewolf/wolf": ["fixed", "All living Wolves agree on one victim. Any of them can die without stopping the hunt.", "the_kill_survives_the_death_of_any_wolf"],
   "Werewolf/villager": ["fixed", "Votes only. Roles are now revealed on death.", "deaths_reveal_roles_and_the_hunter_fires_last"],
-  "Werewolf/seer": ["fixed", "Reads Wolf or not Wolf. A Minion reads as Good.", "the_seer_reads_wolves_only"],
+  "Werewolf/seer": ["fixed", "Learns a side in Ultimate and sees the card in Miller’s Hollow. A Minion reads as Good.", "the_millers_seer_is_shown_the_card_and_the_ultimate_seer_only_a_side"],
   "Werewolf/hunter": ["fixed", "May take one player along on death, before victory is checked.", "a_hunter_can_turn_parity_into_a_village_win"],
   "Werewolf/minion": ["fixed", "Knows the Wolves and never hunts. Dealt as a role, which is the printed alternate, or recruited by the Wolves on the first night as an Ultimate option. A recruit keeps their role and reads as Good.", "wolves_recruit_a_minion_who_keeps_their_role"],
   "Werewolf/guardian": ["fixed", "Never protects the same player twice in a row. May protect themself in Miller’s Hollow only.", "only_the_millers_guardian_may_protect_themself"],
   "Werewolf//Cupid and Lovers": ["fixed", "A dealt supporting role that links two players on the first night. Deaths are linked, a mixed couple wins alone, and Miller’s Lovers may not vote against each other.", "lovers_die_together_and_a_mixed_couple_wins_alone"],
-  "Werewolf//Sheriff": ["fixed", "Optional rule. Counts twice. A dying Sheriff names an heir in Miller’s Hollow, and Ultimate holds a new election the next day.", "ultimate_elects_a_new_sheriff_instead_of_naming_an_heir"],
+  "Werewolf//Sheriff": ["fixed", "Optional rule. Counts twice when eliminating. Ultimate elects by nomination, second and more than half, and holds a new election after a death. In Miller’s Hollow the most votes elect, and a dying Sheriff names an heir.", "the_ultimate_sheriff_needs_a_second_and_more_than_half"],
   "Werewolf//Thief": ["fixed", "Played by the new Changeling, in Miller’s Hollow only. Two Villagers join the deck, two cards are set aside, and two spare Wolves force the swap. Gambit’s own Thief is unrelated.", "the_changeling_may_keep_their_card_or_become_a_spare"],
   "Werewolf//Little Girl": ["unsupported", "Left out by decision. The role depends on physically peeking, so an online version would be a new design.", ""],
   "Salem/nightbinder": ["fixed", "Every current Witch votes on one shared night kill. Allegiance follows hidden trial cards, so this seat holds no fixed office.", "the_night_kill_survives_the_death_of_one_witch"],
@@ -44,7 +44,7 @@ const rows: Record<string, Row> = {
   "Salem/stonewall": ["fixed", "Needs eight accusations, or sixteen with Piety’s equivalent.", "accusation_thresholds_follow_each_character"],
   "Salem/estate-keeper": ["fixed", "Takes up to three cards from a dead hand, taking turns with the Echo when both qualify.", "the_estate_keeper_and_echo_take_turns"],
   "Salem/echo": ["fixed", "Uses the power of the nearest living player on the right.", "bound_fates_fall_together_and_the_echo_copies_its_right"],
-  "Salem/unbound": ["fixed", "Ignores the Black Cat and linked deaths.", "bound_fates_fall_together_and_the_echo_copies_its_right"],
+  "Salem/unbound": ["fixed", "Ignores the Black Cat and survives a linked death. The partner still dies with them.", "the_unbound_outlives_a_partner_who_cannot_outlive_them"],
   "Salem/magistrate": ["fixed", "Needs one accusation fewer, only when playing an accusation.", "the_magistrates_discount_needs_an_accusation"],
   "Salem/augur": ["fixed", "Reads the whole deck once and may put it in any order, Night and Conspiracy included.", "the_augur_may_put_the_whole_deck_in_any_order"],
   "Salem/deflector": ["provisional", "A reveal also clears the accusations against them.", "reveals_trigger_the_deflector_and_the_gallery_clerk"],
@@ -54,7 +54,7 @@ const rows: Record<string, Row> = {
   "Salem/recycler": ["provisional", "Twice per game, takes two cards from the discards.", "the_recycler_can_take_two_cards_of_one_name"],
   "Salem/salvager": ["provisional", "Loses half a hand to a Bonfire. The lost cards are random.", "the_estate_keeper_inherits_and_the_salvager_keeps_half"],
   "Salem/examiner": ["provisional", "May play an Alibi as seven accusations.", "accusation_thresholds_follow_each_character"],
-  "Salem/sanctuary": ["provisional", "Confesses once without revealing a card.", "a_confession_reveals_a_card_and_survives_the_night"],
+  "Salem/sanctuary": ["provisional", "Confesses once without revealing a card.", "sanctuary_survives_the_night_without_showing_a_card"],
   "Salem//Not a Witch": ["fixed", "Every seat holds separate trial cards. A safe card proves nothing about the others.", "seven_accusations_reveal_one_card_and_only_the_last_witch_card_kills"],
   "BANG!/marshal": ["fixed", "Public, starts first, with one extra health.", "identities_health_and_hands_follow_the_published_table"],
   "BANG!/deputy": ["fixed", "Revealed on death. The Marshal discards everything for killing one.", "killing_pays_a_bounty_and_the_marshal_is_punished_for_a_deputy"],
@@ -65,8 +65,14 @@ const rows: Record<string, Row> = {
   "BANG!/pickpocket": ["fixed", "Takes a card per health lost to someone else’s card. Losing their own duel takes nothing.", "losing_your_own_duel_credits_nobody"],
   "BANG!/survivor": ["fixed", "Trades two cards for a health on any turn, including just before someone takes a card from their hand.", "a_survivor_may_recover_before_a_card_leaves_their_hand"],
 };
-for (const id of ["soldier", "gambler", "turncoat", "thief", "strategist", "fortune-teller", "recluse", "scavenger", "sniper", "executioner", "improviser", "inheritor", "gunslinger"])
-  rows["BANG!/" + id] = ["fixed", "Runs the reference power directly.", "characters_keep_their_reference_powers"];
+const badge: Record<string, string> = {
+  executioner: "characters_keep_their_reference_powers", gunslinger: "characters_keep_their_reference_powers", turncoat: "characters_change_distance_cover_and_attacks",
+  soldier: "characters_change_distance_cover_and_attacks", recluse: "characters_change_distance_cover_and_attacks", sniper: "characters_change_distance_cover_and_attacks",
+  gambler: "characters_change_how_their_turn_begins", strategist: "characters_change_how_their_turn_begins", scavenger: "characters_change_how_their_turn_begins", "fortune-teller": "characters_change_how_their_turn_begins",
+  thief: "a_survivor_may_recover_before_a_thief_or_pickpocket_takes_a_card", inheritor: "characters_gain_cards_when_a_hand_empties_or_a_player_falls",
+};
+for (const [id, test] of Object.entries(badge)) rows["BANG!/" + id] = ["fixed", "Runs the reference power directly.", test];
+rows["BANG!/improviser"] = ["fixed", "Draws when their hand empties, once the exchange has ended.", "characters_gain_cards_when_a_hand_empties_or_a_player_falls"];
 const office: Record<string, string> = {
   lamplighter: "powers_follow_the_table_size", cartographer: "an_investigation_is_private_and_never_repeats", detective: "an_investigation_is_private_and_never_repeats",
   inspector: "an_investigation_is_private_and_never_repeats", opportunist: "an_investigation_is_private_and_never_repeats", archivist: "powers_follow_the_table_size",
@@ -102,6 +108,8 @@ rule("Avalon", "Fail cards", "Only Evil may play Fail.", "The Saboteur could add
 rule("Avalon", "Ending", "Three failures, or three passes and a wrong guess at Merlin.", "Leader deaths and trials could end the game.", "Reference endings only.", F, "three_passes_leave_one_guess_at_the_seer");
 rule("Avalon", "Lady of the Lake", "Optional. Checks one allegiance after quests two to four.", "Absent.", "Optional Lantern.", F, "the_lantern_passes_after_the_second_mission");
 rule("Avalon", "Targeting variant", "Optional. The leader may take quests in any order, with the fifth after two passes.", "Absent.", "Optional. Reference behavior.", F, "the_captain_may_attempt_missions_in_any_order");
+rule("Avalon", "Any mix of optional characters", "Percival and Morgana may be used without their counterparts, and then have nothing to learn or hide from.", "Percival looked for a Good leader. Morgana could send a message.", "Reference behavior.", F, "an_oracle_without_a_seer_learns_no_good_player");
+rule("Avalon", "Leader token", "Passes on after the quest.", "Passed at the vote.", "The captain keeps the title until the crew returns.", F, "the_captain_keeps_the_title_until_the_crew_returns");
 rule("Secret Hitler", "Deck", "6 Liberal and 11 Fascist policies, reshuffled below three.", "Each order was an independent draw.", "One finite deck of 6 Open and 11 Quiet.", F, "orders_come_from_one_finite_deck");
 rule("Secret Hitler", "Targets", "5 Liberal or 6 Fascist policies.", "Four of either.", "5 Open or 6 Quiet.", F, "parties_and_the_deck_match_the_published_counts");
 rule("Secret Hitler", "Parties at nine seats", "Four Fascists.", "Three Evil.", "Four Evil.", F, "parties_and_the_deck_match_the_published_counts");
@@ -119,6 +127,10 @@ rule("Werewolf", "Day vote · Miller’s Hollow", "Most votes. A tie spares ever
 rule("Werewolf", "Wolf victory", "Ultimate at parity after any death. Miller’s Hollow when nobody else is left.", "Parity only after a day vote.", "Follows the edition.", F, "parity_ends_ultimate_but_not_millers");
 rule("Werewolf", "Witch’s two potions", "One healing and one poison potion per game.", "Absent. The Writ Bearer is only a loose match.", "Played by the new Hedge Witch, who learns the victim each night. Both potions may be used on one night, as Ultimate prints.", F, "the_hedge_witch_may_save_herself_and_poison_on_the_same_night", pact);
 rule("Werewolf", "Role reveal", "On death.", "Hidden.", "Revealed.", F, "deaths_reveal_roles_and_the_hunter_fires_last");
+rule("Werewolf", "Deaths in one night", "Every victim is revealed together, then death powers resolve.", "Not modeled.", "The Hunter and a dying Sheriff wait for the whole night, so neither can pick someone already poisoned.", F, "a_hunter_cannot_shoot_someone_poisoned_the_same_night");
+rule("Werewolf", "Saved from an attack", "Nobody is told why nobody died.", "The table heard that protection worked.", "The dawn only says who died.", F, "nobody_hears_that_a_guardian_saved_someone");
+rule("Salem", "Confession before the kill", "Confessions are settled first.", "Not modeled.", "A confession that ends the game does so before the kill.", F, "witches_win_the_moment_a_confession_removes_the_last_townsperson");
+rule("Salem", "Safe house and Stocks", "One stops a night kill. The other costs a turn.", "Absent.", "Reference behavior.", F, "a_safe_house_stops_the_night_kill");
 rule("Salem", "Dead end after the Nightbinder dies", "Any living witch can choose the night victim.", "Seed 894520007 could never finish.", "Finishes. The kill belongs to all current Witches.", F, "the_reported_dead_end_now_reaches_a_result");
 rule("Salem", "Trial cards", "3 to 5 hidden cards each, by table size.", "Fixed Good or Evil roles.", "Reference counts.", F, "trial_cards_follow_the_published_counts");
 rule("Salem", "Accusations", "Seven points reveal one trial card.", "A vote needed evidence from a strike.", "Reference behavior.", F, "seven_accusations_reveal_one_card_and_only_the_last_witch_card_kills");
@@ -136,6 +148,9 @@ rule("BANG!", "Identities at 9–10 seats", "No published game.", "Custom.", "Ex
 rule("BANG!", "Turn", "Draw two, play any number with one BANG!, discard to health.", "One draw and one card.", "Reference behavior.", F, "one_ordinary_attack_per_turn_and_any_number_of_other_cards");
 rule("BANG!", "Health and last-life Beer", "Three to five bullets. Beer can save, except with two left.", "One wound.", "Reference behavior.", F, "a_last_life_beer_saves_except_with_two_players_left");
 rule("BANG!", "Range and weapons", "Seat distance, weapons, Mustang and Scope.", "Simple range.", "Reference behavior.", F, "distance_and_weapons_limit_attacks");
+rule("BANG!", "Barrel check", "The target may draw.", "Not modeled.", "The target is asked.", F, "a_barrel_check_can_be_declined");
+rule("BANG!", "Playing a Beer that cannot heal", "Allowed.", "Not modeled.", "Allowed, with no effect.", F, "a_beer_may_be_played_even_when_it_heals_nothing");
+rule("BANG!", "Empty draw pile", "Reshuffled at once.", "Not modeled.", "Reshuffled at once.", F, "the_discards_return_as_soon_as_the_draw_pile_is_empty");
 rule("BANG!", "Duel losses", "Losing your own duel is nobody else’s doing.", "Not modeled.", "No steal, bounty or penalty.", F, "losing_your_own_duel_credits_nobody");
 rule("BANG!", "Character deal", "Shuffled from all 16.", "Fixed list.", "Random unless the host chooses.", F, "characters_are_dealt_at_random_from_the_whole_set");
 rule("BANG!", "Deck composition", "80 cards.", "38 cards.", "80 cards. The count and suit of each card is not confirmed.", "provisional", "chance_checks_read_printed_suits");

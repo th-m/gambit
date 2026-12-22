@@ -783,3 +783,80 @@ fn witches_win_the_moment_a_confession_removes_the_last_townsperson() {
     assert_eq!(g["winner"], "evil", "{}", g["log"]);
     assert_eq!(g["players"][3]["dead"], false);
 }
+
+// ---- Powers the second audit found described but never exercised ----
+/// The Witches come for Eli tonight, and the Constable guards Finn.
+fn night_on_eli(g: &mut Value) {
+    let night = card_id(g, "night");
+    stack(g, night);
+    choose(g, 0, "Draw two");
+    agree(g, "Eli");
+    choose(g, 2, "Finn");
+    sleep(g);
+    assert_eq!(g["step"], "tryalConfess");
+}
+#[test]
+fn sanctuary_survives_the_night_without_showing_a_card() {
+    let mut g = town(&[(4, "sanctuary")]);
+    night_on_eli(&mut g);
+    choose(&mut g, 4, "Claim sanctuary");
+    everyone(&mut g, "Stay silent");
+    assert_eq!(g["players"][4]["dead"], false);
+    assert!(trials(&g, 4).iter().all(|t| !t.1));
+}
+#[test]
+fn a_safe_house_stops_the_night_kill() {
+    for safe in [true, false] {
+        let mut g = town(&[]);
+        if safe {
+            let id = card_named(&g, "Safe house");
+            take(&mut g, id);
+            g["players"][4]["gear"] = json!([id]);
+        }
+        night_on_eli(&mut g);
+        everyone(&mut g, "Stay silent");
+        assert_eq!(g["players"][4]["dead"], !safe);
+    }
+}
+#[test]
+fn the_unbound_outlives_a_partner_who_cannot_outlive_them() {
+    for (falls, stays) in [(4, 5), (5, 4)] {
+        let mut g = town(&[(5, "unbound")]);
+        let bond = card_named(&g, "Bound fates");
+        for (i, id) in [(4, bond), (5, bond + 1)] {
+            take(&mut g, id);
+            g["players"][i]["gear"] = json!([id]);
+        }
+        for k in 1..4 {
+            g["tryal"]["trials"][falls][k]["up"] = json!(true);
+        }
+        accuse(&mut g, "Star witness", "accuse", falls);
+        choose(&mut g, 0, "Trial card 1");
+        assert_eq!(g["players"][falls]["dead"], true);
+        assert_eq!(g["players"][stays]["dead"], stays == 4);
+    }
+}
+#[test]
+fn stocks_cost_a_turn_and_shifted_blame_moves_every_card() {
+    let mut g = town(&[]);
+    accuse(&mut g, "Stocks", "stocks", 1);
+    evidence(&mut g, 1, 2);
+    accuse(&mut g, "Shifted blame", "scapegoat", 1);
+    choose(&mut g, 0, "Dara");
+    assert!(g["tryal"]["red"][1].as_array().unwrap().is_empty());
+    assert_eq!(g["tryal"]["red"][3].as_array().unwrap().len(), 2);
+    assert_eq!(g["tryal"]["stocks"][3].as_array().unwrap().len(), 1);
+    choose(&mut g, 0, "End");
+    for i in [1, 2] {
+        assert_eq!(g["tryal"]["seat"], i);
+        let quiet: Vec<_> = (0..2)
+            .map(|k| card_named(&g, "Whispered suspicion") + 20 + 2 * i + k)
+            .collect();
+        for id in quiet {
+            stack(&mut g, id)
+        }
+        choose(&mut g, i, "Draw two");
+    }
+    assert_eq!(g["tryal"]["seat"], 4, "Dara sits out");
+    assert!(public_log(&g).contains("Dara sits in the stocks"));
+}

@@ -12,8 +12,8 @@
 | 6 | Hide night activity from public counters | 4 | Done |
 | 7 | Missing Werewolf roles | 6 | Done |
 | 8 | Smaller rule gaps | 5 for two Salem powers | Done, except those two |
-| 9 | Second rulebook audit | 5–8 | Open |
-| 10 | Play with people and sign off parity | 9 | Needs you |
+| 9 | Second rulebook audit | 6–8 | Done, except card details that need item 5 |
+| 10 | Play with people and sign off parity | 5, 9 | Needs you |
 | 11 | Release the server and web app together, then freeze the rules version | 10, your authorization | Not started |
 | 12 | Improve automatic players | 10 | Not started |
 | 13 | Balance work and fresh 10,000-game comparisons per preset and strategy | 5, 10, 12 | On hold |

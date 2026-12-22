@@ -65,14 +65,12 @@ Tests compare publicly identical games with different secrets, in the engine and
 
 ## Stage 5 · Second rulebook audit
 
-*Medium.*
+**Done**, except Salem and BANG! card details that need Stage 1.
 
-- Give an independent reviewer the rulebooks and code, without this plan or earlier findings. The last audit found ten errors.
-- Review Avalon in full this time, using page images.
-- Compare every guide description with the behavior its test proves.
-- Rerun the full suite: Rust, guide, browser, database and native-to-WebAssembly comparison.
-
-**Done when** the audit has no open rule errors.
+- Four independent reviews compared the rulebooks and code without this plan or earlier findings. Avalon was read from page images.
+- Every confirmed rule error is fixed and has a regression test. The [report](REPORT.md#second-rulebook-audit) lists them.
+- Guide descriptions were compared with the engine and corrected. Powers that had no test now have one.
+- The full suite passed again on the corrected rules.
 
 ## Stage 6 · Play it with people
 
@@ -84,7 +82,7 @@ Play at least one game of each format, plus eight-seat BANG! and Miller’s Holl
 
 ## Order
 
-Stages 2 to 4 are done. Stage 1 can start whenever the photos arrive, and the Salvager and Twin Scribe changes wait for it. Stage 5 is next and Stage 6 comes last.
+Stages 2 to 5 are done. Stage 1 can start whenever the photos arrive, and the Salvager and Twin Scribe changes wait for it. Stage 6 comes last.
 
 ## Decisions for you
 

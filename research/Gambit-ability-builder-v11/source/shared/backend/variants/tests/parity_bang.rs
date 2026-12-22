@@ -683,3 +683,105 @@ fn a_barrel_check_can_be_declined() {
         }
     }
 }
+
+// ---- Powers the second audit found described but never exercised ----
+/// Seat 0 ends its turn, so seat 1 starts one with `top` drawn first to last.
+fn next_turn(role: &str, top: &[usize]) -> Value {
+    let mut g = powered(role, 1);
+    for &id in top.iter().rev() {
+        stack(&mut g, id)
+    }
+    choose(&mut g, 0, "End your turn");
+    g
+}
+#[test]
+fn characters_change_how_their_turn_begins() {
+    let g = plain(&FIVE);
+    let (heart, spade, plain_card) = (
+        card(&g, "Payroll", 0),
+        card(&g, "Sidestep", 5),
+        card(&g, "Sidestep", 6),
+    );
+    // The Gambler shows the second card. Red earns one more.
+    assert_eq!(cards_in(&next_turn("gambler", &[spade, heart]), 1), 3);
+    assert_eq!(cards_in(&next_turn("gambler", &[heart, spade]), 1), 2);
+    // The Strategist puts one of three back on top.
+    let mut g = next_turn("strategist", &[spade, plain_card, heart]);
+    assert_eq!(cards_in(&g, 1), 3);
+    choose(&mut g, 1, "Return Payroll");
+    assert_eq!(cards_in(&g, 1), 2);
+    assert_eq!(*g["deck"].as_array().unwrap().last().unwrap(), json!(heart));
+    // The Scavenger may start from the discards.
+    let mut g = powered("scavenger", 1);
+    take(&mut g, heart);
+    g["discard"].as_array_mut().unwrap().push(json!(heart));
+    choose(&mut g, 0, "End your turn");
+    choose(&mut g, 1, "Take Payroll first");
+    assert_eq!(cards_in(&g, 1), 2);
+    assert!(
+        g["players"][1]["hand"]
+            .to_string()
+            .contains(&heart.to_string())
+    );
+    // The Fortune Teller leaves the cell when either of two cards is a Heart.
+    for (role, free) in [("fortune-teller", true), ("villager", false)] {
+        let mut g = powered(role, 1);
+        let cell = card(&g, "Holding cell", 0);
+        take(&mut g, cell);
+        g["players"][1]["gear"] = json!([cell]);
+        stack(&mut g, heart);
+        stack(&mut g, spade);
+        choose(&mut g, 0, "End your turn");
+        assert_eq!(pending(&g) == [1], free);
+    }
+}
+#[test]
+fn characters_change_distance_cover_and_attacks() {
+    let aims = |role: &str, seat: usize, name: &str| {
+        let mut g = powered(role, seat);
+        let id = card(&g, name, 0);
+        hand(&mut g, 0, &[id]);
+        menu(&mut g, 0);
+        view(&g, 0)["options"].to_string()
+    };
+    assert!(aims("villager", 1, "Warning shot").contains("Warning shot → Beck"));
+    assert!(!aims("recluse", 1, "Warning shot").contains("Warning shot → Beck"));
+    assert!(aims("sniper", 0, "Warning shot").contains("Warning shot → Cy"));
+    assert!(aims("turncoat", 0, "Sidestep").contains("Sidestep → Beck"));
+    // The Soldier draws for cover without a barrel.
+    let mut g = powered("soldier", 1);
+    let (shot, heart) = (card(&g, "Warning shot", 0), card(&g, "Payroll", 0));
+    hand(&mut g, 0, &[shot]);
+    menu(&mut g, 0);
+    stack(&mut g, heart);
+    choose(&mut g, 0, "Warning shot → Beck");
+    choose(&mut g, 1, "Draw for cover");
+    assert_eq!(g["duel"]["health"][1], 4);
+    assert_eq!(pending(&g), [0]);
+}
+#[test]
+fn characters_gain_cards_when_a_hand_empties_or_a_player_falls() {
+    let mut g = powered("improviser", 0);
+    let shot = card(&g, "Warning shot", 0);
+    hand(&mut g, 0, &[shot]);
+    menu(&mut g, 0);
+    choose(&mut g, 0, "Warning shot → Beck");
+    choose(&mut g, 1, "Take the hit");
+    assert_eq!(cards_in(&g, 0), 1);
+    // The Inheritor takes the hand and everything in play.
+    let mut g = powered("inheritor", 3);
+    let (held, glass) = (card(&g, "Payroll", 0), card(&g, "Spyglass", 0));
+    hand(&mut g, 0, &[shot]);
+    hand(&mut g, 1, &[held]);
+    take(&mut g, glass);
+    g["players"][1]["gear"] = json!([glass]);
+    g["duel"]["health"][1] = json!(1);
+    menu(&mut g, 0);
+    choose(&mut g, 0, "Warning shot → Beck");
+    choose(&mut g, 1, "Take the hit");
+    if g["players"][1]["dead"] == false {
+        choose(&mut g, 1, "Fall");
+    }
+    assert_eq!(g["players"][1]["dead"], true);
+    assert_eq!(g["players"][3]["hand"], json!([held, glass]));
+}
