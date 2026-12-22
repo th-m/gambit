@@ -1,0 +1,418 @@
+//! Hidden identities, health, multi-card turns, reactions and exclusive wins.
+use gambit_variants::{act, autoplay, recommend, view};
+use serde_json::{Value, json};
+mod common;
+use common::*;
+
+fn table(n: usize, seed: u32) -> Value {
+    deal(&preset("marshal"), n, seed)
+}
+fn card(g: &Value, name: &str, copy: usize) -> usize {
+    let mut base = 0;
+    for c in g["cfg"]["cards"]["deck"].as_array().unwrap() {
+        if c["name"] == name {
+            return base + copy;
+        }
+        base += c["copies"].as_u64().unwrap() as usize;
+    }
+    panic!("no {name}")
+}
+fn take(g: &mut Value, id: usize) {
+    let drop = |v: &mut Value| v.as_array_mut().unwrap().retain(|k| *k != json!(id));
+    drop(&mut g["deck"]);
+    drop(&mut g["discard"]);
+    for p in g["players"].as_array_mut().unwrap() {
+        drop(&mut p["hand"]);
+        drop(&mut p["gear"]);
+    }
+}
+/// Replace a hand, returning its old cards to the bottom of the deck.
+fn hand(g: &mut Value, i: usize, ids: &[usize]) {
+    for &id in ids {
+        take(g, id)
+    }
+    let old = std::mem::replace(&mut g["players"][i]["hand"], json!(ids));
+    let deck = g["deck"].as_array_mut().unwrap();
+    for id in old.as_array().unwrap() {
+        deck.insert(0, id.clone())
+    }
+}
+fn stack(g: &mut Value, id: usize) {
+    take(g, id);
+    g["deck"].as_array_mut().unwrap().push(json!(id));
+}
+/// Set identities in seat order and strip every character power.
+fn cast(g: &mut Value, ids: &[&str]) {
+    for (i, id) in ids.iter().enumerate() {
+        let p = &mut g["players"][i];
+        p["identity"] = json!(id);
+        p["role"] = json!("villager");
+        p["evil"] = json!(*id == "outlaw");
+        p["independent"] = json!(*id == "renegade");
+        g["duel"]["health"][i] = json!(if *id == "marshal" { 5 } else { 4 });
+        g["duel"]["most"][i] = g["duel"]["health"][i].clone();
+    }
+    g["captain"] = json!(0);
+    g["duel"]["seat"] = json!(0);
+}
+/// A table with plain characters, seat 0 as Marshal, waiting on its first play.
+fn plain(ids: &[&str]) -> Value {
+    let mut g = table(ids.len(), 5);
+    cast(&mut g, ids);
+    for i in 0..ids.len() {
+        hand(&mut g, i, &[]);
+    }
+    menu(&mut g, 0);
+    g
+}
+/// Ask the engine to rebuild the menu by answering a harmless draw choice.
+fn menu(g: &mut Value, i: usize) {
+    g["duel"]["seat"] = json!(i);
+    g["duel"]["shots"] = json!(0);
+    g["step"] = json!("duelDraw");
+    for p in g["prompts"].as_array_mut().unwrap() {
+        *p = json!({"title":"","options":[],"answer":null});
+    }
+    let top = *g["deck"]
+        .as_array()
+        .unwrap()
+        .last()
+        .unwrap()
+        .as_u64()
+        .as_ref()
+        .unwrap();
+    // `return` puts the named card back, so the hand does not change.
+    g["deck"].as_array_mut().unwrap().pop();
+    g["prompts"][i] = json!({"title":"t","answer":null,
+        "options":[{"label":"x","action":"return","target":0,"card":top}]});
+    act(g, i, 0).unwrap();
+    assert_eq!(g["step"], "duelPlay");
+}
+const FIVE: [&str; 5] = ["marshal", "outlaw", "deputy", "outlaw", "renegade"];
+
+#[test]
+fn identities_health_and_hands_follow_the_published_table() {
+    for (n, want) in [
+        (5, [1, 2, 1]),
+        (6, [1, 3, 1]),
+        (7, [2, 3, 1]),
+        (8, [2, 3, 2]),
+    ] {
+        for seed in 1..=20 {
+            let g = table(n, seed);
+            let count = |id: &str| {
+                g["players"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter(|p| p["identity"] == id)
+                    .count()
+            };
+            assert_eq!(count("marshal"), 1);
+            assert_eq!([count("deputy"), count("outlaw"), count("renegade")], want);
+            let m = seat_where(&g, |p| p["identity"] == "marshal");
+            assert_eq!(g["captain"], m);
+            assert_eq!(g["duel"]["seat"], m, "the Marshal starts");
+            for i in 0..n {
+                let base = if ["pickpocket", "recluse"]
+                    .contains(&g["players"][i]["role"].as_str().unwrap())
+                {
+                    3
+                } else {
+                    4
+                };
+                assert_eq!(g["duel"]["health"][i], base + usize::from(i == m));
+            }
+        }
+    }
+}
+
+#[test]
+fn reported_round_cap_draws_now_reach_a_result() {
+    // The control case and the eight-seat game are separate on purpose.
+    for n in [7, 8] {
+        let r = autoplay(&preset("marshal"), names(n), 894_520_001).unwrap();
+        assert_eq!(r["stalled"], false);
+        assert_ne!(r["winner"], "draw");
+    }
+}
+
+#[test]
+fn the_law_cannot_win_while_a_renegade_lives() {
+    let mut g = plain(&FIVE);
+    for i in [1, 3] {
+        g["players"][i]["dead"] = json!(true);
+    }
+    menu(&mut g, 0);
+    assert!(g["winner"].is_null());
+    g["players"][4]["dead"] = json!(true);
+    g["duel"]["stack"] = json!([]);
+    choose(&mut g, 0, "End your turn");
+    assert_eq!(g["winner"], "good");
+    assert_eq!(
+        g["winners"],
+        json!([0, 2]),
+        "a fallen Deputy would share this win"
+    );
+}
+
+#[test]
+fn a_renegade_wins_only_as_the_last_player_standing() {
+    for (others_dead, winner, seats) in [
+        (vec![1, 2, 3], "independent", json!([4])),
+        (vec![1, 3], "evil", json!([1, 3])),
+    ] {
+        let mut g = plain(&FIVE);
+        for i in others_dead {
+            g["players"][i]["dead"] = json!(true);
+        }
+        g["duel"]["health"][0] = json!(1);
+        let shot = card(&g, "Warning shot", 0);
+        hand(&mut g, 4, &[shot]);
+        menu(&mut g, 4);
+        choose(&mut g, 4, "Warning shot → Ada");
+        choose(&mut g, 0, "Take the hit");
+        choose(&mut g, 0, "Fall");
+        assert_eq!(g["winner"], winner);
+        assert_eq!(g["winners"], seats);
+    }
+}
+
+#[test]
+fn two_renegades_compete_and_only_the_survivor_wins() {
+    let mut g = plain(&[
+        "marshal", "renegade", "outlaw", "outlaw", "outlaw", "deputy", "deputy", "renegade",
+    ]);
+    for i in [2, 3, 4, 5, 6] {
+        g["players"][i]["dead"] = json!(true);
+    }
+    menu(&mut g, 0);
+    assert!(g["winner"].is_null());
+    // The Marshal dies with both alive, so neither of them wins.
+    let mut early = g.clone();
+    early["duel"]["health"][0] = json!(1);
+    let shot = card(&g, "Warning shot", 0);
+    hand(&mut early, 1, &[shot]);
+    menu(&mut early, 1);
+    choose(&mut early, 1, "Warning shot → Ada");
+    choose(&mut early, 0, "Take the hit");
+    choose(&mut early, 0, "Fall");
+    assert_eq!(early["winner"], "evil");
+    g["players"][7]["dead"] = json!(true);
+    g["duel"]["health"][0] = json!(1);
+    hand(&mut g, 1, &[shot]);
+    menu(&mut g, 1);
+    choose(&mut g, 1, "Warning shot → Ada");
+    choose(&mut g, 0, "Take the hit");
+    choose(&mut g, 0, "Fall");
+    assert_eq!(g["winner"], "independent");
+    assert_eq!(g["winners"], json!([1]));
+}
+
+#[test]
+fn one_ordinary_attack_per_turn_and_any_number_of_other_cards() {
+    let mut g = plain(&FIVE);
+    let (a, b, d) = (
+        card(&g, "Warning shot", 0),
+        card(&g, "Warning shot", 1),
+        card(&g, "Payroll", 0),
+    );
+    hand(&mut g, 0, &[a, b, d]);
+    menu(&mut g, 0);
+    choose(&mut g, 0, "Payroll");
+    assert_eq!(g["players"][0]["hand"].as_array().unwrap().len(), 5);
+    choose(&mut g, 0, "Warning shot → Beck");
+    choose(&mut g, 1, "Take the hit");
+    assert_eq!(g["duel"]["health"][1], 3);
+    assert_eq!(pending(&g), [0], "the turn continues");
+    assert!(
+        !view(&g, 0)["options"]
+            .to_string()
+            .contains("Warning shot →")
+    );
+}
+
+#[test]
+fn distance_and_weapons_limit_attacks() {
+    let mut g = plain(&FIVE);
+    let (shot, rifle) = (card(&g, "Warning shot", 0), card(&g, "Long revolver", 0));
+    hand(&mut g, 0, &[shot, rifle]);
+    menu(&mut g, 0);
+    let labels = |g: &Value| view(g, 0)["options"].to_string();
+    assert!(
+        labels(&g).contains("Warning shot → Beck") && labels(&g).contains("Warning shot → Eli")
+    );
+    assert!(!labels(&g).contains("Warning shot → Cy"));
+    choose(&mut g, 0, "Equip Long revolver");
+    assert!(labels(&g).contains("Warning shot → Cy"));
+    // A horse moves its rider one step away.
+    let horse = card(&g, "Swift horse", 0);
+    take(&mut g, horse);
+    g["players"][2]["gear"] = json!([horse]);
+    menu(&mut g, 0);
+    assert!(!labels(&g).contains("Warning shot → Cy"));
+}
+
+#[test]
+fn hands_are_trimmed_to_current_health() {
+    let mut g = plain(&FIVE);
+    let six: Vec<_> = (0..6).map(|k| card(&g, "Sidestep", k)).collect();
+    g["duel"]["health"][0] = json!(2);
+    hand(&mut g, 0, &six);
+    menu(&mut g, 0);
+    choose(&mut g, 0, "End your turn");
+    for _ in 0..4 {
+        assert_eq!(g["step"], "duelDiscard");
+        choose(&mut g, 0, "Discard Sidestep");
+    }
+    assert_eq!(g["players"][0]["hand"].as_array().unwrap().len(), 2);
+    assert_ne!(g["duel"]["seat"], 0);
+}
+
+#[test]
+fn a_last_life_beer_saves_except_with_two_players_left() {
+    for (alive, saved) in [(5, true), (2, false)] {
+        let mut g = plain(&FIVE);
+        for i in [1, 2, 3].into_iter().take(if alive == 2 { 3 } else { 0 }) {
+            g["players"][i]["dead"] = json!(true);
+        }
+        g["duel"]["health"][4] = json!(1);
+        let (shot, beer) = (card(&g, "Warning shot", 0), card(&g, "Field kit", 0));
+        hand(&mut g, 0, &[shot]);
+        hand(&mut g, 4, &[beer]);
+        menu(&mut g, 0);
+        choose(&mut g, 0, "Warning shot → Eli");
+        choose(&mut g, 4, "Take the hit");
+        assert_eq!(
+            view(&g, 4)["options"].to_string().contains("Field kit"),
+            saved
+        );
+        if saved {
+            choose(&mut g, 4, "Field kit");
+            assert_eq!(g["duel"]["health"][4], 1);
+            assert_eq!(g["players"][4]["dead"], false);
+        }
+    }
+}
+
+#[test]
+fn killing_pays_a_bounty_and_the_marshal_is_punished_for_a_deputy() {
+    let fell = |target: usize, name: &str| {
+        let mut g = plain(&["marshal", "outlaw", "outlaw", "renegade", "deputy"]);
+        g["duel"]["health"][target] = json!(1);
+        let (shot, gun) = (card(&g, "Warning shot", 0), card(&g, "Saddle rifle", 0));
+        hand(&mut g, 0, &[shot]);
+        take(&mut g, gun);
+        g["players"][0]["gear"] = json!([gun]);
+        menu(&mut g, 0);
+        choose(&mut g, 0, &format!("Warning shot → {name}"));
+        choose(&mut g, target, "Take the hit");
+        choose(&mut g, target, "Fall");
+        g
+    };
+    let g = fell(1, "Beck");
+    assert_eq!(g["players"][0]["hand"].as_array().unwrap().len(), 3);
+    assert_eq!(view(&g, 3)["players"][1]["identity"], "outlaw");
+    let g = fell(4, "Eli");
+    assert!(g["players"][0]["hand"].as_array().unwrap().is_empty());
+    assert!(g["players"][0]["gear"].as_array().unwrap().is_empty());
+}
+
+#[test]
+fn chance_checks_read_printed_suits() {
+    // Barrel: a Heart covers the shot, a Spade does not.
+    for (top, covered) in [("Trading post", false), ("Payroll", true)] {
+        let mut g = plain(&FIVE);
+        let (shot, barrel) = (card(&g, "Warning shot", 0), card(&g, "Water barrel", 0));
+        hand(&mut g, 0, &[shot]);
+        take(&mut g, barrel);
+        g["players"][1]["gear"] = json!([barrel]);
+        menu(&mut g, 0);
+        let id = card(&g, top, usize::from(!covered));
+        stack(&mut g, id);
+        choose(&mut g, 0, "Warning shot → Beck");
+        assert_eq!(pending(&g) == [0], covered);
+    }
+    // Dynamite: 2 to 9 of Spades explodes for three.
+    let mut g = plain(&FIVE);
+    let (fuse, spade) = (card(&g, "Lit fuse", 0), card(&g, "Sidestep", 5));
+    take(&mut g, fuse);
+    g["players"][1]["gear"] = json!([fuse]);
+    stack(&mut g, spade);
+    choose(&mut g, 0, "End your turn");
+    assert_eq!(g["duel"]["health"][1], 1);
+}
+
+#[test]
+fn characters_keep_their_reference_powers() {
+    let duel = |role: &str, seat: usize| {
+        let mut g = plain(&FIVE);
+        g["players"][seat]["role"] = json!(role);
+        g
+    };
+    // Two dodges are needed against the Executioner.
+    let mut g = duel("executioner", 0);
+    let (shot, miss) = (card(&g, "Warning shot", 0), card(&g, "Sidestep", 0));
+    hand(&mut g, 0, &[shot]);
+    hand(&mut g, 1, &[miss]);
+    menu(&mut g, 0);
+    choose(&mut g, 0, "Warning shot → Beck");
+    choose(&mut g, 1, "Sidestep");
+    choose(&mut g, 1, "Take the hit");
+    assert_eq!(g["duel"]["health"][1], 3);
+    // The Gunslinger may keep shooting.
+    let mut g = duel("gunslinger", 0);
+    let ids = [0, 1].map(|k| card(&g, "Warning shot", k));
+    hand(&mut g, 0, &ids);
+    menu(&mut g, 0);
+    for want in [3, 2] {
+        choose(&mut g, 0, "Warning shot → Beck");
+        choose(&mut g, 1, "Take the hit");
+        assert_eq!(g["duel"]["health"][1], want);
+    }
+    // The Turncoat dodges with an attack card.
+    let mut g = duel("turncoat", 1);
+    let ids = [0, 1].map(|k| card(&g, "Warning shot", k));
+    hand(&mut g, 0, &ids[..1]);
+    hand(&mut g, 1, &ids[1..]);
+    menu(&mut g, 0);
+    choose(&mut g, 0, "Warning shot → Beck");
+    choose(&mut g, 1, "Play Warning shot");
+    assert_eq!(g["duel"]["health"][1], 4);
+    // The Martyr draws for each wound. The Pickpocket takes from the attacker.
+    let mut g = duel("martyr", 1);
+    hand(&mut g, 0, &ids[..1]);
+    menu(&mut g, 0);
+    choose(&mut g, 0, "Warning shot → Beck");
+    choose(&mut g, 1, "Take the hit");
+    assert_eq!(g["players"][1]["hand"].as_array().unwrap().len(), 1);
+    let mut g = duel("pickpocket", 1);
+    hand(&mut g, 0, &ids);
+    menu(&mut g, 0);
+    choose(&mut g, 0, "Warning shot → Beck");
+    choose(&mut g, 1, "Take the hit");
+    assert_eq!(g["players"][1]["hand"], json!([ids[1]]));
+}
+
+#[test]
+fn identities_stay_hidden_until_a_player_falls() {
+    for seed in 1..=10 {
+        let mut g = table(8, seed);
+        for _ in 0..150 {
+            let Some(&i) = pending(&g).first() else { break };
+            for seat in 0..8 {
+                let v = view(&g, seat);
+                assert_eq!(v["identity"], g["players"][seat]["identity"]);
+                for (t, p) in v["players"].as_array().unwrap().iter().enumerate() {
+                    let q = &g["players"][t];
+                    let known = q["dead"] == true || q["identity"] == "marshal";
+                    assert_eq!(p.get("identity").is_some(), known);
+                    assert!(p.get("side").is_none() && p.get("hand").is_none());
+                    assert_eq!(p["handCount"], q["hand"].as_array().unwrap().len());
+                }
+            }
+            let c = recommend(&g, i);
+            act(&mut g, i, c).unwrap();
+        }
+    }
+}

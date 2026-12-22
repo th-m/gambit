@@ -1,0 +1,529 @@
+//! Hidden trial cards, accusations, the Conspiracy and one shared night kill.
+use gambit_variants::{act, autoplay, view};
+use serde_json::{Value, json};
+mod common;
+use common::*;
+
+fn table(n: usize, seed: u32) -> Value {
+    deal(&preset("hearing"), n, seed)
+}
+fn trials(g: &Value, i: usize) -> Vec<(String, bool)> {
+    g["tryal"]["trials"][i]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|t| (t["kind"].as_str().unwrap().into(), t["up"] == true))
+        .collect()
+}
+/// Deal explicit trial cards: `w`, `c` or `s` for each card of each seat.
+fn set_trials(g: &mut Value, hands: &[&str]) {
+    for (i, h) in hands.iter().enumerate() {
+        g["tryal"]["trials"][i] = h
+            .chars()
+            .map(|c| json!({"kind": match c {'w'=>"witch",'c'=>"constable",_=>"safe"}, "up":false}))
+            .collect();
+        g["players"][i]["evil"] = json!(h.contains('w'));
+        g["players"][i]["clues"] = json!([]);
+        // No town power unless a test asks for one.
+        g["players"][i]["role"] = json!("villager");
+    }
+}
+fn card_id(g: &Value, effect: &str) -> usize {
+    let mut base = 0;
+    for c in g["cfg"]["cards"]["deck"].as_array().unwrap() {
+        if c["effect"] == effect {
+            return base;
+        }
+        base += c["copies"].as_u64().unwrap() as usize;
+    }
+    panic!("no {effect}")
+}
+fn card_named(g: &Value, name: &str) -> usize {
+    let mut base = 0;
+    for c in g["cfg"]["cards"]["deck"].as_array().unwrap() {
+        if c["name"] == name {
+            return base;
+        }
+        base += c["copies"].as_u64().unwrap() as usize;
+    }
+    panic!("no {name}")
+}
+/// Put a card on top of the deck, wherever it was.
+fn stack(g: &mut Value, id: usize) {
+    take(g, id);
+    g["deck"].as_array_mut().unwrap().push(json!(id));
+}
+fn take(g: &mut Value, id: usize) {
+    let drop = |v: &mut Value| v.as_array_mut().unwrap().retain(|k| *k != json!(id));
+    drop(&mut g["deck"]);
+    drop(&mut g["discard"]);
+    for p in g["players"].as_array_mut().unwrap() {
+        drop(&mut p["hand"]);
+        drop(&mut p["gear"]);
+    }
+}
+fn give(g: &mut Value, i: usize, id: usize) {
+    take(g, id);
+    g["players"][i]["hand"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!(id));
+}
+fn dawn(g: &mut Value, target: &str) {
+    assert_eq!(g["step"], "tryalDawn");
+    everyone(g, target);
+    assert_eq!(g["step"], "tryalMenu");
+}
+
+#[test]
+fn trial_cards_follow_the_published_counts() {
+    for (n, each, witches) in [
+        (5, 5, 1),
+        (6, 5, 2),
+        (7, 5, 2),
+        (8, 4, 2),
+        (9, 4, 2),
+        (10, 3, 2),
+    ] {
+        for seed in 1..=20 {
+            let g = table(n, seed);
+            let all: Vec<_> = (0..n).flat_map(|i| trials(&g, i)).collect();
+            assert_eq!(all.len(), n * each);
+            assert_eq!(all.iter().filter(|t| t.0 == "witch").count(), witches);
+            assert_eq!(all.iter().filter(|t| t.0 == "constable").count(), 1);
+            for i in 0..n {
+                assert_eq!(trials(&g, i).len(), each);
+                assert_eq!(
+                    g["players"][i]["evil"] == true,
+                    trials(&g, i).iter().any(|t| t.0 == "witch")
+                );
+            }
+        }
+    }
+    let deck = preset("hearing")["cards"]["deck"].clone();
+    let total: u64 = deck
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["copies"].as_u64().unwrap())
+        .sum();
+    assert_eq!(total, 59);
+}
+
+#[test]
+fn the_reported_dead_end_now_reaches_a_result() {
+    // Seed 894520007 could never end once the Nightbinder died.
+    for n in 5..=10 {
+        let r = autoplay(&preset("hearing"), names(n), 894_520_007).unwrap();
+        assert_eq!(r["stalled"], false);
+        assert_ne!(r["winner"], "draw");
+    }
+}
+
+#[test]
+fn the_night_kill_survives_the_death_of_one_witch() {
+    let mut g = table(8, 3);
+    set_trials(
+        &mut g,
+        &[
+            "wsss", "wsss", "csss", "ssss", "ssss", "ssss", "ssss", "ssss",
+        ],
+    );
+    // Reopen dawn for the new coven through a save edited before any answer.
+    reopen_dawn(&mut g, &[0, 1]);
+    dawn(&mut g, "Dara");
+    // One witch is hanged. The other still hunts alone.
+    g["players"][0]["dead"] = json!(true);
+    for t in g["tryal"]["trials"][0].as_array_mut().unwrap() {
+        t["up"] = json!(true);
+    }
+    let night = card_id(&g, "night");
+    stack(&mut g, night);
+    choose(&mut g, 3, "Draw two cards");
+    assert_eq!(g["step"], "tryalCoven");
+    assert_eq!(pending(&g), [1]);
+    choose(&mut g, 1, "Eli");
+    assert_eq!(g["step"], "tryalGuard");
+    choose(&mut g, 2, "Finn");
+    everyone(&mut g, "Stay silent");
+    assert_eq!(g["players"][4]["dead"], true);
+    assert!(g["winner"].is_null());
+}
+fn reopen_dawn(g: &mut Value, coven: &[usize]) {
+    let sample = g["prompts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|p| !p["options"].as_array().unwrap().is_empty())
+        .unwrap()
+        .clone();
+    for i in 0..g["players"].as_array().unwrap().len() {
+        g["prompts"][i] = if coven.contains(&i) {
+            sample.clone()
+        } else {
+            json!({"title":"","options":[],"answer":null})
+        };
+    }
+}
+
+#[test]
+fn witches_must_agree_and_the_constable_saves_their_target() {
+    let mut g = table(8, 3);
+    set_trials(
+        &mut g,
+        &[
+            "wsss", "wsss", "csss", "ssss", "ssss", "ssss", "ssss", "ssss",
+        ],
+    );
+    reopen_dawn(&mut g, &[0, 1]);
+    choose(&mut g, 0, "Dara");
+    choose(&mut g, 1, "Eli");
+    assert_eq!(g["step"], "tryalDawn", "a split asks the coven again");
+    dawn(&mut g, "Dara");
+    let night = card_id(&g, "night");
+    stack(&mut g, night);
+    choose(&mut g, 3, "Draw two cards");
+    everyone(&mut g, "Eli");
+    // The holder of the Constable card protects, but never themself.
+    assert_eq!(pending(&g), [2]);
+    assert!(!view(&g, 2)["options"].to_string().contains("Cy"));
+    choose(&mut g, 2, "Eli");
+    everyone(&mut g, "Stay silent");
+    assert_eq!(g["players"][4]["dead"], false);
+    // The interrupted turn resumes with the same player.
+    assert_eq!(g["tryal"]["seat"], 4);
+    assert_eq!(g["round"], 2);
+}
+
+#[test]
+fn a_confession_reveals_a_card_and_survives_the_night() {
+    let mut g = table(8, 3);
+    set_trials(
+        &mut g,
+        &[
+            "wsss", "wsss", "csss", "ssss", "ssss", "ssss", "ssss", "ssss",
+        ],
+    );
+    reopen_dawn(&mut g, &[0, 1]);
+    dawn(&mut g, "Dara");
+    let night = card_id(&g, "night");
+    stack(&mut g, night);
+    choose(&mut g, 3, "Draw two cards");
+    everyone(&mut g, "Eli");
+    choose(&mut g, 2, "Finn");
+    choose(&mut g, 4, "Reveal Not a Witch");
+    everyone(&mut g, "Stay silent");
+    assert_eq!(g["players"][4]["dead"], false);
+    assert_eq!(trials(&g, 4).iter().filter(|t| t.1).count(), 1);
+}
+
+#[test]
+fn seven_accusations_reveal_one_card_and_only_the_last_witch_card_kills() {
+    let mut g = table(8, 3);
+    // Seat 3 has both Witch cards in one hand.
+    set_trials(
+        &mut g,
+        &[
+            "ssss", "ssss", "csss", "wwss", "ssss", "ssss", "ssss", "ssss",
+        ],
+    );
+    reopen_dawn(&mut g, &[3]);
+    dawn(&mut g, "Ada");
+    let star = card_named(&g, "Star witness");
+    give(&mut g, 0, star);
+    g["prompts"][0]["options"] = json!([
+        {"label":"Star witness → Dara","action":"accuse","target":3,"card":star}
+    ]);
+    choose(&mut g, 0, "Star witness");
+    assert_eq!(g["step"], "tryalExpose");
+    // The accuser picks blind. No label says what a card is.
+    let shown = view(&g, 0)["options"].to_string();
+    assert!(!shown.contains("Witch") && !shown.contains("Constable"));
+    act(&mut g, 0, 0).unwrap();
+    assert_eq!(
+        g["players"][3]["dead"], false,
+        "a second Witch card remains"
+    );
+    assert!(public_log(&g).contains("another Witch card"));
+    assert!(g["tryal"]["red"][3].as_array().unwrap().is_empty());
+    assert!(g["winner"].is_null());
+    g["tryal"]["red"][3] = json!([star]);
+    g["discard"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|k| *k != json!(star));
+    let one = card_named(&g, "Whispered suspicion");
+    give(&mut g, 0, one);
+    g["prompts"][0]["options"] = json!([
+        {"label":"Whispered suspicion → Dara","action":"accuse","target":3,"card":one}
+    ]);
+    choose(&mut g, 0, "Whispered");
+    act(&mut g, 0, 0).unwrap();
+    assert_eq!(g["winner"], "good");
+    assert_eq!(g["reason"], "Every Witch card was revealed");
+}
+
+#[test]
+fn the_conspiracy_moves_allegiance_and_the_constable() {
+    let mut g = table(8, 3);
+    set_trials(
+        &mut g,
+        &[
+            "wsss", "wsss", "csss", "ssss", "ssss", "ssss", "ssss", "ssss",
+        ],
+    );
+    // Leave one hidden card each so every choice is forced.
+    for i in 0..8 {
+        for k in 1..4 {
+            g["tryal"]["trials"][i][k]["up"] = json!(true)
+        }
+    }
+    reopen_dawn(&mut g, &[0, 1]);
+    g["players"][7]["role"] = json!("unbound");
+    // The Unbound ignores the Black Cat, so nobody is exposed here.
+    dawn(&mut g, "Hugo");
+    let c = card_id(&g, "conspiracy");
+    stack(&mut g, c);
+    choose(&mut g, 7, "Draw two cards");
+    assert_eq!(g["step"], "tryalSwap");
+    for i in pending(&g) {
+        assert!(!view(&g, i)["options"].to_string().contains("Witch"));
+        act(&mut g, i, 0).unwrap();
+    }
+    // Each card moved one seat. A former witch stays one for the whole game.
+    let holds = |i: usize, k: &str| trials(&g, i).iter().any(|t| t.0 == k && !t.1);
+    assert!(holds(7, "witch") && holds(0, "witch") && holds(1, "constable"));
+    for i in [0, 1, 7] {
+        assert_eq!(g["players"][i]["evil"], true);
+        assert_eq!(view(&g, i)["identity"], "Witch");
+    }
+    assert_eq!(view(&g, 2)["identity"], "Townsperson");
+    assert!(!public_log(&g).contains("now a Witch"));
+}
+
+#[test]
+fn witches_win_only_when_no_townsperson_remains() {
+    let mut g = table(5, 9);
+    set_trials(&mut g, &["wssss", "cssss", "sssss", "sssss", "sssss"]);
+    reopen_dawn(&mut g, &[0]);
+    dawn(&mut g, "Ada");
+    for i in 2..5 {
+        g["players"][i]["dead"] = json!(true);
+    }
+    let night = card_id(&g, "night");
+    stack(&mut g, night);
+    choose(&mut g, 0, "Draw two cards");
+    assert!(g["winner"].is_null(), "one townsperson still plays");
+    choose(&mut g, 0, "Beck");
+    choose(&mut g, 1, "Ada");
+    everyone(&mut g, "Stay silent");
+    assert_eq!(g["winner"], "evil");
+    assert_eq!(g["winners"], json!([0]));
+}
+
+#[test]
+fn trial_cards_stay_private_until_revealed() {
+    for seed in 1..=10 {
+        let mut g = table(8, seed);
+        for _ in 0..80 {
+            let Some(&i) = pending(&g).first() else { break };
+            for seat in 0..8 {
+                let v = view(&g, seat);
+                let mine = v["trials"].as_array().unwrap();
+                assert_eq!(mine.len(), trials(&g, seat).len());
+                for (t, p) in v["players"].as_array().unwrap().iter().enumerate() {
+                    assert!(p.get("trials").is_none() && p.get("side").is_none());
+                    let up = trials(&g, t).iter().filter(|c| c.1).count();
+                    assert_eq!(p["trialsShown"].as_array().unwrap().len(), up);
+                }
+                let knows = v["log"].to_string().contains("also a Witch");
+                assert!(!knows || g["players"][seat]["evil"] == true);
+            }
+            let c = gambit_variants::recommend(&g, i);
+            act(&mut g, i, c).unwrap();
+        }
+    }
+}
+
+#[test]
+fn every_card_stays_in_exactly_one_place() {
+    for seed in 1..=15 {
+        let mut g = table(6, seed);
+        while let Some(&i) = pending(&g).first() {
+            let c = gambit_variants::recommend(&g, i);
+            act(&mut g, i, c).unwrap();
+            let mut ids: Vec<u64> = vec![];
+            let mut add =
+                |v: &Value| ids.extend(v.as_array().unwrap().iter().map(|k| k.as_u64().unwrap()));
+            add(&g["deck"]);
+            add(&g["discard"]);
+            for k in ["red", "stocks"] {
+                for pile in g["tryal"][k].as_array().unwrap() {
+                    add(pile)
+                }
+            }
+            for p in g["players"].as_array().unwrap() {
+                add(&p["hand"]);
+                add(&p["gear"]);
+            }
+            for e in g["errands"].as_array().into_iter().flatten() {
+                add(&e["cards"])
+            }
+            ids.sort_unstable();
+            let expected = if g["tryal"]["started"] == true {
+                59
+            } else {
+                58
+            };
+            let total = ids.len();
+            ids.dedup();
+            assert_eq!(
+                (ids.len(), total),
+                (expected, expected),
+                "seed {seed} at {}",
+                g["step"]
+            );
+        }
+    }
+}
+
+/// Seat 0 plays one named card on a target from a hand built for the test.
+fn accuse(g: &mut Value, name: &str, action: &str, target: usize) {
+    let id = card_named(g, name);
+    give(g, 0, id);
+    g["prompts"][0]["options"] =
+        json!([{"label":"play","action":action,"target":target,"card":id}]);
+    act(g, 0, 0).unwrap();
+}
+fn town(roles: &[(usize, &str)]) -> Value {
+    let mut g = table(8, 3);
+    set_trials(
+        &mut g,
+        &[
+            "ssss", "ssss", "csss", "ssss", "ssss", "ssss", "wsss", "wsss",
+        ],
+    );
+    for (i, r) in roles {
+        g["players"][*i]["role"] = json!(r);
+    }
+    reopen_dawn(&mut g, &[6, 7]);
+    dawn(&mut g, "Ada");
+    g
+}
+fn evidence(g: &mut Value, target: usize, points: usize) {
+    let first = card_named(g, "Whispered suspicion");
+    for k in 0..points {
+        take(g, first + 10 + k);
+        g["tryal"]["red"][target]
+            .as_array_mut()
+            .unwrap()
+            .push(json!(first + 10 + k));
+    }
+}
+
+#[test]
+fn accusation_thresholds_follow_each_character() {
+    // The Stonewall needs eight.
+    let mut g = town(&[(1, "stonewall")]);
+    accuse(&mut g, "Star witness", "accuse", 1);
+    assert_eq!(g["step"], "tryalMenu");
+    accuse(&mut g, "Whispered suspicion", "accuse", 1);
+    assert_eq!(g["step"], "tryalExpose");
+    // The Magistrate accuses at six, or seven against the Stonewall.
+    for (role, points) in [("villager", 5), ("stonewall", 6)] {
+        let mut g = town(&[(0, "magistrate"), (1, role)]);
+        evidence(&mut g, 1, points - 1);
+        accuse(&mut g, "Whispered suspicion", "accuse", 1);
+        assert_eq!(g["step"], "tryalMenu");
+        accuse(&mut g, "Whispered suspicion", "accuse", 1);
+        assert_eq!(g["step"], "tryalExpose");
+    }
+    // Sworn evidence is worth one against the Barrister.
+    let mut g = town(&[(1, "barrister")]);
+    evidence(&mut g, 1, 4);
+    accuse(&mut g, "Sworn evidence", "accuse", 1);
+    assert_eq!(view(&g, 0)["players"][1]["accusations"], 5);
+    assert_eq!(g["step"], "tryalMenu");
+    // The Examiner turns an alibi into seven.
+    let mut g = town(&[(0, "examiner")]);
+    accuse(&mut g, "Alibi", "testify", 1);
+    assert_eq!(g["step"], "tryalExpose");
+    // Good standing doubles the total.
+    let mut g = town(&[]);
+    accuse(&mut g, "Good standing", "piety", 1);
+    accuse(&mut g, "Star witness", "accuse", 1);
+    assert_eq!(g["step"], "tryalMenu");
+}
+
+#[test]
+fn an_alibi_removes_three_accusations() {
+    let mut g = town(&[]);
+    evidence(&mut g, 1, 5);
+    accuse(&mut g, "Alibi", "alibi", 1);
+    assert_eq!(view(&g, 0)["players"][1]["accusations"], 2);
+}
+
+#[test]
+fn reveals_trigger_the_deflector_and_the_gallery_clerk() {
+    let mut g = town(&[(0, "deflector"), (4, "gallery-clerk")]);
+    evidence(&mut g, 0, 4);
+    let before = g["players"][4]["hand"].as_array().unwrap().len();
+    accuse(&mut g, "Star witness", "accuse", 1);
+    choose(&mut g, 0, "Trial card 2");
+    assert_eq!(view(&g, 0)["players"][0]["accusations"], 0);
+    assert_eq!(
+        g["players"][4]["hand"].as_array().unwrap().len(),
+        before + 1
+    );
+}
+
+#[test]
+fn the_estate_keeper_inherits_and_the_salvager_keeps_half() {
+    let mut g = town(&[(4, "estate-keeper"), (3, "salvager")]);
+    for k in 1..4 {
+        g["tryal"]["trials"][1][k]["up"] = json!(true);
+    }
+    let had = g["players"][1]["hand"].as_array().unwrap().len();
+    assert_eq!(had, 3);
+    accuse(&mut g, "Star witness", "accuse", 1);
+    choose(&mut g, 0, "Trial card 1");
+    assert_eq!(g["players"][1]["dead"], true);
+    let before = g["players"][4]["hand"].as_array().unwrap().len();
+    for _ in 0..3 {
+        assert_eq!(pending(&g), [4]);
+        act(&mut g, 4, 1).unwrap();
+    }
+    assert_eq!(
+        g["players"][4]["hand"].as_array().unwrap().len(),
+        before + 3
+    );
+    assert_eq!(g["step"], "tryalMenu", "the accuser’s turn resumes");
+    // Three known cards, none of them the Bonfire itself.
+    let first = card_named(&g, "Whispered suspicion") + 20;
+    g["players"][3]["hand"] = json!([]);
+    (first..first + 3).for_each(|id| give(&mut g, 3, id));
+    accuse(&mut g, "Bonfire", "arson", 3);
+    assert_eq!(g["players"][3]["hand"].as_array().unwrap().len(), 2);
+    accuse(&mut g, "Bonfire", "arson", 2);
+    assert!(g["players"][2]["hand"].as_array().unwrap().is_empty());
+}
+
+#[test]
+fn bound_fates_fall_together_and_the_echo_copies_its_right() {
+    let mut g = town(&[(2, "echo"), (1, "stonewall")]);
+    // The Echo borrows the Stonewall’s threshold from its right.
+    accuse(&mut g, "Star witness", "accuse", 2);
+    assert_eq!(g["step"], "tryalMenu");
+    let bond = card_named(&g, "Bound fates");
+    for (i, id) in [(4, bond), (5, bond + 1)] {
+        take(&mut g, id);
+        g["players"][i]["gear"] = json!([id]);
+    }
+    for k in 1..4 {
+        g["tryal"]["trials"][4][k]["up"] = json!(true);
+    }
+    accuse(&mut g, "Star witness", "accuse", 4);
+    choose(&mut g, 0, "Trial card 1");
+    assert_eq!(g["players"][4]["dead"], true);
+    assert_eq!(g["players"][5]["dead"], true);
+}

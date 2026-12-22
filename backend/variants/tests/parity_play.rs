@@ -142,3 +142,42 @@ fn recommendations_are_always_legal() {
         }
     }
 }
+
+#[test]
+fn optional_editions_and_modules_also_finish() {
+    let mut setups = vec![];
+    for (mode, edition, options) in [
+        ("mission", "", json!(["lady", "extraFail"])),
+        ("hunt", "ultimate", json!(["sheriff", "lovers"])),
+        ("hunt", "millers", json!([])),
+        ("hunt", "millers", json!(["sheriff", "lovers"])),
+    ] {
+        let mut c = preset(mode);
+        c["options"] = options;
+        if mode == "hunt" {
+            c["edition"] = json!(edition);
+        }
+        if edition == "millers" {
+            c["victory"] = json!([
+                {"kind":"packGone","threshold":1,"timing":"now"},
+                {"kind":"goodGone","threshold":1,"timing":"now"}
+            ]);
+        }
+        setups.push(c);
+    }
+    let mut jobs = vec![];
+    for c in &setups {
+        for n in 5..=10 {
+            for seed in 1..=15 {
+                jobs.push(move || {
+                    let (g, _) = random_game(c, n, seed);
+                    assert_ne!(g["stalled"], true, "{} {n} {seed}", c["edition"]);
+                    let r = autoplay(c, names(n), seed).unwrap();
+                    assert_eq!(r["stalled"], false, "{} {n} {seed}", c["edition"]);
+                    String::new()
+                });
+            }
+        }
+    }
+    parallel(jobs);
+}
