@@ -1,0 +1,6 @@
+# Netlify serves the preview with these rules. Unknown paths open the app, which owns /game links.
+/sms          /sms.html          200
+/sms-preview  /sms-preview.html  200
+/sms-terms    /sms-terms.html    200
+/privacy      /privacy.html      200
+/*            /index.html        200
