@@ -15,7 +15,7 @@ Reference rules are saved as version 1 and nobody has played them yet, so they c
 **Mostly done.** The [report](REPORT.md#card-sources) lists the sources.
 
 - Both decks, the BANG! suits and six of the eight Salem powers needed no correction. Tests now pin both decks.
-- **One decision left:** the Inkreader, the Salvager and Good standing follow the Deluxe edition of Salem. The older standard game differs.
+- **Deluxe kept for now:** the Inkreader, the Salvager and Good standing follow the Deluxe edition of Salem. The older standard game differs.
 - Miller’s Hollow prints no Wolf count below eight players, so that row stays provisional.
 
 ## Stage 2 · Hide what happens at night
@@ -80,7 +80,7 @@ Play at least one game of each format, plus eight-seat BANG! and Miller’s Holl
 
 ## Order
 
-Stages 2 to 5 are done. Stage 1 needs the Salem edition decision. Stage 6 comes last.
+Stages 2 to 5 are done. Stage 1 keeps Deluxe Salem unless Thom chooses otherwise. Stage 6 comes last.
 
 ## Decisions for you
 
@@ -88,4 +88,4 @@ Stages 2 to 5 are done. Stage 1 needs the Salem edition decision. Stage 6 comes 
 2. **Should the Little Girl exist online?** Decided: no.
 3. **Should Ultimate nominations be open or simultaneous?** Decided: open, with simultaneous as an option.
 4. **Should BANG! stay available at 9–10 seats?** I recommend keeping it, labeled as a Gambit extension.
-5. **Which Salem edition should Gambit follow?** Open. See Stage 1.
+5. **Which Salem edition should Gambit follow?** Deluxe for now, as already played. Thom has not confirmed it, and it can still be switched. See Stage 1.

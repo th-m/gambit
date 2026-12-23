@@ -88,13 +88,27 @@ impl Game {
                 }
             } else {
                 opts.push(OptionItem::new(
-                    format!("{} · {}", a.effect, self.name(t)),
+                    match self.plain_verb(a) {
+                        Some(verb) => format!("{verb} {}", self.name(t)),
+                        None => format!("{} · {}", a.effect, self.name(t)),
+                    },
                     &a.effect,
                     t,
                 ));
             }
         }
         opts
+    }
+    /// Classic prompts name the effect itself, and their wording is frozen.
+    fn plain_verb(&self, a: &Skill) -> Option<&'static str> {
+        match a.effect.as_str() {
+            _ if self.cfg.rules == 0 => None,
+            "investigate" => Some("Investigate"),
+            "shield" => Some("Protect"),
+            "heal" => Some("Treat"),
+            "attack" => Some("Strike"),
+            _ => None,
+        }
     }
     pub(super) fn offer_skills(&mut self) {
         let list = self.abilities();
@@ -116,7 +130,10 @@ impl Game {
             for i in participants {
                 self.ask(
                     i,
-                    format!("Choose a target for {}", a.effect),
+                    match self.plain_verb(a) {
+                        Some(verb) => format!("{verb} a player?"),
+                        None => format!("Choose a target for {}", a.effect),
+                    },
                     self.ability_targets(i, a),
                 );
             }

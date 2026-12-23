@@ -55,7 +55,12 @@ impl Game {
             };
             self.recycle();
             let c = self.card(id);
-            let label = format!("{} drew {}.", self.name(i), c.name);
+            let who = if self.cfg.rules == 1 {
+                "You"
+            } else {
+                self.name(i)
+            };
+            let label = format!("{who} drew {}.", c.name);
             self.note(i, label);
             self.players[i].hand.push(id);
         }

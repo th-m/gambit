@@ -81,7 +81,7 @@ function Roster({ view, world: { Disguise, Portrait, characters } }: { view: Vie
       p.handCount !== undefined && p.alive && `${p.handCount} ${p.handCount === 1 ? "card" : "cards"}`,
       p.trialsHidden !== undefined && p.alive && `${p.trialsHidden} hidden trial ${p.trialsHidden === 1 ? "card" : "cards"}`,
       !!p.trialsShown?.length && `Revealed ${p.trialsShown.join(", ")}`,
-      !!p.accusations && `${p.accusations} accusations`,
+      !!p.accusations && `${p.accusations} ${p.accusations === 1 ? "accusation" : "accusations"}`,
       !!p.stocks && "In the stocks",
     ];
   };
@@ -137,7 +137,7 @@ function useLobbyDraft({ view, inspect }: Pick<TableProps, "view" | "inspect">) 
   const initial = () => ({
     size: view.size, mode: view.mode, theme: view.theme ?? "court" as Theme,
     raw: view.variant ? JSON.stringify(view.variant, null, 2) : null,
-    timers: { vote: String(saved.vote), team: String(saved.team), action: String(saved.action) },
+    timers: { vote: String(saved.vote), team: String(saved.team), action: String(saved.action), day: String(saved.day ?? 180) },
   });
   const source = JSON.stringify([view.size, view.mode, view.theme, view.timers, view.variant]);
   const [state, setState] = useState(() => ({ source, ...initial() }));
@@ -153,9 +153,11 @@ function useLobbyDraft({ view, inspect }: Pick<TableProps, "view" | "inspect">) 
   const reserved = view.reservations?.length ?? 0;
   const occupied = view.players.length + reserved;
   const size = Math.max(current.size, occupied);
-  const timers = { vote: Number(current.timers.vote), team: Number(current.timers.team), action: Number(current.timers.action) };
+  // A server from before the day clock would refuse the extra field.
+  const timers = { vote: Number(current.timers.vote), team: Number(current.timers.team), action: Number(current.timers.action),
+    ...(saved.day === undefined ? {} : { day: Number(current.timers.day) }) };
   const dirty = JSON.stringify(config) !== JSON.stringify(view.variant ?? null) || current.size !== view.size || mode !== view.mode || theme !== (view.theme ?? "court")
-    || timers.vote !== saved.vote || timers.team !== saved.team || timers.action !== saved.action;
+    || timers.vote !== saved.vote || timers.team !== saved.team || timers.action !== saved.action || timers.day !== saved.day;
   function changeSetup(next: string | null) {
     const parsed = readSetup(next);
     // The guide exports {config,n}. Bind the suggested size once, then let
@@ -208,7 +210,10 @@ function LobbyTop({ view, busy, draft }: { view: View; busy: boolean; draft?: Lo
 
 function LobbySettings({ view, busy, onAction, draft, world }: TableProps & { draft: LobbyDraft; world: World }) {
   const { config, check, update, inputs, mode, size } = draft;
-  const clocks = { vote: "Voting", team: "Team", action: "Actions" } as const;
+  const clocks: Partial<Record<keyof typeof inputs, string>> = { vote: "Voting", team: "Team", action: "Actions" };
+  // Only Werewolf under reference rules has a day to talk through.
+  const days = config?.mode === "hunt" && config.rules === 1 && view.timers?.day !== undefined;
+  if (days) clocks.day = "Day discussion";
   return <form id="lobby-settings" className="game-settings"
     // A hidden field cannot show its own message, so open the section around it.
     onInvalidCapture={event => {
@@ -226,7 +231,7 @@ function LobbySettings({ view, busy, onAction, draft, world }: TableProps & { dr
         </select><span className="subtle">{modes[mode]}</span></label>}
         <fieldset className="game-timers">
           <legend>Timers, 5 to 300 seconds</legend>
-          <div>{(Object.keys(clocks) as Array<keyof typeof clocks>).map(key =>
+          <div>{(Object.keys(clocks) as Array<keyof typeof inputs>).map(key =>
             <label key={key}>{clocks[key]}<input required type="number" inputMode="numeric" step={1} min={5} max={300}
               data-testid={`timer-${key}`} value={inputs[key]} onChange={event => update({ timers: { ...inputs, [key]: event.target.value } })} /></label>)}</div>
         </fieldset>
@@ -458,7 +463,7 @@ function GameTable({ view, busy, onAction, world, inspect }: TableProps & { worl
             <p>The host is choosing the game.</p>
             {view.variant && <p className="subtle">{view.variant.rules === 1 ? "Reference rules" : "Gambit classic"}, up to {view.variant.limit} rounds.</p>}
             <p className="subtle">{view.humanOnly ? "Every seat needs a player." : "Empty seats fill with bots."}</p>
-            {view.timers && <p className="subtle">You get {view.timers.vote} seconds to vote, {view.timers.team} to pick a team and {view.timers.action} for other actions.</p>}
+            {view.timers && <p className="subtle">You get {view.timers.vote} seconds to vote, {view.timers.team} to pick a team and {view.timers.action} for other actions.{view.variant?.mode === "hunt" && view.variant.rules === 1 && view.timers.day && ` Each Werewolf discussion lasts up to ${view.timers.day}.`}</p>}
           </div>
         </div>
       </section>;

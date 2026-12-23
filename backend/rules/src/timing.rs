@@ -8,6 +8,12 @@ pub(super) struct Timers {
     vote: u64,
     team: u64,
     action: u64,
+    /// A Werewolf day, talk and vote together. Rooms saved without it get the default.
+    #[serde(default = "day")]
+    day: u64,
+}
+fn day() -> u64 {
+    180
 }
 
 impl Default for Timers {
@@ -16,6 +22,7 @@ impl Default for Timers {
             vote: 30,
             team: 60,
             action: 30,
+            day: day(),
         }
     }
 }
@@ -27,7 +34,7 @@ impl Timers {
             return Err(invalid.into());
         }
         let timers: Self = serde_json::from_value(value.clone()).map_err(|_| invalid)?;
-        if [timers.vote, timers.team, timers.action]
+        if [timers.vote, timers.team, timers.action, timers.day]
             .iter()
             .any(|n| !(5..=300).contains(n))
         {
@@ -51,6 +58,7 @@ impl Game {
             let seconds = match v.state["timer"].as_str() {
                 Some("vote") => self.timers.vote,
                 Some("team") => self.timers.team,
+                Some("day") => self.timers.day,
                 _ => self.timers.action,
             };
             let due = now_ms.saturating_add(1000 * seconds);

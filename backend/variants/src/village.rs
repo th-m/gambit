@@ -296,7 +296,7 @@ impl Game {
                 self.town().spoke.clear();
                 return self.open_floor("candidate");
             }
-            self.open("badge", "vote");
+            self.open("badge", "day");
             let mut options = vec![OptionItem::new("Abstain", "skip", 0)];
             options.extend(self.targets(&self.live(), "badge"));
             for i in self.live() {
@@ -315,7 +315,7 @@ impl Game {
             } else {
                 "accusation"
             },
-            "vote",
+            "day",
         );
         for i in self.live() {
             let mut options = vec![OptionItem::new(
@@ -360,7 +360,7 @@ impl Game {
         } else {
             "Nominate a player, or let the day end"
         };
-        self.open(step, "vote");
+        self.open(step, "day");
         for i in free {
             let mut others = self.live();
             others.retain(|&t| t != i);

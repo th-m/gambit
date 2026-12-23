@@ -151,3 +151,15 @@ fn the_second_chair_inherits_what_the_seer_learned() {
         "{log}"
     );
 }
+
+#[test]
+fn prompts_and_draws_speak_to_the_player() {
+    let mut g = deal(&preset("hunt"), 7, 3);
+    bots_until(&mut g, |g| view(g, 0)["phase"] == "investigate");
+    let seer = view(&g, holder(&g, "seer"));
+    assert_eq!(seer["prompt"], "Investigate a player?");
+    let options = seer["options"].as_array().unwrap();
+    assert!(options[1].as_str().unwrap().starts_with("Investigate "));
+    let g = deal(&preset("marshal"), 7, 3);
+    assert!(view(&g, 0)["log"].to_string().contains("You drew "));
+}

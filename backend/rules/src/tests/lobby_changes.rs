@@ -211,7 +211,10 @@ fn host_departure_preserves_settings_and_skips_guests_and_pending_claims() {
     let view = g.view("new-host").unwrap();
     assert_eq!(view["host"], 2);
     assert_eq!(view["theme"], "bay");
-    assert_eq!(view["timers"], json!({"vote":5,"team":75,"action":300}));
+    assert_eq!(
+        view["timers"],
+        json!({"vote":5,"team":75,"action":300,"day":180})
+    );
     assert_eq!(view["players"][1]["requested"], id);
     assert!(g.actions(2).contains(&"settings"));
     reject(&mut g, "guest-1", json!({"type":"settings","size":6}));
@@ -230,6 +233,7 @@ fn only_host_can_set_whole_second_timers_within_bounds() {
         json!({"vote":30,"team":301,"action":30}),
         json!({"vote":30,"team":60,"action":10.5}),
         json!({"vote":30,"team":60}),
+        json!({"vote":30,"team":60,"action":30,"day":301}),
         json!([30, 60, 30]),
     ] {
         reject(

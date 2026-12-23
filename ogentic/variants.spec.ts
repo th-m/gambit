@@ -308,10 +308,13 @@ test("reference Werewolf lets the first nomination interrupt the day", async ({p
   await expect(page.getByText("Everyone nominates at once")).toHaveCount(0);
   await page.getByTestId("edition").selectOption("ultimate");
   await page.getByText("Wolves recruit a Minion").click();
+  await expect(page.getByTestId("timer-day")).toHaveValue("180");
+  await page.getByTestId("timer-day").fill("240");
   await fits(page);
   await page.screenshot({path:info.outputPath("modules.png"),fullPage:true});
   await page.getByRole("button",{name:"Save settings"}).click();
   await expect.poll(async () => (await read(0)).variant).toMatchObject({mode:"hunt",options:["recruit"]});
+  expect((await read(0)).timers?.day).toBe(240);
   await fill(8);
   await page.reload();
   await page.getByTestId("start-game").click();

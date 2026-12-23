@@ -140,6 +140,12 @@ export function steer(goal: Goal, view: View, views: View[]): number {
       // Confessions resolve before the night's victim. Reveal a Witch card
       // when playing for Good, even if a Conspiracy moved it to a new seat.
       if (prompt.startsWith("Confess")) return goal === "good" ? word(/^Reveal Witch$/) : 0;
+      // A Conspiracy can hand a Witch card to the Black Cat's holder. Exposing
+      // the last one gives Good the game, so Evil turns up another card.
+      if (/trial cards$/.test(prompt)) {
+        const hidden = views[target(prompt)].variantView!.trials!.filter(t => !t.revealed);
+        return Math.max(0, hidden.findIndex(t => (t.name === "Witch") === (goal === "good")));
+      }
       if (/victim/.test(prompt)) return best((_, i) => (side(i) === "good" ? 100 : 0) - i);
       if (/Black Cat$/.test(prompt)) return best((_, i) => settle(i));
       if (/play any number/.test(prompt)) return best((o, i) =>
@@ -150,9 +156,11 @@ export function steer(goal: Goal, view: View, views: View[]): number {
       if (attacked) return friend(view.me) ? options.length - 1 : 0;
       if (!prompt.startsWith("Play a card")) return 0;
       const marshal = game.table!.marshal;
+      const thin = game.table!.deck! + game.table!.discard! < 4;
       return best((o, i) => {
         if (o.startsWith("End")) return 1;
-        if (i < 0) return goal === "good" && /^(Crossfire|Standoff|Ambush)/.test(o) ? 0 : 2;
+        // With every other card in someone's hand, a draw card only draws itself again.
+        if (i < 0) return thin || goal === "good" && /^(Crossfire|Standoff|Ambush)/.test(o) ? 0 : 2;
         if (goal === "evil") return i === marshal ? 4 : foe(i) ? 3 : 0;
         return foe(i) ? 3 : 0;
       });

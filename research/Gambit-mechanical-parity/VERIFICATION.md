@@ -39,6 +39,11 @@ These checks passed on the final rules, built from engine commit 247e32a.
 
 - **Refused starts:** two of those nine games had their first start refused with a 503, and the automatic retry worked. AWS recorded no throttled requests and no function errors, so the request limit was not the cause. The likely cause is that the API asks for the match workflow’s status before AWS has registered it. This is not confirmed.
 
+- **Whole games against restated rules:** `parity_audit.rs` plays random legal games of BANG!, Salem and both Werewolf editions. After every choice it checks card locations, health, legal targets, allegiances and the winner, without asking the engine. 4,800 games at five to ten seats broke no rule. Four deliberate rule errors were each caught.
+- **Phone screens:** every format was opened in all four worlds at 375 pixels wide. The status line no longer stacks into a column in the Velvet Court and Dead Air, and Bramble Bay’s ribbon no longer covers the phase name.
+- **Repeating draw card:** when players hold almost the whole BANG! deck, a draw card can draw itself again without end. The rulebook allows this, and a player can stop at any time. The scripted players did not, which stalled 12 of 3,000 simulated ten-player games. They now end the turn.
+- **Werewolf days:** reference Werewolf's talk and nominations now have their own clock, 180 seconds by default and set by the host. They used the 30-second voting clock before. Classic Werewolf is unchanged.
+
 ## By eye
 
 I looked at guide and multiplayer screens from scripted games. No table of people has played these rules yet.

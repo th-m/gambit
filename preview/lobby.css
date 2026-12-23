@@ -41,6 +41,7 @@
 .room .game-timers { border: 0; min-width: 0; padding: 0; margin: 0; }
 .game-timers legend { font-weight: 650; font-size: .85rem; padding: 0; margin-bottom: .45rem; }
 .game-timers > div { display: grid; gap: .5rem; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.game-timers > div:has(> :nth-child(4)) { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .game-timers input { padding-inline: .4rem; }
 .room .settings-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .game-settings label, .host-seats label { min-width: 0; }

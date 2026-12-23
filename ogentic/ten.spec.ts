@@ -96,7 +96,7 @@ for (const [index, mode] of formats.entries()) test(`ten browsers play ${mode} t
 test("five full rooms recover when all fifty players miss the same deadline", async () => {
   await Promise.all(formats.map(async mode => {
     // Ten seconds leaves room to disconnect ten people before the first deadline.
-    const table = await openTen(endpoint, mode, { timers: { vote: 10, team: 10, action: 10 } });
+    const table = await openTen(endpoint, mode, { timers: { vote: 10, team: 10, action: 10, day: 10 } });
     const start = await startTen(table);
     const pending = watch(mode)(start).map(v => v.me);
     const deadline = start[pending[0]].deadline!;

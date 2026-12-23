@@ -779,3 +779,59 @@ fn only_the_first_open_nomination_counts() {
     assert_eq!(state["step"], "floor");
     assert!(!pending(&g).contains(&first));
 }
+
+/// The clock each Werewolf step opens with, played on until the first ballot.
+fn hunt_clocks(rules: u8, edition: Option<&str>, timers: Value) -> Vec<(String, u64)> {
+    let all = if rules == 1 { presets() } else { classic() };
+    let mut config = all["hunt"].clone();
+    if let Some(edition) = edition {
+        config["edition"] = json!(edition);
+        if edition == "millers" {
+            config["victory"][1]["kind"] = json!("goodGone");
+        }
+    }
+    let mut g = room(&config);
+    submit(&mut g, 0, json!({"type":"settings","timers":timers}), 0).unwrap();
+    // A room saved before the day clock existed has no such field.
+    let mut saved = serde_json::to_value(&g).unwrap();
+    if timers.get("day").is_none() {
+        saved["timers"].as_object_mut().unwrap().remove("day");
+    }
+    let mut g: Game = serde_json::from_value(saved).unwrap();
+    submit(&mut g, 0, json!({"type":"start"}), 0).unwrap();
+    let mut now = 0;
+    let mut seen = Vec::new();
+    while let Some(due) = g.deadline_ms().filter(|_| seen.len() < 40) {
+        let step = g.variant.as_ref().unwrap().state["step"].as_str().unwrap();
+        seen.push((step.to_owned(), (due - now) / 1000));
+        now = due;
+        g.advance_at(due).unwrap();
+    }
+    seen
+}
+
+#[test]
+fn werewolf_days_run_on_their_own_clock() {
+    let short = json!({"vote":6,"team":7,"action":8});
+    let set = json!({"vote":6,"team":7,"action":8,"day":90});
+    for (timers, day) in [(short.clone(), 180), (set, 90)] {
+        for (edition, talk) in [("ultimate", "floor"), ("millers", "plurality")] {
+            let seen = hunt_clocks(1, Some(edition), timers.clone());
+            assert!(seen.iter().any(|(step, _)| step == talk), "{seen:?}");
+            for (step, seconds) in seen {
+                let talking = ["floor", "candidate", "badge", "plurality", "accusation"];
+                if talking.contains(&step.as_str()) {
+                    assert_eq!(seconds, day, "{edition} {step}");
+                } else {
+                    assert!(seconds <= 8, "{edition} {step} ran {seconds}");
+                }
+            }
+        }
+    }
+    // The classic day keeps the voting clock.
+    let classic = hunt_clocks(0, None, short);
+    assert!(
+        classic.iter().all(|(_, seconds)| *seconds <= 8),
+        "{classic:?}"
+    );
+}
