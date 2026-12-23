@@ -348,7 +348,7 @@
   box-shadow: 0 0 12px #cb82284d, inset 0 0 0 2px #49141f;
 }
 .world-court .team-option[aria-pressed="true"] svg { color: var(--gold); }
-.world-court :is(.settings-grid, .host-start, .form-stack, .button-row, label) { min-width: 0; }
+.world-court :is(.settings-grid, .form-stack, .button-row, label) { min-width: 0; }
 .world-court .history { padding-bottom: 1.5rem; }
 .world-court .history li { color: var(--muted); }
 .world-court .history li:first-child { color: var(--ink); }
@@ -421,9 +421,6 @@
 
 @container ballroom (min-width: 720px) {
   .world-court .action-panel:has(.court-ballots):not(:has(.action-group)) { grid-template-columns: minmax(0, 1fr) auto; }
-  .world-court .action-panel:has(.host-start) { grid-template-columns: minmax(0, 1fr) minmax(10rem, 14rem); }
-  .world-court .action-panel:has(.host-start) .panel-heading { grid-column: 1 / -1; }
-  .world-court .host-start { justify-items: end; text-align: right; }
   .world-court .form-stack { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
   .world-court .action-group:has(.team-options) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .world-court .action-group:has(.team-options) h3 { grid-column: 1 / -1; }
@@ -435,7 +432,6 @@
   .world-court .seat-avatar { aspect-ratio: 1.25; }
   .world-court .court-rail { padding-block: .4rem; }
   .world-court .court-ledger { padding-top: 1rem; }
-  .world-court .host-start { justify-items: stretch; text-align: center; }
   .world-court .action-group:has(.team-options) > .button { width: 100%; }
   .world-court .court-ballots { padding-top: .36rem; }
   .world-court .role-detail { flex-direction: column; text-align: center; }
@@ -500,7 +496,5 @@
 .world-court .seat:has(.unmasked[open]) .seat-avatar { width: 3rem; right: .5rem; top: .5rem; }
 .world-court .role-emblem { border-radius: 50%; }
 @container ballroom (min-width: 720px) {
-  .world-court .world-picker { grid-column: 1 / -1; }
-  .world-court .world-picker > div { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .world-court .form-stack .subtle { grid-area: 3 / 1 / 4 / -1; }
 }

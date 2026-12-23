@@ -182,7 +182,7 @@ test("SMS host verifies a leading-zero code, reloads, creates a room and signs o
     await page.getByTestId("player-name").fill("Rowan");
     await page.getByTestId("confirm-name").click();
     await expect(page.getByTestId("edit-name")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Host controls" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Game setup" })).toBeVisible();
     await page.getByTestId("leave-room").click();
     await expect(page.getByTestId("create-room")).toBeVisible();
   }

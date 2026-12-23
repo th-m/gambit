@@ -43,7 +43,6 @@
   background: none;
   min-width: 0;
 }
-.world-bay .invite { grid-column: 2/-1; justify-self: end; }
 .world-bay .invite strong { font-size: 1.3rem; color: var(--ink); }
 .world-bay .score-side { font-weight: 700; gap: .5rem; }
 .world-bay .score-good, .world-bay .role-good { color: var(--sea); }
@@ -232,7 +231,6 @@
 .world-bay .button-secondary, .world-bay select { background: #fffdf4; border-color: #9b804d; color: var(--ink); }
 .world-bay .button-secondary:hover:not(:disabled) { background: #fbe6af; border-color: #966126; }
 .world-bay .button-ghost { color: #fff8df; }
-.world-bay .host-start { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem; }
 .world-bay .action-group { justify-items: stretch; }
 .world-bay .team-options { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap: .6rem; }
 .world-bay .team-option { border-radius: .55rem; padding: .28rem .4rem; gap: .3rem; text-align: left; justify-content: flex-start; }
@@ -289,14 +287,11 @@
 .world-bay .bay-finished .seat-list { grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); align-items: start; }
 .world-bay .bay-finished .seat { background: #fff2d0; border-color: var(--line); align-items: flex-start; padding: .8rem; }
 .world-bay .bay-finished .unmasked summary { color: var(--sea); font-weight: 700; }
-@container (min-width: 55rem) {
-  .world-bay .world-picker > div { grid-template-columns: repeat(4,minmax(0,1fr)); }
-}
 @container (max-width: 45rem) {
   .world-bay .bay-mast { grid-template-columns: 1fr auto; padding: .7rem .85rem; }
   .world-bay .bay-title { font-size: clamp(1.1rem,5cqw,1.6rem); gap: .35rem; }
   .world-bay .bay-title svg { width: 1.2rem; }
-  .world-bay .invite, .world-bay .score { grid-column: 1/-1; width: 100%; justify-self: center; }
+  .world-bay .score { grid-column: 1/-1; width: 100%; justify-self: center; }
   .world-bay .score { grid-row: 2; }
   .world-bay .score-side { justify-content: center; gap: .35rem; }
   .world-bay .score-side > svg { display: none; }

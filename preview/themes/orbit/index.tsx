@@ -71,7 +71,7 @@ export function Ballot({ view, busy, onAction }: ActionProps) {
   </div>;
 }
 
-export default function Stage({ view, score, invite, roleCard, banner, roster, controls, history }: StageProps) {
+export default function Stage({ view, score, lobby, roleCard, banner, roster, controls, history }: StageProps) {
   const { sound, transmit, toggle } = useRadio();
   const reduce = useReducedMotion();
   const relay = String(view.round).padStart(2, "0");
@@ -107,7 +107,7 @@ export default function Stage({ view, score, invite, roleCard, banner, roster, c
         </svg>
         <span>COMMS</span>
       </span>
-      {invite}{score}
+      {score}
       <button className="orbit-sound" type="button" onClick={toggle} aria-pressed={sound} aria-label="Sound effects" title="Sound effects">
         {sound ? <Volume2 aria-hidden="true" size={18}/> : <VolumeX aria-hidden="true" size={18}/>}
       </button>
@@ -129,9 +129,11 @@ export default function Stage({ view, score, invite, roleCard, banner, roster, c
           </div>
           <div className="orbit-band"><i aria-hidden="true"/>{signal}</div>
         </div>
-        {controls}
+        {lobby}
+        {!lobby && controls}
       </div>
       {roster}
+      {lobby && controls}
     </div>
     {history}
   </div>;

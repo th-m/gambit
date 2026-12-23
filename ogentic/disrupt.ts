@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { setTimeout as sleep } from "node:timers/promises";
+import { chooseSize, openRules } from "./eight";
 import type { GameAction, Membership, View } from "../preview/game";
 
 function check(value: unknown, message: string): asserts value {
@@ -72,7 +73,8 @@ export async function disrupt(pages: Page[], origin: string, endpoint: string) {
   check(!!code, "Missing second room");
   try {
     await confirm(host, 0);
-    await host.getByLabel("Table size").selectOption("8");
+    await chooseSize(host, 8);
+    await openRules(host);
     await host.getByLabel("Assassin mode").selectOption("final");
     await host.getByTestId("timer-vote").fill(String(voteSeconds));
     const settings = await move(host, "settings", () => host.getByRole("button", { name: "Save settings" }).click());
