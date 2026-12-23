@@ -5,18 +5,20 @@ import { randomUUID } from "node:crypto";
 import defaults from "../preview/variant-defaults.json";
 import type { GameAction, Theme, Timers, VariantView, View } from "../preview/game";
 
+/** The second Werewolf edition: a plurality vote, and the pack must outlast everyone. */
+export const millers = { ...defaults.hunt, edition: "millers", victory: ["packGone", "goodGone"].map(kind => ({ kind, threshold: 1, timing: "now" })) };
 export type Format = keyof typeof defaults;
 export type Goal = "good" | "evil";
 type Table = Awaited<ReturnType<typeof openTen>>;
 
 // No name may contain another. Options identify a player by name.
 const names = ["Adler", "Brook", "Coral", "Delta", "Elmer", "Fjord", "Golda", "Heath", "Ivory", "Jonas"];
-const seats = names.map((_, i) => i);
 // The table sees these characters. Only the paired identity or trial cards are secret.
 const openCharacters = (mode: Format) => mode === "marshal" || mode === "hearing";
 
-/** Fill a loopback room with ten people through the same commands the browser sends. */
-export async function openTen(endpoint: string, mode: Format, settings: { theme?: Theme; timers?: Timers } = {}) {
+/** Fill a loopback room with people, ten unless told otherwise, through the same commands the browser sends. */
+export async function openTen(endpoint: string, mode: Format, { size = 10, variant = defaults[mode], ...settings }: { size?: number; variant?: object; theme?: Theme; timers?: Timers } = {}) {
+  const seats = names.slice(0, size).map((_, i) => i);
   const ids = seats.map(() => randomUUID());
   let code = "";
   const send = (i: number, action: Partial<GameAction> & { id?: string }) => fetch(endpoint, {
@@ -32,8 +34,7 @@ export async function openTen(endpoint: string, mode: Format, settings: { theme?
   let view = await play(0, { type: "create" });
   code = view.code;
   view = await play(0, { type: "confirm", revision: view.revision, name: names[0] });
-  const variant = defaults[mode] as unknown as GameAction["variant"];
-  view = await play(0, { type: "settings", revision: view.revision, size: 10, variant, ...settings });
+  view = await play(0, { type: "settings", revision: view.revision, size, variant: variant as GameAction["variant"], ...settings });
   for (const i of seats.slice(1)) {
     view = await play(i, { type: "join", guest: true } as Partial<GameAction>);
     view = await play(i, { type: "confirm", revision: view.revision, name: names[i] });
@@ -70,7 +71,7 @@ export function watch(mode: Format) {
       assert.equal(v.variant!.mode, mode);
       assert.equal(v.variant!.rules, 1);
       assert(!("roles" in v.variant!), "the lineup leaked");
-      assert.deepEqual(v.players.map(p => p.name), names);
+      assert.deepEqual(v.players.map(p => p.name), names.slice(0, views.length));
       assert(!v.players.some(p => p.bot || p.role));
       assert.deepEqual(shared(v), shared(views[0]), `seat ${i} sees a different table`);
       if (!over) for (const [j, p] of v.variantView!.players.entries()) {
@@ -130,11 +131,15 @@ export function steer(goal: Goal, view: View, views: View[]): number {
       return 0;
     case "hunt":
       if (/^(Nominate|Second)/.test(prompt)) return goal === "good" ? best((o, i) => foe(i) ? 2 : /nobody|not/.test(o) ? 1 : 0) : 0;
+      if (prompt.startsWith("Who should be eliminated")) return best((_, i) => settle(i));
       if (prompt.startsWith("Eliminate")) return word(goal === "good" ? /^Eliminate/ : /^Spare/);
       // The pack must agree. The lowest living seat is an easy signal.
       if (/victim/.test(prompt)) return best((_, i) => (side(i) === "good" ? 100 : 0) - i);
       return 0;
     case "hearing":
+      // Confessions resolve before the night's victim. Reveal a Witch card
+      // when playing for Good, even if a Conspiracy moved it to a new seat.
+      if (prompt.startsWith("Confess")) return goal === "good" ? word(/^Reveal Witch$/) : 0;
       if (/victim/.test(prompt)) return best((_, i) => (side(i) === "good" ? 100 : 0) - i);
       if (/Black Cat$/.test(prompt)) return best((_, i) => settle(i));
       if (/play any number/.test(prompt)) return best((o, i) =>

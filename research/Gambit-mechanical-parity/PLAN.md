@@ -12,13 +12,11 @@ Reference rules are saved as version 1 and nobody has played them yet, so they c
 
 ## Stage 1 · Confirm the cards
 
-*Small. Needs photos or scans from you.*
+**Mostly done.** The [report](REPORT.md#card-sources) lists the sources.
 
-- **Salem:** the 15 town character cards, and a count of each town card in the 59-card deck.
-- **BANG!:** all 80 cards, with their suits and values. The 16 characters are already covered.
-- Correct the deck lists in `cards.rs` and the eight provisional powers in `tryal.rs`. Add a test that counts every card by name, and by suit for BANG!.
-
-**Done when** no matrix row is provisional for lack of a source. If you have no physical copy, those rows stay provisional and I continue with Stage 2.
+- Both decks, the BANG! suits and six of the eight Salem powers needed no correction. Tests now pin both decks.
+- **One decision left:** the Inkreader, the Salvager and Good standing follow the Deluxe edition of Salem. The older standard game differs.
+- Miller’s Hollow prints no Wolf count below eight players, so that row stays provisional.
 
 ## Stage 2 · Hide what happens at night
 
@@ -50,7 +48,7 @@ Tests compare publicly identical games with different secrets, in the engine and
 
 ## Stage 4 · Close the smaller rule gaps
 
-**Done**, except two Salem powers that need the card text from Stage 1.
+**Done.**
 
 | Format | Change |
 | --- | --- |
@@ -61,11 +59,11 @@ Tests compare publicly identical games with different secrets, in the engine and
 | BANG! | The Survivor may heal before a card is taken from their hand. |
 | Avalon | As an option, the leader picks the quest. The fifth opens after two passes, and the fourth keeps its two-Fail rule. |
 
-**Still waiting for Stage 1:** the Salvager’s losses are random, and the Twin Scribe’s bonus is automatic.
+The card translations word the Twin Scribe’s bonus as automatic, as Gambit plays it. The Salvager waits for the edition decision in Stage 1.
 
 ## Stage 5 · Second rulebook audit
 
-**Done**, except Salem and BANG! card details that need Stage 1.
+**Done.**
 
 - Four independent reviews compared the rulebooks and code without this plan or earlier findings. Avalon was read from page images.
 - Every confirmed rule error is fixed and has a regression test. The [report](REPORT.md#second-rulebook-audit) lists them.
@@ -78,11 +76,11 @@ Tests compare publicly identical games with different secrets, in the engine and
 
 Play at least one game of each format, plus eight-seat BANG! and Miller’s Hollow. Note anything confusing, slow or different from the tabletop game. I turn each confirmed problem into a test and a fix.
 
-**Done when** you sign off parity. Then the server and web app can be released together, with your authorization, and version 1 freezes. Balance work and the 10,000-game comparisons start after that.
+**Done when** you sign off parity. Then version 1 freezes, and the server and web app can go to production together with your authorization. Both already run on the preview website. Balance work and the 10,000-game comparisons start after that.
 
 ## Order
 
-Stages 2 to 5 are done. Stage 1 can start whenever the photos arrive, and the Salvager and Twin Scribe changes wait for it. Stage 6 comes last.
+Stages 2 to 5 are done. Stage 1 needs the Salem edition decision. Stage 6 comes last.
 
 ## Decisions for you
 
@@ -90,3 +88,4 @@ Stages 2 to 5 are done. Stage 1 can start whenever the photos arrive, and the Sa
 2. **Should the Little Girl exist online?** Decided: no.
 3. **Should Ultimate nominations be open or simultaneous?** Decided: open, with simultaneous as an option.
 4. **Should BANG! stay available at 9–10 seats?** I recommend keeping it, labeled as a Gambit extension.
+5. **Which Salem edition should Gambit follow?** Open. See Stage 1.
