@@ -137,6 +137,9 @@ export function steer(goal: Goal, view: View, views: View[]): number {
       if (/victim/.test(prompt)) return best((_, i) => (side(i) === "good" ? 100 : 0) - i);
       return 0;
     case "hearing":
+      // Confessions resolve before the night's victim. Reveal a Witch card
+      // when playing for Good, even if a Conspiracy moved it to a new seat.
+      if (prompt.startsWith("Confess")) return goal === "good" ? word(/^Reveal Witch$/) : 0;
       if (/victim/.test(prompt)) return best((_, i) => (side(i) === "good" ? 100 : 0) - i);
       if (/Black Cat$/.test(prompt)) return best((_, i) => settle(i));
       if (/play any number/.test(prompt)) return best((o, i) =>
