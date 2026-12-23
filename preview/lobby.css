@@ -69,7 +69,10 @@
 /* Directly under each world's banner: players first, then the world, then the invite. */
 .lobby-frame { min-width: 0; }
 /* Keep a focused control clear of the save bar. */
-html:has(.lobby-dock) { scroll-padding-bottom: 7rem; }
+/* Netlify pins its own badge, 64px tall, over the bottom right corner of hosted pages. */
+html:has(#nl-badge-frame) { --badge: 64px; }
+html:has(#nl-badge-frame) body { padding-bottom: var(--badge); }
+html:has(.lobby-dock) { scroll-padding-bottom: calc(7rem + var(--badge, 0px)); }
 .lobby-top { display: grid; grid-template-columns: minmax(0,1fr); gap: 1.3rem; min-width: 0; padding: 1.3rem clamp(.85rem,3.6cqw,2.4rem); }
 .player-count { border: 0; min-width: 0; padding: 0; margin: 0; }
 .player-count legend { padding: 0; margin-bottom: .7rem; font: 600 clamp(1.3rem,3vw,1.7rem)/1.15 var(--display); color: var(--ink); }
@@ -99,7 +102,7 @@ html:has(.lobby-dock) { scroll-padding-bottom: 7rem; }
 .room .lobby-dock {
   position: sticky;
   z-index: 4;
-  bottom: .6rem;
+  bottom: calc(.6rem + var(--badge, 0px));
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -110,6 +113,8 @@ html:has(.lobby-dock) { scroll-padding-bottom: 7rem; }
   border: 1px solid var(--gold);
   box-shadow: 0 .5rem 1.6rem #0008;
 }
+/* Secret Agents positions every panel, so this needs to outrank it. */
+.room .lobby-dock.panel { position: sticky; }
 .lobby-dock p { flex: 1 1 14rem; line-height: 1.4; font-size: .95rem; }
 .room .lobby-dock .button { min-height: 2.9rem; }
 .world-bay, .world-spy .spy-files { --on-gold: #fffaf0; }
@@ -124,7 +129,7 @@ html:has(.lobby-dock) { scroll-padding-bottom: 7rem; }
 .world-spy .lobby-top .invite { border: 0; background: none; padding: 0; }
 .world-spy :is(.player-count span, .character-pick, .picture-option) { border-radius: 2px; }
 @media (max-width: 40rem) {
-  .room .lobby-dock { padding: .6rem .7rem; bottom: .3rem; }
+  .room .lobby-dock { padding: .6rem .7rem; bottom: calc(.3rem + var(--badge, 0px)); }
   .room .lobby-dock p { flex-basis: 100%; font-size: .88rem; }
   .room .lobby-dock .button-row { flex: 1; flex-wrap: nowrap; }
   .room .lobby-dock .button { flex: 1; padding-inline: .5rem; }

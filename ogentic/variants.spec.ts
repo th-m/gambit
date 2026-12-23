@@ -481,6 +481,38 @@ test("the host builds a lineup from cards with a pointer, a keyboard and a chang
   await fits(page);
 });
 
+test("the host's Netlify badge never covers Start, Save or Leave", async ({page,request},info)=>{
+  await openRoom(page,request);
+  // The size and position measured on the hosted site.
+  await page.evaluate(() => {
+    const badge = document.createElement("iframe");
+    badge.id = "nl-badge-frame";
+    badge.style.cssText = "position:fixed;right:0;bottom:0;width:202px;height:64px;border:0;z-index:2147483645;background:#123";
+    document.body.append(badge);
+  });
+  const clear = async (name: string) => {
+    const button = (await page.getByRole("button",{name}).boundingBox())!;
+    const badge = (await page.locator("#nl-badge-frame").boundingBox())!;
+    expect(button.y, name).toBeGreaterThanOrEqual(0);
+    expect(button.y + button.height, name).toBeLessThanOrEqual(badge.y);
+  };
+  for (const theme of ["court","orbit","bay","spy"] as const) {
+    await chooseTheme(page,theme);
+    // A new room already uses the first world.
+    if (theme !== "court") await page.getByRole("button",{name:"Save settings"}).click();
+    await expect(page.locator(`[data-theme="${theme}"]`).first()).toBeVisible();
+    for (const [width,height] of [[1280,900],[390,844],[360,640]]) {
+      await page.setViewportSize({width,height});
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight / 2));
+      await clear("Start game");
+      await clear("Save settings");
+      await page.screenshot({path:info.outputPath(`${theme}-${width}.png`)});
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      await clear("Leave room");
+    }
+  }
+});
+
 test("a hidden timer mistake opens its section instead of blocking Save silently", async ({page,request})=>{
   await openRoom(page,request);
   await openRules(page);
