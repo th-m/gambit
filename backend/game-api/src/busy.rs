@@ -22,6 +22,7 @@ struct Room {
     loads: usize,
     stale: usize,
     wakes: usize,
+    lambda_down: bool,
 }
 type Shared = Arc<Mutex<Room>>;
 
@@ -75,9 +76,11 @@ async fn rpc(
     })
 }
 
-async fn wake(State(room): State<Shared>) -> Json<Value> {
-    room.lock().await.wakes += 1;
-    Json(json!({}))
+async fn wake(State(room): State<Shared>) -> (axum::http::StatusCode, Json<Value>) {
+    let mut room = room.lock().await;
+    room.wakes += 1;
+    let status = if room.lambda_down { 400 } else { 200 };
+    (status.try_into().unwrap(), Json(json!({})))
 }
 
 fn seat(i: usize) -> String {
@@ -159,6 +162,16 @@ async fn answer(api: &Api, game: &Game, i: usize, id: &str) -> Result<Value, Api
     api.command(request).await
 }
 
+async fn look(api: &Api, actor: &str) -> Result<Value, ApiError> {
+    let request = lambda_http::http::Request::post("/command")
+        .header("authorization", format!("Bearer {actor}"))
+        .body(Body::Text(
+            json!({"id":"look","code":CODE,"type":"view"}).to_string(),
+        ))
+        .unwrap();
+    api.command(request).await
+}
+
 async fn all_answer(api: &Arc<Api>, game: &Game) {
     let jobs: Vec<_> = (0..10)
         .map(|i| {
@@ -204,4 +217,30 @@ async fn a_repeated_answer_wakes_the_match_again_in_case_the_first_wake_failed()
     let room = room.lock().await;
     assert_eq!(room.wakes, 1);
     assert_eq!(room.state["revision"], game.revision + 1);
+}
+
+/// A workflow can die after the last answer that woke it. Answers after the
+/// deadline are refused, so an absent player would otherwise strand the room.
+#[tokio::test]
+async fn looking_at_an_overdue_room_wakes_the_match() {
+    let (api, room, _) = open(false).await;
+    look(&api, &seat(3)).await.unwrap();
+    assert_eq!(room.lock().await.wakes, 0, "the decision is still open");
+
+    let past = chrono::Utc::now().timestamp_millis() - 60_000;
+    for player in room.lock().await.state["players"].as_array_mut().unwrap() {
+        if !player["deadline"].is_null() {
+            player["deadline"] = json!(past);
+        }
+    }
+    assert!(look(&api, &seat(42)).await.is_err());
+    assert_eq!(room.lock().await.wakes, 0, "a stranger must not wake it");
+    look(&api, &seat(3)).await.unwrap();
+    assert_eq!(room.lock().await.wakes, 1);
+
+    room.lock().await.lambda_down = true;
+    assert!(
+        look(&api, &seat(3)).await.is_ok(),
+        "a failed wake hid the table"
+    );
 }

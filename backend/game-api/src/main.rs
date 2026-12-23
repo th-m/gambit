@@ -69,6 +69,9 @@ impl ApiError {
     }
 }
 
+/// Longer than a healthy workflow needs to close an expired decision.
+const OVERDUE_MS: u64 = 5_000;
+
 impl From<ServiceError> for ApiError {
     fn from(error: ServiceError) -> Self {
         Self::new(StatusCode::SERVICE_UNAVAILABLE, error.to_string())
@@ -242,7 +245,18 @@ impl Api {
         }
         if kind == "view" {
             let snapshot = self.store.load(&code, None).await?;
-            return private_view(&snapshot, &actor, &code, &kind);
+            let view = private_view(&snapshot, &actor, &code, &kind)?;
+            let game = snapshot.game()?;
+            let now = chrono::Utc::now().timestamp_millis() as u64;
+            // The workflow closes a decision at its deadline. If it stopped, no
+            // later answer is accepted, so a seated player's refresh restarts it.
+            // The table is still worth showing when that fails; they refresh again.
+            if game.deadline_ms().is_some_and(|due| now > due + OVERDUE_MS) {
+                let _ = self
+                    .notify_match(&code, game, snapshot.callback_id.as_deref())
+                    .await;
+            }
+            return Ok(view);
         }
 
         if matches!(kind.as_str(), "join" | "rejoin") {
