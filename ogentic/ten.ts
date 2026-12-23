@@ -140,6 +140,12 @@ export function steer(goal: Goal, view: View, views: View[]): number {
       // Confessions resolve before the night's victim. Reveal a Witch card
       // when playing for Good, even if a Conspiracy moved it to a new seat.
       if (prompt.startsWith("Confess")) return goal === "good" ? word(/^Reveal Witch$/) : 0;
+      // A Conspiracy can hand a Witch card to the Black Cat's holder. Exposing
+      // the last one gives Good the game, so Evil turns up another card.
+      if (/trial cards$/.test(prompt)) {
+        const hidden = views[target(prompt)].variantView!.trials!.filter(t => !t.revealed);
+        return Math.max(0, hidden.findIndex(t => (t.name === "Witch") === (goal === "good")));
+      }
       if (/victim/.test(prompt)) return best((_, i) => (side(i) === "good" ? 100 : 0) - i);
       if (/Black Cat$/.test(prompt)) return best((_, i) => settle(i));
       if (/play any number/.test(prompt)) return best((o, i) =>
