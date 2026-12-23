@@ -150,6 +150,10 @@ begin
   assert public.preview_game_submit('GAMBITAA',guest,'j1',j,0,'{}',1,false,array[host]) = joined;
   assert public.preview_game_submit('GAMBITAA',guest,'j1','{}',1,'{}',2,false,array[host])->>'status'='id-conflict';
   assert public.preview_game_submit('GAMBITAA',host,'s1','{}',0,'{}',1,false,array[host])->>'status'='stale';
+  -- A losing write returns the current table and changes nothing.
+  result := public.preview_game_submit('GAMBITAA',host,'s1','{}',0,'{}',1,false,array[host]);
+  assert result - 'command' = joined - 'command' || '{"status":"stale"}' and result->>'command' is null;
+  assert public.preview_game_get('GAMBITAA',host,'s1')->>'command' is null;
   assert public.preview_game_submit('GAMBITAA',host,'s1','{}',1,'{}',3,false,array[host])->>'status'='invalid-transition';
   assert not public.preview_game_wait('GAMBITAA',0,'late-wake');
 
