@@ -1,7 +1,8 @@
 import { test, expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { ports } from "./ports";
-import { finishTen, nominating, openTen, startTen, steer, watch, type Format } from "./ten";
+import defaults from "../preview/variant-defaults.json";
+import { finishTen, millers, nominating, openTen, startTen, steer, watch, type Format } from "./ten";
 
 const { origin, apiOrigin } = ports(4417);
 const endpoint = apiOrigin + "/command";
@@ -22,6 +23,20 @@ for (const mode of formats) test(`ten players finish ${mode} with a Good win`, a
   expect((await table.send(3, { type: "respond", revision: views[0].revision, wave, choice: 0 })).ok).toBe(false);
   await info.attach("simultaneous-answers", { body: JSON.stringify(answers), contentType: "application/json" });
 });
+
+for (const [label, mode, variant] of [...formats.map(mode => [mode, mode, defaults[mode]] as const), ["millers", "hunt", millers] as const])
+  test(`${label} reaches a win for either side at every smaller table`, async () => {
+    // Each table is its own room, so the sizes can play side by side.
+    await Promise.all([5, 6, 7, 8, 9].map(async size => {
+      for (const goal of ["good", "evil"] as const) {
+        const table = await openTen(endpoint, mode, { size, variant });
+        await startTen(table);
+        const { views } = await finishTen(table, goal);
+        expect(views).toHaveLength(size);
+        for (const v of views) expect(v.winner, `${size} players`).toBe(goal);
+      }
+    }));
+  });
 
 for (const [index, mode] of formats.entries()) test(`ten browsers play ${mode} to an Evil win`, async ({ browser }, info) => {
   const table = await openTen(endpoint, mode, { theme: worlds[index] });

@@ -785,3 +785,59 @@ fn characters_gain_cards_when_a_hand_empties_or_a_player_falls() {
     assert_eq!(g["players"][1]["dead"], true);
     assert_eq!(g["players"][3]["hand"], json!([held, glass]));
 }
+
+/// The publisher's card list, at bang.dvgiochi.com/cardslist.php?id=1.
+#[test]
+fn all_eighty_cards_match_the_published_list() {
+    let want = [
+        (
+            "attack",
+            1,
+            "AS QH KH AH 2D 3D 4D 5D 6D 7D 8D 9D 10D JD QD KD AD 2C 3C 4C 5C 6C 7C 8C 9C",
+        ),
+        ("shield", 1, "10C JC QC KC AC 2S 3S 4S 5S 6S 7S 8S"),
+        ("heal", 1, "6H 7H 8H 9H 10H JH"),
+        ("saloon", 1, "5H"),
+        ("draw", 2, "9S 9S"),
+        ("draw", 3, "3H"),
+        ("store", 1, "9C QS"),
+        ("panic", 1, "JH QH AH 8D"),
+        ("strip", 1, "KH 9D 10D JD"),
+        ("gatling", 1, "10H"),
+        ("raid", 1, "KD AD"),
+        ("duel", 1, "QD JS 8C"),
+        ("mustang", 1, "8H 9H"),
+        ("scope", 1, "AS"),
+        ("barrel", 1, "QS KS"),
+        ("jail", 1, "JS 4H 10S"),
+        ("dynamite", 1, "2H"),
+        ("volcanic", 1, "10S 10C"),
+        ("reach", 2, "JC QC KS"),
+        ("reach", 3, "KC"),
+        ("reach", 4, "AC"),
+        ("reach", 5, "8S"),
+    ];
+    let cfg = preset("marshal");
+    let deck = cfg["cards"]["deck"].as_array().unwrap();
+    assert_eq!(deck.len(), want.len());
+    let mut total = 0;
+    for (effect, power, cards) in want {
+        let c = deck
+            .iter()
+            .find(|c| c["effect"] == effect && c["power"] == power)
+            .unwrap();
+        let mut have: Vec<&str> = c["suits"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|s| s.as_str().unwrap())
+            .collect();
+        let mut cards: Vec<&str> = cards.split(' ').collect();
+        assert_eq!(c["copies"], cards.len(), "{effect} {power}");
+        total += cards.len();
+        have.sort();
+        cards.sort();
+        assert_eq!(have, cards, "{effect} {power}");
+    }
+    assert_eq!(total, 80);
+}

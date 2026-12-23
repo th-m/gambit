@@ -160,10 +160,23 @@ fn a_third_failed_government_enacts_the_top_order_without_a_power() {
 
 #[test]
 fn powers_follow_the_table_size() {
+    // The rulebook prints this table only as a picture of each board.
+    let small = ["", "", "peek", "execute", "execute"];
+    let medium = ["", "investigate", "special", "execute", "execute"];
+    let large = [
+        "investigate",
+        "investigate",
+        "special",
+        "execute",
+        "execute",
+    ];
     for (n, steps) in [
-        (5, ["", "", "peek", "execute"]),
-        (7, ["", "investigate", "special", "execute"]),
-        (9, ["investigate", "investigate", "special", "execute"]),
+        (5, small),
+        (6, small),
+        (7, medium),
+        (8, medium),
+        (9, large),
+        (10, large),
     ] {
         for (k, want) in steps.iter().enumerate() {
             let mut g = table(n, 5);

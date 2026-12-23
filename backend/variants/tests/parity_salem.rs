@@ -860,3 +860,40 @@ fn stocks_cost_a_turn_and_shifted_blame_moves_every_card() {
     assert_eq!(g["tryal"]["seat"], 4, "Dara sits out");
     assert!(public_log(&g).contains("Dara sits in the stocks"));
 }
+
+/// Counts for the standard edition. The Deluxe box differs.
+#[test]
+fn the_town_deck_matches_the_standard_edition() {
+    let cfg = preset("hearing");
+    let have: Vec<(&str, u64, u64)> = cfg["cards"]["deck"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| {
+            (
+                c["effect"].as_str().unwrap(),
+                c["power"].as_u64().unwrap(),
+                c["copies"].as_u64().unwrap(),
+            )
+        })
+        .collect();
+    let want = [
+        ("accuse", 1, 35),
+        ("accuse", 3, 5),
+        ("accuse", 7, 1),
+        ("alibi", 1, 3),
+        ("arson", 1, 1),
+        ("curse", 1, 1),
+        ("robbery", 1, 1),
+        ("scapegoat", 1, 2),
+        ("stocks", 1, 3),
+        ("asylum", 1, 1),
+        ("matchmaker", 1, 2),
+        ("piety", 1, 1),
+        ("cat", 1, 1),
+        ("conspiracy", 1, 1),
+        ("night", 1, 1),
+    ];
+    assert_eq!(have, want);
+    assert_eq!(have.iter().map(|c| c.2).sum::<u64>(), 59);
+}
