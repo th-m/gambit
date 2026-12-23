@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { openRules } from "./eight";
 import { ports } from "./ports";
 
 const endpoint = ports(4417).apiOrigin + "/command";
@@ -198,6 +199,7 @@ test("a second tab resumes the same seat, unfinished edits never affect play, de
 
 test("the server covers a missed five-second vote without taking the seat", async ({ page }) => {
   await host(page);
+  await openRules(page);
   await page.getByTestId("timer-vote").fill("5");
   await page.getByTestId("timer-team").fill("47");
   await page.getByTestId("timer-action").fill("28");

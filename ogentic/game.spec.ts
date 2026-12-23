@@ -1,7 +1,7 @@
 import { ports } from "./ports";
 import {test,expect,type Page} from "@playwright/test";
 import {randomUUID} from "node:crypto";
-import {checkPrivateCard, chooseTheme, playEight, themeNames} from "./eight";
+import {checkPrivateCard, chooseTheme, openRules, playEight, themeNames} from "./eight";
 import type { Theme, View } from "../preview/game";
 
 const themes = Object.keys(themeNames) as Theme[];
@@ -193,6 +193,7 @@ for (const theme of themes) test(`solo game finishes from the mobile table using
     expect(response.ok(),await response.text()).toBeTruthy();
     return response.json();
   };
+  await openRules(page);
   await page.getByLabel("Assassin mode").selectOption("double");
   await chooseTheme(page, theme);
   expect((await click("Save settings")).theme).toBe(theme);
@@ -248,7 +249,8 @@ test("two browser identities and three bots finish a full match with the same re
     await expect(page.getByText("Saffron", { exact: true }).first()).toBeVisible();
 
     // Reserve the Assassin for the finale so every deal plays at least three missions.
-    await page.getByLabel("Assassin mode").selectOption("final");
+    await openRules(page);
+  await page.getByLabel("Assassin mode").selectOption("final");
     await page.getByRole("button", { name: "Save settings" }).click();
     await page.getByTestId("start-game").click();
     const ids = await Promise.all(screens.map(screen => screen.evaluate(() => localStorage.getItem("gambit-test-seat"))));

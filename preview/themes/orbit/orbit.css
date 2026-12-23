@@ -350,14 +350,13 @@
 .world-orbit .button-risk { color: #ffd7d1; background: #621c39; border-color: var(--red); }
 .world-orbit .button-risk:hover:not(:disabled) { background: #81304c; border-color: var(--red); }
 .world-orbit .subtle { font: 450 .9rem/1.46 system-ui, sans-serif; }
-.world-orbit .form-stack, .world-orbit .host-start, .world-orbit .action-group { justify-items: stretch; min-width: 0; }
+.world-orbit .form-stack, .world-orbit .action-group { justify-items: stretch; min-width: 0; }
 .world-orbit select { background: #131934; color: var(--ink); border: 1px solid #7486b9; border-radius: 0; }
 .world-orbit .settings-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .world-orbit .settings-grid > label { min-width: 0; }
 .world-orbit .button-row > button { flex: 1 0 auto; }
-.world-orbit .world-option { border-radius: 0; color: var(--ink); border-color: var(--line); background: var(--panel); }
-.world-orbit .world-option input[type=radio] { accent-color: var(--gold); }
-.world-orbit .world-option:has(:checked) > span:last-child { background: var(--gold); color: var(--gold-dark); }
+.world-orbit .picture-option { border-radius: 0; color: var(--ink); border-color: var(--line); background: var(--panel); }
+.world-orbit .picture-option:has(:checked) .option-name { background: var(--gold); color: var(--gold-dark); }
 .world-orbit .team-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .42rem; }
 .world-orbit .team-option {
   position: relative;

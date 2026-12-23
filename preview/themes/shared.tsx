@@ -3,7 +3,9 @@ import type { GameAction, View } from "../game";
 export type ActionProps = { view: View; busy: boolean; onAction: (action: GameAction) => void };
 export type StageProps = ActionProps & {
   controls: ReactNode; roster: ReactNode; history: ReactNode; roleCard: ReactNode;
-  score: ReactNode; invite: ReactNode; banner: ReactNode;
+  score: ReactNode; banner: ReactNode;
+  // Players, world and invite. Present only before play, directly under the banner.
+  lobby?: ReactNode;
 };
 export type World = {
   default: ComponentType<StageProps>;

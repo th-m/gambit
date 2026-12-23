@@ -1,8 +1,9 @@
 import { useRef, useState, type ReactNode } from "react";
 import { BookOpen, Eye, ScrollText } from "lucide-react";
 import { Link } from "react-router";
-import type { InspectCatalog, VariantConfig, VariantView, View } from "./game";
-import { CharacterLineup, RuleSummary } from "./character-lineup";
+import type { VariantConfig, VariantView, View } from "./game";
+import { RuleSummary } from "./character-lineup";
+import { SetupArt, type SetupId } from "./setup-art";
 import type { TableProps } from "./lobby";
 import classic from "./variant-classic.json";
 import defaults from "./variant-defaults.json";
@@ -85,23 +86,41 @@ export function readSetup(raw: string | null): Draft {
   }
 }
 
-export function SetupEditor({raw, draft, busy, change, seats, inspect}: {
-  inspect?: InspectCatalog;
+const kinds: Record<SetupId, string> = {
+  classic: "Missions and hidden powers",
+  mission: "Crew votes and secret missions",
+  election: "Elections and sealed orders",
+  hunt: "Night hunts and village votes",
+  hearing: "Accusations and trials",
+  marshal: "Cards and showdowns",
+};
+export const setupTitle = (id: SetupId, config?: { mode: string; title: string } | null) =>
+  id === "classic" ? "Classic Gambit" : config?.mode === id && config.title.trim() ? config.title : presets[id].title;
+
+export function SetupOption({id, title}: {id: SetupId; title: string}) {
+  return <><SetupArt id={id} /><span className="option-name"><strong>{title}</strong><small>{kinds[id]}</small></span></>;
+}
+
+type SetupProps = {
   raw: string | null; draft: Draft; busy: boolean; seats: number;
   change: (next: string | null) => void;
-}) {
+};
+
+// Pictures choose the game. The rule controls and JSON tools stay out of the way below.
+export function SetupEditor({raw, draft, busy, change, seats, children}: SetupProps & { children?: ReactNode }) {
   const [uploadError, setUploadError] = useState("");
   const {config, error} = draft;
   // Keep drafts only for this open editor. Never write host data to storage.
   const drafts = useRef(new Map<string, string>());
-  function selectPreset(mode: VariantConfig["mode"] | "classic") {
+  function selectPreset(mode: SetupId) {
     if (config) keep(config);
     setUploadError("");
     change(mode === "classic" ? null : drafts.current.get(mode) ?? JSON.stringify(presets[mode], null, 2));
   }
-  // Each ruleset keeps its own draft, so switching back loses nothing.
+  // Each ruleset keeps its own draft, so switching back loses nothing. The
+  // player count belongs to the table, so a draft never brings back an old one.
   function keep(current: VariantConfig) {
-    const saved = JSON.stringify({config:current, n:seats});
+    const saved = JSON.stringify(current);
     drafts.current.set(current.mode, saved);
     drafts.current.set(current.mode + "/" + (current.rules ?? 0), saved);
   }
@@ -110,83 +129,87 @@ export function SetupEditor({raw, draft, busy, change, seats, inspect}: {
     keep(config);
     change(drafts.current.get(config.mode + "/" + rules) ?? JSON.stringify((rules ? presets : classics)[config.mode], null, 2));
   }
-  const title = (key: keyof typeof presets) => config?.mode === key && config.title.trim() ? config.title : presets[key].title;
+  const chosen = config?.mode ?? (raw === null ? "classic" : undefined);
   const edit = (patch: Partial<VariantConfig>) => change(JSON.stringify({...config, ...patch}, null, 2));
-  return <fieldset disabled={busy} className="variant-editor">
-    <legend>Rules</legend>
-    <label>Game setup
-      <select data-testid="game-setup" value={config?.mode ?? (raw === null ? "classic" : "editing")} onChange={e => selectPreset(e.target.value as VariantConfig["mode"] | "classic")}>
-        <option value="classic">Classic Gambit</option>
-        {modes.map(key => <option value={key} key={key}>{title(key)} · {key}</option>)}
-        {error && <option value="editing" disabled>Editing setup</option>}
-      </select>
-    </label>
-    {config && <>
-      <label>Rules
-        <select data-testid="ruleset" value={config.rules ?? 0} onChange={e => selectRules(Number(e.target.value))}>
-          <option value={1}>Reference rules</option><option value={0}>Gambit classic</option>
-        </select>
-      </label>
-      <p className="subtle">{descriptions[config.rules === 1 ? "reference" : "classic"][config.mode]}</p>
-      {config.rules === 1 && config.mode === "hunt" && <label>Edition
-        <select data-testid="edition" value={config.edition} onChange={e => {
-          const edition = e.target.value as keyof typeof editions;
-          edit({edition, options: config.options?.filter(o => fits(o, edition)), victory: editions[edition].map(([kind, threshold]) => ({kind, threshold, timing: "now"}))});
-        }}>
-          <option value="ultimate">Quiet first night, majority vote, wolves win at parity</option>
-          <option value="millers">Nightly hunts, plurality vote, wolves must outlast everyone</option>
-        </select>
-      </label>}
-      {config.rules === 1 && modules[config.mode]?.filter(([id]) => fits(id, config.edition)).map(([id, label]) => <label key={id} className="variant-module">
-        <input type="checkbox" checked={config.options?.includes(id) ?? false} onChange={e =>
-          edit({options: e.target.checked ? [...config.options ?? [], id] : config.options?.filter(o => o !== id)})} />
-        <span>{label}</span>
-      </label>)}
-      <div className="variant-phases">{config.phases.map(({type}, i) => <span key={i}>{type}</span>)}</div>
-      <div className="settings-grid">
-        <label>Round limit<input type="number" required min="1" max={config.rules === 1 ? 100 : 20} step="1" value={config.limit || ""}
-          onChange={e => edit({limit: Number(e.target.value)})} /></label>
-        <label>At the limit<select value={config.fallback} onChange={e => edit({fallback: e.target.value})}>
-          <option value="draw">Draw</option><option value="survivors">Survivors</option>
-          <option value="sudden">Sudden death</option><option value="vote">Final vote</option>
-          <option value="good">Good wins</option><option value="evil">Evil wins</option>
-        </select></label>
-      </div>
-      {config.catalog === 1 && inspect
-        ? <CharacterLineup key={config.mode} config={config} seats={seats} edit={edit} inspect={inspect} />
-        : <div className="variant-import">
-          <p className="subtle">Earlier setup · {config.roles.length ? config.roles.join(", ") : "Automatic roles"}</p>
-          <button type="button" className="button button-secondary button-small" onClick={() => edit({catalog:1})}>Use adaptive characters</button>
-        </div>}
-      <p className="subtle">{config.rules === 1 ? "Reference rules" : "Gambit classic"} · Settings lock when the game begins.</p>
-    </>}
-    <details>
-      <summary>Import or edit setup</summary>
-      <div className="variant-import">
-        {config && <label>Setup title<input value={config.title} required onChange={e => edit({title:e.target.value})} /></label>}
-        <label>Open a setup file<input type="file" accept=".json,application/json" onChange={async e => {
-          const file = e.target.files?.[0];
-          e.target.value = "";
-          if (!file) return;
-          if (file.size > 128_000) return setUploadError("Choose a smaller setup file.");
-          try { change(await file.text()); setUploadError(""); }
-          catch { setUploadError("Could not read this setup file."); }
-        }} /></label>
-        <label>Setup JSON<textarea data-testid="setup-json" rows={8} spellCheck={false}
-          placeholder="Paste a setup exported from the game builder" value={raw ?? ""}
-          onChange={e => {setUploadError(""); change(e.target.value);}} /></label>
-        <div className="button-row">
-          <button type="button" className="button button-secondary button-small" onClick={() => {
-            setUploadError("");
-            change(config ? JSON.stringify(starter(config), null, 2) : null);
-          }}>Reset preset</button>
-          {config && <a className="button button-secondary button-small" download="gambit-setup.json"
-            href={"data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify({config,n:seats}, null, 2))}>Export setup</a>}
-        </div>
-      </div>
-    </details>
+  return <div className="variant-editor">
+    <fieldset className="picture-picker setup-picker" data-testid="game-setup" disabled={busy}>
+      <legend className="visually-hidden">Game setup</legend>
+      <div>{(["classic", ...modes] as const).map(id => <label key={id} className="picture-option">
+        <input type="radio" name="setup" value={id} checked={chosen === id} onChange={() => selectPreset(id)} />
+        <SetupOption id={id} title={setupTitle(id, config)} />
+      </label>)}</div>
+    </fieldset>
+    <p className="setup-summary">{config ? descriptions[config.rules === 1 ? "reference" : "classic"][config.mode]
+      : raw === null ? "Send crews on missions while the Assassin hunts for the Seer. Bots can fill empty seats in a local game." : "Finish editing this setup or choose a picture."}</p>
     {(error || uploadError) && <p className="name-warning" role="alert">{error || uploadError}</p>}
-  </fieldset>;
+    <details className="setup-rules" data-testid="rules-and-timers">
+      <summary>Rules and timers</summary>
+      <fieldset disabled={busy} className="variant-editor">
+        <legend className="visually-hidden">Rules</legend>
+        {config && <>
+          <label>Rules
+            <select data-testid="ruleset" value={config.rules ?? 0} onChange={e => selectRules(Number(e.target.value))}>
+              <option value={1}>Reference rules</option><option value={0}>Gambit classic</option>
+            </select>
+          </label>
+          {config.rules === 1 && config.mode === "hunt" && <label>Edition
+            <select data-testid="edition" value={config.edition} onChange={e => {
+              const edition = e.target.value as keyof typeof editions;
+              edit({edition, options: config.options?.filter(o => fits(o, edition)), victory: editions[edition].map(([kind, threshold]) => ({kind, threshold, timing: "now"}))});
+            }}>
+              <option value="ultimate">Quiet first night, majority vote, wolves win at parity</option>
+              <option value="millers">Nightly hunts, plurality vote, wolves must outlast everyone</option>
+            </select>
+          </label>}
+          {config.rules === 1 && modules[config.mode]?.filter(([id]) => fits(id, config.edition)).map(([id, label]) => <label key={id} className="variant-module">
+            <input type="checkbox" checked={config.options?.includes(id) ?? false} onChange={e =>
+              edit({options: e.target.checked ? [...config.options ?? [], id] : config.options?.filter(o => o !== id)})} />
+            <span>{label}</span>
+          </label>)}
+          <p className="subtle">Each round: {config.phases.map(({type}) => type).join(", ")}.</p>
+          <div className="settings-grid">
+            <label>Round limit<input type="number" required min="1" max={config.rules === 1 ? 100 : 20} step="1" value={config.limit || ""}
+              onChange={e => edit({limit: Number(e.target.value)})} /></label>
+            <label>At the limit<select value={config.fallback} onChange={e => edit({fallback: e.target.value})}>
+              <option value="draw">Draw</option><option value="survivors">Survivors</option>
+              <option value="sudden">Sudden death</option><option value="vote">Final vote</option>
+              <option value="good">Good wins</option><option value="evil">Evil wins</option>
+            </select></label>
+            {config.catalog === 1 && <label>Wounds<select value={config.wounds ? "on" : "off"} onChange={e=>edit({wounds:e.target.value==="on"})}>
+              <option value="off">Off · Direct elimination</option>
+              <option value="on">On · Allow treatment</option>
+            </select></label>}
+          </div>
+        </>}
+        {children}
+        <details>
+          <summary>Import or edit setup</summary>
+          <div className="variant-import">
+            {config && <label>Setup title<input value={config.title} required onChange={e => edit({title:e.target.value})} /></label>}
+            <label>Open a setup file<input type="file" accept=".json,application/json" onChange={async e => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file) return;
+              if (file.size > 128_000) return setUploadError("Choose a smaller setup file.");
+              try { change(await file.text()); setUploadError(""); }
+              catch { setUploadError("Could not read this setup file."); }
+            }} /></label>
+            <label>Setup JSON<textarea data-testid="setup-json" rows={8} spellCheck={false}
+              placeholder="Paste a setup exported from the game builder" value={raw ?? ""}
+              onChange={e => {setUploadError(""); change(e.target.value);}} /></label>
+            <div className="button-row">
+              <button type="button" className="button button-secondary button-small" onClick={() => {
+                setUploadError("");
+                change(config ? JSON.stringify(starter(config), null, 2) : null);
+              }}>Reset preset</button>
+              {config && <a className="button button-secondary button-small" download="gambit-setup.json"
+                href={"data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify({config,n:seats}, null, 2))}>Export setup</a>}
+            </div>
+          </div>
+        </details>
+      </fieldset>
+    </details>
+  </div>;
 }
 
 export function VariantBanner({view, game}: {view:View; game:VariantView}) {

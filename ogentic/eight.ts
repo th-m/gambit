@@ -15,6 +15,14 @@ function button(page: Page, name: string) {
   return page.getByRole("button", { name, exact: true });
 }
 
+// Radios cover their own pictures, so a pointer or a keyboard can check them.
+export const chooseSetup = (page: Page, id: string) => page.locator(`[name="setup"][value="${id}"]`).check();
+export const chooseSize = (page: Page, seats: number) => page.getByRole("radio", { name: `${seats} players`, exact: true }).check();
+export async function openRules(page: Page) {
+  const rules = page.getByTestId("rules-and-timers");
+  if (await rules.getAttribute("open") === null) await rules.locator("> summary").click();
+}
+
 export async function chooseTheme(page: Page, theme: Theme) {
   const radio = page.locator(`[name="theme"][value="${theme}"]`);
   await radio.waitFor({ state: "attached" });
@@ -139,10 +147,11 @@ export async function playEight(pages: Page[], origin: string, endpoint: string,
     "Host must see the issued short code");
   await host.getByTestId("player-name").fill(names[0]);
   await move(0, "confirm", host.getByTestId("confirm-name"));
+  await openRules(host);
   await host.getByTestId("timer-vote").fill("120");
   await host.getByTestId("timer-action").fill("120");
   await host.getByTestId("timer-team").fill("120");
-  await host.getByLabel("Table size").selectOption("8");
+  await chooseSize(host, 8);
   await host.getByLabel("Assassin mode").selectOption("final");
   await chooseTheme(host, theme);
   const saved = await move(0, "settings", button(host, "Save settings"));
@@ -184,7 +193,7 @@ export async function playEight(pages: Page[], origin: string, endpoint: string,
       await guest.getByTestId("player-name").fill(names[i]);
     }
     await move(i, "confirm", guest.getByTestId("confirm-name"));
-    await guest.getByRole("heading", { name: "Waiting for the host" }).waitFor();
+    await guest.getByText("The host is choosing the game.").waitFor();
     check(!(await guest.getByTestId("start-game").count()), "Guest received host controls");
     check(!(await guest.locator('[name="theme"]').count()), "Guest received a theme picker");
   }

@@ -42,24 +42,24 @@ export function Ballot({ view, busy, onAction }: ActionProps) {
   </div>;
 }
 
-export default function Stage({ view, score, invite, roleCard, banner, roster, controls, history }: StageProps) {
+export default function Stage({ view, score, lobby, roleCard, banner, roster, controls, history }: StageProps) {
   const reduce = useReducedMotion();
-  const lobby = view.phase === "lobby";
   return (
     <div className="court-stage" data-moment={view.phase} data-outcome={view.winner}
       style={{ "--court-size": view.size, "--court-rows": Math.ceil(view.size / 2) } as CSSProperties}>
       <div className="court-scene" aria-hidden="true" style={{ backgroundImage: `url("${sheet}")` }}>
         <div className="court-candlelight" />
       </div>
-      <div className="court-rail">
-        {lobby ? invite : score}
+      {!lobby && <div className="court-rail">
+        {score}
         {roleCard}
-      </div>
+      </div>}
       <div className="court-title">
         <p className="court-name">The <em>Velvet</em> Court</p>
         {banner}
         <Fleuron />
       </div>
+      {lobby}
       {!view.variantView && roster}
       <motion.div className="court-ledger" key={view.phase} initial={reduce ? false : { opacity: 0.6, y: 6 }}
         animate={{ opacity: 1, y: 0 }} transition={{ duration: reduce ? 0 : 0.24 }}>

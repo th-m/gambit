@@ -168,8 +168,7 @@ const transmissions = {
   final: "Last intercept", finished: "Declassified",
 };
 
-export default function Stage({view, controls, roster, history, roleCard, score, invite, banner}: StageProps) {
-  const lobby = view.phase === "lobby";
+export default function Stage({view, controls, roster, history, roleCard, score, lobby, banner}: StageProps) {
   return <div className="spy-desk">
     <div className="spy-case">
       <div className="spy-mast">
@@ -180,7 +179,7 @@ export default function Stage({view, controls, roster, history, roleCard, score,
         <Cover />
         {banner}
       </div>
-      {lobby ? invite : score}
+      {lobby || score}
     </div>
     <div className="spy-files">
       <div className="spy-orders">

@@ -1,11 +1,12 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { Check, Clock, Copy, Crosshair, Crown, Eye, ScrollText, Shield, Swords, Users } from "lucide-react";
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Check, Clock, Copy, Crosshair, Crown, Eye, ScrollText, Shield, Swords, UserRound, Users } from "lucide-react";
 import { Link } from "react-router";
 import { themeIds, type InspectCatalog, type Mode, type Theme, type View } from "./game";
 import type { User } from "@supabase/supabase-js";
 import { HostSeats, NameCard, type TableProps } from "./lobby";
 import type { World } from "./themes/shared";
-import { readSetup, identityName, SetupEditor, VariantActions, VariantBanner, VariantRole, VariantScore } from "./variants";
+import { CharacterLineup, ClassicLineup } from "./character-lineup";
+import { readSetup, identityName, SetupEditor, SetupOption, setupTitle, VariantActions, VariantBanner, VariantRole, VariantScore } from "./variants";
 import { scenes } from "./themes/scenes";
 import "./themes/table.css";
 
@@ -13,13 +14,13 @@ const titles: Record<Theme, string> = {
   court: "The Velvet Court", orbit: "Dead Air", bay: "Bramble Bay", spy: "Secret Agents",
 };
 function WorldPicker({ selected, choose, busy }: { selected: Theme; choose: (next: Theme) => void; busy: boolean }) {
-  return <fieldset className="world-picker" disabled={busy}>
+  return <fieldset className="picture-picker world-picker" disabled={busy}>
     <legend>Game world</legend>
-    <div>{themeIds.map(id => <label key={id} className={"world-option pick-" + id}>
+    <div>{themeIds.map(id => <label key={id} className={"picture-option pick-" + id}>
       <input type="radio" name="theme" value={id} checked={selected === id} onChange={() => choose(id)} />
-      {id === "spy" ? <span className="spy-preview" aria-hidden="true"><Eye /></span>
-        : <img width="288" height="116" src={scenes[id]} alt="" />}
-      <span>{titles[id]}</span>
+      {id === "spy" ? <span className="option-art spy-preview" aria-hidden="true"><Eye /></span>
+        : <img className="option-art" width="288" height="116" src={scenes[id]} alt="" />}
+      <span className="option-name"><strong>{titles[id]}</strong></span>
     </label>)}</div>
   </fieldset>;
 }
@@ -127,32 +128,41 @@ function Roster({ view, world: { Disguise, Portrait, characters } }: { view: Vie
   </section>;
 }
 
-function LobbySettings({ view, busy, onAction, inspect }: TableProps) {
-  const [size, setSize] = useState(view.size);
-  const [mode, setMode] = useState(view.mode);
-  const [raw, setRaw] = useState<string | null>(view.variant ? JSON.stringify(view.variant, null, 2) : null);
-  const draft = readSetup(raw);
+const seatCounts = [5, 6, 7, 8, 9, 10];
+
+// One draft spans the controls under the banner, the setup sections and the
+// save bar. It restarts when the server confirms different settings.
+function useLobbyDraft({ view, inspect }: Pick<TableProps, "view" | "inspect">) {
+  const saved = view.timers ?? { vote: 30, team: 60, action: 30 };
+  const initial = () => ({
+    size: view.size, mode: view.mode, theme: view.theme ?? "court" as Theme,
+    raw: view.variant ? JSON.stringify(view.variant, null, 2) : null,
+    timers: { vote: String(saved.vote), team: String(saved.team), action: String(saved.action) },
+  });
+  const source = JSON.stringify([view.size, view.mode, view.theme, view.timers, view.variant]);
+  const [state, setState] = useState(() => ({ source, ...initial() }));
+  let current = state;
+  if (state.source !== source) {
+    current = { source, ...initial() };
+    setState(current);
+  }
+  const update = (patch: Partial<ReturnType<typeof initial>>) => setState(now => ({ ...now, ...patch }));
+  const { mode, theme, raw } = current;
+  const draft = useMemo(() => readSetup(raw), [raw]);
   const { config } = draft;
-  const needsHumans = !!config || view.classicBots === false;
+  const reserved = view.reservations?.length ?? 0;
+  const occupied = view.players.length + reserved;
+  const size = Math.max(current.size, occupied);
+  const timers = { vote: Number(current.timers.vote), team: Number(current.timers.team), action: Number(current.timers.action) };
+  const dirty = JSON.stringify(config) !== JSON.stringify(view.variant ?? null) || current.size !== view.size || mode !== view.mode || theme !== (view.theme ?? "court")
+    || timers.vote !== saved.vote || timers.team !== saved.team || timers.action !== saved.action;
   function changeSetup(next: string | null) {
     const parsed = readSetup(next);
     // The guide exports {config,n}. Bind the suggested size once, then let
     // the host edit it and the setup independently.
-    if (parsed.n && parsed.config) {
-      setSize(parsed.n);
-      setRaw(JSON.stringify(parsed.config, null, 2));
-    } else setRaw(next);
+    if (parsed.n && parsed.config) update({ size: parsed.n, raw: JSON.stringify(parsed.config, null, 2) });
+    else update({ raw: next });
   }
-  const [theme, setTheme] = useState<Theme>(view.theme ?? "court");
-  const saved = view.timers ?? { vote: 30, team: 60, action: 30 };
-  const [inputs, setInputs] = useState({ vote: String(saved.vote), team: String(saved.team), action: String(saved.action) });
-  const timers = { vote: Number(inputs.vote), team: Number(inputs.team), action: Number(inputs.action) };
-  const clocks = { vote: "Voting", team: "Team", action: "Actions" } as const;
-  const dirty = JSON.stringify(config) !== JSON.stringify(view.variant ?? null) || size !== view.size || mode !== view.mode || theme !== (view.theme ?? "court")
-    || timers.vote !== saved.vote || timers.team !== saved.team || timers.action !== saved.action;
-  const reserved = view.reservations?.length ?? 0;
-  const occupied = view.players.length + reserved;
-  const pending = view.players.filter(player => player.confirmed === false).length;
   // Bind a returned conflict to the exact draft. Changing the setup or
   // table size must never leave a stale error blocking a different draft.
   const [issue, setIssue] = useState<{key:string; message:string} | null>(null);
@@ -161,47 +171,98 @@ function LobbySettings({ view, busy, onAction, inspect }: TableProps) {
     if (!signal.aborted) setIssue(result.conflict ? {key:JSON.stringify([rules,n]), message:result.conflict} : null);
     return result;
   }, [inspect]);
-  const conflict = issue?.key === JSON.stringify([config,Math.max(size,occupied)]) ? issue.message : "";
+  const gap = config?.catalog === 1 && config.roles.length ? size - config.roles.length : 0;
+  const people = (count: number) => `${count} ${count === 1 ? "character" : "characters"}`;
+  const conflict = gap > 0 ? `Add ${people(gap)} or choose fewer players.`
+    : gap < 0 ? `Remove ${people(-gap)} or choose more players.`
+    : issue?.key === JSON.stringify([config,size]) ? issue.message : "";
+  const pending = view.players.filter(player => player.confirmed === false).length;
   const blocked = draft.error || conflict || (dirty ? "Save your settings before starting."
     : reserved ? "Assign or release the remaining reservations."
     : pending ? `Waiting for ${pending} ${pending === 1 ? "player" : "players"} to confirm a name.`
     : view.humanOnly && view.size > occupied ? `Waiting for ${view.size - occupied} more to join.`
     : !view.actions.includes("start") || view.canStart === false ? "Waiting for the table to be ready."
     : "");
-  return <section className="panel action-panel">
-    <div className="panel-heading"><Crown size={20} aria-hidden="true" /><h2>Host controls</h2></div>
-    {view.actions.includes("settings") && <form className="game-settings" onSubmit={(event) => {
-      event.preventDefault();
-      if (!draft.error && !conflict) onAction({ type: "settings", size: Math.max(size, occupied), mode, theme, timers, variant: config });
-    }}>
-      <WorldPicker selected={theme} choose={setTheme} busy={busy} />
-      <SetupEditor inspect={check} raw={raw} draft={draft} change={changeSetup} seats={Math.max(size,occupied)} busy={busy} />
-      <div className="settings-grid">
-        <label>Table size<select value={Math.max(size, occupied)} onChange={(event) => setSize(Number(event.target.value))} disabled={busy}>
-          {[5, 6, 7, 8, 9, 10].filter((seats) => seats >= occupied).map((seats) => <option key={seats} value={seats}>{seats} seats</option>)}
-        </select></label>
-        {!config && <label>Assassin mode<select value={mode} onChange={(event) => setMode(event.target.value as Mode)} disabled={busy}>
-          <option value="single">Single</option><option value="double">Double</option><option value="final">Final only</option>
-        </select></label>}
-      </div>
-      {!config && <p className="subtle">{modes[mode]}</p>}
-      <fieldset className="game-timers" disabled={busy}>
-        <legend>Timers · 5–300 seconds</legend>
-        <div>{(Object.keys(clocks) as Array<keyof typeof clocks>).map(key =>
-          <label key={key}>{clocks[key]}<input required type="number" inputMode="numeric" step={1} min={5} max={300}
-            data-testid={`timer-${key}`} value={inputs[key]} onChange={event => setInputs({ ...inputs, [key]: event.target.value })} /></label>)}</div>
+  return { size, occupied, mode, theme, raw, draft, config, inputs: current.timers, dirty, blocked, check, update, changeSetup,
+    savable: dirty && !draft.error && !conflict,
+    settings: { type: "settings" as const, size, mode, theme, timers, variant: config } };
+}
+type LobbyDraft = ReturnType<typeof useLobbyDraft>;
+
+function LobbyTop({ view, busy, draft }: { view: View; busy: boolean; draft?: LobbyDraft }) {
+  return <section className="lobby-top" aria-label="Players, world and invite">
+    {draft ? <>
+      <fieldset className="player-count" disabled={busy}>
+        <legend>How many players?</legend>
+        <div>{seatCounts.map(seats => <label key={seats}>
+          <input type="radio" name="seats" value={seats} aria-label={`${seats} players`} checked={draft.size === seats}
+            disabled={seats < draft.occupied} onChange={() => draft.update({ size: seats })} />
+          <span>{seats}</span>
+        </label>)}</div>
       </fieldset>
-      <p className="subtle">{needsHumans
-        ? "Every seat needs a player. Missed decisions use the rules’ timeouts."
-        : "A bot handles only the move you miss."}</p>
-      <button type="submit" className="button button-secondary" disabled={busy || !dirty || !!draft.error || !!conflict}>Save settings</button>
-    </form>}
-    <div className="host-start">
-      <button type="button" data-testid="start-game" className="button button-primary" disabled={busy || !!blocked}
-        onClick={() => onAction({ type: "start" })}><Swords size={18} aria-hidden="true" />Start game</button>
-      <p className="subtle" role="status">{blocked || (view.humanOnly ? "Everyone is ready." : "Empty seats fill with bots.")}</p>
-    </div>
+      <WorldPicker selected={draft.theme} choose={theme => draft.update({ theme })} busy={busy} />
+    </> : <p className="player-total"><UserRound size={18} aria-hidden="true" />A game for {view.size} players</p>}
+    <Invite code={view.code} />
   </section>;
+}
+
+function LobbySettings({ view, busy, onAction, draft, world }: TableProps & { draft: LobbyDraft; world: World }) {
+  const { config, check, update, inputs, mode, size } = draft;
+  const clocks = { vote: "Voting", team: "Team", action: "Actions" } as const;
+  return <form id="lobby-settings" className="game-settings"
+    // A hidden field cannot show its own message, so open the section around it.
+    onInvalidCapture={event => {
+      for (let node = (event.target as Element).closest("details"); node; node = node.parentElement?.closest("details") ?? null) node.open = true;
+    }}
+    onSubmit={event => {
+      event.preventDefault();
+      if (draft.savable) void onAction(draft.settings);
+    }}>
+    <section className="panel action-panel lobby-section">
+      <div className="panel-heading"><Swords size={20} aria-hidden="true" /><h2>Game setup</h2></div>
+      <SetupEditor raw={draft.raw} draft={draft.draft} change={draft.changeSetup} seats={size} busy={busy}>
+        {!config && <label>Assassin mode<select value={mode} onChange={event => update({ mode: event.target.value as Mode })}>
+          <option value="single">Single</option><option value="double">Double</option><option value="final">Final only</option>
+        </select><span className="subtle">{modes[mode]}</span></label>}
+        <fieldset className="game-timers">
+          <legend>Timers, 5 to 300 seconds</legend>
+          <div>{(Object.keys(clocks) as Array<keyof typeof clocks>).map(key =>
+            <label key={key}>{clocks[key]}<input required type="number" inputMode="numeric" step={1} min={5} max={300}
+              data-testid={`timer-${key}`} value={inputs[key]} onChange={event => update({ timers: { ...inputs, [key]: event.target.value } })} /></label>)}</div>
+        </fieldset>
+        <p className="subtle">{config || view.classicBots === false
+          ? "Every seat needs a player. Missed decisions use the rules’ timeouts."
+          : "A bot handles only the move you miss."}</p>
+      </SetupEditor>
+    </section>
+    {!draft.draft.error && <section className="panel action-panel lobby-section">
+      <div className="panel-heading"><Users size={20} aria-hidden="true" /><h2>Characters</h2></div>
+      <fieldset className="character-lineup" disabled={busy}>
+        <legend className="visually-hidden">Characters</legend>
+        {!config ? <ClassicLineup Portrait={world.Portrait} />
+          : config.catalog === 1 && check
+          ? <CharacterLineup key={config.mode + "/" + (config.rules ?? 0)} config={config} seats={size} inspect={check} Portrait={world.Portrait}
+            edit={patch => draft.changeSetup(JSON.stringify({ ...config, ...patch }, null, 2))} />
+          : <div className="variant-import">
+            <p className="subtle">Earlier setup: {config.roles.length ? config.roles.join(", ") : "automatic roles"}</p>
+            <button type="button" className="button button-secondary button-small"
+              onClick={() => draft.changeSetup(JSON.stringify({ ...config, catalog: 1 }, null, 2))}>Use adaptive characters</button>
+          </div>}
+      </fieldset>
+    </section>}
+  </form>;
+}
+
+// Saving and starting stay in reach wherever the host is on the page.
+function LobbyDock({ view, busy, onAction, draft }: TableProps & { draft: LobbyDraft }) {
+  return <div className="panel lobby-dock">
+    <p role="status">{draft.blocked || (view.humanOnly ? "Everyone is ready." : "Empty seats fill with bots.")}</p>
+    <div className="button-row">
+      <button type="submit" form="lobby-settings" className="button button-secondary" disabled={busy || !draft.savable}>Save settings</button>
+      <button type="button" data-testid="start-game" className="button button-primary" disabled={busy || !!draft.blocked}
+        onClick={() => onAction({ type: "start" })}><Swords size={18} aria-hidden="true" />Start game</button>
+    </div>
+  </div>;
 }
 
 function ActionClock({ deadline, optional, fallback }: { deadline: number; optional: boolean; fallback?: string }) {
@@ -365,6 +426,7 @@ function PhaseBanner({ view }: { view: View }) {
 }
 
 function GameTable({ view, busy, onAction, world, inspect }: TableProps & { world: World }) {
+  const draft = useLobbyDraft({ view, inspect });
   if (view.me < 0) return null;
   const Stage = world.default;
   const lobby = view.phase === "lobby";
@@ -373,29 +435,39 @@ function GameTable({ view, busy, onAction, world, inspect }: TableProps & { worl
   if (game) {
     const clock = view.deadline != null && <ActionClock deadline={view.deadline} optional={false}
       fallback="Your setup’s default applies if time runs out." />;
-    return <Stage {...props}
+    return <div className="lobby-frame"><Stage {...props}
       controls={<VariantActions {...props} key={game.wave} game={game} clock={clock} />}
-      banner={<VariantBanner view={view} game={game} />} invite={null}
+      banner={<VariantBanner view={view} game={game} />}
       score={<VariantScore game={game} view={view} />} roleCard={<VariantRole game={game} />}
-      roster={<Roster view={view} world={world} />} history={<History events={game.publicLog ?? []} />} />;
+      roster={<Roster view={view} world={world} />} history={<History events={game.publicLog ?? []} />} /></div>;
   }
-  const controls = !lobby
+  const host = lobby && (view.actions.includes("start") || view.actions.includes("settings"));
+  const chosen = view.variant?.mode ?? "classic";
+  const controls: ReactNode = !lobby
     ? <GameActions key={`${view.round}/${view.phase}/${view.leader}`} {...props} world={world} />
-    : view.actions.includes("start") || view.actions.includes("settings")
+    : host
       ? <div className="host-tools">
-        <LobbySettings inspect={inspect} key={`${view.size}/${view.mode}/${view.theme}/${JSON.stringify(view.timers)}/${JSON.stringify(view.variant)}`} {...props} />
+        <LobbySettings {...props} draft={draft} world={world} />
         <HostSeats {...props} />
       </div>
-      : <section className="panel action-panel">
-        <div className="panel-heading"><Crown size={20} aria-hidden="true" /><h2>Waiting for the host</h2></div>
-        {view.variant && <p><strong>{view.variant.title}</strong> · {view.variant.rules === 1 ? "Reference rules" : "Gambit classic"} · Up to {view.variant.limit} rounds</p>}
-        <p className="subtle">Everyone must confirm a name before play. {view.humanOnly ? "All seats need players." : "Empty seats fill with bots."}</p>
-        {view.timers && <p className="subtle">Voting {view.timers.vote}s · Team {view.timers.team}s · Actions {view.timers.action}s</p>}
+      : <section className="panel action-panel lobby-section">
+        <div className="panel-heading"><Swords size={20} aria-hidden="true" /><h2>Game setup</h2></div>
+        <div className="setup-chosen">
+          <div className="picture-option"><SetupOption id={chosen} title={setupTitle(chosen, view.variant)} /></div>
+          <div>
+            <p>The host is choosing the game.</p>
+            {view.variant && <p className="subtle">{view.variant.rules === 1 ? "Reference rules" : "Gambit classic"}, up to {view.variant.limit} rounds.</p>}
+            <p className="subtle">{view.humanOnly ? "Every seat needs a player." : "Empty seats fill with bots."}</p>
+            {view.timers && <p className="subtle">You get {view.timers.vote} seconds to vote, {view.timers.team} to pick a team and {view.timers.action} for other actions.</p>}
+          </div>
+        </div>
       </section>;
-  return <Stage {...props} controls={controls} banner={<PhaseBanner view={view} />}
-    invite={lobby && <Invite code={view.code} />} score={!lobby && <Score view={view} />}
+  const stage = <Stage {...props} controls={controls} banner={<PhaseBanner view={view} />}
+    lobby={lobby && <LobbyTop view={view} busy={busy} draft={host ? draft : undefined} />} score={!lobby && <Score view={view} />}
     roleCard={!lobby && <Role key={view.phase} view={view} world={world} />}
-    roster={<Roster view={view} world={world} />} history={<History events={view.log} />} />;
+    roster={<Roster view={view} world={world} />} history={(!lobby || !!view.log.length) && <History events={view.log} />} />;
+  // The same wrapper stays mounted when play starts, so a world keeps its own state.
+  return <div className="lobby-frame">{stage}{host && <LobbyDock {...props} draft={draft} />}</div>;
 }
 
 function loadWorld(load: () => Promise<World>) {

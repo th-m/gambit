@@ -118,12 +118,12 @@ export function Ballot({ view, busy, onAction }: ActionProps) {
   </div>;
 }
 
-export default function Stage({ view, controls, roster, history, roleCard, score, invite, banner }: StageProps) {
+export default function Stage({ view, controls, roster, history, roleCard, score, lobby, banner }: StageProps) {
   const ended = view.phase === "finished";
   return <div className={`bay-table bay-${view.phase}`}>
     <div className="bay-mast">
       <span className="bay-title"><Anchor aria-hidden="true" />Bramble Bay</span>
-      {score}{roleCard}{invite}
+      {score}{roleCard}
     </div>
     <div className="bay-inlet">
       <div className="bay-scene" aria-hidden="true" style={{ backgroundImage: `url(${sheet})` }}>
@@ -132,6 +132,7 @@ export default function Stage({ view, controls, roster, history, roleCard, score
       {banner}
       {!ended && roster}
     </div>
+    {lobby}
     <div className="bay-quay">
       {controls}
       {history}

@@ -1,22 +1,26 @@
 .room { min-width: 0; grid-template-columns: minmax(0,1fr); }
-.world-picker { min-width: 0; border: 0; padding: 0; margin: 0; }
-.world-picker legend { padding: 0; margin-bottom: .6rem; font-size: .85rem; font-weight: 650; }
-.world-picker > div { display: grid; gap: .6rem; grid-template-columns: repeat(2,minmax(0,1fr)); }
-.world-picker .world-option {
-  display: grid; position: relative; cursor: pointer; gap: 0; overflow: hidden;
+.picture-picker { min-width: 0; border: 0; padding: 0; margin: 0; }
+.picture-picker legend { padding: 0; margin-bottom: .6rem; font-size: .85rem; font-weight: 650; }
+.picture-picker > div { display: grid; gap: .7rem; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.world-picker { container: worlds / inline-size; }
+@container worlds (min-width: 40rem) { .picture-picker.world-picker > div { grid-template-columns: repeat(4,minmax(0,1fr)); } }
+.picture-picker.setup-picker > div { grid-template-columns: repeat(auto-fit,minmax(max(8.2rem,calc(33.3% - .7rem)),1fr)); }
+.room .picture-option {
+  display: grid; grid-template-rows: auto 1fr; position: relative; gap: 0; overflow: hidden;
   border-radius: .55rem; border: 1px solid #a4a5a673; color: #fdf5e5; background: #18161e;
   box-shadow: 0 4px 12px #0002; transition: transform .18s;
 }
-.world-option:hover { transform: translateY(-2px); }
-.world-option img, .spy-preview { width: 100%; height: auto; aspect-ratio: 288 / 116; object-fit: cover; }
-.world-option > span:last-child { padding: .5rem .3rem; font: 600 clamp(.72rem,1.6vw,.9rem)/1.3 system-ui,sans-serif; text-align: center; }
-.world-picker .world-option input[type=radio] {
-  position: absolute; z-index: 1; inset: .4rem .4rem auto auto; padding:0; margin:0; appearance:auto;
-  width: 1.1rem; height: 1.1rem; min-height: 0; accent-color: #b88939; cursor: pointer;
-}
-.world-option:has(:checked) { outline: 2px solid var(--gold); outline-offset: 1px; }
-.world-option:focus-within { outline: 3px dashed var(--gold); outline-offset: 3px; }
-.world-option:has(:checked) > span:last-child { background:#f1d190; color:#21141c; }
+.picture-picker .picture-option { cursor: pointer; }
+.picture-picker .picture-option:hover { transform: translateY(-2px); }
+.option-art { display: block; width: 100%; height: auto; aspect-ratio: 288 / 116; object-fit: cover; }
+.room .option-name { display: grid; align-content: center; gap: .15rem; padding: .55rem .65rem; font: 600 .92rem/1.25 system-ui,sans-serif; text-transform: none; }
+.option-name small { font-size: .8rem; font-weight: 450; opacity: .85; }
+.world-picker .option-name { text-align: center; }
+/* The picture and its caption show the choice. The radio keeps keyboard and screen reader behavior. */
+.room .picture-option input[type=radio] { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.picture-option:has(:checked) { outline: 3px solid var(--gold); outline-offset: 2px; }
+.picture-option:has(:focus-visible) { outline: 3px dashed var(--gold); outline-offset: 4px; }
+.picture-option:has(:checked) .option-name { background:#f1d190; color:#21141c; }
 .spy-preview { display:grid; place-items:center; background: repeating-radial-gradient(circle,#0d253488 0 2px, transparent 3px 11px),linear-gradient(120deg,#183440 32%,#e28567 32% 51%,#c94a3d 51% 69%,#13212f 69%); }
 .spy-preview svg { width: 40%; height: 55%; color: #ffefcd; filter: drop-shadow(0 2px 0 #23303a); }
 .team-art { display:grid; place-items:center; width: 2rem; flex:none; }
@@ -34,7 +38,7 @@
 .vote-confirmed { padding: .55rem 1rem; color:var(--ink); background:var(--panel); border:1px solid var(--line); }
 @media (prefers-reduced-motion:reduce) {
   .room *, .room *::after, .room *::before { transition:none !important; animation:none !important; }
-  .world-option:hover { transform:none; }
+  .picture-picker .picture-option:hover { transform:none; }
 }
 body:has(.world-court) { --sky:#120912; --accent:#e6bd78; background:radial-gradient(ellipse at top,#3e1523,#120912 65%); }
 body:has(.world-orbit) { --sky:#090c20; --accent:#95f8e4; background:radial-gradient(ellipse at top,#1b143e,#08091c 68%); }

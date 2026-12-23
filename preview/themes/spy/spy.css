@@ -195,7 +195,6 @@
 .world-spy .panel .button-primary:hover:not(:disabled), .world-spy .panel .button-secondary[aria-pressed=true]:hover:not(:disabled) { background: #334f6e; }
 .world-spy .panel .button-risk { background: var(--spy-red); color: white; border-color: #8c3127; }
 .world-spy .panel .button-risk:hover:not(:disabled) { background: #82281f; }
-.world-spy .host-start { display:flex; flex-wrap:wrap; align-items:center; gap: .9rem; border-top: 1px dashed #828176; padding-top: 1rem; }
 .world-spy .action-panel .action-group { border: none; padding: 0; }
 .world-spy .roster { background: #e6d5ad; padding: 1rem; }
 .world-spy .seat-list { gap: 0; }
@@ -318,6 +317,7 @@
   .world-spy .spy-files { grid-template-columns:minmax(0,1fr); }
   .world-spy .spy-orders { display: contents; }
   .world-spy .history { order: 3; }
+  .world-spy .spy-files:has(.lobby-section) .roster { order: -1; }
   .world-spy .seat-list { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 1rem; }
   .world-spy .phase-banner { width: 50%; }
   .world-spy .spy-cover .spy-left { left: 45%; }
@@ -333,7 +333,7 @@
   .world-spy .phase-banner { margin-top: clamp(8rem,38vw,12rem); min-height: 0; width: 100%; padding: 1rem; background: #1a2941; }
   .world-spy .phase-banner h1 { font-size: clamp(1.72rem,7.3vw,2.25rem); }
   .world-spy .phase-banner p:not(.eyebrow) { font-size: .88rem; }
-  .world-spy .seat-list { grid-template-columns:minmax(0,1fr); }
+  .world-spy .spy-files:not(:has(.lobby-section)) .seat-list { grid-template-columns:minmax(0,1fr); }
   .world-spy .score-side { gap: .38rem; font-size:.76rem; }
   .world-spy .score-side > div { gap:.4rem; }
   .world-spy .score-evil { padding-left:.65rem; }

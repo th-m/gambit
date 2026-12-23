@@ -43,11 +43,11 @@
 .game-timers > div { display: grid; gap: .5rem; grid-template-columns: repeat(3,minmax(0,1fr)); }
 .game-timers input { padding-inline: .4rem; }
 .room .settings-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-.game-settings label, .host-seats label, .host-start { min-width: 0; }
+.game-settings label, .host-seats label { min-width: 0; }
 .room .host-tools { display: grid; gap: .9rem; grid-template-columns: minmax(0,1fr); min-width: 0; }
 .action-clock { color: var(--gold); font-variant-numeric: tabular-nums; font-weight: bold; }
 .action-clock .subtle { font-weight: 400; }
-.room.world-spy > .panel {
+.room.world-spy > .panel, .room.world-spy .lobby-dock {
   --ink: #182839;
   --muted: #475362;
   --gold: var(--spy-red);
@@ -62,15 +62,72 @@
   .room .seat-card .seat-fields .button { flex-grow: 0; }
   .room .seat-card .seat-fields label { max-width: 28rem; }
 }
-@container ballroom (min-width: 850px) {
-  .room .host-tools:has(.seat-management) {
-    grid-template-columns: minmax(0,1.1fr) minmax(0,1fr);
-    align-items: start;
-    gap: 1.75rem;
-  }
-  .room .host-tools:has(.seat-management) .action-panel { grid-template-columns: minmax(0,1fr); }
-  .room .host-tools:has(.seat-management) .host-start { justify-items: stretch; text-align: center; }
-}
 @container (max-width: 45rem) {
   .world-bay .bay-lobby .bay-inlet .seat { flex-basis: 32%; }
+}
+
+/* Directly under each world's banner: players first, then the world, then the invite. */
+.lobby-frame { min-width: 0; }
+/* Keep a focused control clear of the save bar. */
+html:has(.lobby-dock) { scroll-padding-bottom: 7rem; }
+.lobby-top { display: grid; grid-template-columns: minmax(0,1fr); gap: 1.3rem; min-width: 0; padding: 1.3rem clamp(.85rem,3.6cqw,2.4rem); }
+.player-count { border: 0; min-width: 0; padding: 0; margin: 0; }
+.player-count legend { padding: 0; margin-bottom: .7rem; font: 600 clamp(1.3rem,3vw,1.7rem)/1.15 var(--display); color: var(--ink); }
+.player-count > div { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: .5rem; }
+.room .player-count label { position: relative; display: grid; }
+.room .player-count input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.player-count span {
+  display: grid;
+  place-items: center;
+  min-height: 3.6rem;
+  border: 2px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  border-radius: .55rem;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--gold) 8%, var(--panel));
+  font: 600 clamp(1.4rem,4vw,1.9rem)/1 var(--display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.player-count label:hover input:enabled + span { border-color: var(--gold); }
+.player-count input:checked + span { color: var(--on-gold, #21140c); background: var(--gold); border-color: var(--gold); }
+.player-count input:disabled:not(:checked) + span { opacity: .4; }
+.player-count input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+.player-total { display: flex; align-items: center; gap: .5rem; font-weight: 650; }
+.room .lobby-top .invite { max-width: none; width: 100%; margin: 0; }
+.game-settings { gap: 1.5rem; }
+.room .lobby-section, .room .setup-rules .settings-grid { min-width: 0; }
+.lobby-section > .panel-heading { margin-bottom: .1rem; }
+.room .lobby-dock {
+  position: sticky;
+  z-index: 4;
+  bottom: .6rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem 1rem;
+  margin-top: .85rem;
+  padding: .7rem clamp(.8rem,2vw,1.2rem);
+  border: 1px solid var(--gold);
+  box-shadow: 0 .5rem 1.6rem #0008;
+}
+.lobby-dock p { flex: 1 1 14rem; line-height: 1.4; font-size: .95rem; }
+.room .lobby-dock .button { min-height: 2.9rem; }
+.world-bay, .world-spy .spy-files { --on-gold: #fffaf0; }
+.world-bay .bay-quay > :only-child { grid-column: 1 / -1; }
+.world-court .lobby-section + .lobby-section { padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.world-orbit .lobby-top { padding: .6rem 0 0; }
+.world-orbit .lobby-top .invite { justify-content: space-between; }
+.world-orbit .orbit-deck > :is(.host-tools, .lobby-section) { grid-column: 1 / -1; }
+.world-court .court-ledger:has(.lobby-section) { padding-bottom: 1.5rem; }
+.world-orbit :is(.player-count span, .character-pick, .character-open, .character-menu, .character-remove) { border-radius: 0; }
+.world-spy .spy-case .lobby-top { border-top: 1px solid #717d8d; }
+.world-spy .lobby-top .invite { border: 0; background: none; padding: 0; }
+.world-spy :is(.player-count span, .character-pick, .picture-option) { border-radius: 2px; }
+@media (max-width: 40rem) {
+  .room .lobby-dock { padding: .6rem .7rem; bottom: .3rem; }
+  .room .lobby-dock p { flex-basis: 100%; font-size: .88rem; }
+  .room .lobby-dock .button-row { flex: 1; flex-wrap: nowrap; }
+  .room .lobby-dock .button { flex: 1; padding-inline: .5rem; }
+  .player-count > div { gap: .35rem; }
+  .room .character-cards { grid-template-columns: repeat(auto-fill,minmax(min(100%,5.6rem),1fr)); gap: .5rem; }
 }

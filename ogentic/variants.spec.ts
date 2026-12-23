@@ -1,7 +1,7 @@
 import { test, expect, type APIRequestContext, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { chooseTheme } from "./eight";
+import { chooseSetup, chooseSize, chooseTheme, openRules } from "./eight";
 import { ports } from "./ports";
 import defaults from "../preview/variant-defaults.json";
 import classic from "../preview/variant-classic.json";
@@ -76,18 +76,28 @@ async function fits(page:Page) {
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 }
 
+const card = (page: Page, slot: number) => page.getByTestId("role-slot-" + slot);
+// With every place filled, the menu replaces the selected card.
+async function swap(page: Page, slot: number, id: string) {
+  const pick = card(page, slot).locator(".character-pick");
+  if (await pick.getAttribute("aria-pressed") !== "true") await pick.click();
+  await page.getByTestId("add-character").click();
+  await page.locator(`#character-menu [data-character="${id}"]`).click();
+  await expect(card(page, slot)).toHaveAttribute("data-character", id);
+}
+
 test("import a classic guide setup and race seven guests against a mobile host and a retry", async ({page, request}, info) => {
   const {send,play,read,fill,ids} = await openRoom(page, request);
   const save = page.getByRole("button",{name:"Save settings"});
-  const setup = page.getByTestId("game-setup");
-  await setup.selectOption("mission");
+  await chooseSetup(page, "mission");
+  await openRules(page);
   await page.getByText("Import or edit setup").click();
   const json = page.getByTestId("setup-json");
   await json.fill("{");
   await expect(save).toBeDisabled();
   await expect(page.getByRole("alert")).toContainText("complete setup");
   await json.fill(JSON.stringify({config:{...classic.mission,title:"Night shift"},n:8}));
-  await expect(page.getByLabel("Table size")).toHaveValue("8");
+  await expect(page.getByRole("radio",{name:"8 players"})).toBeChecked();
   await expect(page.getByTestId("ruleset")).toHaveValue("0");
   await page.getByLabel("Round limit").fill("3");
   const [download] = await Promise.all([
@@ -97,7 +107,7 @@ test("import a classic guide setup and race seven guests against a mobile host a
   const path = await download.path();
   const wrapper = JSON.parse(await readFile(path, "utf8"));
   expect(wrapper).toEqual({config:{...classic.mission,title:"Night shift",limit:3},n:8});
-  await setup.selectOption("classic");
+  await chooseSetup(page, "classic");
   await page.locator("input[type=file]").setInputFiles(path);
   await expect(page.getByLabel("Round limit")).toHaveValue("3");
   await fits(page);
@@ -109,7 +119,7 @@ test("import a classic guide setup and race seven guests against a mobile host a
   expect((await send(0,{type:"start",revision:lobby.revision})).ok()).toBe(false);
   await fill(8);
   await page.reload();
-  await expect(setup).toHaveValue("mission");
+  await expect(page.locator('[name="setup"][value="mission"]')).toBeChecked();
   await expect(page.getByLabel("Round limit")).toHaveValue("3");
   await expect(page.getByTestId("start-game")).toBeEnabled();
   await page.screenshot({path:info.outputPath("lobby.png"),fullPage:true});
@@ -160,12 +170,12 @@ for (const rules of [1,0]) for (const [index, mode] of (["marshal","hunt","heari
   test(`play the ${rules ? "reference" : "classic"} ${mode} setup on mobile in ${theme}`, async ({page,request},info) => {
     const {fill,read,play} = await openRoom(page,request);
     await chooseTheme(page,theme);
-    await page.getByTestId("game-setup").selectOption(mode);
+    await chooseSetup(page, mode);
     await expect(page.getByTestId("ruleset")).toHaveValue("1");
+    await openRules(page);
     await page.getByTestId("ruleset").selectOption(String(rules));
-    await page.getByLabel("Table size").selectOption("8");
+    await chooseSize(page, 8);
     if (rules && (mode === "marshal" || mode === "hearing")) {
-      await page.locator(".character-lineup summary").click();
       await expect(page.getByLabel("Team sizes")).toHaveText("Sides dealt in secret");
     }
     await fits(page);
@@ -223,8 +233,8 @@ for (const rules of [1,0]) for (const [index, mode] of (["marshal","hunt","heari
 
 test("the reference captain names a full crew before anyone votes", async ({page,request},info) => {
   const {fill,read,play} = await openRoom(page,request);
-  await page.getByTestId("game-setup").selectOption("mission");
-  await page.getByLabel("Table size").selectOption("8");
+  await chooseSetup(page, "mission");
+  await chooseSize(page, 8);
   await page.getByRole("button",{name:"Save settings"}).click();
   await expect.poll(async () => (await read(0)).variant?.rules).toBe(1);
   await fill(8);
@@ -256,13 +266,12 @@ test("the reference captain names a full crew before anyone votes", async ({page
 
 test("the reference Changeling chooses a spare role while the table sleeps", async ({page,request},info) => {
   const {fill,read,play} = await openRoom(page,request);
-  await page.getByTestId("game-setup").selectOption("hunt");
-  await page.getByLabel("Table size").selectOption("8");
+  await chooseSetup(page, "hunt");
+  await chooseSize(page, 8);
+  await openRules(page);
   await page.getByTestId("edition").selectOption("millers");
-  await page.locator(".character-lineup summary").click();
   for (const [slot, role] of [[1,"hedge-witch"],[2,"cupid"],[6,"wolf"],[7,"wolf"],[3,"changeling"]] as const) {
-    await page.getByTestId("role-slot-"+slot).click();
-    await page.getByTestId("slot-character").selectOption(role);
+    await swap(page, slot, role);
   }
   await expect(page.getByTestId("character-rule")).toContainText("two cards are set aside");
   await expect(page.locator(".character-editor [role=alert]")).toHaveCount(0);
@@ -290,8 +299,9 @@ test("the reference Changeling chooses a spare role while the table sleeps", asy
 
 test("reference Werewolf lets the first nomination interrupt the day", async ({page,request},info) => {
   const {fill,read,play,send} = await openRoom(page,request);
-  await page.getByTestId("game-setup").selectOption("hunt");
-  await page.getByLabel("Table size").selectOption("8");
+  await chooseSetup(page, "hunt");
+  await chooseSize(page, 8);
+  await openRules(page);
   await page.getByText("Wolves recruit a Minion").click();
   await page.getByText("Everyone nominates at once").click();
   await page.getByTestId("edition").selectOption("millers");
@@ -340,32 +350,27 @@ test("adaptive catalog is host-only, preserves the draft and resolves private ch
   expect(resolved).not.toHaveProperty("players");
   expect((await read(0)).revision).toBe(starter.revision);
   expect((await send(1,previewCommand)).ok()).toBe(false);
-  const setup = page.getByTestId("game-setup");
-  await setup.selectOption("mission");
-  await page.getByLabel("Table size").selectOption("8");
-  const toggle = page.locator(".character-lineup summary");
-  await toggle.click();
-  const character = page.getByTestId("slot-character");
+  await chooseSetup(page, "mission");
+  await chooseSize(page, 8);
   const rule = page.getByTestId("character-rule");
-  await expect(character.locator("option")).toHaveCount(resolved.characters.length);
-  await page.getByTestId("role-slot-2").click();
-  await page.getByLabel("Find a role").fill("Charmer");
-  await character.selectOption("charmer");
+  await card(page,2).locator(".character-pick").click();
+  await page.getByTestId("add-character").click();
+  await expect(page.locator("#character-menu [data-character]")).toHaveCount(resolved.characters.length);
+  await page.getByLabel("Find a character").fill("Charmer");
+  await page.locator('#character-menu [data-character="charmer"]').click();
   const side = page.getByTestId("slot-side");
   await side.selectOption("evil");
   await expect(rule).toContainText("Objective");
   await expect(page.getByTestId("role-slot-2")).toContainText("Evil");
-  await page.getByTestId("role-slot-3").click();
-  await page.getByLabel("Alignment").selectOption("good");
-  await character.selectOption("oathkeeper");
+  await swap(page, 3, "oathkeeper");
   await expect(rule).toBeVisible();
   await fits(page);
   await page.screenshot({path:info.outputPath("characters.png"),fullPage:true});
-  await setup.selectOption("hunt");
-  await setup.selectOption("mission");
-  await toggle.click();
+  await chooseSetup(page, "hunt");
+  await chooseSetup(page, "mission");
   await expect(page.getByTestId("role-slot-2")).toContainText("Charmer");
   await expect(page.getByTestId("role-slot-3")).toContainText("Oathkeeper");
+  await openRules(page);
   await page.getByText("Import or edit setup").click();
   const config = JSON.parse(await page.getByTestId("setup-json").inputValue());
   expect(config.sides.charmer).toEqual("evil");
@@ -408,18 +413,94 @@ test("adaptive catalog is host-only, preserves the draft and resolves private ch
 });
 
 
+test("the host builds a lineup from cards with a pointer, a keyboard and a changed player count", async ({page,request},info)=>{
+  const {read} = await openRoom(page,request);
+  const cards = page.locator(".character-card[data-character]");
+  const save = page.getByRole("button",{name:"Save settings"});
+  const add = page.getByTestId("add-character");
+  // The invite sits under the world, which sits under the player count.
+  const top = await page.locator(".player-count, .world-picker, .invite, .setup-picker").evaluateAll(nodes =>
+    nodes.map(node => [node.classList[node.classList.length-1], node.getBoundingClientRect().top] as const));
+  expect([...top].sort((a,b)=>a[1]-b[1]).map(([name])=>name)).toEqual(["player-count","world-picker","invite","setup-picker"]);
+  await expect(page.locator(".setup-picker .option-art")).toHaveCount(6);
+  await chooseSetup(page,"mission");
+  await chooseSize(page,6);
+  await expect(cards).toHaveCount(6);
+  await expect(add).toBeDisabled();
+  for (const drawn of await cards.locator(".character-art").all()) await expect(drawn).toBeVisible();
+
+  const first = await card(page,0).getAttribute("data-character");
+  const remove = card(page,0).locator(".character-remove");
+  await page.mouse.move(0,0);
+  await expect(remove).toHaveCSS("opacity","0");
+  await card(page,0).hover();
+  await expect(remove).toHaveCSS("opacity","1");
+  await remove.click();
+  await expect(cards).toHaveCount(5);
+  await expect(page.locator(".character-open")).toHaveCount(1);
+  await expect(page.locator(".lobby-dock")).toContainText("Add 1 character");
+  await expect(save).toBeDisabled();
+
+  // The same path without a pointer.
+  await page.mouse.move(0,0);
+  await card(page,0).locator(".character-pick").focus();
+  await page.keyboard.press("Tab");
+  await expect(card(page,0).locator(".character-remove")).toBeFocused();
+  await expect(card(page,0).locator(".character-remove")).toHaveCSS("opacity","1");
+  await page.keyboard.press("Enter");
+  await expect(cards).toHaveCount(4);
+  await expect(card(page,0).locator(".character-pick")).toBeFocused();
+  await add.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Find a character")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(add).toBeFocused();
+  await expect(page.locator("#character-menu")).toHaveCount(0);
+
+  await add.click();
+  await page.locator(`#character-menu [data-character="${first}"]`).click();
+  await page.locator('#character-menu [data-character="tracker"]').click();
+  await expect(cards).toHaveCount(6);
+  await expect(page.locator("#character-menu")).toHaveCount(0);
+  await chooseSize(page,5);
+  await expect(page.locator(".lobby-dock")).toContainText("Remove 1 character");
+  await expect(save).toBeDisabled();
+  // Choosing another game keeps the table's player count.
+  await chooseSetup(page,"hunt");
+  await expect(cards).toHaveCount(5);
+  await chooseSize(page,6);
+  await chooseSetup(page,"mission");
+  await expect(page.getByRole("radio",{name:"6 players"})).toBeChecked();
+  await expect(cards).toHaveCount(6);
+  await page.screenshot({path:info.outputPath("lineup.png"),fullPage:true});
+  await save.click();
+  await expect.poll(async ()=>(await read(0)).variant?.mode).toBe("mission");
+  const saved = (await read(0)).variant as {roles: string[]};
+  expect(saved.roles).toHaveLength(6);
+  expect(saved.roles).toContain("tracker");
+  await fits(page);
+});
+
+test("a hidden timer mistake opens its section instead of blocking Save silently", async ({page,request})=>{
+  await openRoom(page,request);
+  await openRules(page);
+  await page.getByTestId("timer-vote").fill("4");
+  await page.getByText("Rules and timers").click();
+  await expect(page.getByTestId("timer-vote")).toBeHidden();
+  await page.getByRole("button",{name:"Save settings"}).click();
+  await expect(page.getByTestId("timer-vote")).toBeVisible();
+});
+
 test("old setup upgrades on request and the host can repair an invalid custom lineup", async ({page,request})=>{
   const {read,send} = await openRoom(page,request);
+  await openRules(page);
   await page.getByText("Import or edit setup").click();
   const legacy = {...classic.election,catalog:undefined};
   const source = page.getByTestId("setup-json");
   await source.fill(JSON.stringify({config:legacy,n:8}));
-  await expect(page.locator(".character-lineup")).toHaveCount(0);
+  await expect(page.locator(".character-card")).toHaveCount(0);
   await page.getByRole("button",{name:"Use adaptive characters"}).click();
-  await page.locator(".character-lineup summary").click();
-  await page.getByTestId("role-slot-0").click();
-  const dropdown = page.getByTestId("slot-character");
-  await dropdown.selectOption("usurper");
+  await swap(page, 0, "usurper");
   await expect(page.locator(".character-editor [role=alert]")).toContainText("only be dealt once");
   const save = page.getByRole("button",{name:"Save settings"});
   await expect(save).toBeDisabled();
@@ -427,17 +508,18 @@ test("old setup upgrades on request and the host can repair an invalid custom li
   const before = await read(0);
   expect((await send(0,{type:"settings",variant:invalid,size:8,revision:before.revision})).ok()).toBe(false);
   expect((await read(0)).revision).toBe(before.revision);
-  await dropdown.selectOption("medic");
+  await swap(page, 0, "medic");
   await expect(page.getByTestId("character-rule")).toContainText("Wounds");
   await expect(save).toBeDisabled();
-  await page.getByRole("combobox",{name:"Wounds"}).selectOption("on");
+  await page.getByRole("button",{name:"Turn on Wounds"}).click();
+  await expect(page.getByRole("combobox",{name:"Wounds"})).toHaveValue("on");
   await expect(page.getByTestId("character-rule")).toBeVisible();
   await expect(page.locator(".character-editor [role=alert]")).toHaveCount(0);
   await expect(save).toBeEnabled();
-  await dropdown.selectOption("charmer");
+  await swap(page, 0, "charmer");
   await expect(page.getByTestId("character-rule")).toContainText("Open orders");
-  await page.getByLabel("Table size").selectOption("9");
-  await page.getByRole("button",{name:"Fill open slots"}).click();
+  await chooseSize(page, 9);
+  await page.getByRole("button",{name:"Fill open places"}).click();
   await expect(page.getByTestId("role-slot-0")).toContainText("Charmer");
   await expect(page.getByTestId("role-slot-8")).toBeVisible();
   await expect(page.locator(".character-editor [role=alert]")).toHaveCount(0);
