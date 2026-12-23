@@ -150,9 +150,11 @@ export function steer(goal: Goal, view: View, views: View[]): number {
       if (attacked) return friend(view.me) ? options.length - 1 : 0;
       if (!prompt.startsWith("Play a card")) return 0;
       const marshal = game.table!.marshal;
+      const thin = game.table!.deck! + game.table!.discard! < 4;
       return best((o, i) => {
         if (o.startsWith("End")) return 1;
-        if (i < 0) return goal === "good" && /^(Crossfire|Standoff|Ambush)/.test(o) ? 0 : 2;
+        // With every other card in someone's hand, a draw card only draws itself again.
+        if (i < 0) return thin || goal === "good" && /^(Crossfire|Standoff|Ambush)/.test(o) ? 0 : 2;
         if (goal === "evil") return i === marshal ? 4 : foe(i) ? 3 : 0;
         return foe(i) ? 3 : 0;
       });

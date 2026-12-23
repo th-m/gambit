@@ -449,6 +449,7 @@
   .world-court .phase-banner h1 { margin-top: .6rem; max-width: 77%; }
   .world-court .phase-banner p:not(.eyebrow) { max-width: 81%; }
   .world-court .score { flex-direction: column; gap: .25rem; justify-content: center; }
+  .world-court .score.variant-phases { flex-direction: row; justify-content: flex-start; min-height: 0; }
   .world-court .score-side { width: 100%; font-size: .68rem; flex-wrap: nowrap; }
   .world-court .score-evil { padding-left: 0; }
   .world-court .score-dots { gap: .34rem; margin-left: auto; }

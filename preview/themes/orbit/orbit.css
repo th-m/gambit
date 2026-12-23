@@ -456,6 +456,7 @@
   .world-orbit .orbit-bar { gap: .28rem; }
   .world-orbit .orbit-comms { display: none; }
   .world-orbit .score { flex-direction: column; align-items: stretch; margin: 0 auto 0 0; gap: .26rem; }
+  .world-orbit .score.variant-phases { flex-direction: row; }
   .world-orbit .score-side { font-size: .68rem; line-height: 1; flex-wrap: nowrap; }
   .world-orbit .score-dots { margin-left: auto; }
   .world-orbit .orbit-bar .button { font-size: .71rem; padding-inline: .52rem; }

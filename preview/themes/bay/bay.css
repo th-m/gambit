@@ -113,7 +113,8 @@
 .world-bay .phase-banner::before, .world-bay .phase-emblem { display: none; }
 .world-bay .phase-banner .eyebrow {
   position: absolute;
-  top: -.85rem;
+  /* A long title wraps upward, clear of the phase name. */
+  bottom: calc(100% - 1.2rem);
   left: 6%;
   width: 88%;
   padding: .5rem .9rem;

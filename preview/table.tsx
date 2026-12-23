@@ -81,7 +81,7 @@ function Roster({ view, world: { Disguise, Portrait, characters } }: { view: Vie
       p.handCount !== undefined && p.alive && `${p.handCount} ${p.handCount === 1 ? "card" : "cards"}`,
       p.trialsHidden !== undefined && p.alive && `${p.trialsHidden} hidden trial ${p.trialsHidden === 1 ? "card" : "cards"}`,
       !!p.trialsShown?.length && `Revealed ${p.trialsShown.join(", ")}`,
-      !!p.accusations && `${p.accusations} accusations`,
+      !!p.accusations && `${p.accusations} ${p.accusations === 1 ? "accusation" : "accusations"}`,
       !!p.stocks && "In the stocks",
     ];
   };
