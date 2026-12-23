@@ -47,14 +47,14 @@ const rows: Record<string, Row> = {
   "Salem/unbound": ["fixed", "Ignores the Black Cat and survives a linked death. The partner still dies with them.", "the_unbound_outlives_a_partner_who_cannot_outlive_them"],
   "Salem/magistrate": ["fixed", "Needs one accusation fewer, only when playing an accusation.", "the_magistrates_discount_needs_an_accusation"],
   "Salem/augur": ["fixed", "Reads the whole deck once and may put it in any order, Night and Conspiracy included.", "the_augur_may_put_the_whole_deck_in_any_order"],
-  "Salem/deflector": ["provisional", "A reveal also clears the accusations against them.", "reveals_trigger_the_deflector_and_the_gallery_clerk"],
-  "Salem/inkreader": ["provisional", "Draws one extra card for each of their own revealed trial cards.", "drawing_powers_add_the_right_number_of_cards"],
-  "Salem/twin-scribe": ["provisional", "Two accusations in one draw earn a third card. The bonus is automatic.", "drawing_powers_add_the_right_number_of_cards"],
-  "Salem/gallery-clerk": ["provisional", "Draws when accusations reveal someone else’s trial card.", "reveals_trigger_the_deflector_and_the_gallery_clerk"],
-  "Salem/recycler": ["provisional", "Twice per game, takes two cards from the discards.", "the_recycler_can_take_two_cards_of_one_name"],
-  "Salem/salvager": ["provisional", "Loses half a hand to a Bonfire. The lost cards are random.", "the_estate_keeper_inherits_and_the_salvager_keeps_half"],
-  "Salem/examiner": ["provisional", "May play an Alibi as seven accusations.", "accusation_thresholds_follow_each_character"],
-  "Salem/sanctuary": ["provisional", "Confesses once without revealing a card.", "sanctuary_survives_the_night_without_showing_a_card"],
+  "Salem/deflector": ["fixed", "A reveal also clears the accusations against them.", "reveals_trigger_the_deflector_and_the_gallery_clerk"],
+  "Salem/inkreader": ["provisional", "Follows the Deluxe card: one extra card for each of their own revealed trial cards. The older standard card instead draws two before a trial they trigger.", "drawing_powers_add_the_right_number_of_cards"],
+  "Salem/twin-scribe": ["fixed", "Two accusations in one draw earn a third card. The bonus is automatic.", "drawing_powers_add_the_right_number_of_cards"],
+  "Salem/gallery-clerk": ["fixed", "Draws when accusations reveal someone else’s trial card.", "reveals_trigger_the_deflector_and_the_gallery_clerk"],
+  "Salem/recycler": ["fixed", "Twice per game, takes two cards from the discards.", "the_recycler_can_take_two_cards_of_one_name"],
+  "Salem/salvager": ["provisional", "Follows the Deluxe card: loses half a hand to a Bonfire, at random. The older standard card instead ignores both Bonfire and Forced gift.", "the_estate_keeper_inherits_and_the_salvager_keeps_half"],
+  "Salem/examiner": ["fixed", "May play an Alibi as seven accusations.", "accusation_thresholds_follow_each_character"],
+  "Salem/sanctuary": ["fixed", "Confesses once without revealing a card.", "sanctuary_survives_the_night_without_showing_a_card"],
   "Salem//Not a Witch": ["fixed", "Every seat holds separate trial cards. A safe card proves nothing about the others.", "seven_accusations_reveal_one_card_and_only_the_last_witch_card_kills"],
   "BANG!/marshal": ["fixed", "Public, starts first, with one extra health.", "identities_health_and_hands_follow_the_published_table"],
   "BANG!/deputy": ["fixed", "Revealed on death. The Marshal discards everything for killing one.", "killing_pays_a_bounty_and_the_marshal_is_punished_for_a_deputy"],
@@ -140,7 +140,8 @@ rule("Salem", "Victory", "Town reveals every Witch card. Witches win when nobody
 rule("Salem", "Totals after a death", "Losing a borrowed protection counts at once.", "Not modeled.", "Checked before the next choice. The rulebook names nobody to turn the card, so the current player does.", "intentional adaptation", "accusations_are_counted_again_when_a_shield_dies");
 rule("Salem", "Witches who cannot agree", "No rule given.", "Not modeled.", "They vote twice. If still split, one of their choices is drawn.", "intentional adaptation", "witches_must_agree_and_the_constable_saves_their_target");
 table.push(["format rule", "Werewolf and Salem", "", "Secret night actions", pact, "Everyone closes their eyes, so nobody sees who acts.", "Public counters moved with each hidden action.", "Every living player answers each secret step, and group votes always take two rounds.", F, `${T}privacy.rs::a_secret_step_asks_every_living_player`]);
-rule("Salem", "Deck composition", "59 town cards.", "No deck.", "59 cards. The count of each card is not confirmed.", "provisional", "every_card_stays_in_exactly_one_place");
+rule("Salem", "Deck composition", "59 town cards.", "No deck.", "59 cards, with the standard edition’s count of each.", F, "the_town_deck_matches_the_standard_edition");
+rule("Salem", "Piety", "Older standard: no red cards may be played on the holder. Deluxe: twice the accusations are needed.", "Absent.", "Follows Deluxe. The edition is not decided.", "provisional", "accusation_thresholds_follow_each_character");
 rule("Salem", "Character deal", "Shuffled from the whole set.", "Fixed list.", "Random unless the host chooses.", F, "");
 rule("BANG!", "Round cap", "None.", "Seeds 894520001 at seven and eight seats ended in draws.", "Both reach a winner. A 100-round safety stop is reported as stalled.", F, "reported_round_cap_draws_now_reach_a_result");
 rule("BANG!", "Identities at 5–8 seats", "Published table. Six players have three Outlaws and one Deputy.", "Two of each at six.", "Published table.", F, "identities_health_and_hands_follow_the_published_table");
@@ -153,7 +154,7 @@ rule("BANG!", "Playing a Beer that cannot heal", "Allowed.", "Not modeled.", "Al
 rule("BANG!", "Empty draw pile", "Reshuffled at once.", "Not modeled.", "Reshuffled at once.", F, "the_discards_return_as_soon_as_the_draw_pile_is_empty");
 rule("BANG!", "Duel losses", "Losing your own duel is nobody else’s doing.", "Not modeled.", "No steal, bounty or penalty.", F, "losing_your_own_duel_credits_nobody");
 rule("BANG!", "Character deal", "Shuffled from all 16.", "Fixed list.", "Random unless the host chooses.", F, "characters_are_dealt_at_random_from_the_whole_set");
-rule("BANG!", "Deck composition", "80 cards.", "38 cards.", "80 cards. The count and suit of each card is not confirmed.", "provisional", "chance_checks_read_printed_suits");
+rule("BANG!", "Deck composition", "80 cards.", "38 cards.", "80 cards. Every count, suit and value matches the publisher’s card list.", F, "all_eighty_cards_match_the_published_list");
 const salemDeal = table.find((r) => r[1] === "Salem" && r[3] === "Character deal")!;
 salemDeal[9] = `${T}bang.rs::characters_are_dealt_at_random_from_the_whole_set`;
 

@@ -18,13 +18,19 @@ These checks passed on the final rules, built from engine commit 247e32a.
 | Type check and builds | preview:check, preview:synth and preview:build passed. Nothing was deployed. |
 | Frozen evidence | Every checksum in the v10 guide and the parity study still matches. |
 
+## Since then
+
+- **Decks and powers:** new tests pin all 80 BANG! cards, the 59 Salem town cards and the Secret Hitler powers at every table size from five to ten.
+- **Smaller tables:** each format, and Miller’s Hollow, reaches a win for either side at five to nine players in a local room. Every seat’s view was checked for leaks.
+- **Preview website, ten seats:** one scripted game of each format finished in real browsers on 23 December 2026. Werewolf ran on website release `bc936e2`, the other four on `6b2fda8`. No answer was lost and no deadline was missed.
+
 ## By eye
 
 I looked at guide and multiplayer screens from scripted games. No table of people has played these rules yet.
 
 ## Independent reviews
 
-**Stage 5.** Four reviews covered Avalon and Secret Hitler, Werewolf, Salem and BANG!, and every description. The Avalon rulebook was read from page images. One review played 32,160 random games of Avalon and Secret Hitler against its own model of the rules and found no difference in the default games. The [report](REPORT.md#second-rulebook-audit) lists what was corrected. The Secret Hitler role and power tables were checked against the published counts from memory, because the text file leaves them out.
+**Stage 5.** Four reviews covered Avalon and Secret Hitler, Werewolf, Salem and BANG!, and every description. The Avalon rulebook was read from page images. One review played 32,160 random games of Avalon and Secret Hitler against its own model of the rules and found no difference in the default games. The [report](REPORT.md#second-rulebook-audit) lists what was corrected. The Secret Hitler role and power tables were first checked from memory, because the text file leaves them out. They have since been [checked against published sources](REPORT.md#card-sources).
 
 **Stage 2.** A separate reviewer compared the code with the rulebooks and reported ten rule errors. I confirmed each one, wrote a failing test and fixed it. The reviewer could not read the Avalon rulebook, so I checked that one from its page images and text. Reading the Miller’s Hollow booklet later turned up one more, the Lovers’ vote.
 

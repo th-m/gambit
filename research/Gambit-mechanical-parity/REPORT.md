@@ -2,18 +2,18 @@
 
 [Comparison matrix](matrix.csv) · [Roadmap](ROADMAP.md) · [Verification](VERIFICATION.md) · [Completion plan](PLAN.md) · [Guide v11](../Gambit-ability-builder-v11/gambit-characters.html#formats)
 
-All five formats now play by their reference games’ rules by default. The old behavior is kept as **Gambit classic**. Nothing has been deployed, and no balance tuning was done.
+All five formats now play by their reference games’ rules by default. The old behavior is kept as **Gambit classic**. They run on the preview website. Production has not been deployed, and no balance tuning was done.
 
 ## Result
 
-The matrix covers 125 character comparisons and 54 format rules.
+The matrix covers 125 character comparisons and 55 format rules.
 
 | Outcome | Characters | Format rules |
 | --- | --- | --- |
-| Fixed | 48 | 46 |
+| Fixed | 54 | 48 |
 | Already matched | 4 | 2 |
 | Intentional adaptation | 64 | 3 |
-| Provisional, source not confirmed | 8 | 3 |
+| Provisional | 2 | 2 |
 | Unsupported | 1 | 0 |
 
 Most of the 64 adaptations are loose thematic pairings from the earlier study. Those characters keep their own Gambit powers.
@@ -59,8 +59,14 @@ Reference rules are the default. Salem uses trial cards. Werewolf defaults to Ul
 
 ### Not confirmed
 
-- How many copies of each card the Salem and BANG! decks hold, and the BANG! suits. The totals of 59 and 80 are confirmed.
-- Eight Salem character powers. I could not find their official card text.
+- **Which Salem edition to follow.** Two characters and one card differ between the older standard game and Deluxe. Gambit has the Deluxe versions of all three, with the standard edition’s deck.
+
+| In Gambit | Older standard game | Deluxe, as Gambit plays it |
+| --- | --- | --- |
+| Inkreader | When their accusation triggers a trial, may draw two cards first | Draws one extra card for each of their own revealed trial cards |
+| Salvager | Bonfire and Forced gift do nothing to them | Loses half a hand to Bonfire |
+| Good standing (Piety) | No accusations can be played on the holder | Twice the accusations are needed |
+
 - Miller’s Hollow wolf counts below eight players. The booklet’s table starts at eight, and Gambit deals one Wolf at 5–7 seats.
 
 ### Named differently
@@ -102,6 +108,13 @@ Gambit picks one reading for each of these.
 - An unattended BANG! room can reach the 100-round safety stop. It is reported as stalled.
 - The server and web app must be released together. An older server ignores the ruleset and would play classic.
 
+## Card sources
+
+- **Secret Hitler powers:** all three boards match [a page that cites the publisher’s print-and-play boards](https://www.kingpandagames.com/secret-hitler-player-count/) and [an independent rules page](https://service-rat.com/secret-hitler-rules).
+- **BANG! deck:** all 80 cards match the [publisher’s card list](https://bang.dvgiochi.com/cardslist.php?id=1&lang=en) by name, suit and value. The page names no edition.
+- **Salem deck:** each count matches a list from a fan-run game, read only as search excerpts. It agrees with a community wiki’s totals by color, also read as excerpts. No publisher list was found.
+- **Salem characters:** six powers match the publisher’s [German](https://www.facadegames.com/files/rulebooks/salem-1692-rulebook-german.docx) and [French](https://www.facadegames.com/files/rulebooks/salem-1692-rulebook-french.docx) card translations. Neither names its edition, and their wording is older than the 15th printing’s.
+
 ## Next
 
-Play each format with people, and photograph the Salem and BANG! cards. The [completion plan](PLAN.md) has the details.
+Choose a Salem edition, then play each format with people. The [completion plan](PLAN.md) has the details.
