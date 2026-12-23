@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { hostedTarget, publicKey } from "./hosted-config";
 
 const target = hostedTarget(process.env);
@@ -21,6 +21,9 @@ if (!registration.includes("connect-src 'none'; form-action 'none'") ||
     signIn.includes("Delivery paused") === live ||
     (environment === "production" && !live && signIn.includes("<script"))) {
   throw Error("Unexpected SMS consent or authentication policy");
+}
+for (const rules of ["_redirects", "_headers"]) {
+  if (!existsSync("preview/dist/" + rules)) throw Error("Missing Netlify " + rules);
 }
 const manifest = environment === "production" ? target : { revision, environment, sms };
 writeFileSync("preview/dist/version.json", JSON.stringify(manifest) + "\n");

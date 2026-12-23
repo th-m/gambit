@@ -98,10 +98,11 @@ Test each mode in a new game. The host selects the mode before starting.
 | R09 | Trigger Tracker in a hunt and restore the game. | Only the selected player and an opposing player receive private notes and unique cues. Reconnect preserves those cue IDs. |
 | R10 | Fill ten seats in each reference format. Finish once with a Good win and once with an Evil win in ten browsers. Disconnect all ten through a deadline. | Every seat agrees on the public table at every step and receives no other seat's secrets. Retries count once, an early answer never moves the deadline, and everyone returns to the same seat and role. |
 | R11 | Refuse an answer repeatedly, reload while it is sending, let its deadline pass, and play ten browsers through five request slots. | The page says it is sending. The answer arrives once under its original ID, including after a reload. A late answer is explained and never blocks the next choice. |
+| R12 | Change the table after the live channel is joined but before it sends changes, on first load and on reconnect. | The page refreshes quickly until changes are ready, then reads once more. The new table appears without waiting for the slow backup refresh. |
 
 Run `cargo test --locked --manifest-path backend/Cargo.toml -p gambit-rules variant::tests` and `bun run preview:test variants.spec.ts` locally.
 
-Run `bun run preview:test ten.spec.ts` for R10. It uses the loopback server only and never contacts the hosted preview. Run `busy.spec.ts` the same way for R11.
+Run `bun run preview:test ten.spec.ts` for R10. It uses the loopback server only and never contacts the hosted preview. Run `busy.spec.ts` the same way for R11 and `live.spec.ts` for R12.
 
 ## Browser and serverless verification
 

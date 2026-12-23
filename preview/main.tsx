@@ -402,17 +402,33 @@ function Room({ token, code, session }: RoomProps) {
     // and skip revisions already returned by the player's own command.
     let pending: number | undefined;
     let wanted = -1;
+    let missed = false;
+    const soon = () => {
+      if (pending !== undefined) return;
+      pending = window.setTimeout(() => {
+        pending = undefined;
+        if (!missed && (phaseRef.current?.revision ?? -1) >= wanted) return;
+        missed = false;
+        void load();
+      }, 120 + Math.random() * 650);
+    };
     const channel = supabase?.channel(`gambit-preview:${code}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "preview_revisions", filter: `code=eq.${code}` }, event => {
         if (!("revision" in event.new) || typeof event.new.revision !== "number") return void load();
         wanted = Math.max(wanted, event.new.revision);
-        if (pending !== undefined) return;
-        pending = window.setTimeout(() => {
-          pending = undefined;
-          if ((phaseRef.current?.revision ?? -1) < wanted) void load();
-        }, 120 + Math.random() * 650);
+        soon();
       })
-      .subscribe((status) => { connected = status === "SUBSCRIBED"; });
+      // SUBSCRIBED only means the channel was joined. Changes start with this later
+      // message, on every reconnect too, so read once for anything missed before it.
+      .on("system", {}, ({ extension, status }) => {
+        if (extension !== "postgres_changes") return;
+        connected = status === "ok";
+        if (connected) {
+          missed = true;
+          soon();
+        }
+      })
+      .subscribe((status) => { if (status !== "SUBSCRIBED") connected = false; });
     return () => {
       controller.abort();
       window.removeEventListener("focus", load);
