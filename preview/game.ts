@@ -184,7 +184,15 @@ async function sendCommand(token: string, action: GameAction | InspectAction | {
       if (attempt === 0) continue;
       throw new Error("Could not reach the game. Check your connection and try again.");
     }
-    if (response.status === 503 && attempt === 0) continue;
+    // A vote can wake every browser at once. Spread retries across the next
+    // few seconds and reuse the original command ID so a move runs only once.
+    if (response.status === 503 && attempt < 4) {
+      await response.body?.cancel().catch(() => {});
+      const delay = Math.min(1200, 200 * 2 ** attempt) * (1 + Math.random());
+      await new Promise(resolve => setTimeout(resolve, delay));
+      signal?.throwIfAborted();
+      continue;
+    }
     const value = await response.json().catch(() => null);
     if (!response.ok) {
       throw new CommandError(typeof value?.error === "string" ? value.error : "The game could not accept that action.", response.status);

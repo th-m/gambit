@@ -391,13 +391,26 @@ function Room({ token, code, session }: RoomProps) {
     const poll = window.setInterval(() => {
       if (document.visibilityState === "visible" && Date.now() - last >= (connected ? 12_000 : 1900)) void load();
     }, 2000);
+    // Batch revision notifications during ballots. Stagger reads across seats
+    // and skip revisions already returned by the player's own command.
+    let pending: number | undefined;
+    let wanted = -1;
     const channel = supabase?.channel(`gambit-preview:${code}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "preview_revisions", filter: `code=eq.${code}` }, () => void load())
+      .on("postgres_changes", { event: "*", schema: "public", table: "preview_revisions", filter: `code=eq.${code}` }, event => {
+        if (!("revision" in event.new) || typeof event.new.revision !== "number") return void load();
+        wanted = Math.max(wanted, event.new.revision);
+        if (pending !== undefined) return;
+        pending = window.setTimeout(() => {
+          pending = undefined;
+          if ((phaseRef.current?.revision ?? -1) < wanted) void load();
+        }, 120 + Math.random() * 650);
+      })
       .subscribe((status) => { connected = status === "SUBSCRIBED"; });
     return () => {
       controller.abort();
       window.removeEventListener("focus", load);
       window.clearInterval(poll);
+      window.clearTimeout(pending);
       if (channel) void supabase?.removeChannel(channel);
     };
   }, [code, refresh, offer]);
