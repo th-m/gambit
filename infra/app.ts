@@ -1,5 +1,6 @@
 import { App } from "aws-cdk-lib";
 import { Template } from "aws-cdk-lib/assertions";
+import { GambitPreviewFoundation } from "./lib/gambit-preview-foundation-stack";
 import { GambitPreviewStack } from "./lib/gambit-preview-stack";
 import { GambitSmsStack } from "./lib/gambit-sms-stack";
 
@@ -10,8 +11,14 @@ if (process.argv.length === 3 && process.argv[2] === "--production") {
   synthProduction(app);
   console.log("Validated GambitProductionArtifacts, GambitProduction and GambitProductionSms CDK stacks");
 } else if (process.argv.length === 2) {
+  const base = new GambitPreviewFoundation(app);
   const stack = new GambitPreviewStack(app);
   const smsStack = new GambitSmsStack(app);
+  const foundation = Template.fromStack(base);
+  foundation.resourceCountIs("AWS::S3::Bucket",2);
+  foundation.allResources("AWS::S3::Bucket",{DeletionPolicy:"Retain",UpdateReplacePolicy:"Retain"});
+  foundation.resourceCountIs("AWS::IAM::User",1);
+  foundation.resourceCountIs("AWS::IAM::AccessKey",0);
   const template = Template.fromStack(stack);
   template.resourceCountIs("AWS::Lambda::Function",2);
   template.resourceCountIs("AWS::Lambda::Version",2);
@@ -30,7 +37,7 @@ if (process.argv.length === 3 && process.argv[2] === "--production") {
   sms.resourceCountIs("AWS::EC2::NatGateway",0);
   sms.resourceCountIs("AWS::ECS::Service",0);
   app.synth();
-  console.log("Validated GambitPreview and GambitPreviewSms CDK stacks");
+  console.log("Validated GambitPreviewFoundation, GambitPreview and GambitPreviewSms CDK stacks");
 } else {
   throw Error("Usage: bun infra/app.ts [--production]");
 }

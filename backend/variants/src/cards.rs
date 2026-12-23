@@ -14,7 +14,7 @@ impl Game {
         unreachable!("Unknown card in checkpoint")
     }
     pub(super) fn deal_cards(&mut self) {
-        if !self.cfg.cards.enabled {
+        if !self.cfg.cards.enabled || self.cfg.separate_identity() {
             return;
         }
         let total = self.cfg.cards.deck.iter().map(|c| c.copies).sum::<usize>();
@@ -42,7 +42,7 @@ impl Game {
     }
     pub(super) fn draw(&mut self, i: usize, count: usize) {
         for _ in 0..count {
-            if self.players[i].hand.len() >= 12 {
+            if self.cfg.rules == 0 && self.players[i].hand.len() >= 12 {
                 return;
             }
             if self.deck.is_empty() && self.cfg.cards.reshuffle {
@@ -53,13 +53,14 @@ impl Game {
                 self.note(i, "No cards remain to draw.");
                 return;
             };
+            self.recycle();
             let c = self.card(id);
             let label = format!("{} drew {}.", self.name(i), c.name);
             self.note(i, label);
             self.players[i].hand.push(id);
         }
     }
-    fn spend(&mut self, id: usize) {
+    pub(super) fn spend(&mut self, id: usize) {
         if self.cfg.cards.discard {
             self.data.discard.push(id)
         } else {
@@ -72,6 +73,13 @@ impl Game {
         for id in held.into_iter().chain(gear) {
             self.spend(id)
         }
+    }
+    pub(super) fn hurt(&self, i: usize) -> bool {
+        self.duel
+            .as_ref()
+            .map_or(!self.players[i].injuries.is_empty(), |d| {
+                d.health[i] < d.most[i]
+            })
     }
     fn range(&self, i: usize, x: usize) -> bool {
         if !self.cfg.cards.range {
@@ -110,7 +118,7 @@ impl Game {
                 if c.effect == "attack" && !self.range(i, x) {
                     continue;
                 }
-                if c.effect == "heal" && self.players[x].injuries.is_empty() {
+                if c.effect == "heal" && !self.hurt(x) {
                     continue;
                 }
                 let label = format!("{} · {} → {}", c.name, c.effect, self.name(x));
@@ -120,6 +128,12 @@ impl Game {
         options
     }
     pub(super) fn turn_action(&mut self) {
+        if self.tryal.is_some() {
+            return self.tryal_turn();
+        }
+        if self.duel.is_some() {
+            return self.duel_turn();
+        }
         let n = self.players.len();
         while self.turn < n {
             let seat = (self.captain + self.turn) % n;
@@ -221,7 +235,7 @@ impl Game {
         }
         opts
     }
-    fn next_hit(&mut self) {
+    pub(super) fn next_hit(&mut self) {
         self.data.reactor = 0;
         self.data.attacks.remove(0);
         self.goto("attacks");
@@ -240,12 +254,20 @@ impl Game {
             if self.cfg.catalog == 1 && self.intercept_hit(&hit) {
                 return;
             }
-            if hit.night && self.disclosed.contains(&t) || self.guard_stops(&hit) {
-                self.public("Protection stopped a strike.");
+            if hit.night && (self.disclosed.contains(&t) || self.has_asylum(t))
+                || self.guard_stops(&hit)
+            {
+                // A moderator names the dead and never explains a survivor.
+                if self.village.is_none() {
+                    self.public("Protection stopped a strike.")
+                }
                 self.next_hit();
                 return;
             }
             self.public(format!("A strike targets {}.", self.name(t)));
+        }
+        if self.duel.is_some() {
+            return self.duel_strike(&hit);
         }
         if self.cfg.cards.enabled
             && self.cfg.cards.reactions
@@ -356,11 +378,16 @@ impl Game {
             return;
         }
         self.players[t].dead = true;
+        let bonds = self.last_rites(t);
         self.drop_cards(t);
         self.catalog_death(t);
         self.public(format!("{} was eliminated.", self.name(t)));
+        self.mourn(t, bonds);
     }
     pub(super) fn heal(&mut self, t: usize, power: usize) {
+        if self.duel.is_some() {
+            return self.duel_mend(t, power);
+        }
         let new = self.players[t].injuries.len().saturating_sub(power);
         self.players[t].injuries.truncate(new);
         self.public(format!("{} received treatment.", self.name(t)));

@@ -32,7 +32,7 @@ impl Game {
         }
     }
 
-    fn rotate(&mut self, healthy: bool) {
+    pub(super) fn rotate(&mut self, healthy: bool) {
         let n = self.players.len();
         for _ in 0..n {
             self.data.captain = (self.captain + 1) % n;
@@ -58,6 +58,9 @@ impl Game {
         n.min(size)
     }
     fn council(&mut self) {
+        if self.quest.is_some() {
+            return self.propose_crew();
+        }
         if self.crew_size() < 2 {
             self.forced_end = true;
             self.goto("lock");
@@ -136,7 +139,7 @@ impl Game {
             self.targets(&eligible, "crew"),
         );
     }
-    fn mission(&mut self) {
+    pub(super) fn mission(&mut self) {
         if self
             .crew
             .iter()
@@ -152,10 +155,13 @@ impl Game {
             if p.evil {
                 choices.push(OptionItem::new("Fail", "fail", 0))
             }
-            if p.role == "saboteur" && !p.spent("bonus") {
+            if p.role == "saboteur"
+                && !p.spent("bonus")
+                && (self.quest.is_none() || self.cfg.option("extraFail"))
+            {
                 choices.push(OptionItem::new("Fail + extra Fail", "bonus", 0))
             }
-            let shoot = p.role == "assassin"
+            let shoot = (p.role == "assassin" && self.quest.is_none())
                 || (p.role == "vigilante" && !self.cfg.custom("vigilante", "attack"));
             if shoot && !p.spent("shot") {
                 for t in self
@@ -202,12 +208,17 @@ impl Game {
                 shots.push((i, choice.target));
             }
         }
-        self.data.missions += 1;
-        let needed = if self.missions == 4 && self.live().len() >= 7 {
-            2
-        } else {
-            1
+        let number = match self.quest {
+            Some(_) => self.quest_played(),
+            None => self.missions + 1,
         };
+        self.data.missions += 1;
+        let table = if self.quest.is_some() {
+            self.players.len()
+        } else {
+            self.live().len()
+        };
+        let needed = if number == 4 && table >= 7 { 2 } else { 1 };
         self.data.ledger.altered = fail != self.ledger.adverse.len();
         if self.cast("fixer").is_some() {
             self.data.ledger.altered = fail > 0;
@@ -216,8 +227,7 @@ impl Game {
         self.data.ledger.outcome = fail >= needed;
         self.point(fail < needed);
         self.public(format!(
-            "Mission {} {} · {fail} Fail votes.",
-            self.missions,
+            "Mission {number} {} · {fail} Fail votes.",
             if fail < needed { "passed" } else { "failed" }
         ));
         self.data.evidence = fail > 0 || !self.active.is_empty();
@@ -249,6 +259,9 @@ impl Game {
         self.goto("lock")
     }
     fn election(&mut self) {
+        if self.cabinet.is_some() {
+            return self.nominate();
+        }
         self.data.ticket = false;
         if self.players[self.captain].dead {
             self.rotate(false)
@@ -292,7 +305,7 @@ impl Game {
         }
         self.goto("lock");
     }
-    fn order_options(&self, verb: &str) -> Options {
+    pub(super) fn order_options(&self, verb: &str) -> Options {
         self.order
             .iter()
             .enumerate()
@@ -300,6 +313,9 @@ impl Game {
             .collect()
     }
     fn orders(&mut self) {
+        if self.cabinet.is_some() {
+            return self.legislate();
+        }
         if !self.ticket || self.players[self.captain].dead || self.players[self.deputy].dead {
             self.data.ticket = false;
             self.goto("lock");
@@ -383,6 +399,12 @@ impl Game {
         self.data.threat = None;
         self.data.evidence = false;
         self.data.attempts.clear();
+        if self.village.is_some() {
+            return self.pack_wakes();
+        }
+        if self.tryal.is_some() {
+            return self.tryal_night();
+        }
         let hearing = self.phase() == "strike";
         let speaker = if hearing {
             self.role("nightbinder")
@@ -534,10 +556,13 @@ impl Game {
         self.goto("lock")
     }
     pub(super) fn day_vote(&mut self) {
-        if let Some(i) = self.role("gallery-clerk") {
+        if let Some(i) = self.gifted("gallery-clerk") {
             let n = self.ledger.active_last.iter().filter(|j| **j != i).count();
             self.note(i, format!("Other active players · {n}"));
             self.fired(i)
+        }
+        if self.village.is_some() && !self.ending_vote {
+            return self.town_meets();
         }
         self.open("day", "vote");
         let mut options = vec![OptionItem::new("Abstain", "skip", 0)];

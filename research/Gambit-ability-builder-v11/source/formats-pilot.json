@@ -1,0 +1,593 @@
+{
+  "hashes": {
+    "Cargo.toml": "1cf327bcb55ab652f93cb67565754fb338a11853512e57c062805c25938e0d90",
+    "Cargo.lock": "748195f4863069e33d5f4bf11027ce8299e3821d3d420677fa583886bca3281e",
+    "examples/format_study.rs": "f8fa420d9966b60622e89888e07259e4a1c6a6ddb60e5fe80ac5607a55b97286",
+    "src/cards.rs": "af6a236ab79c2655bd1cb56ac9c68a9105b6bc4f75cf23a88392c5e9a1daaa27",
+    "src/catalog.rs": "dd1c1ecb12777cfe5ba1ba7a5793a6d5fbd340a1b522d0d84459f835f2dcdef6",
+    "src/config.rs": "1b83012f13a16a7e78bae1a8de89b18bac748cb51fcdca592743453bbd5c6176",
+    "src/ending.rs": "1a429e47036286c5d1136f7ad314472daee284895a56170b2b0fd191a365e324",
+    "src/lib.rs": "1a95fdb368fc0eb0a021b8f7dab91982a70da66fc110eaa303bf75e9962bd25d",
+    "src/rounds.rs": "a23bc1aa1117b2ef6487aa384d613661eaa72cf20af0fb36baf0759fce671c5c",
+    "src/skills.rs": "03f93f567d4406e9969284bd2b082f416c7bc9471aaae63c6fd612b3eaafa518",
+    "src/talents.rs": "a4e1bf81c8cea8c6d083cabcae3ad3d029713a0a735646e11fcf75b5adf5c49c",
+    "src/tests.rs": "13f4cac96c72486985108f01fe817c72974bbede0eead5a39c82e86e4a7ba29b",
+    "src/wasm.rs": "5c9c00b3b1bc216c4fe7e6818238dde3171dd91f9eef4350cf8ca7d788a2f932",
+    "preview/variant-defaults.json": "a35dae3e43c6d34905830f33c414cc931f1a3f07c18941f7596be44c755e0f8f",
+    "preview/variant-catalog.json": "a718cc47ea3cafa0c4f62a28f6cc82011be6a9f64bb647424d38d9e83f2e6023",
+    "gambit-characters.json": "10cf3c15bdd2cb3a1b03ddf78935355110fb81454745eeb6228799409adf37be"
+  },
+  "rows": [
+    {
+      "mode": "election",
+      "id": "chancellor",
+      "side": "good",
+      "seed": 241022101,
+      "config": {
+        "version": 1,
+        "catalog": 1,
+        "mode": "election",
+        "title": "Orders under seal",
+        "limit": 12,
+        "phases": [
+          {
+            "type": "election",
+            "reaction": "simultaneous"
+          },
+          {
+            "type": "orders",
+            "reaction": "sequential"
+          }
+        ],
+        "fallback": "draw",
+        "victory": [
+          {
+            "kind": "usurper",
+            "threshold": 2,
+            "timing": "now"
+          },
+          {
+            "kind": "open",
+            "threshold": 4,
+            "timing": "now"
+          },
+          {
+            "kind": "quiet",
+            "threshold": 4,
+            "timing": "now"
+          }
+        ],
+        "wounds": false,
+        "roles": [
+          "villager",
+          "villager",
+          "villager",
+          "villager",
+          "chancellor",
+          "usurper",
+          "insider",
+          "minion"
+        ],
+        "cards": {
+          "enabled": false,
+          "hands": false,
+          "discard": false,
+          "equipment": false,
+          "range": false,
+          "reactions": false,
+          "handSize": 3,
+          "reshuffle": true,
+          "deck": []
+        },
+        "abilities": [],
+        "objective": {
+          "protectBoth": true,
+          "survive": true
+        }
+      },
+      "winners": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+    },
+    {
+      "mode": "election",
+      "id": "chancellor",
+      "side": "evil",
+      "seed": 241022101,
+      "config": {
+        "version": 1,
+        "catalog": 1,
+        "mode": "election",
+        "title": "Orders under seal",
+        "limit": 12,
+        "phases": [
+          {
+            "type": "election",
+            "reaction": "simultaneous"
+          },
+          {
+            "type": "orders",
+            "reaction": "sequential"
+          }
+        ],
+        "fallback": "draw",
+        "victory": [
+          {
+            "kind": "usurper",
+            "threshold": 2,
+            "timing": "now"
+          },
+          {
+            "kind": "open",
+            "threshold": 4,
+            "timing": "now"
+          },
+          {
+            "kind": "quiet",
+            "threshold": 4,
+            "timing": "now"
+          }
+        ],
+        "wounds": false,
+        "roles": [
+          "villager",
+          "villager",
+          "villager",
+          "villager",
+          "villager",
+          "usurper",
+          "insider",
+          "chancellor"
+        ],
+        "cards": {
+          "enabled": false,
+          "hands": false,
+          "discard": false,
+          "equipment": false,
+          "range": false,
+          "reactions": false,
+          "handSize": 3,
+          "reshuffle": true,
+          "deck": []
+        },
+        "abilities": [],
+        "objective": {
+          "protectBoth": true,
+          "survive": true
+        },
+        "sides": {
+          "chancellor": "evil"
+        }
+      },
+      "winners": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+    },
+    {
+      "mode": "marshal",
+      "id": "judge",
+      "side": "good",
+      "seed": 241022101,
+      "config": {
+        "version": 1,
+        "catalog": 1,
+        "mode": "marshal",
+        "title": "Last train west",
+        "limit": 15,
+        "phases": [
+          {
+            "type": "turn",
+            "reaction": "sequential"
+          }
+        ],
+        "fallback": "draw",
+        "victory": [
+          {
+            "kind": "marshalDown",
+            "threshold": 1,
+            "timing": "now"
+          },
+          {
+            "kind": "outlawsGone",
+            "threshold": 1,
+            "timing": "now"
+          }
+        ],
+        "wounds": true,
+        "roles": [
+          "marshal",
+          "deputy",
+          "deputy",
+          "judge",
+          "renegade",
+          "outlaw",
+          "outlaw",
+          "outlaw"
+        ],
+        "cards": {
+          "enabled": true,
+          "hands": true,
+          "discard": true,
+          "equipment": true,
+          "range": true,
+          "reactions": true,
+          "handSize": 3,
+          "reshuffle": true,
+          "deck": [
+            {
+              "name": "Intercept",
+              "effect": "shield",
+              "copies": 10,
+              "power": 1,
+              "target": "any",
+              "visibility": "private",
+              "phase": "turn"
+            },
+            {
+              "name": "Warning shot",
+              "effect": "attack",
+              "copies": 14,
+              "power": 1,
+              "target": "other",
+              "visibility": "public",
+              "phase": "turn"
+            },
+            {
+              "name": "Field kit",
+              "effect": "heal",
+              "copies": 5,
+              "power": 1,
+              "target": "any",
+              "visibility": "public",
+              "phase": "turn"
+            },
+            {
+              "name": "Long sight",
+              "effect": "reach",
+              "copies": 4,
+              "power": 2,
+              "target": "self",
+              "visibility": "public",
+              "phase": "turn"
+            },
+            {
+              "name": "Supply cache",
+              "effect": "draw",
+              "copies": 5,
+              "power": 2,
+              "target": "self",
+              "visibility": "private",
+              "phase": "turn"
+            }
+          ]
+        },
+        "abilities": [],
+        "objective": {
+          "protectBoth": true,
+          "survive": true
+        }
+      },
+      "winners": "GGGDEDGGGGDEGDGGGGGDEDEGGEEGEEGDGGGEEDDGDEDGGGGGDGDGDEDGEEEDGDEGDDGEGDDDGEGGEDDEGGDDEGDGGDDEGGGDDGEDGDEGDDGDDEGDGDEEDDDGDDEGGEGGGGDGGEDGEGGDGEEEDGDEDGGDEEGDEGEGGGDGGDEGGGGDGDEDEDGDGGGDGEEDEGGEGEGGDGGDEGGDGDGGDDGDGGEGDDEDGGGEGDGEGDGDDDGEDGEDGGEGGEDDGEDEEGDEDGEDDDEGEEGGGEDGDDDEGDEDGGDEDGGDGEGGEDGGGGGEEEGDGDDGGGDEGEEGDGGGGDGDGEGDDDGGGGDDDDEGGDEDDGDEGDGDDDGDEDGEEEEEEEGEDGGDEGGDDDDEGGGGGGGDGEDGGEGEDDDDGDDDEGGDDGEDDGGDGDGEDEGDGDDGGDDEGDEDDDEGDGGGGDEGGDDGEGDDEEGEGGEEDDEGEEDDDGDEGDEGGDGDEGGEDEGGDGGGGDGE"
+    },
+    {
+      "mode": "marshal",
+      "id": "judge",
+      "side": "evil",
+      "seed": 241022101,
+      "config": {
+        "version": 1,
+        "catalog": 1,
+        "mode": "marshal",
+        "title": "Last train west",
+        "limit": 15,
+        "phases": [
+          {
+            "type": "turn",
+            "reaction": "sequential"
+          }
+        ],
+        "fallback": "draw",
+        "victory": [
+          {
+            "kind": "marshalDown",
+            "threshold": 1,
+            "timing": "now"
+          },
+          {
+            "kind": "outlawsGone",
+            "threshold": 1,
+            "timing": "now"
+          }
+        ],
+        "wounds": true,
+        "roles": [
+          "marshal",
+          "deputy",
+          "deputy",
+          "deputy",
+          "renegade",
+          "outlaw",
+          "outlaw",
+          "judge"
+        ],
+        "cards": {
+          "enabled": true,
+          "hands": true,
+          "discard": true,
+          "equipment": true,
+          "range": true,
+          "reactions": true,
+          "handSize": 3,
+          "reshuffle": true,
+          "deck": [
+            {
+              "name": "Intercept",
+              "effect": "shield",
+              "copies": 10,
+              "power": 1,
+              "target": "any",
+              "visibility": "private",
+              "phase": "turn"
+            },
+            {
+              "name": "Warning shot",
+              "effect": "attack",
+              "copies": 14,
+              "power": 1,
+              "target": "other",
+              "visibility": "public",
+              "phase": "turn"
+            },
+            {
+              "name": "Field kit",
+              "effect": "heal",
+              "copies": 5,
+              "power": 1,
+              "target": "any",
+              "visibility": "public",
+              "phase": "turn"
+            },
+            {
+              "name": "Long sight",
+              "effect": "reach",
+              "copies": 4,
+              "power": 2,
+              "target": "self",
+              "visibility": "public",
+              "phase": "turn"
+            },
+            {
+              "name": "Supply cache",
+              "effect": "draw",
+              "copies": 5,
+              "power": 2,
+              "target": "self",
+              "visibility": "private",
+              "phase": "turn"
+            }
+          ]
+        },
+        "abilities": [],
+        "objective": {
+          "protectBoth": true,
+          "survive": true
+        },
+        "sides": {
+          "judge": "evil"
+        }
+      },
+      "winners": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEGEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEGEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+    },
+    {
+      "mode": "marshal",
+      "id": "magistrate",
+      "side": "good",
+      "seed": 241022101,
+      "config": {
+        "version": 1,
+        "catalog": 1,
+        "mode": "marshal",
+        "title": "Last train west",
+        "limit": 15,
+        "phases": [
+          {
+            "type": "turn",
+            "reaction": "sequential"
+          }
+        ],
+        "fallback": "draw",
+        "victory": [
+          {
+            "kind": "marshalDown",
+            "threshold": 1,
+            "timing": "now"
+          },
+          {
+            "kind": "outlawsGone",
+            "threshold": 1,
+            "timing": "now"
+          }
+        ],
+        "wounds": true,
+        "roles": [
+          "marshal",
+          "deputy",
+          "deputy",
+          "magistrate",
+          "renegade",
+          "outlaw",
+          "outlaw",
+          "outlaw"
+        ],
+        "cards": {
+          "enabled": true,
+          "hands": true,
+          "discard": true,
+          "equipment": true,
+          "range": true,
+          "reactions": true,
+          "handSize": 3,
+          "reshuffle": true,
+          "deck": [
+            {
+              "name": "Intercept",
+              "effect": "shield",
+              "copies": 10,
+              "power": 1,
+              "target": "any",
+              "visibility": "private",
+              "phase": "turn"
+            },
+            {
+              "name": "Warning shot",
+              "effect": "attack",
+              "copies": 14,
+              "power": 1,
+              "target": "other",
+              "visibility": "public",
+              "phase": "turn"
+            },
+            {
+              "name": "Field kit",
+              "effect": "heal",
+              "copies": 5,
+              "power": 1,
+              "target": "any",
+              "visibility": "public",
+              "phase": "turn"
+            },
+            {
+              "name": "Long sight",
+              "effect": "reach",
+              "copies": 4,
+              "power": 2,
+              "target": "self",
+              "visibility": "public",
+              "phase": "turn"
+            },
+            {
+              "name": "Supply cache",
+              "effect": "draw",
+              "copies": 5,
+              "power": 2,
+              "target": "self",
+              "visibility": "private",
+              "phase": "turn"
+            }
+          ]
+        },
+        "abilities": [],
+        "objective": {
+          "protectBoth": true,
+          "survive": true
+        }
+      },
+      "winners": "GGGDEDGGGGDEGDGGGGGDEDEGGEEGEEGDGGGEEDDGDEDGGGGGDGDGDEDGEEEDGDEGDDGEGDDDGEGGEDDEGGDDEGDGGDDEGGGDDGEDGDEGDDGDDEGDGDEEDDDGDDEGGEGGGGDGGEDGEGGDGEEEDGDEDGGDEEGDEGEGGGDGGDEGGGGDGDEDEDGDGGGDGEEDEGGEGEGGDGGDEGGDGDGGDDGDGGEGDDEDGGGEGDGEGDGDDDGEDGEDGGEGGEDDGEDEEGDEDGEDDDEGEEGGGEDGDDDEGDEDGGDEDGGDGEGGEDGGGGGEEEGDGDDGGGDEGEEGDGGGGDGDGEGDDDGGGGDDDDEGGDEDDGDEGDGDDDGDEDGEEEEEEEGEDGGDEGGDDDDEGGGGGGGDGEDGGEGEDDDDGDDDEGGDDGEDDGGDGDGEDEGDGDDGGDDEGDEDDDEGDGGGGDEGGDDGEGDDEEGEGGEEDDEGEEDDDGDEGDEGGDGDEGGEDEGGDGGGGDGE"
+    },
+    {
+      "mode": "marshal",
+      "id": "magistrate",
+      "side": "evil",
+      "seed": 241022101,
+      "config": {
+        "version": 1,
+        "catalog": 1,
+        "mode": "marshal",
+        "title": "Last train west",
+        "limit": 15,
+        "phases": [
+          {
+            "type": "turn",
+            "reaction": "sequential"
+          }
+        ],
+        "fallback": "draw",
+        "victory": [
+          {
+            "kind": "marshalDown",
+            "threshold": 1,
+            "timing": "now"
+          },
+          {
+            "kind": "outlawsGone",
+            "threshold": 1,
+            "timing": "now"
+          }
+        ],
+        "wounds": true,
+        "roles": [
+          "marshal",
+          "deputy",
+          "deputy",
+          "deputy",
+          "renegade",
+          "outlaw",
+          "outlaw",
+          "magistrate"
+        ],
+        "cards": {
+          "enabled": true,
+          "hands": true,
+          "discard": true,
+          "equipment": true,
+          "range": true,
+          "reactions": true,
+          "handSize": 3,
+          "reshuffle": true,
+          "deck": [
+            {
+              "name": "Intercept",
+              "effect": "shield",
+              "copies": 10,
+              "power": 1,
+              "target": "any",
+              "visibility": "private",
+              "phase": "turn"
+            },
+            {
+              "name": "Warning shot",
+              "effect": "attack",
+              "copies": 14,
+              "power": 1,
+              "target": "other",
+              "visibility": "public",
+              "phase": "turn"
+            },
+            {
+              "name": "Field kit",
+              "effect": "heal",
+              "copies": 5,
+              "power": 1,
+              "target": "any",
+              "visibility": "public",
+              "phase": "turn"
+            },
+            {
+              "name": "Long sight",
+              "effect": "reach",
+              "copies": 4,
+              "power": 2,
+              "target": "self",
+              "visibility": "public",
+              "phase": "turn"
+            },
+            {
+              "name": "Supply cache",
+              "effect": "draw",
+              "copies": 5,
+              "power": 2,
+              "target": "self",
+              "visibility": "private",
+              "phase": "turn"
+            }
+          ]
+        },
+        "abilities": [],
+        "objective": {
+          "protectBoth": true,
+          "survive": true
+        },
+        "sides": {
+          "magistrate": "evil"
+        }
+      },
+      "winners": "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEGEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEGEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE"
+    }
+  ]
+}

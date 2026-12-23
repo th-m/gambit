@@ -1058,5 +1058,35 @@
     "uses": 1,
     "scope": "any",
     "trigger": "passive"
+  },
+  {
+    "id": "hedge-witch",
+    "name": "Hedge Witch",
+    "alignment": "good",
+    "ability": "Brew one cure and one poison. Use each once per game.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "passive"
+  },
+  {
+    "id": "changeling",
+    "name": "Changeling",
+    "alignment": "good",
+    "ability": "Look at two spare roles before the first night and become one of them, if you like.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "passive"
+  },
+  {
+    "id": "cupid",
+    "name": "Cupid",
+    "alignment": "good",
+    "ability": "Link two players as Lovers on the first night.",
+    "objective": "Win with your side.",
+    "uses": 1,
+    "scope": "any",
+    "trigger": "passive"
   }
 ]

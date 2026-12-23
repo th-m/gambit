@@ -49,6 +49,9 @@ impl Game {
         } else {
             ""
         };
+        if self.cfg.rules == 1 && self.winners.is_empty() {
+            self.data.winners = self.winning_side(winner);
+        }
         self.data.reason = format!("{prefix}{why}");
         self.data.winner = Some(winner.into());
         self.public(format!("Result · {winner}. {}", self.reason));
@@ -57,6 +60,9 @@ impl Game {
     // Check immediately after a resolved event, at round close, or at the
     // finale. Final claims are evaluated in the host's priority order.
     pub(super) fn check(&mut self, timing: &str) -> bool {
+        if self.cfg.rules == 1 {
+            return self.winner.is_some() || self.reference_check();
+        }
         for rule in &self.cfg.victory {
             if timing != "end" && rule.timing != timing {
                 continue;
@@ -85,6 +91,14 @@ impl Game {
             }
         }
         false
+    }
+    /// Reference rules resolve death reactions before testing for a winner.
+    pub(super) fn conclude(&mut self) {
+        if self.cfg.rules == 1 {
+            self.goto("advance")
+        } else {
+            self.advance()
+        }
     }
     pub(super) fn advance(&mut self) {
         if self.check("now") {
@@ -132,6 +146,11 @@ impl Game {
         self.goto("enter");
     }
     pub(super) fn fallback(&mut self) {
+        if self.cfg.rules == 1 && self.cfg.fallback == "draw" {
+            self.data.stalled = true;
+            self.finish("draw", "Stalled · the safety limit ended this game");
+            return;
+        }
         match self.cfg.fallback.as_str() {
             "vote" if !self.live().is_empty() => {
                 self.ending_vote = true;
@@ -154,145 +173,5 @@ impl Game {
             "evil" => self.finish("evil", "Host fallback"),
             _ => self.finish("draw", "No qualifying victory"),
         }
-    }
-    // Offline guide only. Use legal options, own clues and public facts.
-    pub(super) fn recommend(&self, i: usize) -> usize {
-        let Some(p) = self.prompts.get(i).filter(|p| p.pending()) else {
-            return 0;
-        };
-        let actor = &self.players[i];
-        let mut rng = Draw(self.wave.wrapping_mul(17533).wrapping_add(7189 * i as u32));
-        let is_foe = |t| {
-            actor
-                .clues
-                .iter()
-                .find(|(id, _)| *id == t)
-                .map(|(_, e)| *e != actor.evil)
-        };
-        let marshal = self.role("marshal");
-        let suspect = self
-            .live()
-            .into_iter()
-            .find(|x| *x >= self.round % self.players.len())
-            .unwrap_or(0);
-        let mut best = (0, i32::MIN);
-        for (idx, o) in p.options.iter().enumerate() {
-            let t = o.target;
-            let foe = match is_foe(t) {
-                Some(true) => 110,
-                Some(false) => -110,
-                None if marshal == Some(t) => {
-                    if actor.evil {
-                        90
-                    } else {
-                        -90
-                    }
-                }
-                None if t == i => -90,
-                _ => 45,
-            };
-            let weight = match o.action.as_str() {
-                "skip" => 0,
-                // Reject a known opponent, protect an ally and sometimes
-                // challenge an unknown nominee. Never veto every election.
-                "veto" => match is_foe(self.captain) {
-                    _ if self.captain == i => -30,
-                    Some(true) => 30,
-                    Some(false) => -30,
-                    None => -5,
-                },
-                "yes" => {
-                    if matches!(self.step.as_str(), "sentence" | "extraVote")
-                        && self.suspect.is_some_and(|x| {
-                            x == i
-                                || is_foe(x) == Some(false)
-                                || (marshal == Some(x) && actor.side() == "good")
-                        })
-                    {
-                        -30
-                    } else {
-                        24
-                    }
-                }
-                "no" => {
-                    if self.step == "authorize" {
-                        -30
-                    } else {
-                        12
-                    }
-                }
-                "discard" => {
-                    if (o.label == "Open") == actor.evil {
-                        50
-                    } else {
-                        0
-                    }
-                }
-                "selectOrder" => {
-                    if (o.label == "Quiet") == actor.evil {
-                        50
-                    } else {
-                        0
-                    }
-                }
-                "account" => {
-                    let actual = if i == self.captain {
-                        self.original_order
-                    } else {
-                        self.order.iter().filter(|q| **q).count()
-                    };
-                    if t == actual { 50 } else { 0 }
-                }
-                "crew" | "nominate" => 60 - foe,
-                "fire" | "betray" | "attack" | "suspect" | "target" => foe,
-                "bonus" => {
-                    if self.missions == 3 {
-                        80
-                    } else {
-                        0
-                    }
-                }
-                "fail" => 35,
-                "vote" => {
-                    if t == suspect && i != t {
-                        120
-                    } else {
-                        foe
-                    }
-                }
-                "disclose" => {
-                    if (self.round + i).is_multiple_of(3) {
-                        40
-                    } else {
-                        -20
-                    }
-                }
-                "shield" => {
-                    if i == t
-                        || actor.role == "renegade"
-                        || is_foe(t) == Some(false)
-                        || (!actor.evil && marshal == Some(t))
-                    {
-                        70
-                    } else {
-                        -15
-                    }
-                }
-                "heal" => {
-                    if i == t {
-                        90
-                    } else {
-                        60 - foe
-                    }
-                }
-                "draw" | "reach" => 36,
-                _ => 30,
-            };
-            let score = weight + rng.pick(18) as i32;
-            if score > best.1 {
-                best = (idx, score)
-            }
-        }
-        best.0
     }
 }

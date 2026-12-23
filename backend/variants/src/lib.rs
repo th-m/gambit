@@ -12,6 +12,9 @@ mod wasm;
 struct Player {
     name: String,
     role: String,
+    /// Hidden allegiance card, where it is dealt apart from the character.
+    #[serde(default, skip_serializing_if = "config::is_default")]
+    identity: String,
     #[serde(default)]
     independent: bool,
     #[serde(default)]
@@ -119,9 +122,11 @@ impl Draw {
     }
 }
 
-fn append(log: &mut Vec<String>, message: impl Into<String>) {
+/// Opening notes that a full private log never drops.
+const DEALT: usize = 20;
+fn append(log: &mut Vec<String>, keep: usize, message: impl Into<String>) {
     if log.len() >= 100 {
-        log.remove(0);
+        log.remove(keep);
     }
     log.push(message.into());
 }
@@ -131,10 +136,17 @@ mod config;
 mod talents;
 pub use catalog::{catalog, defaults};
 use config::{Config, Skill, evil};
+mod cabinet;
 mod cards;
+mod duel;
 mod ending;
+mod policy;
+mod quest;
+mod reference;
 mod rounds;
 mod skills;
+mod tryal;
+mod village;
 
 #[derive(Default, Debug, Serialize, Deserialize)]
 struct Session {
@@ -192,6 +204,25 @@ struct Session {
     ending_vote: bool,
     #[serde(default)]
     ledger: talents::Ledger,
+    // Reference rules only. Omitted from classic checkpoints.
+    #[serde(default, skip_serializing_if = "config::is_default")]
+    winners: Vec<usize>,
+    #[serde(default, skip_serializing_if = "config::is_default")]
+    stalled: bool,
+    #[serde(default, skip_serializing_if = "config::is_default")]
+    errands: Vec<reference::Errand>,
+    #[serde(default, skip_serializing_if = "config::is_default")]
+    resume: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    quest: Option<quest::Quest>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    cabinet: Option<cabinet::Cabinet>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    village: Option<village::Village>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    tryal: Option<tryal::Tryal>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    duel: Option<duel::Duel>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -218,7 +249,12 @@ pub fn validate(config: &Value, n: usize) -> Result<(), String> {
 
 pub fn start(config: &Value, names: Vec<String>, seed: u32) -> Result<Value, String> {
     let n = names.len();
-    let cfg = Config::load(config, n)?;
+    let mut cfg = Config::load(config, n)?;
+    let mut random = Draw(seed);
+    let open = config["roles"].as_array().is_none_or(|a| a.is_empty());
+    if open && cfg.separate_identity() {
+        cfg.shuffle_cast(&mut random, n)
+    }
     let mut seats = Vec::new();
     for (i, r) in cfg.roles.iter().enumerate() {
         seats.push(Player {
@@ -226,6 +262,7 @@ pub fn start(config: &Value, names: Vec<String>, seed: u32) -> Result<Value, Str
             evil: cfg.allegiance(r) == "evil",
             independent: cfg.independent(r),
             judge: cfg.has("trial")
+                && (cfg.rules == 0 || cfg.uses("judge"))
                 && (if cfg.uses("judge") {
                     r == "judge"
                 } else {
@@ -234,9 +271,23 @@ pub fn start(config: &Value, names: Vec<String>, seed: u32) -> Result<Value, Str
             ..Default::default()
         })
     }
-    let mut random = Draw(seed);
+    // The Changeling's two spare cards are shuffled in with everyone's.
+    let aside = cfg.uses("changeling");
+    if aside {
+        let villager = || Player {
+            role: "villager".into(),
+            ..Default::default()
+        };
+        seats.extend([villager(), villager()])
+    }
     seats.sort_by_key(|p| p.evil);
     for side in [false, true] {
+        if cfg.rules == 1 {
+            if !aside {
+                reference::appoint_leader(&cfg, &mut seats, &mut random, side)
+            }
+            continue;
+        }
         let indices = seats
             .iter()
             .enumerate()
@@ -254,6 +305,10 @@ pub fn start(config: &Value, names: Vec<String>, seed: u32) -> Result<Value, Str
         seats[leader].leader = true;
     }
     random.shuffle(&mut seats);
+    let village = aside.then(|| village::Village {
+        spares: seats.split_off(n).into_iter().map(|p| p.role).collect(),
+        ..Default::default()
+    });
     for (i, name) in names.iter().enumerate() {
         if name.trim().is_empty() || name.len() > 320 || names[..i].iter().any(|prev| prev == name)
         {
@@ -268,6 +323,7 @@ pub fn start(config: &Value, names: Vec<String>, seed: u32) -> Result<Value, Str
         round: 1,
         step: "enter".into(),
         prompts: vec![Prompt::default(); n],
+        village,
         ..Default::default()
     };
     let mut game = Game { cfg, data };
@@ -308,7 +364,7 @@ pub fn act(state: &mut Value, seat: usize, choice: usize) -> Result<(), String> 
     if !p.pending() || choice >= p.options.len() {
         return Err("Unavailable choice.".into());
     }
-    p.answer = Some(choice);
+    game.answer(seat, choice);
     game.run()?;
     *state = serde_json::to_value(game).map_err(|e| e.to_string())?;
     Ok(())
@@ -320,7 +376,7 @@ pub fn advance_timeout(state: &mut Value) -> Result<(), String> {
         return Err("Game has finished.".into());
     }
     let default = g.cfg.timeout.get(g.phase()).copied();
-    if default.is_none() && matches!(g.step.as_str(), "crew" | "nominate") {
+    if g.cfg.rules == 0 && default.is_none() && matches!(g.step.as_str(), "crew" | "nominate") {
         let step = if g.step == "nominate" {
             "elect"
         } else {
@@ -346,6 +402,10 @@ pub fn advance_timeout(state: &mut Value) -> Result<(), String> {
 }
 
 type Answers = Vec<(usize, OptionItem)>;
+/// Open steps where the first player to speak up settles it for everyone.
+const FIRST_COME: &[&str] = &["floor", "seconding", "candidate", "backing"];
+/// The only choice of a player with nothing to do in a secret step.
+const COVER: &str = "cover";
 fn skip() -> OptionItem {
     OptionItem::new("Pass", "skip", 0)
 }
@@ -361,6 +421,19 @@ fn safe_one(answers: &Answers) -> usize {
 }
 
 impl Game {
+    /// Record one answer. In an open step it may settle the matter at once.
+    fn answer(&mut self, seat: usize, choice: usize) {
+        let p = &mut self.data.prompts[seat];
+        p.answer = Some(choice);
+        let spoke = p.options[choice].action != "skip";
+        if spoke && FIRST_COME.contains(&self.step.as_str()) {
+            for (i, p) in self.data.prompts.iter_mut().enumerate() {
+                if i != seat {
+                    *p = Prompt::default()
+                }
+            }
+        }
+    }
     fn phase(&self) -> &str {
         if self.ending_vote {
             return "vote";
@@ -396,14 +469,21 @@ impl Game {
     }
     fn public(&mut self, msg: impl Into<String>) {
         let text = msg.into();
-        append(&mut self.data.log, text.clone());
+        let keep = self.pinned();
+        append(&mut self.data.log, 0, text.clone());
         for p in &mut self.data.players {
-            append(&mut p.notes, text.clone());
+            append(&mut p.notes, keep, text.clone());
         }
     }
+    /// Classic replays keep their original, shorter memory.
+    fn pinned(&self) -> usize {
+        DEALT * usize::from(self.cfg.rules == 1)
+    }
     fn note(&mut self, i: usize, msg: impl Into<String>) {
+        let keep = self.pinned();
         append(
-            &mut self.players[i].notes,
+            &mut self.data.players[i].notes,
+            keep,
             format!("Private · {}", msg.into()),
         );
     }
@@ -418,6 +498,10 @@ impl Game {
             .into_iter()
             .filter(|i| self.players[*i].evil)
             .collect::<Vec<_>>();
+        if self.cfg.rules == 1 {
+            self.reference_deal();
+            return;
+        }
         for i in self.live() {
             let p = &self.players[i];
             let knows = matches!(
@@ -525,6 +609,9 @@ impl Game {
         if done && p.role == "renegade" {
             v["protected"] = json!(p.protected)
         }
+        if self.cfg.rules == 1 {
+            self.reference_view(seat, &mut v)
+        }
         v
     }
     fn personal_win(&self, p: &Player) -> bool {
@@ -553,6 +640,27 @@ impl Game {
             answer: None,
         };
     }
+    /// Under reference rules a secret step asks every living player for one
+    /// choice, so the number of submissions says nothing about who acted.
+    fn veil(&mut self) {
+        if self.cfg.rules == 0 {
+            return;
+        }
+        for i in self.live() {
+            if self.prompts[i].options.is_empty() {
+                self.ask(
+                    i,
+                    "Eyes closed. Others may be acting in secret",
+                    vec![OptionItem::new("Keep them closed", COVER, 0)],
+                )
+            }
+        }
+    }
+    /// A step that hidden facts left empty still opens, for the same reason.
+    fn open_empty(&mut self, step: &str) {
+        self.open(step, "action");
+        self.veil()
+    }
     fn vote(&mut self, title: String, step: &str) {
         self.open(step, "vote");
         for i in self.live() {
@@ -576,11 +684,15 @@ impl Game {
             if self.prompts.iter().any(Prompt::pending) {
                 return Ok(());
             }
+            if self.serve_errand() {
+                continue;
+            }
             let answers: Answers = self
                 .prompts
                 .iter()
                 .enumerate()
                 .filter_map(|(i, p)| Some((i, p.picked()?.clone())))
+                .filter(|(_, o)| o.action != COVER)
                 .collect();
             self.data.prompts.fill(Prompt::default());
             match self.step.clone().as_str() {
@@ -590,8 +702,9 @@ impl Game {
                 "support" => self.support(answers),
                 "extraVote" => {
                     self.sentence_extra(answers);
-                    self.advance()
+                    self.conclude()
                 }
+                "advance" => self.advance(),
 
                 "skill" => self.offer_skills(),
                 "chosen" => self.select_skills(answers),
@@ -603,6 +716,7 @@ impl Game {
                 "endTurn" => self.end_turn(),
                 "complete" => self.complete(),
                 "fallback" => self.fallback(),
+                step if self.reference_step(step, &answers) => (),
                 step => self.resolve_round(step, answers)?,
             }
         }
@@ -688,7 +802,7 @@ impl Game {
             self.vote(format!("Sentence {}?", self.name(t)), "extraVote");
             return;
         }
-        self.advance();
+        self.conclude();
     }
 }
 impl Player {
@@ -717,18 +831,21 @@ pub fn autoplay(config: &Value, names: Vec<String>, seed: u32) -> Result<Value, 
                 .enumerate()
                 .filter_map(|(i, p)| g.personal_win(p).then_some(i))
                 .collect::<Vec<_>>();
-            return Ok(
-                json!({"winner":g.winner,"reason":g.reason,"round":g.round,"personalWins":personal,
+            let mut out = json!({"winner":g.winner,"reason":g.reason,"round":g.round,"personalWins":personal,
                 "personalRoles":personal.iter().map(|i|&g.players[*i].role).collect::<Vec<_>>(),
                 "activated":g.players.iter().enumerate().filter(|(i,p)|p.history.activated||g.personal_goal(*i)).map(|(_,p)|&p.role).collect::<Vec<_>>(),
                 "standing":(["good","evil","independent"].map(|s|g.players.iter().filter(|p|!p.dead&&p.side()==s).count())),
-                "nightHits":g.strikes,"played":g.missions,"nightbinderAlive":g.role("nightbinder").is_some()}),
-            );
+                "nightHits":g.strikes,"played":g.missions,"nightbinderAlive":g.role("nightbinder").is_some()});
+            if g.cfg.rules == 1 {
+                out["winners"] = json!(g.winners);
+                out["stalled"] = json!(g.stalled);
+            }
+            return Ok(out);
         }
         for i in 0..g.players.len() {
             if g.prompts[i].pending() {
                 let choice = g.recommend(i);
-                g.data.prompts[i].answer = Some(choice);
+                g.answer(i, choice);
             }
         }
         g.run()?;

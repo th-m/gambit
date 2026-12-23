@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Gambit · Move local saves</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;background:#0d1c2b;color:#e6edf3;font:17px/1.55 system-ui,sans-serif}main{width:min(92%,740px);margin:auto;padding:2rem 0 4rem}header{font:700 .8rem/1.5 ui-monospace,monospace;color:#ffcc58;letter-spacing:.16em}h1,h2{color:#fff2d4;line-height:1.12}h1{font-size:clamp(2rem,6vw,3rem)}h2{font-size:1.25rem}section{background:#14283b;border:1px solid #32495e;padding:.3rem 1.3rem .5rem;border-radius:.65rem;margin:1rem auto}strong{color:#fff3d7}a,summary{color:#ffd575;cursor:pointer}a:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:4px}#export{display:inline-block;background:#ffca54;border-radius:.4rem;color:#102338;font-weight:800;padding:.6rem 1rem;text-decoration:none;cursor:grab}#export:active{cursor:grabbing}summary{padding:.35rem 0}textarea,pre{width:100%;max-width:100%;padding:.8rem;background:#0d1c2b;border:1px solid #425970;color:#f5ead0;font:normal .8rem/1.45 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}small{color:#bfcede}#notice{color:#ffda87}
+</style>
+</head>
+<body>
+<main>
+<header>GAMBIT &nbsp; / &nbsp; OFFLINE TOOLS</header>
+<h1>Move your guide saves</h1>
+<p>Use this optional tool if your notes or games appear in an earlier local copy of the character guide and are missing in v10. Keep both files in place until you have checked the transfer.</p>
+<section>
+<h2>From v9</h2>
+<p>In the old guide, go to <strong>Game formats → Saved games → Local data and backups → Back up local data</strong>. The file includes drafts and named copies. Keep it private and continue with step 3 below. Use v9 for unfinished v9 playtests. In v10, open a saved setup as a draft and select <strong>Characters → Enable the full catalog</strong> to try the new rules.</p>
+</section>
+<section>
+<h2>1. From v8 or earlier, save the export bookmark</h2>
+<p>In the desktop browser profile where you used the old guide, drag this button to the bookmarks bar.</p>
+<p><a id="export" draggable="true" href="#instructions">Export Gambit saves</a></p>
+<p id="notice" role="status"></p>
+<details><summary>Prefer to add a bookmark manually?</summary>
+<p>Create a new bookmark called <strong>Export Gambit saves</strong>. Use this entire value as its bookmark address.</p>
+<textarea id="address" readonly rows="3" spellcheck="false" aria-label="Export bookmark address"></textarea>
+</details>
+</section>
+<section id="instructions">
+<h2>2. Export from your earlier file</h2>
+<p>Open the exact old guide that still shows your saves. Select <strong>Export Gambit saves</strong> from your bookmarks. Confirm the collection count and save <strong>gambit-legacy.json</strong>. Keep this file private. It can include personal notes and hidden replay information.</p>
+<p>Only run this bookmark on your own local Gambit guide. It reads a fixed list of guide collections and downloads a copy. It leaves browser storage and the original HTML unchanged. No data is sent over the network.</p>
+</section>
+<section>
+<h2>3. Restore to v10</h2>
+<p><a href="gambit-characters.html#formats">Open v10 Game formats</a>. Choose <strong>Saved games → Local data and backups</strong>. Back up current v10 saves first, then select <strong>Restore backup</strong>, choose your exported JSON and review the prompt.</p>
+<p>Restore fills missing collections only. Existing collections take priority, even if they contain just one entry. If both guides have edits, use a fresh browser profile for v10 to inspect the older saves separately. Import before editing the new guide.</p>
+<p>After the reload, check Review Notes, My characters and the game builder. Open <strong>Simulate → Saved replays</strong> to verify a saved game. You can delete the bookmark when finished.</p>
+</section>
+<details><summary>What the bookmark reads</summary>
+<p>Review notes, the character library, game lineups, strategies, saved replays and win target preferences. If the browser blocks bookmarklets or the old file has no accessible data, this tool cannot recover those saves. Older or invalid records may still need migration in the guide.</p>
+<pre id="source"></pre>
+</details>
+<noscript>This tool requires JavaScript to prepare the export bookmark.</noscript>
+</main>
+<script>
+function exportLegacyGambit(){
+ if(location.protocol!=='file:'||!/^Gambit\b/i.test(document.title)||!document.getElementById('catalogView')||!document.getElementById('b-simulate')||document.getElementById('v9')){
+  alert('Open your earlier local Gambit character guide, then select this bookmark.')
+  return
+ }
+ const keys=['actors.notes.1','character.library.v1','character.library.v2','character.library.v3','practice.v1','practice.v2','practice.v3','replays.v2','strategies.v2','winTarget.v1']
+ const items={}
+ try{
+  for(const suffix of keys){
+   const key='gambit.'+suffix
+   const value=localStorage.getItem(key)
+   if(value===null)continue
+   const data=JSON.parse(value)
+   if(!data||typeof data!=='object'||Array.isArray(data)!==(suffix==='replays.v2'))throw Error()
+   items[key]=value
+  }
+ }catch{
+  alert('Storage is unavailable or a save is invalid. No data was changed or downloaded.')
+  return
+ }
+ const count=Object.keys(items).length
+ if(!count){alert('No saves found here. Open the original guide in the same browser profile you used before.');return}
+ const file=new Blob([JSON.stringify({type:'gambit-local-1',items})],{type:'application/json'})
+ if(file.size>8388608){alert('This backup exceeds the 8 MB import limit. No data was changed.');return}
+ if(!confirm('Save a private copy of '+count+' Gambit collections from this local guide? Your browser saves will stay in place.'))return
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(file)
+ a.download='gambit-legacy.json'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+const code='('+exportLegacyGambit.toString()+')()'
+const mark=document.getElementById('export')
+mark.href='javascript:'+encodeURIComponent(code)
+document.getElementById('address').value=mark.href
+document.getElementById('source').textContent=code
+mark.addEventListener('click',e=>{
+ e.preventDefault()
+ document.getElementById('notice').textContent='Drag this button to the bookmarks bar, then run the saved bookmark in your earlier guide.'
+})
+</script>
+</body>
+</html>

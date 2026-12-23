@@ -96,8 +96,11 @@ Test each mode in a new game. The host selects the mode before starting.
 | R07 | Deal all five presets and an edited version. Request the draft catalog as a guest or in a started room. | The server denies unauthorized catalog reads. Only the viewer’s rules and clues appear during play. At the result, all eight participants agree on the outcome and public character names. |
 | R08 | Deal each character in each format. Try both sides for flexible characters and enable Wounds for the Medic. | The host preview agrees with the private card for every assignment. The Marshal setup keeps its Renegade independent. |
 | R09 | Trigger Tracker in a hunt and restore the game. | Only the selected player and an opposing player receive private notes and unique cues. Reconnect preserves those cue IDs. |
+| R10 | Fill ten seats in each reference format. Finish once with a Good win and once with an Evil win in ten browsers. Disconnect all ten through a deadline. | Every seat agrees on the public table at every step and receives no other seat's secrets. Retries count once, an early answer never moves the deadline, and everyone returns to the same seat and role. |
 
 Run `cargo test --locked --manifest-path backend/Cargo.toml -p gambit-rules variant::tests` and `bun run preview:test variants.spec.ts` locally.
+
+Run `bun run preview:test ten.spec.ts` for R10. It uses the loopback server only and never contacts the hosted preview.
 
 ## Browser and serverless verification
 

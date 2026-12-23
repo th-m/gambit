@@ -19,6 +19,9 @@ export type Player = {
 export type VariantSummary = {
   version: number; mode: "mission" | "election" | "hunt" | "hearing" | "marshal";
   title: string; limit: number;
+  // Absent or 0 keeps Gambit classic. 1 follows the reference game.
+  rules?: number;
+  edition?: string;
 };
 export type VariantCharacter = {
   id: string; name: string; alignment: Side | "either"; side: Side | "neutral";
@@ -29,8 +32,16 @@ export type VariantConfig = VariantSummary & {
   wounds?: boolean;
   sides?: Record<string, Side>;
   fallback: string;
+  options?: string[];
+  victory?: { kind: string; threshold: number; timing: string }[];
   roles: string[];
   phases: { type: string; reaction: string }[];
+};
+export type VariantSeat = {
+  name: string; alive: boolean; wounded: boolean; equipment: string[];
+  role?: string; roleName?: string; side?: string; personalWin?: boolean;
+  identity?: string; health?: number; maxHealth?: number; handCount?: number;
+  trialsHidden?: number; trialsShown?: string[]; accusations?: number; stocks?: number;
 };
 export type VariantView = {
   character?: VariantCharacter;
@@ -39,7 +50,17 @@ export type VariantView = {
   prompt: string; options: string[]; log: string[];
   role: string; side: string; hand: string[]; equipment: string[];
   publicLog?: string[];
-  players: {name: string; alive: boolean; wounded:boolean; equipment:string[]; role?:string; roleName?:string; side?:string; personalWin?:boolean}[];
+  players: VariantSeat[];
+  // Present only under reference rules.
+  rules?: number; objective?: string; identity?: string;
+  trials?: {name: string; revealed: boolean}[];
+  table?: {
+    captain?: number; deputy?: number | null; crew?: number[]; crewSize?: number | null; rejections?: number; lantern?: number;
+    mission?: number | null; board?: (boolean | null)[];
+    open?: number; quiet?: number; failures?: number; deck?: number; discard?: number; veto?: boolean;
+    sheriff?: number | null; turn?: number; marshal?: number;
+  };
+  winners?: number[]; stalled?: boolean;
   score?: {good: number; evil: number; strikes: number};
   personalWin?: boolean;
 };
@@ -74,7 +95,7 @@ export type View = {
   deadline?: number;
   timeoutCount?: number;
   beep?: string;
-  winner?: Side | "draw";
+  winner?: Side | "draw" | "independent";
   reason?: string;
   log: string[];
 };
@@ -163,7 +184,15 @@ async function sendCommand(token: string, action: GameAction | InspectAction | {
       if (attempt === 0) continue;
       throw new Error("Could not reach the game. Check your connection and try again.");
     }
-    if (response.status === 503 && attempt === 0) continue;
+    // A vote can wake every browser at once. Spread retries across the next
+    // few seconds and reuse the original command ID so a move runs only once.
+    if (response.status === 503 && attempt < 4) {
+      await response.body?.cancel().catch(() => {});
+      const delay = Math.min(1200, 200 * 2 ** attempt) * (1 + Math.random());
+      await new Promise(resolve => setTimeout(resolve, delay));
+      signal?.throwIfAborted();
+      continue;
+    }
     const value = await response.json().catch(() => null);
     if (!response.ok) {
       throw new CommandError(typeof value?.error === "string" ? value.error : "The game could not accept that action.", response.status);

@@ -1,0 +1,20 @@
+$ node qa-rules.cjs
+Wounds, curve, full setup reload [ 276, 224 ]
+3–3 parity blocker and round recheck [ 0, 100 ]
+Goal and priority [ 56, 739, 205 ]
+Compact viewport, 7 play styles, holdout data and offline access passed.
+
+$ node qa-win-target.cjs
+10,000-game verification matched exactly. Strategy isolation, rules, undo and target controls passed.
+Variation v7-ww-both · mixed verified 20.07% / 79.93% in 10,000 games. Scope matched 3 rulesets.
+378 ranked cases over 7 profiles and all 161 applied lineups passed.
+Responsive layout, stored target, restored lineup and offline access passed.
+
+$ node qa-social-ui.cjs
+Simulator reasoning selector, v8 and v7 batch comparisons, v3/v7/v8 replay and rewind, and private seat view passed.
+
+$ node qa-avalon-batches.cjs
+av-both v8 mixed 3265 / 6735 in 10000 games
+av-both v7 mixed 5044 / 4956 in 10000 games
+av-swaps v8 mixed 3336 / 6664 in 10000 games
+av-swaps v7 mixed 5602 / 4398 in 10000 games

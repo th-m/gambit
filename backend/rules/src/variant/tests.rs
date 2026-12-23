@@ -4,6 +4,43 @@ fn presets() -> Value {
     serde_json::from_str(include_str!("../../../../preview/variant-defaults.json")).unwrap()
 }
 
+fn classic() -> Value {
+    serde_json::from_str(include_str!("../../../../preview/variant-classic.json")).unwrap()
+}
+
+/// Every preset under both rulesets, since saved rooms keep the classic one.
+fn both() -> Vec<(String, Value)> {
+    [("reference", presets()), ("classic", classic())]
+        .into_iter()
+        .flat_map(|(rules, all)| {
+            all.as_object()
+                .unwrap()
+                .iter()
+                .map(|(mode, cfg)| (format!("{rules} {mode}"), cfg.clone()))
+                .collect::<Vec<_>>()
+        })
+        .collect()
+}
+
+/// Characters are public where the dealt identity is the secret. A fallen
+/// player's role is public in the reference hunt. Nothing else is.
+fn assert_secret(view: &Value, config: &Value) {
+    let reference = config["rules"] == 1;
+    let mode = config["mode"].as_str().unwrap();
+    for p in view["players"].as_array().unwrap() {
+        let shown = reference
+            && (matches!(mode, "marshal" | "hearing") || mode == "hunt" && p["alive"] == false);
+        assert_eq!(p.get("role").is_some(), shown, "{mode}");
+        assert_eq!(p.get("roleName").is_some(), shown, "{mode}");
+        for key in ["side", "character", "trials", "hand", "answer"] {
+            assert!(p.get(key).is_none(), "{mode} leaks {key}");
+        }
+        if let Some(id) = p.get("identity") {
+            assert!(id == "marshal" || p["alive"] == false, "{mode} leaks {id}");
+        }
+    }
+}
+
 fn actor(i: usize) -> String {
     format!("auth-{i}")
 }
@@ -21,7 +58,11 @@ fn submit(g: &mut Game, i: usize, action: Value, now: u64) -> Result<(), String>
 }
 
 fn room(config: &Value) -> Game {
-    let mut game = Game::create_hosted_lobby("ABCDEFGH", &actor(0), 2954).unwrap();
+    room_from(config, 2954)
+}
+
+fn room_from(config: &Value, seed: u64) -> Game {
+    let mut game = Game::create_hosted_lobby("ABCDEFGH", &actor(0), seed).unwrap();
     submit(
         &mut game,
         0,
@@ -84,7 +125,7 @@ fn real_games_require_humans_and_validate_the_locked_rules() {
 
 #[test]
 fn eight_human_seats_match_kernel_decisions_and_private_views_through_every_preset() {
-    for (mode, config) in presets().as_object().unwrap() {
+    for (mode, config) in &both() {
         let mut g = room(config);
         let names = g.players.iter().map(|p| p.name.clone()).collect();
         let seed = g.clone().draw(u32::MAX as usize) as u32;
@@ -113,10 +154,13 @@ fn eight_human_seats_match_kernel_decisions_and_private_views_through_every_pres
                 ] {
                     assert!(view.get(private).is_none() && expected.get(private).is_none());
                 }
-                for p in expected["players"].as_array().unwrap() {
-                    assert!(p.get("hand").is_none() && p.get("answer").is_none());
-                    assert_eq!(p.get("roleName").is_some(), g.finished());
-                    assert!(g.finished() || (p.get("role").is_none() && p.get("side").is_none()));
+                if g.finished() {
+                    for p in expected["players"].as_array().unwrap() {
+                        assert!(p.get("hand").is_none() && p.get("answer").is_none());
+                        assert!(p["roleName"].is_string());
+                    }
+                } else {
+                    assert_secret(&expected, config);
                 }
             }
             if g.finished() {
@@ -139,6 +183,10 @@ fn eight_human_seats_match_kernel_decisions_and_private_views_through_every_pres
                 g.advance_at(now).unwrap();
                 assert_eq!(g.revision, after);
                 gambit_variants::act(&mut direct, i, choice).unwrap();
+                // An open nomination settles as soon as one player speaks up.
+                if direct["wave"] != wave {
+                    break;
+                }
             }
             assert!(g.revision < 2500, "{mode} stalled");
         }
@@ -232,12 +280,12 @@ fn classic_hosted_defaults_do_not_autoplay_absent_seats_or_change_old_games() {
 
 #[test]
 fn scheduled_wakes_finish_unattended_rooms_without_bots() {
-    for (mode, config) in presets().as_object().unwrap() {
+    for (mode, config) in &both() {
         let mut g = room(config);
         submit(&mut g, 0, json!({"type":"start"}), 0).unwrap();
         let mut now = 0;
         while !g.finished() {
-            assert!(g.revision < 1000, "{mode} stalled");
+            assert!(g.revision < 20_000, "{mode} stalled");
             let deadline = g.deadline_ms().expect("every prompt has a deadline");
             assert!(deadline > now);
             assert!(g.players.iter().all(|p| p.actor.is_some()));
@@ -256,7 +304,7 @@ fn scheduled_wakes_finish_unattended_rooms_without_bots() {
 
 #[test]
 fn configurable_timeout_and_rejected_team_use_their_own_clocks() {
-    let mut config = presets()["mission"].clone();
+    let mut config = classic()["mission"].clone();
     config["timeout"] = json!({"council":1});
     let mut g = room(&config);
     submit(&mut g, 0, json!({"type":"start"}), 1000).unwrap();
@@ -267,7 +315,7 @@ fn configurable_timeout_and_rejected_team_use_their_own_clocks() {
     assert_eq!(pending(&g).len(), 1);
     assert_eq!(g.deadline_ms(), Some(14000));
 
-    let mut plain = room(&presets()["mission"]);
+    let mut plain = room(&classic()["mission"]);
     submit(&mut plain, 0, json!({"type":"start"}), 1000).unwrap();
     let wave = plain.view(&actor(0)).unwrap()["variantView"]["wave"].clone();
     for i in 0..8 {
@@ -287,7 +335,7 @@ fn configurable_timeout_and_rejected_team_use_their_own_clocks() {
 
 #[test]
 fn two_private_shield_offers_spend_one_card_after_a_reconnect_retry_and_timeout() {
-    let mut cfg = presets()["marshal"].clone();
+    let mut cfg = classic()["marshal"].clone();
     cfg["phases"][0]["reaction"] = json!("simultaneous");
     let mut g = room(&cfg);
     submit(&mut g, 0, json!({"type":"start"}), 1000).unwrap();
@@ -435,7 +483,7 @@ fn unsaved_catalog_inspection_uses_the_current_rules_and_never_deals() {
 
 #[test]
 fn older_deals_keep_their_original_eligibility_and_private_views() {
-    let mut original = presets()["mission"].clone();
+    let mut original = classic()["mission"].clone();
     original.as_object_mut().unwrap().remove("catalog");
     let mut g = room(&original);
     submit(&mut g, 0, json!({"type":"start"}), 10).unwrap();
@@ -537,15 +585,29 @@ fn every_catalog_role_reaches_its_own_seat_in_every_format() {
         .collect::<std::collections::HashSet<_>>();
     assert!(ids.len() >= 100);
     assert_eq!(ids.len(), entries.len());
-    for (mode, starter) in presets().as_object().unwrap() {
+    for (label, starter) in &both() {
+        let mode = starter["mode"].as_str().unwrap();
+        let public = starter["rules"] == 1 && matches!(mode, "marshal" | "hearing");
         let base = room(starter);
         let defaults = gambit_variants::defaults(starter, 8).unwrap();
+        let offered = gambit_variants::catalog(starter, 8).unwrap();
+        let offered = offered.as_array().unwrap();
         for entry in entries {
             let id = entry["id"].as_str().unwrap();
+            // A few roles exist only where their reference rules do.
+            if !offered.iter().any(|r| r["id"] == id) {
+                assert!(label != "reference hunt", "{id}");
+                continue;
+            }
             let flexible =
                 entry["alignment"] == "either" && !(mode == "marshal" && id == "renegade");
             for flipped in [false, true].into_iter().take(if flexible { 2 } else { 1 }) {
-                let mut g = base.clone();
+                let mut g = if id == "changeling" {
+                    // A deal that leaves this card at the table, not set aside.
+                    room_from(starter, 2)
+                } else {
+                    base.clone()
+                };
                 let mut cfg = starter.clone();
                 let mut roles = defaults.clone();
                 // Preserve the Usurper, Nightbinder and Marshal win conditions.
@@ -558,6 +620,11 @@ fn every_catalog_role_reaches_its_own_seat_in_every_format() {
                     };
                     roles[slot] = id.to_owned();
                 }
+                if id == "changeling" {
+                    cfg["edition"] = json!("millers");
+                    cfg["victory"] = json!([{"kind":"packGone","threshold":1,"timing":"now"},{"kind":"goodGone","threshold":1,"timing":"now"}]);
+                    roles[6] = "wolf".into();
+                }
                 cfg["roles"] = json!(roles);
                 if id == "medic" {
                     cfg["wounds"] = json!(true);
@@ -567,18 +634,18 @@ fn every_catalog_role_reaches_its_own_seat_in_every_format() {
                 }
                 let inspect = json!({"type":"inspectCatalog","size":8,"variant":cfg});
                 let details = g.inspect_catalog(&actor(0), &inspect).unwrap();
-                assert_eq!(details["conflict"], Value::Null, "{mode}/{id}");
+                assert_eq!(details["conflict"], Value::Null, "{label}/{id}");
                 let card = details["characters"]
                     .as_array()
                     .unwrap()
                     .iter()
                     .find(|c| c["id"] == id)
                     .unwrap();
-                assert_eq!(card["blocked"], "", "{mode}/{id}");
+                assert_eq!(card["blocked"], "", "{label}/{id}");
                 for field in ["name", "objective", "ability", "phase"] {
                     assert!(
                         card[field].as_str().is_some_and(|s| !s.is_empty()),
-                        "{mode}/{id} {field}"
+                        "{label}/{id} {field}"
                     );
                 }
                 submit(&mut g, 0, json!({"type":"settings","variant":cfg}), 1).unwrap();
@@ -588,27 +655,127 @@ fn every_catalog_role_reaches_its_own_seat_in_every_format() {
                     let view = g.view(&actor(i)).unwrap();
                     let v = &view["variantView"];
                     assert!(view["variant"].get("roles").is_none());
-                    assert!(v["players"].as_array().unwrap().iter().all(|p| {
-                        p.get("character").is_none()
-                            && p.get("roleName").is_none()
-                            && p.get("role").is_none()
-                            && p.get("side").is_none()
-                    }));
+                    assert_secret(v, starter);
                     if v["role"] == id {
-                        assert_eq!(&v["character"], card, "{mode}/{id}");
-                        if card["side"] == "neutral" {
+                        assert_eq!(&v["character"], card, "{label}/{id}");
+                        if public {
+                            assert!(v["identity"].is_string());
+                        } else if card["side"] == "neutral" {
                             assert_eq!(v["side"], "independent");
                         } else {
                             assert_eq!(v["side"], card["side"]);
                         }
-                        if flipped {
+                        if flipped && !public {
                             assert_eq!(v["side"], "evil");
                         }
                         found = true;
                     }
                 }
-                assert!(found, "{mode}/{id}");
+                assert!(found, "{label}/{id}");
             }
         }
     }
+}
+
+/// The room adds a revision, a deadline and a live update to every submission.
+/// None of them may show an outsider whether a secret group agreed.
+#[test]
+fn a_room_never_shows_whether_a_secret_vote_was_split() {
+    let (g, coven) = (1..50)
+        .map(|seed| {
+            let mut g = room_from(&presets()["hearing"], seed);
+            submit(&mut g, 0, json!({"type":"start"}), 1000).unwrap();
+            let state = &g.variant.as_ref().unwrap().state;
+            let coven: Vec<_> = (0..g.players.len())
+                .filter(|&i| state["players"][i]["evil"] == true)
+                .collect();
+            (g, coven)
+        })
+        .find(|(_, coven)| coven.len() == 2)
+        .unwrap();
+    let others: Vec<_> = (0..g.players.len())
+        .filter(|i| !coven.contains(i))
+        .collect();
+    let run = |split: bool, late: bool| {
+        let mut g = serde_json::from_value::<Game>(serde_json::to_value(&g).unwrap()).unwrap();
+        let log = g.view(&actor(others[0])).unwrap()["variantView"]["publicLog"].clone();
+        let mut seen = vec![];
+        let mut now = 2000;
+        for _ in 0..2 {
+            for i in pending(&g) {
+                now += 700;
+                if late && i == others[1] {
+                    continue;
+                }
+                let wave = g.view(&actor(i)).unwrap()["variantView"]["wave"].clone();
+                let options = g.view(&actor(i)).unwrap()["variantView"]["options"].clone();
+                let second = split && i == coven[1] && options.as_array().unwrap().len() > 1;
+                let choice = usize::from(second);
+                submit(
+                    &mut g,
+                    i,
+                    json!({"type":"respond","wave":wave,"choice":choice}),
+                    now,
+                )
+                .unwrap();
+                for &o in &others {
+                    let v = g.view(&actor(o)).unwrap();
+                    if v["variantView"]["publicLog"] != log {
+                        return seen;
+                    }
+                    seen.push(v)
+                }
+            }
+            if late {
+                now = g.deadline_ms().unwrap();
+                g.advance_at(now).unwrap();
+                let v = g.view(&actor(others[0])).unwrap();
+                if v["variantView"]["publicLog"] == log {
+                    seen.push(v)
+                }
+            }
+        }
+        seen
+    };
+    for late in [false, true] {
+        let agreed = run(false, late);
+        assert!(agreed.len() > 2 * others.len());
+        assert_eq!(agreed, run(true, late));
+    }
+}
+
+/// Two players name someone at the same moment. The first one counts, and the
+/// other is told to look again instead of having the click land somewhere else.
+#[test]
+fn only_the_first_open_nomination_counts() {
+    let mut g = room(&presets()["hunt"]);
+    submit(&mut g, 0, json!({"type":"start"}), 1000).unwrap();
+    let mut now = 1000;
+    while g.variant.as_ref().unwrap().state["step"] != "floor" {
+        let i = pending(&g)[0];
+        let wave = g.variant.as_ref().unwrap().state["wave"].clone();
+        now += 1;
+        submit(
+            &mut g,
+            i,
+            json!({"type":"respond","wave":wave,"choice":0}),
+            now,
+        )
+        .unwrap();
+    }
+    let wave = g.variant.as_ref().unwrap().state["wave"].clone();
+    let seen = command(&g, json!({"type":"respond","wave":wave,"choice":1}));
+    let (first, late) = (pending(&g)[2], pending(&g)[5]);
+    g.submit_at(&actor(first), &seen, false, now + 1).unwrap();
+    let state = g.variant.as_ref().unwrap().state.clone();
+    assert_eq!(state["step"], "seconding");
+    assert!(g.submit_at(&actor(late), &seen, false, now + 2).is_err());
+    assert_eq!(g.variant.as_ref().unwrap().state, state);
+    assert!(!pending(&g).contains(&first));
+    // Silence from everyone else reopens the floor when the timer runs out.
+    let due = g.deadline_ms().unwrap();
+    g.advance_at(due).unwrap();
+    let state = &g.variant.as_ref().unwrap().state;
+    assert_eq!(state["step"], "floor");
+    assert!(!pending(&g).contains(&first));
 }

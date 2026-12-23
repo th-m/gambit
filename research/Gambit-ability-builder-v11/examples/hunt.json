@@ -1,0 +1,77 @@
+{
+  "config": {
+    "version": 1,
+    "mode": "hunt",
+    "title": "Crosswind at dawn",
+    "limit": 10,
+    "phases": [
+      {
+        "type": "hunt",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "investigate",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "dawn",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "vote",
+        "reaction": "simultaneous"
+      }
+    ],
+    "fallback": "draw",
+    "victory": [
+      {
+        "kind": "packGone",
+        "threshold": 1,
+        "timing": "now"
+      },
+      {
+        "kind": "parity",
+        "threshold": 1,
+        "timing": "now"
+      }
+    ],
+    "wounds": false,
+    "roles": [
+      "seer",
+      "hunter",
+      "crosswind",
+      "villager",
+      "villager",
+      "villager",
+      "wolf",
+      "wolf"
+    ],
+    "cards": {
+      "enabled": false,
+      "hands": false,
+      "discard": false,
+      "equipment": false,
+      "range": false,
+      "reactions": false,
+      "handSize": 3,
+      "reshuffle": true,
+      "deck": []
+    },
+    "abilities": [
+      {
+        "role": "crosswind",
+        "effect": "crosswind",
+        "activate": "hunt",
+        "observe": "hunt",
+        "resolve": "dawn",
+        "clock": "round",
+        "enabled": true
+      }
+    ],
+    "objective": {
+      "protectBoth": true,
+      "survive": true
+    }
+  },
+  "n": 8
+}

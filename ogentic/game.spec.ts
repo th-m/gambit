@@ -24,6 +24,23 @@ async function host(page:Page){
   await expect(page.getByTestId("room-code")).toHaveText(code);
   return code;
 }
+test("temporary capacity errors retry the same command and permanent errors stop", async ({ page }) => {
+  const creates: string[] = [];
+  await page.route(endpoint, async route => {
+    const req = route.request();
+    if (req.method() !== "POST" || req.postDataJSON().type !== "create") return route.continue();
+    creates.push(req.postData()!);
+    const status = creates.length <= 2 ? 503 : 400;
+    await route.fulfill({ status, headers: { "access-control-allow-origin": "*" }, json: { error: "Test response " + status } });
+  });
+  await page.goto("/");
+  await page.getByTestId("create-room").click();
+  await expect(page.getByRole("alert")).toContainText("Test response 400");
+  expect(creates).toHaveLength(3);
+  expect(new Set(creates).size).toBe(1);
+  expect(JSON.parse(creates[0]).id).toBeTruthy();
+});
+
 test("a second identity joins by code, resumes, and cannot start for the host",async ({browser,page})=>{
   const code=await host(page);
   const guest=await browser.newPage({viewport:{width:390,height:844}});

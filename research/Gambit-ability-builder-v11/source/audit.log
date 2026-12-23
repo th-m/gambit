@@ -1,0 +1,58 @@
+✔ C-1: every immediate observation agrees across validation and the flowchart (3.777333ms)
+ℹ 25 observation types
+✔ F1: verdict follows the public trial order and keeps unequal tallies with the correct names (256.503458ms)
+ℹ single: 52 trials, 23 with a non-alphabetical nomination order
+ℹ separate: 52 trials, 23 with a non-alphabetical nomination order
+✔ F2: warn at deal for every immediate mission-dependent observation, and only those (1.070167ms)
+ℹ 14 mission-dependent observations
+✔ F3: default answer follows a direct or nested strike, regardless of the button text (1445.442625ms)
+ℹ 223 matched prompts per variant, 183 yes with strike vs 119 without
+✔ F4: only the selected player and a random opponent receive the private cue, never the Tracker (266.056208ms)
+ℹ 265 cues, 65 random leader partners, all seven non-holder seats reached
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1978.236083
+✔ P2: a seeded draw among distinct living escorts stays stable for every strike in a wave (149.588ms)
+ℹ 128 seeds, interceptions by seat 63, 65
+✔ P2: an eliminated escort cannot intercept a later strike (14.931958ms)
+✔ P3: original shield blocks first, then a transferred hit checks the escort’s shield (5.035333ms)
+✔ Transfers never chain, and death effects ignore escorts and direct-only shields (4.592625ms)
+✔ P4: same-wave leader deaths use the mission, later-wave deaths use overall score (3.680583ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 184.317958
+✔ P5 · a spoof alone never supplies evidence, even for old or customized powers (18.526ms)
+✔ D18 · a genuine public notice at commitment survives an all-Pass tally (7.444625ms)
+✔ P5 · only a submitted, independently verified private report unlocks a trial (4.12975ms)
+✔ P5 · an independent Fail or a real death is sufficient, with only one audible bell (8.2355ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43.210625
+✔ P15 · every eight-player captain tally, including abstentions, timeouts, ties and one-vote defeats (81.181291ms)
+✔ P17 · a self-vote can supply the fifth vote. Four of eight never suffice (4.433084ms)
+✔ P10 · no later mission means no resumed trial or final-round execution vote (76.950458ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 165.8865
+Catalog and map agree on Fail ballots, forged bells and Tracker tips.
+Offline guide passed. Checked rule text, five role charts, Judge link and all four eligible partner draws.

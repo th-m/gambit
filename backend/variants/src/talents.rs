@@ -108,6 +108,51 @@ pub(super) fn transferable(r: &str) -> bool {
             | "ferryman"
     )
 }
+/// Roles whose powers never need a prompt of their own.
+fn idle(r: &str) -> bool {
+    matches!(
+        r,
+        "surveyor"
+            | "night-clerk"
+            | "ash-regent"
+            | "detective"
+            | "cardsharp"
+            | "gallery-clerk"
+            | "dissenter"
+            | "stonewall"
+            | "soldier"
+            | "sanctuary"
+            | "martyr"
+            | "doorman"
+            | "recluse"
+            | "unbound"
+            | "inkreader"
+            | "deputy"
+            | "outlaw"
+            | "minion"
+            | "villager"
+            | "last-witness"
+            | "wolf"
+            | "marshal"
+            | "sleeper"
+            | "insider"
+            | "phantom"
+            | "chamberlain"
+            | "oracle"
+            | "oathkeeper"
+            | "standard-bearer"
+            | "undertaker"
+            | "last-word"
+            | "inheritor"
+            | "estate-keeper"
+            | "second-chair"
+            | "bellkeeper"
+            | "wakekeeper"
+            | "hedge-witch"
+            | "changeling"
+            | "cupid"
+    )
+}
 impl Game {
     pub(super) fn fired(&mut self, i: usize) {
         if self.cfg.catalog == 1 {
@@ -145,22 +190,29 @@ impl Game {
                 }
                 "oracle" => {
                     let seer = self.role("seer");
+                    let quest = self.quest.is_some();
                     let mut ids = vec![];
-                    if let Some(t) =
-                        seer.or_else(|| self.players.iter().position(|p| !p.evil && p.leader))
-                    {
+                    // Without a Seer, the reference game has nobody to stand in.
+                    if let Some(t) = seer.or_else(|| {
+                        let leads = |p: &Player| !quest && !p.evil && p.leader;
+                        self.players.iter().position(leads)
+                    }) {
                         ids.push(t)
                     }
                     if let Some(t) = self.role("phantom") {
                         ids.push(t);
                         self.fired(t)
                     }
+                    if ids.is_empty() {
+                        self.note(i, "No Seer was dealt.");
+                        continue;
+                    }
                     self.data.random.shuffle(&mut ids);
                     self.report(
                         i,
                         format!(
                             "Candidates for {} · {}",
-                            if seer.is_some() {
+                            if seer.is_some() || quest {
                                 "Seer"
                             } else {
                                 "Good leader"
@@ -234,7 +286,11 @@ impl Game {
                 .take()
                 .filter(|t| !self.players[*t].dead)
             {
-                self.data.captain = t
+                if let Some(c) = &mut self.data.cabinet {
+                    c.special = Some(t)
+                } else {
+                    self.data.captain = t
+                }
             }
         }
     }
@@ -259,6 +315,9 @@ impl Game {
             && ((def.scope == "on" && !self.crew.contains(&i))
                 || (def.scope == "off" && self.crew.contains(&i)))
         {
+            return false;
+        }
+        if self.cfg.mapped(r) {
             return false;
         }
         if !copy
@@ -298,6 +357,48 @@ impl Game {
             _ => true,
         }
     }
+    /// Whether the table could still believe someone living holds this role.
+    pub(super) fn may_hold(&self, r: &str) -> bool {
+        // A copied power can outlive the player who first held it.
+        let copied = self.gains(&["echo", "thief"]);
+        // Werewolf shows the dead, but a role set aside is never announced.
+        let gone = self.role(r).is_none()
+            && (self.cfg.separate_identity()
+                || self.village.is_some() && self.players.iter().any(|p| p.role == r));
+        self.cfg.uses(r) && (copied || !gone)
+    }
+    /// Whether a character here can pick up another power during play.
+    fn gains(&self, roles: &[&str]) -> bool {
+        roles
+            .iter()
+            .any(|r| self.cfg.uses(r) && !self.cfg.mapped(r))
+    }
+    /// Whether this role could act now, judged by public facts alone.
+    fn may_call(&self, r: &str) -> bool {
+        let [good, bad] = self.ledger.counts;
+        self.may_hold(r)
+            && self.cfg.binding(r) == self.phase()
+            && !self.cfg.mapped(r)
+            && !self.cfg.natural(r)
+            && self.cfg.replacement(r).is_none()
+            && match r {
+                "lamplighter" | "censor" | "special-prosecutor" | "usurper" => bad >= 2,
+                "cartographer" | "sniper" => good >= 1,
+                "gunslinger" | "executioner" => bad >= 1,
+                "kingmaker" => good + bad >= 1,
+                "opportunist" => good >= 2 || bad >= 2,
+                "coroner" => false,
+                "phantom" => self.cfg.lone_phantom(),
+                _ => !idle(r),
+            }
+    }
+    fn may_act(&self) -> bool {
+        // Some heirs gain a side check from a death.
+        let heir = self.gains(&["inheritor", "estate-keeper"])
+            && self.players.iter().any(|p| p.dead)
+            && self.cfg.binding("fortune-teller") == self.phase();
+        self.cfg.rules == 1 && (heir || self.cfg.roles.iter().any(|r| self.may_call(r)))
+    }
     fn crew_mates(&self, i: usize, t: usize) -> bool {
         if self.phase() == "mission" {
             self.crew.contains(&i) && self.crew.contains(&t)
@@ -310,7 +411,7 @@ impl Game {
     pub(super) fn reachable(&self, i: usize, t: usize) -> bool {
         self.cfg.catalog != 1
             || i == t
-            || !matches!(self.players[t].role.as_str(), "unbound" | "recluse")
+            || !matches!(self.talent(t), "unbound" | "recluse")
             || self.crew_mates(i, t)
     }
     fn skill_menu(&self, i: usize, r: &str) -> Options {
@@ -407,18 +508,12 @@ impl Game {
                     opts.push(pick(t, "augurBad", "Nominate and predict Evil"))
                 }
             }
-            "phantom" if !self.cfg.uses("oracle") && !self.cfg.has_scans() => {
+            "phantom" if self.cfg.lone_phantom() => {
                 for t in targets {
                     opts.push(pick(t, "single", "Send false trust note"))
                 }
             }
-            "surveyor" | "night-clerk" | "ash-regent" | "detective" | "cardsharp"
-            | "gallery-clerk" | "dissenter" | "stonewall" => (),
-            "soldier" | "sanctuary" | "martyr" | "doorman" | "recluse" | "unbound"
-            | "inkreader" | "deputy" | "outlaw" | "minion" | "villager" | "last-witness"
-            | "wolf" | "marshal" | "sleeper" | "insider" | "phantom" | "chamberlain" | "oracle"
-            | "oathkeeper" | "standard-bearer" | "undertaker" | "last-word" | "inheritor"
-            | "estate-keeper" | "second-chair" | "bellkeeper" | "wakekeeper" => (),
+            r if idle(r) => (),
             _ => {
                 for t in targets {
                     let (kind, desc) = match r {
@@ -465,13 +560,18 @@ impl Game {
             }
         }
         if offers.is_empty() {
-            self.goto("base");
+            if self.may_act() {
+                self.open_empty("talents")
+            } else {
+                self.goto("base")
+            }
             return;
         }
         self.open("talents", "action");
         for (i, s, o) in offers {
             self.ask(i, s, o)
         }
+        self.veil()
     }
     pub(super) fn commit_catalog(&mut self, answers: Answers) {
         let choices: Vec<Cast> = answers
@@ -596,6 +696,9 @@ impl Game {
                     )
                 }
             }
+            self.veil()
+        } else if self.cfg.rules == 1 && self.may_call("nightbinder") {
+            self.open_empty("support")
         } else {
             self.goto("base")
         }
@@ -627,7 +730,12 @@ impl Game {
         self.ledger.decisions.iter().find(|c| c.role == id)
     }
     fn apparent(&self, i: usize, t: usize) -> bool {
-        let e = self.players[t].evil;
+        // The pack's helper is a villager to every inspection.
+        let helper = self
+            .village
+            .as_ref()
+            .is_some_and(|v| self.players[t].role == "minion" || v.recruit == Some(t));
+        let e = self.players[t].evil && !helper;
         if self.ledger.locks.contains(&i) {
             return e;
         }
@@ -641,7 +749,7 @@ impl Game {
         self.data.ledger.scanned.push(t);
         if !self.players[t].spent("firstScan") {
             self.players[t].mark("firstScan");
-            match self.players[t].role.as_str() {
+            match self.talent(t).to_owned().as_str() {
                 "doorman" => {
                     self.fired(t);
                     self.pulse(t, "Knock · someone scanned you.")
@@ -838,7 +946,7 @@ impl Game {
             let total = self.ledger.counts.iter().sum::<usize>()
                 + usize::from(matches!(self.phase(), "hunt" | "strike"));
             for i in self.live() {
-                let r = self.players[i].role.clone();
+                let r = self.talent(i).to_owned();
                 if let Some(t) = self.players[i].history.watch.take() {
                     if r == "crosswind" {
                         let seen = active.contains(&(t / 10)) || active.contains(&(t % 10));
@@ -1163,10 +1271,13 @@ impl Game {
             )
         }
         if primary {
+            let cfg = self.cfg.clone();
+            let mapped = |r: &str| cfg.mapped(r);
             for i in self.live() {
                 let p = &mut self.players[i];
                 let h = &mut p.history;
                 let n = match p.role.as_str() {
+                    r if mapped(r) => 0,
                     "improviser" if h.charges >= 2 && h.recovered == 0 => 2,
                     "recycler" if h.charges > h.recovered && h.recovered < 2 => 1,
                     "salvager" if bad && h.charges > 0 && h.recovered == 0 => 1,
@@ -1187,7 +1298,7 @@ impl Game {
         let previous = self.players[t].history.recorded;
         let unused = self.remaining(t) > 0;
         let last = self.players[t].history.last_clue.clone();
-        match self.players[t].role.as_str() {
+        match self.talent(t).to_owned().as_str() {
             "bellkeeper" => {
                 self.fired(t);
                 self.ring()
@@ -1218,7 +1329,7 @@ impl Game {
             _ => (),
         }
         for i in self.live() {
-            let r = self.players[i].role.clone();
+            let r = self.talent(i).to_owned();
             let h = &self.players[i].history;
             if r == "scavenger" && h.charges > 0 && h.recovered == 0 {
                 self.players[i].history.recovered = 1;
@@ -1271,7 +1382,7 @@ impl Game {
     pub(super) fn personal_goal(&self, i: usize) -> bool {
         let p = &self.players[i];
         let h = &p.history;
-        match p.role.as_str() {
+        match self.talent(i) {
             "survivor" => h.claim,
             "charmer" => {
                 !p.dead
@@ -1348,7 +1459,7 @@ impl Game {
     }
     pub(super) fn resist_hit(&mut self, a: &Attack) -> bool {
         let t = a.target;
-        let r = self.players[t].role.clone();
+        let r = self.talent(t).to_owned();
         if self.players[t].spent("resist") {
             return false;
         }
@@ -1377,6 +1488,15 @@ impl Game {
         self.players[t].mark("resist");
         self.fired(t);
         true
+    }
+    /// The Gambit talent a seat plays, or nothing when the table itself runs
+    /// that character's reference power.
+    pub(super) fn talent(&self, i: usize) -> &str {
+        let r = self.players[i].role.as_str();
+        if self.cfg.mapped(r) { "" } else { r }
+    }
+    pub(super) fn gifted(&self, id: &str) -> Option<usize> {
+        self.role(id).filter(|_| !self.cfg.mapped(id))
     }
     pub(super) fn recast(&mut self, step: &str) -> bool {
         if self.ledger.vetoed || self.cast("censor").is_none() {
@@ -1441,7 +1561,7 @@ impl Game {
             self.goto("lock");
             return;
         }
-        if let Some(i) = self.role("gallery-clerk") {
+        if let Some(i) = self.gifted("gallery-clerk") {
             self.report(
                 i,
                 format!(
@@ -1460,7 +1580,7 @@ impl Game {
     }
     pub(super) fn convict(&mut self, t: usize, count: usize) {
         let mut needed = self.live().len() / 2 + 1;
-        if self.players[t].role == "stonewall" {
+        if self.talent(t) == "stonewall" {
             needed += 1;
             self.fired(t)
         }
@@ -1471,14 +1591,25 @@ impl Game {
             self.public("There were not enough votes to convict.");
             return;
         }
+        if self.stayed(t) {
+            return;
+        }
+        if self.tryal.is_some() {
+            self.tryal_convict(t)
+        } else {
+            self.kill(t)
+        }
+    }
+    /// A pardon or a protected vote cancels a sentence that would have passed.
+    pub(super) fn stayed(&mut self, t: usize) -> bool {
         if self.players[t].history.protected_vote
             || self.cast("pardoner").is_some_and(|c| c.targets[0] == t)
             || self.phase() == "vote" && self.cast("advocate").is_some_and(|c| c.targets[0] == t)
         {
             self.public(format!("The sentence against {} was stayed.", self.name(t)));
-            return;
+            return true;
         }
-        self.kill(t)
+        false
     }
 }
 

@@ -2,7 +2,7 @@ use super::*;
 const MODES: [&str; 5] = ["mission", "election", "hunt", "hearing", "marshal"];
 
 fn config(mode: &str) -> Value {
-    serde_json::from_str::<Value>(include_str!("../../../preview/variant-defaults.json")).unwrap()
+    serde_json::from_str::<Value>(include_str!("../../../preview/variant-classic.json")).unwrap()
         [mode]
         .take()
 }

@@ -29,23 +29,27 @@ fn draft(v: &Value, n: usize) -> Result<Config, String> {
     if !matches!(
         c.mode.as_str(),
         "mission" | "hunt" | "hearing" | "election" | "marshal"
-    ) || c.limit > 20
+    ) || c.limit > if c.rules == 1 { 100 } else { 20 }
         || c.phases.len() > 24
     {
         return Err("Check format, round limit and phase count.".into());
     }
     if c.roles.is_empty() {
-        c.roles = config::standards(&c.mode, n)
+        c.roles = c.lineup(n)
     }
     Ok(c)
 }
 pub fn defaults(config: &Value, n: usize) -> Result<Vec<String>, String> {
-    Ok(config::standards(&draft(config, n)?.mode, n))
+    Ok(draft(config, n)?.lineup(n))
 }
 pub fn catalog(config: &Value, n: usize) -> Result<Value, String> {
     let c = draft(config, n)?;
     Ok(Value::Array(
-        library().iter().map(|r| c.describe(r)).collect(),
+        library()
+            .iter()
+            .filter(|r| c.offers(&r.id))
+            .map(|r| c.describe(r))
+            .collect(),
     ))
 }
 impl Config {
@@ -234,12 +238,15 @@ impl Config {
             .find(|a| a.role == id && a.effect == effect)
     }
     pub(super) fn binding(&self, r: &str) -> &str {
+        if let Some((phase, _)) = self.reference_text(r) {
+            return phase;
+        }
         if self.civil_text(r).is_some() && r != "last-witness" {
             return "orders";
         }
         match r {
             "doorman" | "inkreader" if !self.has_scans() => self.anchor(),
-            "phantom" if !self.has_scans() && !self.uses("oracle") => self.anchor(),
+            "phantom" if self.lone_phantom() => self.anchor(),
             "seer" if self.has("investigate") => "investigate",
             "oathkeeper" | "standard-bearer" | "oracle" | "chamberlain" | "insider" | "phantom"
             | "sleeper" | "marshal" | "wolf" => "deal",
@@ -274,6 +281,7 @@ impl Config {
     }
     pub(super) fn objective_text(&self, id: &str) -> String {
         let side = self.allegiance(id);
+        let reference = self.rules == 1;
         let claims = self
             .victory
             .iter()
@@ -296,7 +304,9 @@ impl Config {
                 })
             })
             .collect::<Vec<_>>();
-        let mut goal = if side == "neutral" {
+        let mut goal = if reference {
+            self.reference_objective(id)
+        } else if side == "neutral" {
             String::new()
         } else if claims.is_empty() {
             format!("Win with {side} under the table’s fallback rules.")
@@ -318,6 +328,7 @@ impl Config {
                 "Spend two reserved scans to stop a Quiet order while in office."
             }
             "survivor" => "Escape a hit by spending two reserved scans.",
+            "renegade" if reference => "",
             "renegade" => match (
                 self.objective.survive,
                 self.objective.protect_both,
@@ -352,6 +363,21 @@ impl Config {
         goal
     }
     pub(super) fn blocked(&self, id: &str) -> &'static str {
+        if !self.offers(id) {
+            return "Only reference Werewolf uses this character.";
+        }
+        if id == "minion" && self.parity("hunt") && self.option("recruit") {
+            return "The wolves recruit their Minion here, so none is dealt.";
+        }
+        if id == "changeling" {
+            if self.edition != "millers" {
+                return "Choose Miller’s Hollow, the edition with this role.";
+            }
+            // Two cards sit out, and somebody must still be hunting.
+            if self.roles.iter().filter(|r| *r == "wolf").count() < 2 {
+                return "Include at least two Wolves, since one may be set aside.";
+            }
+        }
         let extra = self
             .abilities
             .iter()
@@ -560,6 +586,13 @@ impl Config {
             ability = "Preset effect replaced.".into();
             phase = &a.activate;
         }
+        if let Some(text) = self.corrected(id) {
+            ability = text;
+            adapted = true
+        }
+        if let Some((when, text)) = self.reference_text(id) {
+            (phase, ability, adapted) = (when, text.into(), false);
+        }
         for a in self.abilities.iter().filter(|a| a.role == id) {
             adapted = true;
             ability.push_str(&format!(
@@ -575,7 +608,12 @@ impl Config {
                 }
             ))
         }
-        json!({"id":id,"name":r.name,"alignment":r.alignment,"side":self.allegiance(id),"ability":ability,
-               "objective":self.objective_text(id),"phase":phase,"adapted":adapted,"blocked":self.blocked(id)})
+        let mut card = json!({"id":id,"name":r.name,"alignment":r.alignment,"side":self.allegiance(id),"ability":ability,
+               "objective":self.objective_text(id),"phase":phase,"adapted":adapted,"blocked":self.blocked(id)});
+        if self.mapped(id) {
+            // The table itself runs this power, as the reference game does.
+            card["table"] = json!(true);
+        }
+        card
     }
 }

@@ -5,7 +5,7 @@ import { playEight } from "./eight";
 import { disrupt } from "./disrupt";
 
 const origin = "https://preview-d7cp--gambit-preview.amplify.app";
-const endpoint = "https://3hi60jiv99.execute-api.us-west-2.amazonaws.com/command";
+const endpoint = "https://5noyomm0v4.execute-api.us-west-2.amazonaws.com/command";
 const project = "https://uhirywrobyjwnwcivocm.supabase.co";
 const revision = process.env.GAMBIT_RELEASE;
 if (process.argv[2] !== "--sandbox" || !revision || !/^[a-f0-9]{40}$/.test(revision)) {

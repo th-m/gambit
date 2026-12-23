@@ -1,0 +1,1137 @@
+{
+  "seed": 20001,
+  "count": 10000,
+  "social": true,
+  "policy": "mixed",
+  "key": "1dbc959743c3e59b97f2716542f4170c061e86b86f416360ea769dd1a18e9f7a",
+  "results": [
+    {
+      "size": 5,
+      "preset": "starter",
+      "wins": {
+        "default": 2793,
+        "aggressive": 2077,
+        "cautious": 2238,
+        "opportunistic": 2527,
+        "conservative": 2920,
+        "random": 3903
+      }
+    },
+    {
+      "size": 5,
+      "preset": "mystery",
+      "wins": {
+        "default": 4978,
+        "aggressive": 4832,
+        "cautious": 5138,
+        "opportunistic": 5083,
+        "conservative": 4808,
+        "random": 2774
+      }
+    },
+    {
+      "size": 5,
+      "preset": "random",
+      "wins": {
+        "default": 1753,
+        "aggressive": 1490,
+        "cautious": 2432,
+        "opportunistic": 1901,
+        "conservative": 2048,
+        "random": 3427
+      }
+    },
+    {
+      "size": 5,
+      "preset": "danger",
+      "wins": {
+        "default": 4227,
+        "aggressive": 3551,
+        "cautious": 3955,
+        "opportunistic": 4061,
+        "conservative": 5342,
+        "random": 4413
+      }
+    },
+    {
+      "size": 5,
+      "preset": "trial",
+      "wins": {
+        "default": 2699,
+        "aggressive": 2026,
+        "cautious": 2115,
+        "opportunistic": 2455,
+        "conservative": 2968,
+        "random": 4444
+      }
+    },
+    {
+      "size": 5,
+      "preset": "tips",
+      "wins": {
+        "default": 3774,
+        "aggressive": 1625,
+        "cautious": 4815,
+        "opportunistic": 4893,
+        "conservative": 6908,
+        "random": 5610
+      }
+    },
+    {
+      "size": 5,
+      "preset": "personal",
+      "wins": {
+        "default": 5138,
+        "aggressive": 4926,
+        "cautious": 5357,
+        "opportunistic": 5454,
+        "conservative": 4691,
+        "random": 3624
+      }
+    },
+    {
+      "size": 5,
+      "preset": "milestones",
+      "wins": {
+        "default": 5094,
+        "aggressive": 5630,
+        "cautious": 5231,
+        "opportunistic": 5001,
+        "conservative": 4046,
+        "random": 3921
+      }
+    },
+    {
+      "size": 5,
+      "preset": "surveillance",
+      "wins": {
+        "default": 3077,
+        "aggressive": 2436,
+        "cautious": 3697,
+        "opportunistic": 3282,
+        "conservative": 4374,
+        "random": 4581
+      }
+    },
+    {
+      "size": 5,
+      "preset": "salem-5",
+      "wins": {
+        "default": 2768,
+        "aggressive": 4497,
+        "cautious": 3997,
+        "opportunistic": 3364,
+        "conservative": 3973,
+        "random": 4442
+      }
+    },
+    {
+      "size": 6,
+      "preset": "starter",
+      "wins": {
+        "default": 3379,
+        "aggressive": 3710,
+        "cautious": 3218,
+        "opportunistic": 3292,
+        "conservative": 2492,
+        "random": 3852
+      }
+    },
+    {
+      "size": 6,
+      "preset": "mystery",
+      "wins": {
+        "default": 4557,
+        "aggressive": 5147,
+        "cautious": 4373,
+        "opportunistic": 4494,
+        "conservative": 3843,
+        "random": 2714
+      }
+    },
+    {
+      "size": 6,
+      "preset": "random",
+      "wins": {
+        "default": 2450,
+        "aggressive": 2939,
+        "cautious": 2686,
+        "opportunistic": 2515,
+        "conservative": 1928,
+        "random": 3512
+      }
+    },
+    {
+      "size": 6,
+      "preset": "danger",
+      "wins": {
+        "default": 4749,
+        "aggressive": 4931,
+        "cautious": 4041,
+        "opportunistic": 4412,
+        "conservative": 4496,
+        "random": 4435
+      }
+    },
+    {
+      "size": 6,
+      "preset": "trial",
+      "wins": {
+        "default": 3415,
+        "aggressive": 3636,
+        "cautious": 3331,
+        "opportunistic": 3485,
+        "conservative": 2779,
+        "random": 4392
+      }
+    },
+    {
+      "size": 6,
+      "preset": "tips",
+      "wins": {
+        "default": 3890,
+        "aggressive": 2191,
+        "cautious": 5528,
+        "opportunistic": 4531,
+        "conservative": 5991,
+        "random": 5337
+      }
+    },
+    {
+      "size": 6,
+      "preset": "personal",
+      "wins": {
+        "default": 5053,
+        "aggressive": 5124,
+        "cautious": 5420,
+        "opportunistic": 5325,
+        "conservative": 4836,
+        "random": 3623
+      }
+    },
+    {
+      "size": 6,
+      "preset": "milestones",
+      "wins": {
+        "default": 4553,
+        "aggressive": 5440,
+        "cautious": 4694,
+        "opportunistic": 4727,
+        "conservative": 3718,
+        "random": 3816
+      }
+    },
+    {
+      "size": 6,
+      "preset": "surveillance",
+      "wins": {
+        "default": 2999,
+        "aggressive": 3284,
+        "cautious": 3401,
+        "opportunistic": 3646,
+        "conservative": 3381,
+        "random": 4337
+      }
+    },
+    {
+      "size": 6,
+      "preset": "salem-6",
+      "wins": {
+        "default": 3184,
+        "aggressive": 4511,
+        "cautious": 3796,
+        "opportunistic": 4054,
+        "conservative": 3937,
+        "random": 4284
+      }
+    },
+    {
+      "size": 7,
+      "preset": "starter",
+      "wins": {
+        "default": 1253,
+        "aggressive": 1269,
+        "cautious": 1410,
+        "opportunistic": 1051,
+        "conservative": 2574,
+        "random": 3356
+      }
+    },
+    {
+      "size": 7,
+      "preset": "mystery",
+      "wins": {
+        "default": 1435,
+        "aggressive": 1183,
+        "cautious": 1281,
+        "opportunistic": 960,
+        "conservative": 2129,
+        "random": 2677
+      }
+    },
+    {
+      "size": 7,
+      "preset": "random",
+      "wins": {
+        "default": 927,
+        "aggressive": 673,
+        "cautious": 1536,
+        "opportunistic": 1020,
+        "conservative": 2085,
+        "random": 3148
+      }
+    },
+    {
+      "size": 7,
+      "preset": "danger",
+      "wins": {
+        "default": 2775,
+        "aggressive": 2525,
+        "cautious": 2616,
+        "opportunistic": 2236,
+        "conservative": 4435,
+        "random": 3539
+      }
+    },
+    {
+      "size": 7,
+      "preset": "trial",
+      "wins": {
+        "default": 1221,
+        "aggressive": 1253,
+        "cautious": 1286,
+        "opportunistic": 1015,
+        "conservative": 2780,
+        "random": 3727
+      }
+    },
+    {
+      "size": 7,
+      "preset": "tips",
+      "wins": {
+        "default": 2073,
+        "aggressive": 476,
+        "cautious": 3048,
+        "opportunistic": 2509,
+        "conservative": 6155,
+        "random": 4547
+      }
+    },
+    {
+      "size": 7,
+      "preset": "personal",
+      "wins": {
+        "default": 1785,
+        "aggressive": 1612,
+        "cautious": 2172,
+        "opportunistic": 1739,
+        "conservative": 2344,
+        "random": 3269
+      }
+    },
+    {
+      "size": 7,
+      "preset": "milestones",
+      "wins": {
+        "default": 3349,
+        "aggressive": 3487,
+        "cautious": 3823,
+        "opportunistic": 3544,
+        "conservative": 3589,
+        "random": 3730
+      }
+    },
+    {
+      "size": 7,
+      "preset": "surveillance",
+      "wins": {
+        "default": 1495,
+        "aggressive": 673,
+        "cautious": 2199,
+        "opportunistic": 1505,
+        "conservative": 3528,
+        "random": 3001
+      }
+    },
+    {
+      "size": 7,
+      "preset": "salem-7",
+      "wins": {
+        "default": 2850,
+        "aggressive": 3694,
+        "cautious": 4454,
+        "opportunistic": 3827,
+        "conservative": 4939,
+        "random": 4261
+      }
+    },
+    {
+      "size": 8,
+      "preset": "starter",
+      "wins": {
+        "default": 2182,
+        "aggressive": 2235,
+        "cautious": 2299,
+        "opportunistic": 2139,
+        "conservative": 1793,
+        "random": 3326
+      }
+    },
+    {
+      "size": 8,
+      "preset": "mystery",
+      "wins": {
+        "default": 2270,
+        "aggressive": 2320,
+        "cautious": 1763,
+        "opportunistic": 1708,
+        "conservative": 1359,
+        "random": 2737
+      }
+    },
+    {
+      "size": 8,
+      "preset": "random",
+      "wins": {
+        "default": 1784,
+        "aggressive": 1875,
+        "cautious": 2129,
+        "opportunistic": 1803,
+        "conservative": 1785,
+        "random": 3153
+      }
+    },
+    {
+      "size": 8,
+      "preset": "danger",
+      "wins": {
+        "default": 3601,
+        "aggressive": 3444,
+        "cautious": 3397,
+        "opportunistic": 3351,
+        "conservative": 3391,
+        "random": 3756
+      }
+    },
+    {
+      "size": 8,
+      "preset": "trial",
+      "wins": {
+        "default": 2101,
+        "aggressive": 2054,
+        "cautious": 2260,
+        "opportunistic": 2168,
+        "conservative": 2142,
+        "random": 3743
+      }
+    },
+    {
+      "size": 8,
+      "preset": "tips",
+      "wins": {
+        "default": 2897,
+        "aggressive": 1293,
+        "cautious": 3965,
+        "opportunistic": 3677,
+        "conservative": 5286,
+        "random": 4969
+      }
+    },
+    {
+      "size": 8,
+      "preset": "personal",
+      "wins": {
+        "default": 3153,
+        "aggressive": 2627,
+        "cautious": 3243,
+        "opportunistic": 3212,
+        "conservative": 2630,
+        "random": 3387
+      }
+    },
+    {
+      "size": 8,
+      "preset": "milestones",
+      "wins": {
+        "default": 3027,
+        "aggressive": 3278,
+        "cautious": 3295,
+        "opportunistic": 3166,
+        "conservative": 2769,
+        "random": 3251
+      }
+    },
+    {
+      "size": 8,
+      "preset": "surveillance",
+      "wins": {
+        "default": 1634,
+        "aggressive": 1442,
+        "cautious": 2296,
+        "opportunistic": 2079,
+        "conservative": 2294,
+        "random": 3131
+      }
+    },
+    {
+      "size": 8,
+      "preset": "hidden-court",
+      "wins": {
+        "default": 4365,
+        "aggressive": 3875,
+        "cautious": 4943,
+        "opportunistic": 4756,
+        "conservative": 4990,
+        "random": 3658
+      }
+    },
+    {
+      "size": 8,
+      "preset": "last-election",
+      "wins": {
+        "default": 4245,
+        "aggressive": 4608,
+        "cautious": 4614,
+        "opportunistic": 4557,
+        "conservative": 4131,
+        "random": 1811
+      }
+    },
+    {
+      "size": 8,
+      "preset": "crossfire",
+      "wins": {
+        "default": 4269,
+        "aggressive": 4356,
+        "cautious": 4664,
+        "opportunistic": 4492,
+        "conservative": 5324,
+        "random": 3583
+      }
+    },
+    {
+      "size": 8,
+      "preset": "black-market",
+      "wins": {
+        "default": 4021,
+        "aggressive": 3553,
+        "cautious": 3034,
+        "opportunistic": 3288,
+        "conservative": 3419,
+        "random": 3700
+      }
+    },
+    {
+      "size": 8,
+      "preset": "salem-8",
+      "wins": {
+        "default": 3486,
+        "aggressive": 3638,
+        "cautious": 4151,
+        "opportunistic": 4061,
+        "conservative": 4158,
+        "random": 4061
+      }
+    },
+    {
+      "size": 9,
+      "preset": "starter",
+      "wins": {
+        "default": 3626,
+        "aggressive": 3444,
+        "cautious": 3901,
+        "opportunistic": 3502,
+        "conservative": 4692,
+        "random": 3973
+      }
+    },
+    {
+      "size": 9,
+      "preset": "mystery",
+      "wins": {
+        "default": 2971,
+        "aggressive": 2649,
+        "cautious": 2602,
+        "opportunistic": 2253,
+        "conservative": 2910,
+        "random": 2901
+      }
+    },
+    {
+      "size": 9,
+      "preset": "random",
+      "wins": {
+        "default": 3968,
+        "aggressive": 3569,
+        "cautious": 4117,
+        "opportunistic": 3665,
+        "conservative": 4351,
+        "random": 3844
+      }
+    },
+    {
+      "size": 9,
+      "preset": "danger",
+      "wins": {
+        "default": 4028,
+        "aggressive": 3822,
+        "cautious": 4026,
+        "opportunistic": 3658,
+        "conservative": 4692,
+        "random": 3993
+      }
+    },
+    {
+      "size": 9,
+      "preset": "trial",
+      "wins": {
+        "default": 3608,
+        "aggressive": 3300,
+        "cautious": 3876,
+        "opportunistic": 3562,
+        "conservative": 4774,
+        "random": 4290
+      }
+    },
+    {
+      "size": 9,
+      "preset": "tips",
+      "wins": {
+        "default": 3636,
+        "aggressive": 1731,
+        "cautious": 4842,
+        "opportunistic": 4412,
+        "conservative": 6720,
+        "random": 5166
+      }
+    },
+    {
+      "size": 9,
+      "preset": "personal",
+      "wins": {
+        "default": 3793,
+        "aggressive": 3186,
+        "cautious": 4353,
+        "opportunistic": 3986,
+        "conservative": 4354,
+        "random": 3648
+      }
+    },
+    {
+      "size": 9,
+      "preset": "milestones",
+      "wins": {
+        "default": 4192,
+        "aggressive": 4453,
+        "cautious": 4731,
+        "opportunistic": 4465,
+        "conservative": 4537,
+        "random": 3758
+      }
+    },
+    {
+      "size": 9,
+      "preset": "surveillance",
+      "wins": {
+        "default": 3028,
+        "aggressive": 2611,
+        "cautious": 3574,
+        "opportunistic": 3323,
+        "conservative": 4473,
+        "random": 3181
+      }
+    },
+    {
+      "size": 9,
+      "preset": "salem-9",
+      "wins": {
+        "default": 3550,
+        "aggressive": 3552,
+        "cautious": 4941,
+        "opportunistic": 4458,
+        "conservative": 5238,
+        "random": 4321
+      }
+    },
+    {
+      "size": 10,
+      "preset": "starter",
+      "wins": {
+        "default": 2010,
+        "aggressive": 1894,
+        "cautious": 2446,
+        "opportunistic": 2148,
+        "conservative": 2620,
+        "random": 2801
+      }
+    },
+    {
+      "size": 10,
+      "preset": "mystery",
+      "wins": {
+        "default": 1989,
+        "aggressive": 1626,
+        "cautious": 1936,
+        "opportunistic": 1532,
+        "conservative": 2172,
+        "random": 2269
+      }
+    },
+    {
+      "size": 10,
+      "preset": "random",
+      "wins": {
+        "default": 2775,
+        "aggressive": 2193,
+        "cautious": 3111,
+        "opportunistic": 2498,
+        "conservative": 3448,
+        "random": 3056
+      }
+    },
+    {
+      "size": 10,
+      "preset": "danger",
+      "wins": {
+        "default": 3237,
+        "aggressive": 2799,
+        "cautious": 3464,
+        "opportunistic": 3185,
+        "conservative": 3877,
+        "random": 3103
+      }
+    },
+    {
+      "size": 10,
+      "preset": "trial",
+      "wins": {
+        "default": 2250,
+        "aggressive": 1938,
+        "cautious": 2679,
+        "opportunistic": 2356,
+        "conservative": 2951,
+        "random": 3179
+      }
+    },
+    {
+      "size": 10,
+      "preset": "tips",
+      "wins": {
+        "default": 2304,
+        "aggressive": 787,
+        "cautious": 2946,
+        "opportunistic": 2901,
+        "conservative": 5077,
+        "random": 4785
+      }
+    },
+    {
+      "size": 10,
+      "preset": "personal",
+      "wins": {
+        "default": 1694,
+        "aggressive": 1566,
+        "cautious": 2013,
+        "opportunistic": 1725,
+        "conservative": 1969,
+        "random": 2779
+      }
+    },
+    {
+      "size": 10,
+      "preset": "milestones",
+      "wins": {
+        "default": 2420,
+        "aggressive": 2462,
+        "cautious": 3001,
+        "opportunistic": 2757,
+        "conservative": 2928,
+        "random": 2825
+      }
+    },
+    {
+      "size": 10,
+      "preset": "surveillance",
+      "wins": {
+        "default": 1100,
+        "aggressive": 500,
+        "cautious": 2017,
+        "opportunistic": 1354,
+        "conservative": 2895,
+        "random": 2421
+      }
+    },
+    {
+      "size": 10,
+      "preset": "salem-10",
+      "wins": {
+        "default": 2626,
+        "aggressive": 2892,
+        "cautious": 3708,
+        "opportunistic": 3377,
+        "conservative": 3917,
+        "random": 3532
+      }
+    },
+    {
+      "size": 5,
+      "preset": "rb-avalon-5",
+      "wins": {
+        "default": 2668,
+        "aggressive": 1721,
+        "cautious": 2481,
+        "opportunistic": 2023,
+        "conservative": 2810,
+        "random": 3038
+      }
+    },
+    {
+      "size": 5,
+      "preset": "rb-court-pair-5",
+      "wins": {
+        "default": 2742,
+        "aggressive": 1290,
+        "cautious": 2302,
+        "opportunistic": 1682,
+        "conservative": 2705,
+        "random": 3038
+      }
+    },
+    {
+      "size": 5,
+      "preset": "rb-election-5",
+      "wins": {
+        "default": 3269,
+        "aggressive": 3263,
+        "cautious": 4019,
+        "opportunistic": 3876,
+        "conservative": 4069,
+        "random": 3355
+      }
+    },
+    {
+      "size": 5,
+      "preset": "rb-badges-5",
+      "wins": {
+        "default": 4609,
+        "aggressive": 4286,
+        "cautious": 5041,
+        "opportunistic": 4801,
+        "conservative": 5331,
+        "random": 4607
+      }
+    },
+    {
+      "size": 5,
+      "preset": "rb-ultimate-5",
+      "wins": {
+        "default": 3325,
+        "aggressive": 3320,
+        "cautious": 4017,
+        "opportunistic": 3833,
+        "conservative": 4046,
+        "random": 3466
+      }
+    },
+    {
+      "size": 6,
+      "preset": "rb-avalon-6",
+      "wins": {
+        "default": 2540,
+        "aggressive": 2040,
+        "cautious": 2332,
+        "opportunistic": 2003,
+        "conservative": 2504,
+        "random": 3145
+      }
+    },
+    {
+      "size": 6,
+      "preset": "rb-court-pair-6",
+      "wins": {
+        "default": 2557,
+        "aggressive": 1622,
+        "cautious": 2222,
+        "opportunistic": 1734,
+        "conservative": 2485,
+        "random": 3145
+      }
+    },
+    {
+      "size": 6,
+      "preset": "rb-election-6",
+      "wins": {
+        "default": 3053,
+        "aggressive": 3491,
+        "cautious": 3680,
+        "opportunistic": 3718,
+        "conservative": 3623,
+        "random": 3361
+      }
+    },
+    {
+      "size": 6,
+      "preset": "rb-badges-6",
+      "wins": {
+        "default": 4667,
+        "aggressive": 5043,
+        "cautious": 5088,
+        "opportunistic": 5095,
+        "conservative": 4893,
+        "random": 4551
+      }
+    },
+    {
+      "size": 6,
+      "preset": "rb-ultimate-6",
+      "wins": {
+        "default": 3165,
+        "aggressive": 3490,
+        "cautious": 3697,
+        "opportunistic": 3682,
+        "conservative": 3625,
+        "random": 3483
+      }
+    },
+    {
+      "size": 7,
+      "preset": "rb-avalon-7",
+      "wins": {
+        "default": 2255,
+        "aggressive": 1402,
+        "cautious": 2426,
+        "opportunistic": 1900,
+        "conservative": 2829,
+        "random": 3252
+      }
+    },
+    {
+      "size": 7,
+      "preset": "rb-court-pair-7",
+      "wins": {
+        "default": 1799,
+        "aggressive": 737,
+        "cautious": 2009,
+        "opportunistic": 1315,
+        "conservative": 2495,
+        "random": 3252
+      }
+    },
+    {
+      "size": 7,
+      "preset": "rb-election-7",
+      "wins": {
+        "default": 2007,
+        "aggressive": 1695,
+        "cautious": 2891,
+        "opportunistic": 2557,
+        "conservative": 3210,
+        "random": 3438
+      }
+    },
+    {
+      "size": 7,
+      "preset": "rb-badges-7",
+      "wins": {
+        "default": 3115,
+        "aggressive": 2721,
+        "cautious": 3754,
+        "opportunistic": 3184,
+        "conservative": 4428,
+        "random": 3748
+      }
+    },
+    {
+      "size": 7,
+      "preset": "rb-ultimate-7",
+      "wins": {
+        "default": 2332,
+        "aggressive": 2135,
+        "cautious": 3117,
+        "opportunistic": 2979,
+        "conservative": 3339,
+        "random": 3531
+      }
+    },
+    {
+      "size": 8,
+      "preset": "rb-avalon-8",
+      "wins": {
+        "default": 2184,
+        "aggressive": 1692,
+        "cautious": 2358,
+        "opportunistic": 2058,
+        "conservative": 2598,
+        "random": 2641
+      }
+    },
+    {
+      "size": 8,
+      "preset": "rb-court-pair-8",
+      "wins": {
+        "default": 1530,
+        "aggressive": 1018,
+        "cautious": 1634,
+        "opportunistic": 1291,
+        "conservative": 1967,
+        "random": 2641
+      }
+    },
+    {
+      "size": 8,
+      "preset": "rb-election-8",
+      "wins": {
+        "default": 1817,
+        "aggressive": 1768,
+        "cautious": 2481,
+        "opportunistic": 2347,
+        "conservative": 2623,
+        "random": 2767
+      }
+    },
+    {
+      "size": 8,
+      "preset": "rb-ultimate-8",
+      "wins": {
+        "default": 1587,
+        "aggressive": 1458,
+        "cautious": 2270,
+        "opportunistic": 2127,
+        "conservative": 2455,
+        "random": 2850
+      }
+    },
+    {
+      "size": 8,
+      "preset": "rb-hollow-8",
+      "wins": {
+        "default": 3657,
+        "aggressive": 3108,
+        "cautious": 4788,
+        "opportunistic": 4664,
+        "conservative": 5107,
+        "random": 2850
+      }
+    },
+    {
+      "size": 9,
+      "preset": "rb-avalon-9",
+      "wins": {
+        "default": 3459,
+        "aggressive": 2784,
+        "cautious": 3454,
+        "opportunistic": 3082,
+        "conservative": 3687,
+        "random": 3360
+      }
+    },
+    {
+      "size": 9,
+      "preset": "rb-court-pair-9",
+      "wins": {
+        "default": 2982,
+        "aggressive": 2122,
+        "cautious": 2887,
+        "opportunistic": 2446,
+        "conservative": 3357,
+        "random": 3360
+      }
+    },
+    {
+      "size": 9,
+      "preset": "rb-election-9",
+      "wins": {
+        "default": 3413,
+        "aggressive": 3192,
+        "cautious": 4144,
+        "opportunistic": 3927,
+        "conservative": 4439,
+        "random": 3532
+      }
+    },
+    {
+      "size": 9,
+      "preset": "rb-ultimate-9",
+      "wins": {
+        "default": 2890,
+        "aggressive": 2872,
+        "cautious": 3780,
+        "opportunistic": 3591,
+        "conservative": 3972,
+        "random": 3613
+      }
+    },
+    {
+      "size": 9,
+      "preset": "rb-hollow-9",
+      "wins": {
+        "default": 4980,
+        "aggressive": 4617,
+        "cautious": 5997,
+        "opportunistic": 5952,
+        "conservative": 6230,
+        "random": 3613
+      }
+    },
+    {
+      "size": 10,
+      "preset": "rb-avalon-10",
+      "wins": {
+        "default": 2090,
+        "aggressive": 1565,
+        "cautious": 2397,
+        "opportunistic": 2017,
+        "conservative": 2759,
+        "random": 2391
+      }
+    },
+    {
+      "size": 10,
+      "preset": "rb-court-pair-10",
+      "wins": {
+        "default": 1743,
+        "aggressive": 1109,
+        "cautious": 2035,
+        "opportunistic": 1579,
+        "conservative": 2427,
+        "random": 2391
+      }
+    },
+    {
+      "size": 10,
+      "preset": "rb-election-10",
+      "wins": {
+        "default": 1748,
+        "aggressive": 1515,
+        "cautious": 2540,
+        "opportunistic": 2231,
+        "conservative": 2880,
+        "random": 2480
+      }
+    },
+    {
+      "size": 10,
+      "preset": "rb-ultimate-10",
+      "wins": {
+        "default": 1462,
+        "aggressive": 1565,
+        "cautious": 2259,
+        "opportunistic": 2118,
+        "conservative": 2398,
+        "random": 2543
+      }
+    },
+    {
+      "size": 10,
+      "preset": "rb-hollow-10",
+      "wins": {
+        "default": 3048,
+        "aggressive": 2930,
+        "cautious": 4334,
+        "opportunistic": 4276,
+        "conservative": 4566,
+        "random": 2543
+      }
+    }
+  ]
+}

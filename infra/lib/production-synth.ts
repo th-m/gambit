@@ -3,6 +3,7 @@ import type { App } from "aws-cdk-lib";
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { GambitProductionArtifacts, GambitProductionStack } from "./gambit-production-stack";
 import { GambitProductionSmsStack } from "./gambit-production-sms-stack";
+import { target } from "./target";
 
 function assertRelease(template: Template, count: number) {
   template.resourceCountIs("AWS::Lambda::Function", count);
@@ -25,8 +26,8 @@ function assertRelease(template: Template, count: number) {
   const accepts = (key: string, value: string) => new RegExp("^" + Parameters[key].AllowedPattern + "$").test(value);
   assert(!accepts("SupabaseUrl", "https://uhirywrobyjwnwcivocm.supabase.co"));
   assert(accepts("SupabaseUrl", "https://abcdefghijklmnopqrst.supabase.co"));
-  assert(!accepts("ArtifactBucket", "gambit-preview-396608773802-us-west-2"));
-  assert(!accepts("ProductionSecretArn", "arn:aws:secretsmanager:us-west-2:396608773802:secret:gambit/preview/supabase-AbC123"));
+  assert(!accepts("ArtifactBucket", `gambit-preview-${target.account}-${target.region}`));
+  assert(!accepts("ProductionSecretArn", `arn:aws:secretsmanager:${target.region}:${target.account}:secret:gambit/preview/supabase-AbC123`));
   if (Parameters.ProductionOrigin) {
     assert(accepts("ProductionOrigin", "https://gambit.example.com"));
     for (const origin of ["https://preview-d7cp--gambit-preview.amplify.app", "http://localhost", "https://*.example.com", "https://example.com/path"]) {

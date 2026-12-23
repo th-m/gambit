@@ -31,6 +31,7 @@ impl Game {
             ("seer", "investigate", "investigate"),
         ] {
             if self.cfg.uses(role)
+                && !self.cfg.mapped(role)
                 && self.cfg.has(phase)
                 && !self.cfg.custom(role, effect)
                 && (effect != "heal" || self.cfg.wounds)
@@ -59,10 +60,15 @@ impl Game {
     fn ability_targets(&self, i: usize, a: &Skill) -> Options {
         let mut opts = vec![skip()];
         for t in self.live() {
-            if !self.reachable(i, t) || t == i && a.effect != "heal" {
+            if !self.reachable(i, t)
+                || t == i && !matches!(a.effect.as_str(), "heal") && !self.self_guard(a)
+            {
                 continue;
             }
-            if a.effect == "heal" && self.players[t].injuries.is_empty() {
+            if self.repeat_guard(i, t, a) {
+                continue;
+            }
+            if a.effect == "heal" && !self.hurt(t) {
                 continue;
             }
             if a.effect == "crosswind" {
@@ -101,6 +107,9 @@ impl Game {
                 .filter(|i| self.can_use(*i, a))
                 .collect::<Vec<_>>();
             if participants.is_empty() {
+                if self.cfg.rules == 1 && self.may_hold(&a.role) {
+                    return self.open_empty("chosen");
+                }
                 continue;
             }
             self.open("chosen", "action");
@@ -111,6 +120,7 @@ impl Game {
                     self.ability_targets(i, a),
                 );
             }
+            self.veil();
             return;
         }
         self.offer_catalog();
@@ -119,6 +129,10 @@ impl Game {
         let a = self.abilities()[self.ability - 1].clone();
         for (i, answer) in answers {
             if answer.action == "skip" {
+                if self.village.is_some() && a.effect == "shield" {
+                    // Only the night just before this one limits the next choice.
+                    self.players[i].history.guarded = None
+                }
                 continue;
             }
             self.fired(i);
@@ -137,7 +151,10 @@ impl Game {
                 if a.effect == "heal" {
                     self.heal(answer.target, 1)
                 } else {
-                    self.data.guards.push(answer.target)
+                    self.data.guards.push(answer.target);
+                    if self.cfg.rules == 1 {
+                        self.players[i].history.guarded = Some(answer.target)
+                    }
                 }
             } else {
                 let tick = self.tick;
@@ -197,18 +214,20 @@ impl Game {
                 }
                 "investigate" => {
                     self.record(i, t, task.result == Some(true));
-                    self.note(
-                        i,
-                        format!(
+                    let evil = task.result == Some(true);
+                    let clue = match self.shown_card(t, evil) {
+                        Some(card) => format!("{} is the {card}.", self.name(t)),
+                        None => format!(
                             "{} appears {}.",
                             self.name(t),
-                            if task.result == Some(true) {
-                                "Evil"
-                            } else {
-                                "Good"
-                            }
+                            if evil { "Evil" } else { "Good" }
                         ),
-                    );
+                    };
+                    if self.cfg.rules == 1 {
+                        // Someone may inherit it later.
+                        self.players[i].history.last_clue = clue.clone()
+                    }
+                    self.note(i, clue);
                 }
                 "attack" => self.data.attacks.push(Attack {
                     actor: i,
@@ -224,6 +243,9 @@ impl Game {
         }
         if phase == "dawn" {
             self.data.attacks.extend(self.data.night.take());
+            if let Some(v) = &mut self.data.village {
+                self.data.attacks.extend(v.poison.take())
+            }
         }
         self.drain("complete")
     }

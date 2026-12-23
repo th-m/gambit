@@ -1,0 +1,2383 @@
+{
+  "choices": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      7,
+      0
+    ],
+    [
+      6,
+      2
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      7,
+      1
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      0,
+      5
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      5,
+      1
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      7,
+      1
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      7,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      7,
+      0
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      7,
+      0
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      7,
+      0
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      7,
+      0
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      7,
+      0
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      7,
+      0
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      7,
+      0
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      7,
+      0
+    ],
+    [
+      3,
+      1
+    ]
+  ],
+  "digest": "4e1eba0715df9c71",
+  "final": [
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Use evidence to nominate a suspect for a public hearing.",
+        "adapted": true,
+        "alignment": "either",
+        "blocked": "",
+        "id": "magistrate",
+        "name": "Magistrate",
+        "objective": "Win with good — eliminate all Evil players.",
+        "phase": "hearing",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "The inquest · 8 seats.",
+        "Private · Your confidential fact · Evil among Cy and Beck · 1.",
+        "Cy disclosed a fact. Evil among Eli and Gia · 1.",
+        "Finn disclosed a fact. Evil among Hugo and Dara · 1.",
+        "Private · Verified evidence implicates Gia.",
+        "A strike targets Beck.",
+        "Beck was eliminated.",
+        "Gia faces a vote.",
+        "Gia was eliminated.",
+        "Eli disclosed a fact. Evil among Ada and Hugo · 1.",
+        "Hugo disclosed a fact. Evil among Beck and Cy · 1.",
+        "No case was opened.",
+        "Ada disclosed a fact. Evil among Cy and Beck · 1.",
+        "Dara disclosed a fact. Evil among Cy and Gia · 2.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "Result · draw. No qualifying victory"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "final",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "magistrate",
+          "roleName": "Magistrate",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "examiner",
+          "roleName": "Examiner",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "nightbinder",
+          "roleName": "Nightbinder",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "The inquest · 8 seats.",
+        "Cy disclosed a fact. Evil among Eli and Gia · 1.",
+        "Finn disclosed a fact. Evil among Hugo and Dara · 1.",
+        "A strike targets Beck.",
+        "Beck was eliminated.",
+        "Gia faces a vote.",
+        "Gia was eliminated.",
+        "Eli disclosed a fact. Evil among Ada and Hugo · 1.",
+        "Hugo disclosed a fact. Evil among Beck and Cy · 1.",
+        "No case was opened.",
+        "Ada disclosed a fact. Evil among Cy and Beck · 1.",
+        "Dara disclosed a fact. Evil among Cy and Gia · 2.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "Result · draw. No qualifying victory"
+      ],
+      "reason": "No qualifying victory",
+      "role": "magistrate",
+      "round": 10,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 1
+      },
+      "side": "good",
+      "timer": "",
+      "wave": 24,
+      "winner": "draw"
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Use public events, discussion and votes. No special action.",
+        "adapted": true,
+        "alignment": "good",
+        "blocked": "",
+        "id": "villager",
+        "name": "Villager",
+        "objective": "Win with good — eliminate all Evil players.",
+        "phase": "passive",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "The inquest · 8 seats.",
+        "Private · Your confidential fact · Evil among Hugo and Ada · 1.",
+        "Cy disclosed a fact. Evil among Eli and Gia · 1.",
+        "Finn disclosed a fact. Evil among Hugo and Dara · 1.",
+        "A strike targets Beck.",
+        "Beck was eliminated.",
+        "Gia faces a vote.",
+        "Gia was eliminated.",
+        "Eli disclosed a fact. Evil among Ada and Hugo · 1.",
+        "Hugo disclosed a fact. Evil among Beck and Cy · 1.",
+        "No case was opened.",
+        "Ada disclosed a fact. Evil among Cy and Beck · 1.",
+        "Dara disclosed a fact. Evil among Cy and Gia · 2.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "Result · draw. No qualifying victory"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "final",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "magistrate",
+          "roleName": "Magistrate",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "examiner",
+          "roleName": "Examiner",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "nightbinder",
+          "roleName": "Nightbinder",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "The inquest · 8 seats.",
+        "Cy disclosed a fact. Evil among Eli and Gia · 1.",
+        "Finn disclosed a fact. Evil among Hugo and Dara · 1.",
+        "A strike targets Beck.",
+        "Beck was eliminated.",
+        "Gia faces a vote.",
+        "Gia was eliminated.",
+        "Eli disclosed a fact. Evil among Ada and Hugo · 1.",
+        "Hugo disclosed a fact. Evil among Beck and Cy · 1.",
+        "No case was opened.",
+        "Ada disclosed a fact. Evil among Cy and Beck · 1.",
+        "Dara disclosed a fact. Evil among Cy and Gia · 2.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "Result · draw. No qualifying victory"
+      ],
+      "reason": "No qualifying victory",
+      "role": "villager",
+      "round": 10,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 1
+      },
+      "side": "good",
+      "timer": "",
+      "wave": 24,
+      "winner": "draw"
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Work against Good with public facts and your own ballot.",
+        "adapted": true,
+        "alignment": "evil",
+        "blocked": "",
+        "id": "minion",
+        "name": "Minion",
+        "objective": "Win with evil — land 3 night strikes or eliminate all Good players.",
+        "phase": "passive",
+        "side": "evil"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "The inquest · 8 seats.",
+        "Private · Your confidential fact · Evil among Eli and Gia · 1.",
+        "Cy disclosed a fact. Evil among Eli and Gia · 1.",
+        "Finn disclosed a fact. Evil among Hugo and Dara · 1.",
+        "A strike targets Beck.",
+        "Beck was eliminated.",
+        "Gia faces a vote.",
+        "Gia was eliminated.",
+        "Eli disclosed a fact. Evil among Ada and Hugo · 1.",
+        "Hugo disclosed a fact. Evil among Beck and Cy · 1.",
+        "No case was opened.",
+        "Ada disclosed a fact. Evil among Cy and Beck · 1.",
+        "Dara disclosed a fact. Evil among Cy and Gia · 2.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "Result · draw. No qualifying victory"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "final",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "magistrate",
+          "roleName": "Magistrate",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "examiner",
+          "roleName": "Examiner",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "nightbinder",
+          "roleName": "Nightbinder",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "The inquest · 8 seats.",
+        "Cy disclosed a fact. Evil among Eli and Gia · 1.",
+        "Finn disclosed a fact. Evil among Hugo and Dara · 1.",
+        "A strike targets Beck.",
+        "Beck was eliminated.",
+        "Gia faces a vote.",
+        "Gia was eliminated.",
+        "Eli disclosed a fact. Evil among Ada and Hugo · 1.",
+        "Hugo disclosed a fact. Evil among Beck and Cy · 1.",
+        "No case was opened.",
+        "Ada disclosed a fact. Evil among Cy and Beck · 1.",
+        "Dara disclosed a fact. Evil among Cy and Gia · 2.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "Result · draw. No qualifying victory"
+      ],
+      "reason": "No qualifying victory",
+      "role": "minion",
+      "round": 10,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 1
+      },
+      "side": "evil",
+      "timer": "",
+      "wave": 24,
+      "winner": "draw"
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Observe attempted strikes. Report verified involvement privately to the Magistrate.",
+        "adapted": true,
+        "alignment": "either",
+        "blocked": "",
+        "id": "examiner",
+        "name": "Examiner",
+        "objective": "Win with good — eliminate all Evil players.",
+        "phase": "strike",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "The inquest · 8 seats.",
+        "Private · Your confidential fact · Evil among Cy and Gia · 2.",
+        "Cy disclosed a fact. Evil among Eli and Gia · 1.",
+        "Finn disclosed a fact. Evil among Hugo and Dara · 1.",
+        "Private · Gia participated in the attempted strike.",
+        "A strike targets Beck.",
+        "Beck was eliminated.",
+        "Gia faces a vote.",
+        "Gia was eliminated.",
+        "Eli disclosed a fact. Evil among Ada and Hugo · 1.",
+        "Hugo disclosed a fact. Evil among Beck and Cy · 1.",
+        "Private · No verified participation.",
+        "No case was opened.",
+        "Ada disclosed a fact. Evil among Cy and Beck · 1.",
+        "Dara disclosed a fact. Evil among Cy and Gia · 2.",
+        "Private · No verified participation.",
+        "No case was opened.",
+        "Private · No verified participation.",
+        "No case was opened.",
+        "Private · No verified participation.",
+        "No case was opened.",
+        "Private · No verified participation.",
+        "No case was opened.",
+        "Private · No verified participation.",
+        "No case was opened.",
+        "Private · No verified participation.",
+        "No case was opened.",
+        "Private · No verified participation.",
+        "No case was opened.",
+        "Private · No verified participation.",
+        "No case was opened.",
+        "Result · draw. No qualifying victory"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "final",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "magistrate",
+          "roleName": "Magistrate",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "examiner",
+          "roleName": "Examiner",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "nightbinder",
+          "roleName": "Nightbinder",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "The inquest · 8 seats.",
+        "Cy disclosed a fact. Evil among Eli and Gia · 1.",
+        "Finn disclosed a fact. Evil among Hugo and Dara · 1.",
+        "A strike targets Beck.",
+        "Beck was eliminated.",
+        "Gia faces a vote.",
+        "Gia was eliminated.",
+        "Eli disclosed a fact. Evil among Ada and Hugo · 1.",
+        "Hugo disclosed a fact. Evil among Beck and Cy · 1.",
+        "No case was opened.",
+        "Ada disclosed a fact. Evil among Cy and Beck · 1.",
+        "Dara disclosed a fact. Evil among Cy and Gia · 2.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "Result · draw. No qualifying victory"
+      ],
+      "reason": "No qualifying victory",
+      "role": "examiner",
+      "round": 10,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 1
+      },
+      "side": "good",
+      "timer": "",
+      "wave": 24,
+      "winner": "draw"
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Use public events, discussion and votes. No special action.",
+        "adapted": true,
+        "alignment": "good",
+        "blocked": "",
+        "id": "villager",
+        "name": "Villager",
+        "objective": "Win with good — eliminate all Evil players.",
+        "phase": "passive",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "The inquest · 8 seats.",
+        "Private · Your confidential fact · Evil among Ada and Hugo · 1.",
+        "Cy disclosed a fact. Evil among Eli and Gia · 1.",
+        "Finn disclosed a fact. Evil among Hugo and Dara · 1.",
+        "A strike targets Beck.",
+        "Beck was eliminated.",
+        "Gia faces a vote.",
+        "Gia was eliminated.",
+        "Eli disclosed a fact. Evil among Ada and Hugo · 1.",
+        "Hugo disclosed a fact. Evil among Beck and Cy · 1.",
+        "No case was opened.",
+        "Ada disclosed a fact. Evil among Cy and Beck · 1.",
+        "Dara disclosed a fact. Evil among Cy and Gia · 2.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "Result · draw. No qualifying victory"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "final",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "magistrate",
+          "roleName": "Magistrate",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "examiner",
+          "roleName": "Examiner",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "nightbinder",
+          "roleName": "Nightbinder",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "The inquest · 8 seats.",
+        "Cy disclosed a fact. Evil among Eli and Gia · 1.",
+        "Finn disclosed a fact. Evil among Hugo and Dara · 1.",
+        "A strike targets Beck.",
+        "Beck was eliminated.",
+        "Gia faces a vote.",
+        "Gia was eliminated.",
+        "Eli disclosed a fact. Evil among Ada and Hugo · 1.",
+        "Hugo disclosed a fact. Evil among Beck and Cy · 1.",
+        "No case was opened.",
+        "Ada disclosed a fact. Evil among Cy and Beck · 1.",
+        "Dara disclosed a fact. Evil among Cy and Gia · 2.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "Result · draw. No qualifying victory"
+      ],
+      "reason": "No qualifying victory",
+      "role": "villager",
+      "round": 10,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 1
+      },
+      "side": "good",
+      "timer": "",
+      "wave": 24,
+      "winner": "draw"
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Use public events, discussion and votes. No special action.",
+        "adapted": true,
+        "alignment": "good",
+        "blocked": "",
+        "id": "villager",
+        "name": "Villager",
+        "objective": "Win with good — eliminate all Evil players.",
+        "phase": "passive",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "The inquest · 8 seats.",
+        "Private · Your confidential fact · Evil among Hugo and Dara · 1.",
+        "Cy disclosed a fact. Evil among Eli and Gia · 1.",
+        "Finn disclosed a fact. Evil among Hugo and Dara · 1.",
+        "A strike targets Beck.",
+        "Beck was eliminated.",
+        "Gia faces a vote.",
+        "Gia was eliminated.",
+        "Eli disclosed a fact. Evil among Ada and Hugo · 1.",
+        "Hugo disclosed a fact. Evil among Beck and Cy · 1.",
+        "No case was opened.",
+        "Ada disclosed a fact. Evil among Cy and Beck · 1.",
+        "Dara disclosed a fact. Evil among Cy and Gia · 2.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "Result · draw. No qualifying victory"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "final",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "magistrate",
+          "roleName": "Magistrate",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "examiner",
+          "roleName": "Examiner",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "nightbinder",
+          "roleName": "Nightbinder",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "The inquest · 8 seats.",
+        "Cy disclosed a fact. Evil among Eli and Gia · 1.",
+        "Finn disclosed a fact. Evil among Hugo and Dara · 1.",
+        "A strike targets Beck.",
+        "Beck was eliminated.",
+        "Gia faces a vote.",
+        "Gia was eliminated.",
+        "Eli disclosed a fact. Evil among Ada and Hugo · 1.",
+        "Hugo disclosed a fact. Evil among Beck and Cy · 1.",
+        "No case was opened.",
+        "Ada disclosed a fact. Evil among Cy and Beck · 1.",
+        "Dara disclosed a fact. Evil among Cy and Gia · 2.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "Result · draw. No qualifying victory"
+      ],
+      "reason": "No qualifying victory",
+      "role": "villager",
+      "round": 10,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 1
+      },
+      "side": "good",
+      "timer": "",
+      "wave": 24,
+      "winner": "draw"
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Propose a strike for unanimous authorization by living Evil players.",
+        "adapted": true,
+        "alignment": "evil",
+        "blocked": "",
+        "id": "nightbinder",
+        "name": "Nightbinder",
+        "objective": "Win with evil — land 3 night strikes or eliminate all Good players.",
+        "phase": "strike",
+        "side": "evil"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "The inquest · 8 seats.",
+        "Private · Known Evil · Cy, Hugo.",
+        "Private · Your confidential fact · Evil among Hugo and Cy · 2.",
+        "Cy disclosed a fact. Evil among Eli and Gia · 1.",
+        "Finn disclosed a fact. Evil among Hugo and Dara · 1.",
+        "A strike targets Beck.",
+        "Beck was eliminated.",
+        "Gia faces a vote.",
+        "Gia was eliminated.",
+        "Eli disclosed a fact. Evil among Ada and Hugo · 1.",
+        "Hugo disclosed a fact. Evil among Beck and Cy · 1.",
+        "No case was opened.",
+        "Ada disclosed a fact. Evil among Cy and Beck · 1.",
+        "Dara disclosed a fact. Evil among Cy and Gia · 2.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "Result · draw. No qualifying victory"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "final",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "magistrate",
+          "roleName": "Magistrate",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "examiner",
+          "roleName": "Examiner",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "nightbinder",
+          "roleName": "Nightbinder",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "The inquest · 8 seats.",
+        "Cy disclosed a fact. Evil among Eli and Gia · 1.",
+        "Finn disclosed a fact. Evil among Hugo and Dara · 1.",
+        "A strike targets Beck.",
+        "Beck was eliminated.",
+        "Gia faces a vote.",
+        "Gia was eliminated.",
+        "Eli disclosed a fact. Evil among Ada and Hugo · 1.",
+        "Hugo disclosed a fact. Evil among Beck and Cy · 1.",
+        "No case was opened.",
+        "Ada disclosed a fact. Evil among Cy and Beck · 1.",
+        "Dara disclosed a fact. Evil among Cy and Gia · 2.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "Result · draw. No qualifying victory"
+      ],
+      "reason": "No qualifying victory",
+      "role": "nightbinder",
+      "round": 10,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 1
+      },
+      "side": "evil",
+      "timer": "",
+      "wave": 24,
+      "winner": "draw"
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Work against Good with public facts and your own ballot.",
+        "adapted": true,
+        "alignment": "evil",
+        "blocked": "",
+        "id": "minion",
+        "name": "Minion",
+        "objective": "Win with evil — land 3 night strikes or eliminate all Good players.",
+        "phase": "passive",
+        "side": "evil"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "The inquest · 8 seats.",
+        "Private · Your confidential fact · Evil among Beck and Cy · 1.",
+        "Cy disclosed a fact. Evil among Eli and Gia · 1.",
+        "Finn disclosed a fact. Evil among Hugo and Dara · 1.",
+        "A strike targets Beck.",
+        "Beck was eliminated.",
+        "Gia faces a vote.",
+        "Gia was eliminated.",
+        "Eli disclosed a fact. Evil among Ada and Hugo · 1.",
+        "Hugo disclosed a fact. Evil among Beck and Cy · 1.",
+        "No case was opened.",
+        "Ada disclosed a fact. Evil among Cy and Beck · 1.",
+        "Dara disclosed a fact. Evil among Cy and Gia · 2.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "Result · draw. No qualifying victory"
+      ],
+      "options": [],
+      "personalWin": false,
+      "phase": "final",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "personalWin": false,
+          "role": "magistrate",
+          "roleName": "Magistrate",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Beck",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "personalWin": false,
+          "role": "examiner",
+          "roleName": "Examiner",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "personalWin": false,
+          "role": "villager",
+          "roleName": "Villager",
+          "side": "good",
+          "wounded": false
+        },
+        {
+          "alive": false,
+          "equipment": [],
+          "name": "Gia",
+          "personalWin": false,
+          "role": "nightbinder",
+          "roleName": "Nightbinder",
+          "side": "evil",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "personalWin": false,
+          "role": "minion",
+          "roleName": "Minion",
+          "side": "evil",
+          "wounded": false
+        }
+      ],
+      "prompt": "",
+      "publicLog": [
+        "The inquest · 8 seats.",
+        "Cy disclosed a fact. Evil among Eli and Gia · 1.",
+        "Finn disclosed a fact. Evil among Hugo and Dara · 1.",
+        "A strike targets Beck.",
+        "Beck was eliminated.",
+        "Gia faces a vote.",
+        "Gia was eliminated.",
+        "Eli disclosed a fact. Evil among Ada and Hugo · 1.",
+        "Hugo disclosed a fact. Evil among Beck and Cy · 1.",
+        "No case was opened.",
+        "Ada disclosed a fact. Evil among Cy and Beck · 1.",
+        "Dara disclosed a fact. Evil among Cy and Gia · 2.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "No case was opened.",
+        "Result · draw. No qualifying victory"
+      ],
+      "reason": "No qualifying victory",
+      "role": "minion",
+      "round": 10,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 1
+      },
+      "side": "evil",
+      "timer": "",
+      "wave": 24,
+      "winner": "draw"
+    }
+  ],
+  "mode": "hearing",
+  "opening": [
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Use evidence to nominate a suspect for a public hearing.",
+        "adapted": true,
+        "alignment": "either",
+        "blocked": "",
+        "id": "magistrate",
+        "name": "Magistrate",
+        "objective": "Win with good — eliminate all Evil players.",
+        "phase": "hearing",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "The inquest · 8 seats.",
+        "Private · Your confidential fact · Evil among Cy and Beck · 1."
+      ],
+      "options": [
+        "Keep private",
+        "Disclose · Evil among Cy and Beck · 1"
+      ],
+      "personalWin": false,
+      "phase": "disclose",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "wounded": false
+        }
+      ],
+      "prompt": "Disclose a fact once to block tonight’s strike?",
+      "publicLog": [
+        "The inquest · 8 seats."
+      ],
+      "reason": "",
+      "role": "magistrate",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "good",
+      "timer": "action",
+      "wave": 1,
+      "winner": null
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Use public events, discussion and votes. No special action.",
+        "adapted": true,
+        "alignment": "good",
+        "blocked": "",
+        "id": "villager",
+        "name": "Villager",
+        "objective": "Win with good — eliminate all Evil players.",
+        "phase": "passive",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "The inquest · 8 seats.",
+        "Private · Your confidential fact · Evil among Hugo and Ada · 1."
+      ],
+      "options": [
+        "Keep private",
+        "Disclose · Evil among Hugo and Ada · 1"
+      ],
+      "personalWin": false,
+      "phase": "disclose",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "wounded": false
+        }
+      ],
+      "prompt": "Disclose a fact once to block tonight’s strike?",
+      "publicLog": [
+        "The inquest · 8 seats."
+      ],
+      "reason": "",
+      "role": "villager",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "good",
+      "timer": "action",
+      "wave": 1,
+      "winner": null
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Work against Good with public facts and your own ballot.",
+        "adapted": true,
+        "alignment": "evil",
+        "blocked": "",
+        "id": "minion",
+        "name": "Minion",
+        "objective": "Win with evil — land 3 night strikes or eliminate all Good players.",
+        "phase": "passive",
+        "side": "evil"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "The inquest · 8 seats.",
+        "Private · Your confidential fact · Evil among Eli and Gia · 1."
+      ],
+      "options": [
+        "Keep private",
+        "Disclose · Evil among Eli and Gia · 1"
+      ],
+      "personalWin": false,
+      "phase": "disclose",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "wounded": false
+        }
+      ],
+      "prompt": "Disclose a fact once to block tonight’s strike?",
+      "publicLog": [
+        "The inquest · 8 seats."
+      ],
+      "reason": "",
+      "role": "minion",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "evil",
+      "timer": "action",
+      "wave": 1,
+      "winner": null
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Observe attempted strikes. Report verified involvement privately to the Magistrate.",
+        "adapted": true,
+        "alignment": "either",
+        "blocked": "",
+        "id": "examiner",
+        "name": "Examiner",
+        "objective": "Win with good — eliminate all Evil players.",
+        "phase": "strike",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "The inquest · 8 seats.",
+        "Private · Your confidential fact · Evil among Cy and Gia · 2."
+      ],
+      "options": [
+        "Keep private",
+        "Disclose · Evil among Cy and Gia · 2"
+      ],
+      "personalWin": false,
+      "phase": "disclose",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "wounded": false
+        }
+      ],
+      "prompt": "Disclose a fact once to block tonight’s strike?",
+      "publicLog": [
+        "The inquest · 8 seats."
+      ],
+      "reason": "",
+      "role": "examiner",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "good",
+      "timer": "action",
+      "wave": 1,
+      "winner": null
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Use public events, discussion and votes. No special action.",
+        "adapted": true,
+        "alignment": "good",
+        "blocked": "",
+        "id": "villager",
+        "name": "Villager",
+        "objective": "Win with good — eliminate all Evil players.",
+        "phase": "passive",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "The inquest · 8 seats.",
+        "Private · Your confidential fact · Evil among Ada and Hugo · 1."
+      ],
+      "options": [
+        "Keep private",
+        "Disclose · Evil among Ada and Hugo · 1"
+      ],
+      "personalWin": false,
+      "phase": "disclose",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "wounded": false
+        }
+      ],
+      "prompt": "Disclose a fact once to block tonight’s strike?",
+      "publicLog": [
+        "The inquest · 8 seats."
+      ],
+      "reason": "",
+      "role": "villager",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "good",
+      "timer": "action",
+      "wave": 1,
+      "winner": null
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Use public events, discussion and votes. No special action.",
+        "adapted": true,
+        "alignment": "good",
+        "blocked": "",
+        "id": "villager",
+        "name": "Villager",
+        "objective": "Win with good — eliminate all Evil players.",
+        "phase": "passive",
+        "side": "good"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "The inquest · 8 seats.",
+        "Private · Your confidential fact · Evil among Hugo and Dara · 1."
+      ],
+      "options": [
+        "Keep private",
+        "Disclose · Evil among Hugo and Dara · 1"
+      ],
+      "personalWin": false,
+      "phase": "disclose",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "wounded": false
+        }
+      ],
+      "prompt": "Disclose a fact once to block tonight’s strike?",
+      "publicLog": [
+        "The inquest · 8 seats."
+      ],
+      "reason": "",
+      "role": "villager",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "good",
+      "timer": "action",
+      "wave": 1,
+      "winner": null
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Propose a strike for unanimous authorization by living Evil players.",
+        "adapted": true,
+        "alignment": "evil",
+        "blocked": "",
+        "id": "nightbinder",
+        "name": "Nightbinder",
+        "objective": "Win with evil — land 3 night strikes or eliminate all Good players.",
+        "phase": "strike",
+        "side": "evil"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "The inquest · 8 seats.",
+        "Private · Known Evil · Cy, Hugo.",
+        "Private · Your confidential fact · Evil among Hugo and Cy · 2."
+      ],
+      "options": [
+        "Keep private",
+        "Disclose · Evil among Hugo and Cy · 2"
+      ],
+      "personalWin": false,
+      "phase": "disclose",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "wounded": false
+        }
+      ],
+      "prompt": "Disclose a fact once to block tonight’s strike?",
+      "publicLog": [
+        "The inquest · 8 seats."
+      ],
+      "reason": "",
+      "role": "nightbinder",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "evil",
+      "timer": "action",
+      "wave": 1,
+      "winner": null
+    },
+    {
+      "beep": 0,
+      "character": {
+        "ability": "Work against Good with public facts and your own ballot.",
+        "adapted": true,
+        "alignment": "evil",
+        "blocked": "",
+        "id": "minion",
+        "name": "Minion",
+        "objective": "Win with evil — land 3 night strikes or eliminate all Good players.",
+        "phase": "passive",
+        "side": "evil"
+      },
+      "equipment": [],
+      "hand": [],
+      "log": [
+        "The inquest · 8 seats.",
+        "Private · Your confidential fact · Evil among Beck and Cy · 1."
+      ],
+      "options": [
+        "Keep private",
+        "Disclose · Evil among Beck and Cy · 1"
+      ],
+      "personalWin": false,
+      "phase": "disclose",
+      "players": [
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Ada",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Beck",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Cy",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Dara",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Eli",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Finn",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Gia",
+          "wounded": false
+        },
+        {
+          "alive": true,
+          "equipment": [],
+          "name": "Hugo",
+          "wounded": false
+        }
+      ],
+      "prompt": "Disclose a fact once to block tonight’s strike?",
+      "publicLog": [
+        "The inquest · 8 seats."
+      ],
+      "reason": "",
+      "role": "minion",
+      "round": 1,
+      "score": {
+        "evil": 0,
+        "good": 0,
+        "strikes": 0
+      },
+      "side": "evil",
+      "timer": "action",
+      "wave": 1,
+      "winner": null
+    }
+  ],
+  "round": 10,
+  "seats": 8,
+  "seed": 894520007,
+  "winner": "draw"
+}

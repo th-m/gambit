@@ -24,8 +24,14 @@ impl Variant {
     }
 
     pub(super) fn summary(&self) -> Value {
-        json!({"version": self.config["version"], "mode": self.config["mode"],
-            "title": self.config["title"], "limit": self.config["limit"]})
+        let mut v = json!({"version": self.config["version"], "mode": self.config["mode"],
+            "title": self.config["title"], "limit": self.config["limit"]});
+        for key in ["rules", "edition"] {
+            if let Some(value) = self.config.get(key) {
+                v[key] = value.clone();
+            }
+        }
+        v
     }
 }
 

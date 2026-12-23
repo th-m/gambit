@@ -1,0 +1,92 @@
+{
+  "config": {
+    "version": 1,
+    "mode": "marshal",
+    "title": "Simultaneous shields",
+    "limit": 15,
+    "phases": [
+      {
+        "type": "turn",
+        "reaction": "simultaneous"
+      }
+    ],
+    "fallback": "draw",
+    "victory": [
+      {
+        "kind": "marshalDown",
+        "threshold": 1,
+        "timing": "now"
+      },
+      {
+        "kind": "outlawsGone",
+        "threshold": 1,
+        "timing": "now"
+      }
+    ],
+    "wounds": true,
+    "roles": [],
+    "cards": {
+      "enabled": true,
+      "hands": true,
+      "discard": true,
+      "equipment": true,
+      "range": true,
+      "reactions": true,
+      "handSize": 3,
+      "reshuffle": true,
+      "deck": [
+        {
+          "name": "Intercept",
+          "effect": "shield",
+          "copies": 10,
+          "power": 1,
+          "target": "any",
+          "visibility": "private",
+          "phase": "turn"
+        },
+        {
+          "name": "Warning shot",
+          "effect": "attack",
+          "copies": 14,
+          "power": 1,
+          "target": "other",
+          "visibility": "public",
+          "phase": "turn"
+        },
+        {
+          "name": "Field kit",
+          "effect": "heal",
+          "copies": 5,
+          "power": 1,
+          "target": "any",
+          "visibility": "public",
+          "phase": "turn"
+        },
+        {
+          "name": "Long sight",
+          "effect": "reach",
+          "copies": 4,
+          "power": 2,
+          "target": "self",
+          "visibility": "public",
+          "phase": "turn"
+        },
+        {
+          "name": "Supply cache",
+          "effect": "draw",
+          "copies": 5,
+          "power": 2,
+          "target": "self",
+          "visibility": "private",
+          "phase": "turn"
+        }
+      ]
+    },
+    "abilities": [],
+    "objective": {
+      "protectBoth": true,
+      "survive": true
+    }
+  },
+  "n": 8
+}

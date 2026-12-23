@@ -77,3 +77,5 @@
 .character-slots [aria-pressed=true] { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); background: color-mix(in srgb,var(--gold) 15%,transparent); }
 .character-editor :is(label, input, select) { min-width: 0; max-width: 100%; }
 .character-slots button:hover:enabled { border-color: var(--gold); }
+.variant-module { display: flex; align-items: flex-start; gap: .6rem; }
+.variant-module input { width: auto; flex: none; margin-top: .2rem; }

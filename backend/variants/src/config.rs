@@ -6,6 +6,15 @@ pub(super) struct Config {
     pub version: u32,
     #[serde(default)]
     pub catalog: u8,
+    /// 0 is Gambit classic and frozen. 1 follows the reference games.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub rules: u8,
+    /// Reference edition, where a format supports more than one.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub edition: String,
+    /// Optional reference modules, such as the Sheriff or the Lady's token.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub options: Vec<String>,
     #[serde(default)]
     pub sides: std::collections::BTreeMap<String, String>,
     pub mode: String,
@@ -64,6 +73,9 @@ pub(super) struct Card {
     pub phase: String,
     pub target: String,
     pub visibility: String,
+    /// One rank and suit per copy, such as "10H", for cards revealed by a chance check.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub suits: Vec<String>,
 }
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
 pub(super) struct Skill {
@@ -166,7 +178,10 @@ pub(super) fn standards(mode: &str, n: usize) -> Vec<String> {
     seats.extend(rivals);
     seats.into_iter().map(String::from).collect()
 }
-fn ensure(ok: bool, why: &str) -> Result<(), String> {
+pub(crate) fn is_default<T: Default + PartialEq>(v: &T) -> bool {
+    *v == T::default()
+}
+pub(super) fn ensure(ok: bool, why: &str) -> Result<(), String> {
     if ok { Ok(()) } else { Err(why.into()) }
 }
 
@@ -250,7 +265,8 @@ impl Config {
             "Choose a short title.",
         )?;
         ensure(
-            (1..=20).contains(&c.limit) && (1..=24).contains(&c.phases.len()),
+            (1..=if c.rules == 1 { 100 } else { 20 }).contains(&c.limit)
+                && (1..=24).contains(&c.phases.len()),
             "Choose 1 to 20 rounds and 1 to 24 phases.",
         )?;
         ensure(
@@ -260,8 +276,17 @@ impl Config {
             ),
             "Choose an end-of-game fallback.",
         )?;
+        ensure(c.rules <= 1, "These rules are unavailable.")?;
+        if c.rules == 1 {
+            c.check_reference()?;
+        } else {
+            ensure(
+                c.edition.is_empty() && c.options.is_empty(),
+                "Editions and modules need the reference rules.",
+            )?;
+        }
         if c.roles.is_empty() {
-            c.roles = standards(&c.mode, n)
+            c.roles = c.lineup(n)
         }
         ensure(c.catalog <= 1, "This catalogue version is unavailable.")?;
         for (id, side) in &c.sides {
@@ -281,8 +306,9 @@ impl Config {
         };
         ensure(c.roles.len() == n, "Assign one role to every seat.")?;
         ensure(
-            c.roles.iter().any(|v| c.allegiance(v) == "evil")
-                && c.roles.iter().any(|v| c.allegiance(v) == "good"),
+            c.separate_identity()
+                || c.roles.iter().any(|v| c.allegiance(v) == "evil")
+                    && c.roles.iter().any(|v| c.allegiance(v) == "good"),
             "Include both Good and Evil.",
         )?;
         let mut elected = false;
@@ -314,6 +340,7 @@ impl Config {
                 }
                 "vote" => ensure(!hunting, "Resolve dawn before a day vote.")?,
                 "strike" => attacked = true,
+                "turn" if c.separate_identity() => (),
                 "hearing" => ensure(attacked, "Place a strike before a hearing.")?,
                 "turn" => ensure(c.cards.enabled, "A card turn needs a deck.")?,
                 _ => (),
@@ -374,7 +401,11 @@ impl Config {
                 ));
             }
         }
-        if c.uses("renegade") && c.independent("renegade") && c.objective.protect_both {
+        if c.rules == 0
+            && c.uses("renegade")
+            && c.independent("renegade")
+            && c.objective.protect_both
+        {
             ensure(
                 c.cards.enabled
                     && c.cards
@@ -392,6 +423,7 @@ impl Config {
                 "Check victory thresholds, timing and duplicate conditions.",
             )?;
             let present = match w.kind.as_str() {
+                _ if c.rules == 1 => c.reference_goal(&w.kind),
                 "leaders" => true,
                 "points" => c.has("mission"),
                 "open" | "quiet" => c.has("orders"),
@@ -435,6 +467,9 @@ impl Config {
         let c = &self.cards;
         if !c.enabled {
             return Ok(());
+        }
+        if self.separate_identity() {
+            return self.check_table_deck();
         }
 
         ensure(

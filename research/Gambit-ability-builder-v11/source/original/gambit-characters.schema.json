@@ -1,0 +1,1335 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Gambit character catalog · version 1",
+  "description": "Rules for proposed characters in the offline guide. Each character is a collection of powers. The table provides mission history, targets, role assignments and host settings. Additional checks enforce referential integrity, compatible effects, target ranges and unique IDs.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "characters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/character"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "version",
+    "characters"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "character": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "Permanent key, unchanged when a display name changes."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "alignment": {
+          "type": "string",
+          "enum": [
+            "either",
+            "evil",
+            "good"
+          ],
+          "description": "Either is Neutral in the guide. Assign a side before dealing."
+        },
+        "identity": {
+          "type": "object",
+          "properties": {
+            "slot": {
+              "type": "string",
+              "enum": [
+                "character",
+                "character_or_office"
+              ]
+            },
+            "reveal": {
+              "type": "string",
+              "enum": [
+                "on_public_use",
+                "on_successful_pardon",
+                "secret"
+              ]
+            },
+            "leaderEligible": {
+              "type": "boolean"
+            },
+            "copies": {
+              "type": "string",
+              "enum": [
+                "repeatable",
+                "unique"
+              ]
+            }
+          },
+          "required": [
+            "slot",
+            "reveal",
+            "leaderEligible",
+            "copies"
+          ],
+          "additionalProperties": false
+        },
+        "knowledge": {
+          "type": "object",
+          "properties": {
+            "atDeal": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "own_leadership",
+                  "own_role",
+                  "own_side"
+                ]
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "evilAllies": {
+              "type": "string",
+              "enum": [
+                "if_evil_primary",
+                "none"
+              ]
+            },
+            "extraOffice": {
+              "const": "inherit_seat"
+            }
+          },
+          "required": [
+            "atDeal",
+            "evilAllies",
+            "extraOffice"
+          ],
+          "additionalProperties": false,
+          "description": "Owner-only information before character powers. An extra office does not change the underlying role or its ally access."
+        },
+        "ballot": {
+          "type": "string",
+          "enum": [
+            "by_assigned_side",
+            "pass_only",
+            "pass_or_fail"
+          ],
+          "description": "An action can constrain the normal mission ballot."
+        },
+        "powers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/power"
+          },
+          "minItems": 0,
+          "uniqueItems": true,
+          "description": "Can be empty. Powers are separate rules even when they share one use."
+        },
+        "goal": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "additional"
+                },
+                "allOf": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "all_other_survivors_charmed",
+                      "leader_died",
+                      "other_survivor_exists",
+                      "served_on_failure",
+                      "served_on_pass",
+                      "survive"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "kind",
+                "allOf"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Evaluated separately from team victory. All listed conditions must hold."
+        },
+        "roster": {
+          "type": "object",
+          "properties": {
+            "requires": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "minItems": 0,
+              "uniqueItems": true,
+              "description": "Hard dependencies by stable character ID."
+            },
+            "synergies": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "character": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^[a-z][a-z0-9-]*$"
+                  },
+                  "relation": {
+                    "type": "string",
+                    "enum": [
+                      "Alternative",
+                      "Caution",
+                      "Clue",
+                      "Counter",
+                      "Deception",
+                      "Evidence",
+                      "Pairing",
+                      "Personal goals",
+                      "Protection",
+                      "Required",
+                      "Timing"
+                    ]
+                  },
+                  "why": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "character",
+                  "relation",
+                  "why"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "requires",
+            "synergies"
+          ],
+          "additionalProperties": false
+        },
+        "card": {
+          "type": "object",
+          "properties": {
+            "summary": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rule": {
+              "type": "string",
+              "minLength": 1
+            },
+            "limits": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1
+                }
+              ]
+            }
+          },
+          "required": [
+            "summary",
+            "rule",
+            "limits",
+            "evidence"
+          ],
+          "additionalProperties": false,
+          "description": "Human-readable design text. No scripts or expressions are evaluated."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "alignment",
+        "identity",
+        "knowledge",
+        "ballot",
+        "powers",
+        "goal",
+        "roster",
+        "card"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "alignment": {
+                "const": "good"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "ballot": {
+                "const": "pass_only"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "alignment": {
+                "const": "evil"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "ballot": {
+                "const": "pass_or_fail"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "alignment": {
+                "const": "either"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "ballot": {
+                "const": "by_assigned_side"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "identity": {
+                "type": "object",
+                "properties": {
+                  "copies": {
+                    "const": "repeatable"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "powers": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "goal": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "identity": {
+                "type": "object",
+                "properties": {
+                  "slot": {
+                    "const": "character_or_office"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "alignment": {
+                "const": "either"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "power": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "action",
+            "passive_information",
+            "passive_modifier",
+            "reaction",
+            "start_information"
+          ],
+          "description": "A deal clue, automatic report, automatic rule change, player choice or event response."
+        },
+        "event": {
+          "type": "string",
+          "enum": [
+            "after_elimination",
+            "after_signals",
+            "before_captain_vote",
+            "deal",
+            "failed_mission_reveal",
+            "final",
+            "first_captain_loss_by_one",
+            "first_direct_scan",
+            "first_elimination",
+            "first_other_death",
+            "mission_commit",
+            "mission_reveal",
+            "next_mission_commit",
+            "second_mission_reveal",
+            "self_death",
+            "trial_open",
+            "trial_vote",
+            "unblocked_mission_strike"
+          ],
+          "description": "The window in which this rule can run. A score milestone alone does not fire it."
+        },
+        "seat": {
+          "type": "string",
+          "enum": [
+            "any",
+            "off",
+            "on"
+          ],
+          "description": "Whether the holder must be on the mission team, off it, or either."
+        },
+        "unlock": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/milestone"
+            }
+          ],
+          "description": "Null means no score requirement. Check the completed mission results available at the event."
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "another_round_remaining",
+              "before_final_shots",
+              "credible_evidence",
+              "evil_trails",
+              "final_shot_available",
+              "holder_is_not_leader",
+              "judge_has_priority",
+              "mission_shot_enabled",
+              "own_leader_random",
+              "prior_mission",
+              "round_1_or_2",
+              "round_1_to_4",
+              "spend_only_on_success",
+              "submit_fail",
+              "target_alive",
+              "trial_slot_available",
+              "warrant_active"
+            ]
+          },
+          "minItems": 0,
+          "uniqueItems": true,
+          "description": "Additional conditions are conjunctive."
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/selector"
+          },
+          "minItems": 0,
+          "uniqueItems": true,
+          "description": "Selectors run in order. Later selectors may refer to the first selection."
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "exactly_one_original_fail",
+              "pardon",
+              "separate_votes",
+              "single_ballot",
+              "strike",
+              "zero_or_multiple_original_fails"
+            ]
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "limit": {
+          "type": "object",
+          "properties": {
+            "uses": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                },
+                {
+                  "const": "each_event"
+                }
+              ],
+              "description": "Uses per game, or repeat on each eligible event."
+            },
+            "skipRounds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "sharedPool": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "assassin_host_setting",
+                    "one_shot"
+                  ]
+                }
+              ]
+            }
+          },
+          "required": [
+            "uses",
+            "skipRounds",
+            "sharedPool"
+          ],
+          "additionalProperties": false
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "attack",
+            "charm",
+            "communication",
+            "deception",
+            "information",
+            "investigation",
+            "office",
+            "protection",
+            "sabotage",
+            "signal",
+            "wager"
+          ],
+          "description": "Type visible to powers that inspect activity."
+        },
+        "ballot": {
+          "type": "string",
+          "enum": [
+            "must_fail",
+            "must_pass",
+            "unchanged"
+          ]
+        },
+        "illegal": {
+          "type": "boolean",
+          "description": "Voluntary mission powers are illegal. Ballot sabotage is tracked separately."
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/effect"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "event",
+        "seat",
+        "unlock",
+        "requires",
+        "targets",
+        "choices",
+        "limit",
+        "category",
+        "ballot",
+        "illegal",
+        "effects"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "start_information"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "event": {
+                "const": "deal"
+              },
+              "unlock": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "not": {
+                  "const": "action"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "illegal": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "enum": [
+                  "mission_commit",
+                  "next_mission_commit"
+                ]
+              },
+              "kind": {
+                "const": "action"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "illegal": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "not": {
+                  "enum": [
+                    "mission_commit",
+                    "next_mission_commit"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "illegal": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "milestone": {
+      "type": "object",
+      "properties": {
+        "track": {
+          "type": "string",
+          "enum": [
+            "failures",
+            "opponent_wins",
+            "successes"
+          ],
+          "description": "Count completed Pass results, Fail results, or mission wins by the side opposite the holder. Captain rejection points are excluded."
+        },
+        "atLeast": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3,
+          "description": "Inclusive count. The reveal includes the current mission. A choice before reveal uses only earlier results."
+        }
+      },
+      "required": [
+        "track",
+        "atLeast"
+      ],
+      "additionalProperties": false
+    },
+    "selector": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "type": "string",
+          "enum": [
+            "choose",
+            "random",
+            "remembered"
+          ]
+        },
+        "pool": {
+          "type": "string",
+          "enum": [
+            "any_living",
+            "evil",
+            "mission_member",
+            "opposite_of_target_including_dead",
+            "other_good",
+            "other_including_dead",
+            "other_living",
+            "other_living_mission_member",
+            "other_mission_member",
+            "other_suspect",
+            "other_uncharmed_living",
+            "past_mission",
+            "victim",
+            "warrant_target"
+          ]
+        },
+        "min": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "method",
+        "pool",
+        "min",
+        "max"
+      ],
+      "additionalProperties": false
+    },
+    "effect": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string",
+          "enum": [
+            "add",
+            "clear",
+            "compare",
+            "delay",
+            "hide",
+            "invert",
+            "nominate",
+            "notify",
+            "open_trial",
+            "override",
+            "prevent",
+            "redirect",
+            "remember",
+            "report",
+            "request",
+            "strike"
+          ],
+          "description": "Operation performed by this effect."
+        },
+        "value": {
+          "type": "string",
+          "enum": [
+            "any_opposing_power_at_table",
+            "any_team_power",
+            "any_victim_had_unused_action",
+            "any_victim_recorded_fail",
+            "apparent_side",
+            "both_side_activity_excluding_self",
+            "charmed",
+            "charmed_players",
+            "death_bell",
+            "direct",
+            "direct_strikes_this_mission",
+            "distinct_good_target_categories",
+            "either_target_acted",
+            "either_target_shielded",
+            "either_watched_player_acted",
+            "evil_approved_captain",
+            "evil_names_visible_to_seer",
+            "evil_on_both_teams",
+            "fallen_good_last_clue_with_round",
+            "first_mission_hit",
+            "forecast_to_result",
+            "heir_and_original_fail_presence",
+            "holder_as_seer_candidate",
+            "holder_from_seer",
+            "inspection_attempt",
+            "leader_in_locked_team",
+            "lethal_strike_to_holder",
+            "living_voters_strict_majority",
+            "next_captain_subject_to_vote",
+            "one_execution",
+            "one_unattributed_fail",
+            "opposing_pair_unlabelled",
+            "original_fail_on_marked_mission",
+            "own_fail_from_record_only",
+            "own_leader_name",
+            "pass_fail_or_decline",
+            "publish_zero_fails_preserve_originals",
+            "received_investigation_before_late_reports",
+            "same_apparent_side",
+            "same_case_one_mission",
+            "same_player_recorded_fail_twice",
+            "scan_distortion_this_mission",
+            "seer_candidates_unlabelled",
+            "submitted_count_differs_from_public",
+            "survived",
+            "suspected_by_fallen_player",
+            "tampering_attempted",
+            "target_action_categories",
+            "target_apparent_side_for_scans",
+            "target_original_or_bonus_fail",
+            "target_sent_verified_tip",
+            "team_power_count_capped_at_two",
+            "tracked",
+            "trust_note",
+            "victim_ever_recorded_fail",
+            "voluntary_user_count",
+            "warrant_target",
+            "warrant_warning",
+            "watched_pair"
+          ],
+          "description": "Named fact, signal, state change or rule."
+        },
+        "audience": {
+          "type": "string",
+          "enum": [
+            "heir",
+            "holder",
+            "oracle",
+            "random_living_good",
+            "seer",
+            "system",
+            "table",
+            "target",
+            "targets"
+          ]
+        },
+        "timing": {
+          "type": "string",
+          "enum": [
+            "after_result",
+            "after_signals",
+            "after_tips",
+            "at_trigger",
+            "final_reveal",
+            "mission_reveal",
+            "next_mission_reveal",
+            "verdict"
+          ]
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "bell",
+            "glow_and_message",
+            "internal",
+            "knock",
+            "private_report",
+            "public_notice",
+            "pulse",
+            "vibrate_or_beep_and_message"
+          ]
+        },
+        "truth": {
+          "type": "string",
+          "enum": [
+            "accurate",
+            "altered",
+            "apparent",
+            "decoy",
+            "inherited",
+            "possibly_inverted"
+          ],
+          "description": "Accuracy and deliberate misinformation are independent of who receives the report."
+        },
+        "evidence": {
+          "type": "string",
+          "enum": [
+            "confirmed_active_investigation",
+            "confirmed_fail",
+            "confirmed_fail_or_activity",
+            "none",
+            "positive_result",
+            "public",
+            "recipient"
+          ],
+          "description": "Conditions for a verified tip or public evidence. A clue about a side or a leader cannot establish activity."
+        },
+        "if": {
+          "type": "string",
+          "enum": [
+            "another_original_fail",
+            "any_target_acted",
+            "chosen_suspect_sentenced",
+            "good_investigator_fell",
+            "heir_alive",
+            "not_protected",
+            "oracle_present",
+            "prediction_correct",
+            "strike_chosen_and_unprotected",
+            "target_would_die"
+          ]
+        },
+        "selection": {
+          "const": "random_if_multiple"
+        },
+        "merge": {
+          "const": "one_bell_per_reveal"
+        },
+        "distortion": {
+          "type": "object",
+          "properties": {
+            "chance": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "flipOneOf": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "evil",
+                  "good"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "chance",
+            "flipOneOf"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "op",
+        "value",
+        "audience",
+        "timing",
+        "channel",
+        "truth",
+        "evidence"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "truth": {
+                "const": "possibly_inverted"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "distortion"
+            ],
+            "properties": {
+              "distortion": {
+                "type": "object"
+              },
+              "evidence": {
+                "const": "none"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "report"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "any_opposing_power_at_table",
+                  "any_team_power",
+                  "any_victim_had_unused_action",
+                  "any_victim_recorded_fail",
+                  "apparent_side",
+                  "both_side_activity_excluding_self",
+                  "distinct_good_target_categories",
+                  "either_target_shielded",
+                  "either_watched_player_acted",
+                  "evil_approved_captain",
+                  "evil_names_visible_to_seer",
+                  "evil_on_both_teams",
+                  "fallen_good_last_clue_with_round",
+                  "inspection_attempt",
+                  "leader_in_locked_team",
+                  "opposing_pair_unlabelled",
+                  "original_fail_on_marked_mission",
+                  "own_leader_name",
+                  "received_investigation_before_late_reports",
+                  "same_apparent_side",
+                  "same_player_recorded_fail_twice",
+                  "seer_candidates_unlabelled",
+                  "submitted_count_differs_from_public",
+                  "tampering_attempted",
+                  "target_action_categories",
+                  "target_original_or_bonus_fail",
+                  "target_sent_verified_tip",
+                  "team_power_count_capped_at_two",
+                  "victim_ever_recorded_fail",
+                  "voluntary_user_count"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "notify"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "charmed",
+                  "death_bell",
+                  "either_target_acted",
+                  "survived",
+                  "suspected_by_fallen_player",
+                  "tracked",
+                  "trust_note",
+                  "warrant_warning"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "remember"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "charmed_players",
+                  "heir_and_original_fail_presence",
+                  "warrant_target",
+                  "watched_pair"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "strike"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "direct"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "clear"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "warrant_target"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "prevent"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "direct_strikes_this_mission",
+                  "first_mission_hit",
+                  "one_execution",
+                  "scan_distortion_this_mission"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "redirect"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "lethal_strike_to_holder"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "hide"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "holder_from_seer",
+                  "own_fail_from_record_only"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "add"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "holder_as_seer_candidate",
+                  "one_unattributed_fail"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "override"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "publish_zero_fails_preserve_originals"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "invert"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "target_apparent_side_for_scans"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "open_trial"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "living_voters_strict_majority"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "delay"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "same_case_one_mission"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "request"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "pass_fail_or_decline"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "compare"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "forecast_to_result"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "nominate"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "next_captain_subject_to_vote"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

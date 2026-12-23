@@ -5,7 +5,7 @@ import { themeIds, type InspectCatalog, type Mode, type Theme, type View } from 
 import type { User } from "@supabase/supabase-js";
 import { HostSeats, NameCard, type TableProps } from "./lobby";
 import type { World } from "./themes/shared";
-import { readSetup, SetupEditor, VariantActions, VariantBanner, VariantRole, VariantScore } from "./variants";
+import { readSetup, identityName, SetupEditor, VariantActions, VariantBanner, VariantRole, VariantScore } from "./variants";
 import { scenes } from "./themes/scenes";
 import "./themes/table.css";
 
@@ -68,6 +68,22 @@ function Invite({ code }: { code: string }) {
 
 function Roster({ view, world: { Disguise, Portrait, characters } }: { view: View; world: World }) {
   const reservations = view.reservations ?? [];
+  const reference = view.variantView?.rules === 1;
+  // Everything here is already public to every seat.
+  const publicFacts = (index: number) => {
+    const p = view.variantView?.players[index];
+    if (!p || !reference) return [];
+    return [
+      view.phase !== "finished" && p.roleName,
+      p.identity && identityName(p.identity),
+      p.health !== undefined && p.alive && `${p.health} of ${p.maxHealth} health`,
+      p.handCount !== undefined && p.alive && `${p.handCount} ${p.handCount === 1 ? "card" : "cards"}`,
+      p.trialsHidden !== undefined && p.alive && `${p.trialsHidden} hidden trial ${p.trialsHidden === 1 ? "card" : "cards"}`,
+      !!p.trialsShown?.length && `Revealed ${p.trialsShown.join(", ")}`,
+      !!p.accusations && `${p.accusations} accusations`,
+      !!p.stocks && "In the stocks",
+    ];
+  };
   const occupied = view.players.length + reservations.length;
   return <section className="panel roster">
     <div className="panel-heading"><Users size={18} aria-hidden="true" /><h2>{{court:"The assembly", orbit:"Crew manifest", bay:"In the harbor", spy:"Field agents"}[view.theme ?? "court"]}</h2><span className="seat-total">{occupied}/{view.size}</span></div>
@@ -84,11 +100,12 @@ function Roster({ view, world: { Disguise, Portrait, characters } }: { view: Vie
             view.phase === "lobby" && player.confirmed && "Ready",
             player.bot && "Bot",
             player.away && "Away",
+            ...publicFacts(index),
             view.variantView?.players[index].equipment.join(", "),
             view.phase === "finished" && (view.variantView?.players[index].roleName ?? view.variantView?.players[index].role),
             view.phase === "finished" && view.variantView?.players[index].side,
             view.phase === "finished" && view.variantView?.players[index].personalWin && "Personal win",
-            player.alive && player.wounded && "Wounded",
+            !reference && player.alive && player.wounded && "Wounded",
             !player.alive && "Eliminated",
             view.phase === "finished" && player.role,
           ].filter(Boolean).join(" · ")}</span>
@@ -371,7 +388,7 @@ function GameTable({ view, busy, onAction, world, inspect }: TableProps & { worl
       </div>
       : <section className="panel action-panel">
         <div className="panel-heading"><Crown size={20} aria-hidden="true" /><h2>Waiting for the host</h2></div>
-        {view.variant && <p><strong>{view.variant.title}</strong> · Rules v{view.variant.version} · Up to {view.variant.limit} rounds</p>}
+        {view.variant && <p><strong>{view.variant.title}</strong> · {view.variant.rules === 1 ? "Reference rules" : "Gambit classic"} · Up to {view.variant.limit} rounds</p>}
         <p className="subtle">Everyone must confirm a name before play. {view.humanOnly ? "All seats need players." : "Empty seats fill with bots."}</p>
         {view.timers && <p className="subtle">Voting {view.timers.vote}s · Team {view.timers.team}s · Actions {view.timers.action}s</p>}
       </section>;

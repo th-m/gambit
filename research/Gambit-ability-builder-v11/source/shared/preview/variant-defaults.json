@@ -1,0 +1,711 @@
+{
+  "mission": {
+    "version": 1,
+    "catalog": 1,
+    "mode": "mission",
+    "title": "The silent crew",
+    "limit": 5,
+    "phases": [
+      {
+        "type": "council",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "mission",
+        "reaction": "simultaneous"
+      }
+    ],
+    "fallback": "draw",
+    "victory": [
+      {
+        "kind": "points",
+        "threshold": 3,
+        "timing": "now"
+      }
+    ],
+    "wounds": false,
+    "roles": [],
+    "cards": {
+      "enabled": false,
+      "hands": false,
+      "discard": false,
+      "equipment": false,
+      "range": false,
+      "reactions": false,
+      "handSize": 3,
+      "reshuffle": true,
+      "deck": []
+    },
+    "abilities": [],
+    "objective": {
+      "protectBoth": false,
+      "survive": false
+    },
+    "rules": 1
+  },
+  "election": {
+    "version": 1,
+    "catalog": 1,
+    "mode": "election",
+    "title": "Orders under seal",
+    "limit": 60,
+    "phases": [
+      {
+        "type": "election",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "orders",
+        "reaction": "sequential"
+      }
+    ],
+    "fallback": "draw",
+    "victory": [
+      {
+        "kind": "usurper",
+        "threshold": 3,
+        "timing": "now"
+      },
+      {
+        "kind": "open",
+        "threshold": 5,
+        "timing": "now"
+      },
+      {
+        "kind": "quiet",
+        "threshold": 6,
+        "timing": "now"
+      }
+    ],
+    "wounds": false,
+    "roles": [],
+    "cards": {
+      "enabled": false,
+      "hands": false,
+      "discard": false,
+      "equipment": false,
+      "range": false,
+      "reactions": false,
+      "handSize": 3,
+      "reshuffle": true,
+      "deck": []
+    },
+    "abilities": [],
+    "objective": {
+      "protectBoth": false,
+      "survive": false
+    },
+    "rules": 1
+  },
+  "hunt": {
+    "version": 1,
+    "catalog": 1,
+    "mode": "hunt",
+    "title": "The midnight watch",
+    "limit": 30,
+    "phases": [
+      {
+        "type": "hunt",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "investigate",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "dawn",
+        "reaction": "simultaneous"
+      },
+      {
+        "type": "vote",
+        "reaction": "simultaneous"
+      }
+    ],
+    "fallback": "draw",
+    "victory": [
+      {
+        "kind": "packGone",
+        "threshold": 1,
+        "timing": "now"
+      },
+      {
+        "kind": "parity",
+        "threshold": 1,
+        "timing": "now"
+      }
+    ],
+    "wounds": false,
+    "roles": [],
+    "cards": {
+      "enabled": false,
+      "hands": false,
+      "discard": false,
+      "equipment": false,
+      "range": false,
+      "reactions": false,
+      "handSize": 3,
+      "reshuffle": true,
+      "deck": []
+    },
+    "abilities": [],
+    "objective": {
+      "protectBoth": false,
+      "survive": false
+    },
+    "rules": 1,
+    "edition": "ultimate"
+  },
+  "hearing": {
+    "version": 1,
+    "catalog": 1,
+    "mode": "hearing",
+    "title": "The inquest",
+    "limit": 60,
+    "phases": [
+      {
+        "type": "turn",
+        "reaction": "sequential"
+      },
+      {
+        "type": "strike",
+        "reaction": "simultaneous"
+      }
+    ],
+    "fallback": "draw",
+    "victory": [
+      {
+        "kind": "cleared",
+        "threshold": 1,
+        "timing": "now"
+      },
+      {
+        "kind": "goodGone",
+        "threshold": 1,
+        "timing": "now"
+      }
+    ],
+    "wounds": false,
+    "roles": [],
+    "cards": {
+      "enabled": true,
+      "hands": true,
+      "discard": true,
+      "equipment": true,
+      "range": false,
+      "reactions": false,
+      "handSize": 3,
+      "reshuffle": true,
+      "deck": [
+        {
+          "name": "Whispered suspicion",
+          "effect": "accuse",
+          "copies": 35,
+          "power": 1,
+          "target": "other",
+          "visibility": "public",
+          "phase": "turn"
+        },
+        {
+          "name": "Sworn evidence",
+          "effect": "accuse",
+          "copies": 5,
+          "power": 3,
+          "target": "other",
+          "visibility": "public",
+          "phase": "turn"
+        },
+        {
+          "name": "Star witness",
+          "effect": "accuse",
+          "copies": 1,
+          "power": 7,
+          "target": "other",
+          "visibility": "public",
+          "phase": "turn"
+        },
+        {
+          "name": "Alibi",
+          "effect": "alibi",
+          "copies": 3,
+          "power": 1,
+          "target": "other",
+          "visibility": "public",
+          "phase": "turn"
+        },
+        {
+          "name": "Bonfire",
+          "effect": "arson",
+          "copies": 1,
+          "power": 1,
+          "target": "other",
+          "visibility": "public",
+          "phase": "turn"
+        },
+        {
+          "name": "Lifted ward",
+          "effect": "curse",
+          "copies": 1,
+          "power": 1,
+          "target": "other",
+          "visibility": "public",
+          "phase": "turn"
+        },
+        {
+          "name": "Forced gift",
+          "effect": "robbery",
+          "copies": 1,
+          "power": 1,
+          "target": "other",
+          "visibility": "public",
+          "phase": "turn"
+        },
+        {
+          "name": "Shifted blame",
+          "effect": "scapegoat",
+          "copies": 2,
+          "power": 1,
+          "target": "other",
+          "visibility": "public",
+          "phase": "turn"
+        },
+        {
+          "name": "Stocks",
+          "effect": "stocks",
+          "copies": 3,
+          "power": 1,
+          "target": "other",
+          "visibility": "public",
+          "phase": "turn"
+        },
+        {
+          "name": "Safe house",
+          "effect": "asylum",
+          "copies": 1,
+          "power": 1,
+          "target": "other",
+          "visibility": "public",
+          "phase": "turn"
+        },
+        {
+          "name": "Bound fates",
+          "effect": "matchmaker",
+          "copies": 2,
+          "power": 1,
+          "target": "other",
+          "visibility": "public",
+          "phase": "turn"
+        },
+        {
+          "name": "Good standing",
+          "effect": "piety",
+          "copies": 1,
+          "power": 1,
+          "target": "other",
+          "visibility": "public",
+          "phase": "turn"
+        },
+        {
+          "name": "Black Cat",
+          "effect": "cat",
+          "copies": 1,
+          "power": 1,
+          "target": "other",
+          "visibility": "public",
+          "phase": "turn"
+        },
+        {
+          "name": "Conspiracy",
+          "effect": "conspiracy",
+          "copies": 1,
+          "power": 1,
+          "target": "any",
+          "visibility": "public",
+          "phase": "turn"
+        },
+        {
+          "name": "Night",
+          "effect": "night",
+          "copies": 1,
+          "power": 1,
+          "target": "any",
+          "visibility": "public",
+          "phase": "turn"
+        }
+      ]
+    },
+    "abilities": [],
+    "objective": {
+      "protectBoth": false,
+      "survive": false
+    },
+    "rules": 1
+  },
+  "marshal": {
+    "version": 1,
+    "catalog": 1,
+    "mode": "marshal",
+    "title": "Last train west",
+    "limit": 100,
+    "phases": [
+      {
+        "type": "turn",
+        "reaction": "sequential"
+      }
+    ],
+    "fallback": "draw",
+    "victory": [
+      {
+        "kind": "marshalDown",
+        "threshold": 1,
+        "timing": "now"
+      },
+      {
+        "kind": "outlawsGone",
+        "threshold": 1,
+        "timing": "now"
+      }
+    ],
+    "wounds": true,
+    "roles": [],
+    "cards": {
+      "enabled": true,
+      "hands": true,
+      "discard": true,
+      "equipment": true,
+      "range": true,
+      "reactions": true,
+      "handSize": 4,
+      "reshuffle": true,
+      "deck": [
+        {
+          "name": "Warning shot",
+          "effect": "attack",
+          "copies": 25,
+          "power": 1,
+          "target": "other",
+          "visibility": "public",
+          "phase": "turn",
+          "suits": [
+            "AS",
+            "2C",
+            "3C",
+            "4C",
+            "5C",
+            "6C",
+            "7C",
+            "8C",
+            "9C",
+            "QH",
+            "KH",
+            "AH",
+            "2D",
+            "3D",
+            "4D",
+            "5D",
+            "6D",
+            "7D",
+            "8D",
+            "9D",
+            "10D",
+            "JD",
+            "QD",
+            "KD",
+            "AD"
+          ]
+        },
+        {
+          "name": "Sidestep",
+          "effect": "shield",
+          "copies": 12,
+          "power": 1,
+          "target": "self",
+          "visibility": "private",
+          "phase": "turn",
+          "suits": [
+            "10C",
+            "JC",
+            "QC",
+            "KC",
+            "AC",
+            "2S",
+            "3S",
+            "4S",
+            "5S",
+            "6S",
+            "7S",
+            "8S"
+          ]
+        },
+        {
+          "name": "Field kit",
+          "effect": "heal",
+          "copies": 6,
+          "power": 1,
+          "target": "self",
+          "visibility": "public",
+          "phase": "turn",
+          "suits": [
+            "6H",
+            "7H",
+            "8H",
+            "9H",
+            "10H",
+            "JH"
+          ]
+        },
+        {
+          "name": "House round",
+          "effect": "saloon",
+          "copies": 1,
+          "power": 1,
+          "target": "any",
+          "visibility": "public",
+          "phase": "turn",
+          "suits": [
+            "5H"
+          ]
+        },
+        {
+          "name": "Supply cache",
+          "effect": "draw",
+          "copies": 2,
+          "power": 2,
+          "target": "self",
+          "visibility": "public",
+          "phase": "turn",
+          "suits": [
+            "9S",
+            "9S"
+          ]
+        },
+        {
+          "name": "Payroll",
+          "effect": "draw",
+          "copies": 1,
+          "power": 3,
+          "target": "self",
+          "visibility": "public",
+          "phase": "turn",
+          "suits": [
+            "3H"
+          ]
+        },
+        {
+          "name": "Trading post",
+          "effect": "store",
+          "copies": 2,
+          "power": 1,
+          "target": "any",
+          "visibility": "public",
+          "phase": "turn",
+          "suits": [
+            "9C",
+            "QS"
+          ]
+        },
+        {
+          "name": "Quick hands",
+          "effect": "panic",
+          "copies": 4,
+          "power": 1,
+          "target": "other",
+          "visibility": "public",
+          "phase": "turn",
+          "suits": [
+            "JH",
+            "QH",
+            "AH",
+            "8D"
+          ]
+        },
+        {
+          "name": "Sabotage",
+          "effect": "strip",
+          "copies": 4,
+          "power": 1,
+          "target": "other",
+          "visibility": "public",
+          "phase": "turn",
+          "suits": [
+            "KH",
+            "9D",
+            "10D",
+            "JD"
+          ]
+        },
+        {
+          "name": "Crossfire",
+          "effect": "gatling",
+          "copies": 1,
+          "power": 1,
+          "target": "any",
+          "visibility": "public",
+          "phase": "turn",
+          "suits": [
+            "10H"
+          ]
+        },
+        {
+          "name": "Ambush",
+          "effect": "raid",
+          "copies": 2,
+          "power": 1,
+          "target": "any",
+          "visibility": "public",
+          "phase": "turn",
+          "suits": [
+            "KD",
+            "AD"
+          ]
+        },
+        {
+          "name": "Standoff",
+          "effect": "duel",
+          "copies": 3,
+          "power": 1,
+          "target": "other",
+          "visibility": "public",
+          "phase": "turn",
+          "suits": [
+            "QD",
+            "JS",
+            "8C"
+          ]
+        },
+        {
+          "name": "Swift horse",
+          "effect": "mustang",
+          "copies": 2,
+          "power": 1,
+          "target": "self",
+          "visibility": "public",
+          "phase": "turn",
+          "suits": [
+            "8H",
+            "9H"
+          ]
+        },
+        {
+          "name": "Spyglass",
+          "effect": "scope",
+          "copies": 1,
+          "power": 1,
+          "target": "self",
+          "visibility": "public",
+          "phase": "turn",
+          "suits": [
+            "AS"
+          ]
+        },
+        {
+          "name": "Water barrel",
+          "effect": "barrel",
+          "copies": 2,
+          "power": 1,
+          "target": "self",
+          "visibility": "public",
+          "phase": "turn",
+          "suits": [
+            "QS",
+            "KS"
+          ]
+        },
+        {
+          "name": "Holding cell",
+          "effect": "jail",
+          "copies": 3,
+          "power": 1,
+          "target": "other",
+          "visibility": "public",
+          "phase": "turn",
+          "suits": [
+            "JS",
+            "10S",
+            "4H"
+          ]
+        },
+        {
+          "name": "Lit fuse",
+          "effect": "dynamite",
+          "copies": 1,
+          "power": 1,
+          "target": "self",
+          "visibility": "public",
+          "phase": "turn",
+          "suits": [
+            "2H"
+          ]
+        },
+        {
+          "name": "Rapid pistol",
+          "effect": "volcanic",
+          "copies": 2,
+          "power": 1,
+          "target": "self",
+          "visibility": "public",
+          "phase": "turn",
+          "suits": [
+            "10S",
+            "10C"
+          ]
+        },
+        {
+          "name": "Long revolver",
+          "effect": "reach",
+          "copies": 3,
+          "power": 2,
+          "target": "self",
+          "visibility": "public",
+          "phase": "turn",
+          "suits": [
+            "JC",
+            "QC",
+            "KS"
+          ]
+        },
+        {
+          "name": "Saddle rifle",
+          "effect": "reach",
+          "copies": 1,
+          "power": 3,
+          "target": "self",
+          "visibility": "public",
+          "phase": "turn",
+          "suits": [
+            "KC"
+          ]
+        },
+        {
+          "name": "Cavalry carbine",
+          "effect": "reach",
+          "copies": 1,
+          "power": 4,
+          "target": "self",
+          "visibility": "public",
+          "phase": "turn",
+          "suits": [
+            "AC"
+          ]
+        },
+        {
+          "name": "Long sight",
+          "effect": "reach",
+          "copies": 1,
+          "power": 5,
+          "target": "self",
+          "visibility": "public",
+          "phase": "turn",
+          "suits": [
+            "8S"
+          ]
+        }
+      ]
+    },
+    "abilities": [],
+    "objective": {
+      "protectBoth": false,
+      "survive": false
+    },
+    "rules": 1
+  }
+}
