@@ -1,3 +1,5 @@
+#[cfg(test)]
+mod busy;
 mod sms;
 
 use std::sync::Arc;
@@ -66,6 +68,9 @@ impl ApiError {
         )
     }
 }
+
+/// Longer than a healthy workflow needs to close an expired decision.
+const OVERDUE_MS: u64 = 5_000;
 
 impl From<ServiceError> for ApiError {
     fn from(error: ServiceError) -> Self {
@@ -240,7 +245,18 @@ impl Api {
         }
         if kind == "view" {
             let snapshot = self.store.load(&code, None).await?;
-            return private_view(&snapshot, &actor, &code, &kind);
+            let view = private_view(&snapshot, &actor, &code, &kind)?;
+            let game = snapshot.game()?;
+            let now = chrono::Utc::now().timestamp_millis() as u64;
+            // The workflow closes a decision at its deadline. If it stopped, no
+            // later answer is accepted, so a seated player's refresh restarts it.
+            // The table is still worth showing when that fails; they refresh again.
+            if game.deadline_ms().is_some_and(|due| now > due + OVERDUE_MS) {
+                let _ = self
+                    .notify_match(&code, game, snapshot.callback_id.as_deref())
+                    .await;
+            }
+            return Ok(view);
         }
 
         if matches!(kind.as_str(), "join" | "rejoin") {
@@ -307,8 +323,12 @@ impl Api {
         // Reload on a racing write. A full table can have nine other ballots
         // plus ability choices and bot advancement. Never rewrite the command:
         // its original revision bounds the vote and its receipt guards replay.
+        let mut newer: Option<Snapshot> = None;
         for _ in 0..20 {
-            let previous = self.store.load(code, Some((actor, id))).await?;
+            let previous = match newer.take() {
+                Some(snapshot) => snapshot,
+                None => self.store.load(code, Some((actor, id))).await?,
+            };
             if previous.status == "expired" {
                 return Err(ApiError::expired());
             }
@@ -358,7 +378,12 @@ impl Api {
             match snapshot.status.as_str() {
                 "active" => return Err(ApiError::active()),
                 "expired" => return Err(ApiError::expired()),
-                "stale" if matches!(kind, "join" | "rejoin" | "vote" | "respond") => continue,
+                "stale" if matches!(kind, "join" | "rejoin" | "vote" | "respond") => {
+                    // The losing write waited its turn on the room's row lock, so
+                    // its reply already holds the table to answer. Databases
+                    // without that migration send no state and need a reload.
+                    newer = Some(snapshot).filter(|s| s.state.is_some());
+                }
                 "stale" => return Err(ApiError::conflict()),
                 "missing" => return Err(ApiError::missing()),
                 "finished" => return Err(ApiError::new(StatusCode::CONFLICT, "Game has finished")),
@@ -370,8 +395,11 @@ impl Api {
                 }
                 "ok" => {
                     let view = private_view(&snapshot, actor, code, kind)?;
-                    self.notify_match(code, snapshot.game()?, snapshot.callback_id.as_deref())
-                        .await?;
+                    let after = snapshot.game()?;
+                    if !still_waiting(kind, previous.game()?, after, now) {
+                        self.notify_match(code, after, snapshot.callback_id.as_deref())
+                            .await?;
+                    }
                     return Ok(view);
                 }
                 _ => return Err(ServiceError::new("Unexpected game command result").into()),
@@ -379,6 +407,21 @@ impl Api {
         }
         Err(ApiError::conflict())
     }
+}
+
+/// The match workflow sleeps until the open decision's deadline. Waking it for a
+/// ballot that neither closes the round nor changes that deadline does nothing
+/// except use a Lambda slot while the rest of the table is answering.
+fn still_waiting(kind: &str, before: &Game, after: &Game, now: u64) -> bool {
+    if !matches!(kind, "vote" | "respond")
+        || after.finished()
+        || after.deadline_ms().is_none()
+        || after.deadline_ms() != before.deadline_ms()
+    {
+        return false;
+    }
+    let mut next = after.clone();
+    next.advance_at(now).is_ok() && next.revision == after.revision
 }
 
 fn admission(kind: &str, id: &str, code: Option<&str>) -> Value {

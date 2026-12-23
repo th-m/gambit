@@ -114,7 +114,7 @@ impl Supabase {
         Ok(Self::new(&origin, key)?)
     }
 
-    fn new(origin: &str, service_key: String) -> Result<Self, ServiceError> {
+    pub fn new(origin: &str, service_key: String) -> Result<Self, ServiceError> {
         let mut base =
             Url::parse(origin).map_err(|_| ServiceError::new("Invalid Supabase origin"))?;
         let local = matches!(base.host_str(), Some("localhost" | "127.0.0.1" | "[::1]"));

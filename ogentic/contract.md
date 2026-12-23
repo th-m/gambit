@@ -73,7 +73,7 @@ Send the zero-based option index and the exact wave from that view. Empty option
 {"id":"decision-1","type":"respond","code":"ABCDEF","revision":18,"wave":1,"choice":0}
 ```
 
-Responses may share the revision where their wave opened. The server requires a pending prompt for this player, the same wave, and a revision within that window. Duplicate IDs replay without counting again. A different ID cannot alter an accepted choice. Each wave has one absolute deadline. A timeout fills only missing choices via the kernel. An optional `timeout` map in the configuration associates phase names with default option indexes.
+Responses may share the revision where their wave opened. The server requires a pending prompt for this player, the same wave, and a revision within that window. Duplicate IDs replay without counting again. A different ID cannot alter an accepted choice. Clients resend an unconfirmed choice under its original ID until the deadline. An answer that neither closes the wave nor changes its deadline does not wake the match workflow. A seated player's refresh wakes it when a deadline is more than five seconds overdue. Each wave has one absolute deadline. A timeout fills only missing choices via the kernel. An optional `timeout` map in the configuration associates phase names with default option indexes.
 
 ## Classic play and deadlines
 

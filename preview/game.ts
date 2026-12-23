@@ -101,6 +101,7 @@ export type View = {
 };
 
 export type GameAction = {
+  id?: string;
   type: "create" | "join" | "view" | "leave" | "settings" | "start" | "vote" | "team" | "ability" | "skip" | "guess"
     | "respond" | "confirm" | "suggest" | "reserve" | "release" | "request" | "withdraw" | "approve" | "deny" | "assign" | "remove" | "rejoin";
   timers?: Timers;
@@ -157,6 +158,36 @@ export class CommandError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
 }
 
+/** A decision this tab has sent but the server has not confirmed. */
+export type Unsent = { member?: number; phase: Phase; round: number; until: number; action: GameAction };
+const decisions: string[] = ["vote", "team", "ability", "skip", "guess", "respond"];
+const unsentKey = (code: string) => "gambit-unsent:" + code;
+
+export const isDecision = (action: GameAction) => decisions.includes(action.type);
+
+// Session storage survives a reload, stays in this tab and is cleared once the
+// answer lands or its decision closes. Storage can be blocked, so never require it.
+export function keepUnsent(code: string, unsent?: Unsent) {
+  try {
+    if (unsent) sessionStorage.setItem(unsentKey(code), JSON.stringify(unsent));
+    else sessionStorage.removeItem(unsentKey(code));
+  } catch { /* The answer still sends from memory. */ }
+}
+
+export function readUnsent(code: string): Unsent | undefined {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(unsentKey(code)) ?? "null");
+    if (typeof value?.until === "number" && typeof value.action?.id === "string" && decisions.includes(value.action.type)) return value;
+  } catch { /* Treat a damaged entry as absent. */ }
+}
+
+/** The same player still faces the same open decision. */
+export function stillOpen(unsent: Unsent, view: View) {
+  return unsent.member === view.meMember && unsent.phase === view.phase && unsent.round === view.round &&
+    view.actions.includes(unsent.action.type) &&
+    (unsent.action.type !== "respond" || unsent.action.wave === view.variantView?.wave);
+}
+
 type InspectAction = { type: "inspectCatalog"; code: string; size: number; variant: VariantConfig };
 export type CatalogPreview = {defaults: string[]; characters: VariantCharacter[]; conflict: string | null};
 export type InspectCatalog = (variant: VariantConfig, size: number, signal: AbortSignal) => Promise<CatalogPreview>;
@@ -170,10 +201,18 @@ export async function inspectCatalog(token:string, code:string, variant: Variant
   return value;
 }
 
-async function sendCommand(token: string, action: GameAction | InspectAction | { type: "active" }, signal?: AbortSignal) {
+async function sendCommand(token: string, action: GameAction | InspectAction | { type: "active" }, signal?: AbortSignal, until?: number) {
   const url = commandEndpoint();
   const body = JSON.stringify({ id: crypto.randomUUID(), ...action });
   const headers = { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
+  // A decision keeps trying until its deadline. A fast device clock must not cost
+  // it the attempts every other command gets.
+  const again = (attempt: number, limit: number) => attempt < limit || (until !== undefined && Date.now() < until);
+  const pause = async (attempt: number) => {
+    const delay = Math.min(1200, 200 * 2 ** attempt) * (1 + Math.random());
+    await new Promise(resolve => setTimeout(resolve, delay));
+    signal?.throwIfAborted();
+  };
   for (let attempt = 0; ; attempt++) {
     let response: Response;
     try {
@@ -181,16 +220,17 @@ async function sendCommand(token: string, action: GameAction | InspectAction | {
       response = await fetch(url, { method: "POST", headers, body, signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
     } catch (error) {
       if (signal?.aborted) throw error;
-      if (attempt === 0) continue;
+      if (again(attempt, 1)) {
+        if (until !== undefined) await pause(attempt);
+        continue;
+      }
       throw new Error("Could not reach the game. Check your connection and try again.");
     }
     // A vote can wake every browser at once. Spread retries across the next
     // few seconds and reuse the original command ID so a move runs only once.
-    if (response.status === 503 && attempt < 4) {
+    if (response.status === 503 && again(attempt, 4)) {
       await response.body?.cancel().catch(() => {});
-      const delay = Math.min(1200, 200 * 2 ** attempt) * (1 + Math.random());
-      await new Promise(resolve => setTimeout(resolve, delay));
-      signal?.throwIfAborted();
+      await pause(attempt);
       continue;
     }
     const value = await response.json().catch(() => null);
@@ -201,8 +241,8 @@ async function sendCommand(token: string, action: GameAction | InspectAction | {
   }
 }
 
-export async function command(token: string, action: GameAction, signal?: AbortSignal): Promise<View> {
-  const value = await sendCommand(token, action, signal);
+export async function command(token: string, action: GameAction, signal?: AbortSignal, until?: number): Promise<View> {
+  const value = await sendCommand(token, action, signal, until);
   if (typeof value?.code !== "string" || !Number.isInteger(value.revision) || !Array.isArray(value.players) ||
     !Array.isArray(value.actions) || !Array.isArray(value.team) || !Array.isArray(value.log)) {
     throw new Error("The game server returned an invalid table.");

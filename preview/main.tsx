@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { ArrowLeft, ArrowRight, CircleAlert, DoorOpen, KeyRound, MessageSquareText, Shield, Swords, Users } from "lucide-react";
 import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate, useParams, useLocation } from "react-router";
 import type { Session } from "@supabase/supabase-js";
-import { activeRoom, command, CommandError, inspectCatalog, leaveRoom, localGame, localIdentity, supabase } from "./game";
+import { activeRoom, command, CommandError, inspectCatalog, isDecision, keepUnsent, leaveRoom, localGame, localIdentity, readUnsent, stillOpen, supabase, type Unsent } from "./game";
 import type { GameAction, InspectCatalog, Membership, View } from "./game";
 import { Table } from "./table";
 import "./styles.css";
@@ -315,12 +315,16 @@ function useGameSignal(code: string, beep: string | undefined) {
   return [cue, setCue] as const;
 }
 
+const late = "Time ran out before your answer arrived. The table used the default choice.";
+
 type RoomProps = { token: string; code: string; session?: Session | null };
 function Room({ token, code, session }: RoomProps) {
   const navigate = useNavigate();
   const [view, setView] = useState<View>();
   const [busy, setBusy] = useState(false);
   const submitting = useRef(false);
+  const sending = useRef<{ unsent: Unsent; timeouts: number; stop: AbortController } | undefined>(undefined);
+  const [waiting, setWaiting] = useState(false);
   const [problem, setProblem] = useState("");
   const [connection, setConnection] = useState("");
   const [offer, setOffer] = useState<Membership>();
@@ -343,6 +347,7 @@ function Room({ token, code, session }: RoomProps) {
       if (signal?.aborted) return;
       publish(incoming);
       setConnection("");
+      return true;
     } catch (error) {
       if (signal?.aborted) return;
       if (error instanceof CommandError && [400, 403, 404, 410].includes(error.status)) {
@@ -376,10 +381,12 @@ function Room({ token, code, session }: RoomProps) {
         return;
       }
       inFlight = true;
-      try { await refresh(controller.signal); }
+      let loaded: boolean | undefined;
+      try { loaded = await refresh(controller.signal); }
       finally {
         inFlight = false;
-        last = Date.now();
+        // A refused read must not leave the table stale until the next slow poll.
+        last = loaded ? Date.now() : 0;
         if (shouldRefresh) {
           shouldRefresh = false;
           void load();
@@ -423,6 +430,56 @@ function Room({ token, code, session }: RoomProps) {
     return () => { clearTimeout(timer); controller.abort(); };
   }, [view?.deadline, refresh]);
 
+  // Send one decision until it lands or its deadline closes. The saved copy lets a
+  // reloaded page finish the job under the same command ID, so it counts once.
+  async function deliver(unsent: Unsent, from: View) {
+    const stop = new AbortController();
+    sending.current = { unsent, timeouts: from.timeoutCount ?? 0, stop };
+    keepUnsent(code, unsent);
+    const notice = window.setTimeout(() => setWaiting(true), 500);
+    try {
+      const next = await command(token, unsent.action, stop.signal, unsent.until);
+      publish(next);
+      setVoteRevision(unsent.action.type === "vote" ? next.revision : undefined);
+      return true;
+    } catch (error) {
+      // The table moved on. The effect below explains it if time ran out.
+      if (stop.signal.aborted) return false;
+      if (Date.now() >= unsent.until && (!(error instanceof CommandError) || error.status === 503)) {
+        setProblem(late);
+        void refresh();
+        return false;
+      }
+      throw error;
+    } finally {
+      clearTimeout(notice);
+      setWaiting(false);
+      keepUnsent(code);
+      sending.current = undefined;
+    }
+  }
+
+  useEffect(() => {
+    if (!view) return;
+    const current = sending.current;
+    if (current) {
+      if (!stillOpen(current.unsent, view)) {
+        if ((view.timeoutCount ?? 0) > current.timeouts) setProblem(late);
+        current.stop.abort();
+      }
+      return;
+    }
+    const saved = readUnsent(code);
+    if (!saved || submitting.current) return;
+    if (Date.now() >= saved.until || !stillOpen(saved, view)) return keepUnsent(code);
+    submitting.current = true;
+    setBusy(true);
+    void deliver(saved, view).catch(error => setProblem(errorMessage(error))).finally(() => {
+      submitting.current = false;
+      setBusy(false);
+    });
+  });
+
   async function act(action: GameAction) {
     if (!view || submitting.current) return false;
     submitting.current = true;
@@ -433,9 +490,12 @@ function Room({ token, code, session }: RoomProps) {
         await leaveRoom(token, code, view.revision);
         navigate("/", { replace: true });
       } else {
-        const next = await command(token, { ...action, code, revision: view.revision });
-        publish(next);
-        setVoteRevision(action.type === "vote" ? next.revision : undefined);
+        const full = { ...action, id: crypto.randomUUID(), code, revision: view.revision };
+        if (isDecision(action) && view.deadline) {
+          return await deliver({ member: view.meMember, phase: view.phase, round: view.round, until: view.deadline, action: full }, view);
+        }
+        publish(await command(token, full));
+        setVoteRevision(undefined);
       }
       return true;
     } catch (error) {
@@ -468,6 +528,7 @@ function Room({ token, code, session }: RoomProps) {
   return <main className={"site-width room world-" + (view.theme ?? "court")} data-theme={view.theme ?? "court"}>
     {connection && <Alert message={connection} />}
     {problem && <Alert message={problem} />}
+    {waiting && <p className="vote-confirmed" role="status">Sending your answer… Keep this page open.</p>}
     {cue && <div className="message private-cue" role="status">
       <span>{view.variantView
         ? <><strong>Signal received.</strong> Check your role clues and the table log.</>
