@@ -34,6 +34,12 @@ import { design, Hearts, presets, Trials } from "./table-art";
 
 export const label = (s: string) => s.replace(/-/g, " ").replace(/\b\w/g, (x) => x.toUpperCase());
 export const mode = (v: View) => v.variant?.mode ?? "classic";
+// The coven wakes at the opening and each Night. One player can hold
+// multiple Witch cards, and a clue about an eliminated partner stays in the log.
+export function hasWitchPartner(v: View) {
+  return v.variantView?.clues?.some(([i, evil]) => evil && i !== v.me && v.players[i]?.alive);
+}
+
 export function inquestSide(v: View, i: number) {
   if (!v.winner || mode(v) !== "hearing") return;
   const side = v.variantView?.players[i]?.side;
@@ -560,8 +566,10 @@ export function PrivateInfo({
           </small>
         </div>
       )}
-      {!v.winner && vv?.identity === "Witch" && (
-        <p>At night, agree on a target with the other Witches. Seven seconds of agreement locks your pick.</p>
+      {!v.winner && seat.alive && vv?.identity === "Witch" && (
+        <p>{hasWitchPartner(v)
+          ? "At night, choose a target together. The target locks when all living Witches agree for 7 seconds."
+          : "At night, choose a target. When you act alone, your pick locks after 7 seconds."}</p>
       )}
       {!v.winner && isConstable && (
         <p>Constable · Protect one other player at night while this card stays hidden.</p>

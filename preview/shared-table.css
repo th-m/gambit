@@ -405,6 +405,7 @@ body:has(.skin-mission) {
 }
 .sequence,
 .shared-table .hand,
+.shared-table .final-roles,
 .shared-table .finish {
   border: 1px solid var(--line);
   border-radius: 0.9rem;
@@ -412,6 +413,15 @@ body:has(.skin-mission) {
   background: var(--page);
   padding: 1rem;
   flex: 1 1 15rem;
+}
+.shared-table .finish {
+  display: grid;
+  gap: 0.35rem;
+  border-color: var(--light);
+  scroll-margin-top: 0.5rem;
+}
+.shared-table .finish h2 {
+  color: var(--light);
 }
 .shared-table .hand {
   flex: 2 1 22rem;

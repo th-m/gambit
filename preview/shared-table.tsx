@@ -1,5 +1,5 @@
 import type { World } from "./themes/shared";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronUp, Clock, Layers, Minus, Moon, Sun, Timer, X } from "lucide-react";
 import { Link } from "react-router";
 import type { View } from "./game";
@@ -10,6 +10,7 @@ import { Backdrop, presets } from "./table-art";
 import {
   actor,
   inquestSide,
+  label,
   Count,
   Goals,
   missionNumber,
@@ -59,20 +60,27 @@ const stepTitle: Record<string, string> = {
   badge: "Sheriff election",
   lynch: "Village vote",
 };
+function inquestResult(v: View) {
+  return mode(v) === "hearing" && (v.winner === "good" || v.winner === "evil");
+}
 function sequence(v: View) {
+  if (v.winner) {
+    const title = inquestResult(v)
+      ? v.winner === "good" ? "Town wins" : "Witches win"
+      : v.variantView?.personalWin ? "You win" : v.winner === "draw" ? "Draw" : label(v.winner) + " wins";
+    return ["", title, v.reason];
+  }
   const s = v.variantView?.step ?? v.phase;
   const player = actor(v);
   const now =
     v.decision?.kind === "opening"
       ? "Read your role"
-      : v.winner
-        ? "Game over"
-        : (stepTitle[s] ??
-          (v.decision?.kind === "secret"
-            ? mode(v) === "hunt"
-              ? "Night"
-              : "Secret actions"
-            : "Table decision"));
+      : (stepTitle[s] ??
+        (v.decision?.kind === "secret"
+          ? mode(v) === "hunt"
+            ? "Night"
+            : "Secret actions"
+          : "Table decision"));
   const turn = v.variantView?.table?.turn;
   const following =
     turn == null
@@ -102,12 +110,10 @@ function sequence(v: View) {
   return [
     previous?.replace("Not a Witch", "Not guilty") || "Table ready",
     player != null ? who(v, player) + " · " + now : now,
-    v.winner
-      ? v.reason
-      : v.decision?.kind === "opening"
-        ? "Play begins"
-        : (next[s] ??
-          (mode(v) === "hunt" ? "Daybreak" : mode(v) === "election" ? "Next nomination" : "Resolve action")),
+    v.decision?.kind === "opening"
+      ? "Play begins"
+      : (next[s] ??
+        (mode(v) === "hunt" ? "Daybreak" : mode(v) === "election" ? "Next nomination" : "Resolve action")),
   ];
 }
 function consequence(v: View) {
@@ -207,6 +213,8 @@ function Session(props: Props) {
   const root = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLElement>(null);
   const main = useRef<HTMLButtonElement>(null);
+  const result = useRef<HTMLElement>(null);
+  const dock = useRef<HTMLElement>(null);
   const asked = useRef(false);
   const prior = useRef<Panel | null>(null);
   const ready = poll && now >= poll.at;
@@ -216,7 +224,6 @@ function Session(props: Props) {
   const elapsed = Math.max(0, Math.floor((now - d.startedAt) / 1000));
   const timeline = sequence(v);
   const sub = vv?.submitted ?? v.submitted;
-  const inquestResult = id === "hearing" && (v.winner === "good" || v.winner === "evil");
   const won = vv?.winners?.includes(v.me) ?? (vv?.side === v.winner);
   const committed =
     (vv?.step === "ballot" || (!vv && v.phase === "mission")) &&
@@ -229,6 +236,20 @@ function Session(props: Props) {
   function close() {
     show(panel === "poll" ? prior.current : null);
   }
+  function showOutcome() {
+    const summary = result.current;
+    if (!summary || !dock.current) return;
+    summary.focus({ preventScroll: true });
+    const bounds = summary.getBoundingClientRect();
+    if (bounds.top < 0 || bounds.bottom > dock.current.getBoundingClientRect().top) {
+      summary.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }
+  // Move to the result once, even when the last move came in while reading
+  // the bottom of a long roster. Later updates must leave the reader in place.
+  useLayoutEffect(() => {
+    if (v.winner) showOutcome();
+  }, [v.winner]);
   useEffect(() => {
     const t = setInterval(() => time(Date.now()), 350);
     return () => clearInterval(t);
@@ -288,6 +309,13 @@ function Session(props: Props) {
             </button>
           )}
         </header>
+        {v.winner && (
+          <section className="finish" ref={result} tabIndex={-1} aria-labelledby="outcome">
+            <h2 id="outcome">{timeline[1]}</h2>
+            {inquestResult(v) && <strong>{won ? "You won" : "You lost"}</strong>}
+            <p>{v.reason}</p>
+          </section>
+        )}
         <div className="roster">
           {v.players.map((p, i) =>
             i === v.me ? null : (
@@ -302,16 +330,7 @@ function Session(props: Props) {
           )}
         </div>
         {v.winner ? (
-          <section className="finish">
-            {inquestResult ? (
-              <>
-                <h2>{v.winner === "good" ? "Town wins" : "Witches win"}</h2>
-                <strong>{won ? "You won" : "You lost"}</strong>
-              </>
-            ) : (
-              <h2>{vv?.personalWin ? "You win" : v.winner === "draw" ? "Draw" : v.winner + " wins"}</h2>
-            )}
-            <p>{v.reason}</p>
+          <section className="final-roles" aria-label="Final roles">
             {v.players.map((_, i) => (
               <p key={i}>
                 {who(v, i)} · {vv?.players[i]?.roleName ?? vv?.players[i]?.role ?? v.players[i].role} ·{" "}
@@ -440,12 +459,12 @@ function Session(props: Props) {
           </section>
         </div>
       )}
-      <footer className="dock">
+      <footer className="dock" ref={dock}>
         <button
           ref={main}
-          disabled={!available}
+          disabled={v.winner ? !!panel : !available}
           className={"restore " + (owed ? "owed" : "")}
-          onClick={() => show("action")}
+          onClick={() => v.winner ? showOutcome() : show("action")}
         >
           <span>
             <strong>
@@ -462,7 +481,7 @@ function Session(props: Props) {
             )}
           </span>
           {remaining != null && <b role="timer">{clock(remaining)}</b>}
-          {available && panel !== "action" && <ChevronUp />}
+          {(v.winner || (available && panel !== "action")) && <ChevronUp />}
         </button>
         <button
           className="profile"

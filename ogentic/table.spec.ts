@@ -374,6 +374,33 @@ test("a full table fits a small phone in every large format", async ({ request, 
   }
 });
 
+test("Inquest explains the seven-second lock to lone and partnered Witches", async ({ request, page }) => {
+  const room = await create(request, "hearing");
+  const v = (await room.all()).find(s => s.variantView!.identity === "Witch")!;
+  const vv = v.variantView!;
+  const partner = (v.me + 1) % v.size;
+  await page.route("**/command", route => route.fulfill({ json: v }));
+  // Two Witch cards can belong to just one person.
+  vv.trials = ["Witch", "Not a Witch", "Not a Witch", "Witch"].map(name => ({ name, revealed: false }));
+  vv.clues = [];
+  await page.goto("/game/" + v.code);
+  const sheet = page.getByRole("dialog");
+  await expect(sheet).toContainText("your pick locks after 7 seconds");
+  await expect(sheet).not.toContainText("choose a target together");
+  vv.clues = [[partner, true]];
+  vv.trials[3].name = "Not a Witch";
+  await page.reload();
+  await expect(sheet).toContainText("all living Witches agree for 7 seconds");
+  v.players[partner].alive = false;
+  v.decision!.kind = "secret";
+  vv.step = "tryalConfess";
+  vv.coven = { targets: [2], picks: {}, locked: null, lockAt: null };
+  await page.reload();
+  await expect(sheet.getByRole("heading", { name: "Witch · Choose a target", exact: true })).toBeVisible();
+  await page.locator(".profile").click();
+  await expect(sheet).toContainText("your pick locks after 7 seconds");
+});
+
 test("Inquest keeps a submitted Night private on reload and keeps trial slots in place", async ({ request, page }) => {
   await page.setViewportSize({ width: 320, height: 650 });
   const room = await create(request, "hearing");
@@ -385,6 +412,7 @@ test("Inquest keeps a submitted Night private on reload and keeps trial slots in
   const sheet = page.getByRole("dialog");
   v.decision!.kind = "secret";
   vv.step = "tryalConfess";
+  vv.clues = [[(v.me + 1) % v.size, true]];
   vv.players[v.me].faces = [{ name: "Not a Witch", by: 1 }, null, null, null];
   vv.coven = { targets: [1, 2], picks: {}, locked: null, lockAt: Date.now() + 8500 };
   vv.choices = [
@@ -411,6 +439,7 @@ test("Inquest keeps a submitted Night private on reload and keeps trial slots in
   await move.click();
   await expect(sheet).toContainText("Witches");
   delete vv.coven;
+  vv.clues = [];
   vv.identity = "Townsperson";
   await page.reload();
   await expect(move).toBeEnabled();
@@ -487,4 +516,48 @@ test("Inquest shows the saved play, one accusation count and the seat’s actual
   vv.winners = [0, 1, 2];
   await page.reload();
   await expect(page.locator(".finish strong")).toHaveText("You won");
+});
+
+test("a finished game brings the outcome above the phone dock, even from a long roster", async ({ request, page }) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  let v: View;
+  await page.route("**/command", route => route.fulfill({ json: v }));
+  const summary = page.locator(".finish");
+  async function visibleResult(title: string) {
+    await expect(summary.locator("h2")).toHaveText(title);
+    await expect(page.locator(".restore")).toHaveText(title);
+    const box = (await summary.boundingBox())!;
+    const dock = (await page.locator(".dock").boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(dock.y);
+  }
+  for (const mode of ["hearing", "mission", "classic", "election", "hunt", "marshal"] as const) {
+    v = (await create(request, mode, mode === "hearing" ? 8 : 20)).start;
+    v.decision!.kind = "public";
+    v.decision!.closesAt = null;
+    v.actions = [];
+    await page.goto("/game/" + v.code);
+    await page.locator(".roster").waitFor();
+    await page.evaluate(() => {
+      document.documentElement.style.setProperty("--badge", "64px");
+      window.scrollTo(0, document.body.scrollHeight);
+    });
+    v.winner = "good";
+    v.reason = "The game has ended.";
+    v.phase = "finished";
+    v.revision++;
+    v.decision!.id++;
+    v.decision!.kind = "finished";
+    if (v.variantView) v.variantView.personalWin = false;
+    const title = mode === "hearing" ? "Town wins" : "Good wins";
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await visibleResult(title);
+    await expect(page.locator(".roster > button")).toHaveCount(v.size - 1);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(page.getByRole("link", { name: "Return home" })).toBeInViewport();
+    await page.locator(".restore").click();
+    await visibleResult(title);
+    await page.reload();
+    await visibleResult(title);
+  }
 });
