@@ -30,6 +30,13 @@ function inventory() {
     }
     result[name]=digest(raw);
   }
+  for (const file of readdirSync(join(root,"table-art")).filter(name => name.endsWith(".webp"))) {
+    const name = "table-art/" + file;
+    const bytes = readFileSync(join(root,name));
+    if (bytes.toString("ascii",0,4) !== "RIFF" || bytes.toString("ascii",8,12) !== "WEBP")
+      throw Error("Invalid WebP in "+name);
+    result[name] = digest(bytes);
+  }
   return result;
 }
 

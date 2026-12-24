@@ -50,7 +50,7 @@ function usePreview({config, seats, inspect}: Pick<Props, "config" | "seats" | "
 const groups = [["good", "Good"], ["evil", "Evil"], ["either", "Either side"]] as const;
 
 // Fills an open place. With every place filled, it swaps the selected card instead.
-function AddCharacter({characters, room, swap, pick, Portrait}: Pick<Props, "Portrait"> & {
+function AddCharacter({characters, room, swap, pick, Portrait, config}: Pick<Props, "Portrait" | "config"> & {
   characters: VariantCharacter[]; room: number; swap?: string; pick: (id: string) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -85,7 +85,8 @@ function AddCharacter({characters, room, swap, pick, Portrait}: Pick<Props, "Por
               pick(c.id);
               if (room < 2) close();
             }}>
-              <CharacterArt id={c.id} side={c.side} Portrait={Portrait} />
+              <CharacterArt id={c.id} mode={config.rules === 1 ? config.mode : undefined}
+                side={config.rules === 1 && (config.mode === "marshal" || config.mode === "hearing") ? undefined : c.side} Portrait={Portrait} />
               <span><strong>{c.name}</strong><small>{c.blocked || c.ability || c.objective}</small></span>
             </button>)}
           </div>;
@@ -150,7 +151,7 @@ export function CharacterLineup(props: Props) {
         return <li key={i} className="character-card" data-testid={"role-slot-"+i} data-character={id}>
           <button type="button" className="character-pick" aria-pressed={slot===i}
             onClick={() => setSelected(slot===i ? undefined : i)}>
-            <CharacterArt id={id} side={secret ? undefined : c?.side} Portrait={Portrait} />
+            <CharacterArt id={id} mode={config.rules === 1 ? config.mode : undefined} side={secret ? undefined : c?.side} Portrait={Portrait} />
             <span className="character-label"><strong>{name}</strong>{c && !secret && <small>{sideName[c.side]}</small>}</span>
           </button>
           {roles.length > 1 && <button type="button" className="character-remove" aria-label={`Remove ${name}`}
@@ -180,7 +181,7 @@ export function CharacterLineup(props: Props) {
       {!config.wounds && /wounds/i.test(preview.conflict) && <button type="button" className="button button-secondary button-small"
         onClick={() => edit({wounds:true})}>Turn on Wounds</button>}
     </div>}
-    <AddCharacter characters={preview.characters} room={room} swap={extra ? undefined : character?.name}
+    <AddCharacter config={config} characters={preview.characters} room={room} swap={extra ? undefined : character?.name}
       pick={id => replace(room ? [...roles, id] : roles.map((role, i) => i === slot ? id : role))} Portrait={Portrait} />
     {(room > 0 || extra > 0 || !starter || Object.keys(sides).length > 0) && <div className="button-row">
       {room > 0 && <button className="button button-secondary button-small" type="button" disabled={loading}

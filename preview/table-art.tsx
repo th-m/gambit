@@ -11,7 +11,6 @@ import {
   HeartHandshake,
   Layers,
   Shield,
-  Skull,
   ArrowRightLeft,
   Lock,
   House,
@@ -28,12 +27,13 @@ import {
   Telescope,
   Bomb,
   CircleOff,
-  Badge,
   ShieldOff,
   Scale,
   Axe,
   type LucideIcon,
 } from "lucide-react";
+import { cardArt, landscapes } from "./illustrations";
+import { WitchMark, ConstableMark, SafeMark } from "./office-art";
 import type { Card } from "./game";
 import type { SetupId } from "./setup-art";
 import { scenes } from "./themes/scenes";
@@ -83,11 +83,18 @@ const backgrounds = {
   hearing: wick,
   marshal: mesa,
 };
-export function Backdrop({ id }: { id: SetupId }) {
+export function Backdrop({ id, full = false }: { id: SetupId; full?: boolean }) {
+  // The top strip of the existing cast paintings is a full-resolution scene.
+  // Clip above the portrait rows even when a tall phone header needs a crop.
+  const sheet = full && landscapes[id];
   return (
     <span className={"option-art landscape scene-" + id} aria-hidden="true">
       {id === "classic" ? (
         [left, center, right].map((url) => <img src={url} key={url} alt="" />)
+      ) : sheet ? (
+        <svg viewBox="0 0 1254 490" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">
+          <image href={sheet} width="1254" height="1254" />
+        </svg>
       ) : (
         <img src={backgrounds[id]} alt="" />
       )}
@@ -96,35 +103,35 @@ export function Backdrop({ id }: { id: SetupId }) {
 }
 
 const designs: Record<string, [LucideIcon, string]> = {
-  accuse: [ScrollText, "Add # accusation points. Enough points force a trial card to flip."],
-  alibi: [Feather, "Remove up to three accusation points in whole cards."],
+  accuse: [ScrollText, "Add # accusation points toward a trial reveal."],
+  alibi: [Feather, "Remove whole accusation cards worth up to three printed points."],
   arson: [Flame, "Burn another player’s hand."],
-  curse: [ShieldOff, "Remove one effect from another player."],
+  curse: [ShieldOff, "Remove an attachment such as Black Cat or Safe house."],
   robbery: [HandCoins, "Give another player’s hand to someone else."],
-  scapegoat: [ArrowRightLeft, "Move the cards played against someone to another player."],
-  stocks: [Lock, "Lose the next turn."],
+  scapegoat: [ArrowRightLeft, "Move accusations, Stocks and attachments to a third player."],
+  stocks: [Lock, "The target skips their next turn."],
   asylum: [House, "Protect this player from the Witches at night."],
   matchmaker: [HeartHandshake, "The paired players share their fate when one dies."],
-  piety: [Church, "It takes more accusation points to force a trial reveal."],
+  piety: [Church, "Double the points needed to reveal a trial card."],
   cat: [Cat, "A hidden trial card is exposed when Conspiracy strikes."],
-  conspiracy: [Eye, "Pass hidden trial cards and expose a card under the Black Cat."],
+  conspiracy: [Eye, "Resolve Black Cat, then take one hidden trial from the player to your left."],
   night: [Moon, "Everyone decides whether to reveal a safe card as the Witches hunt."],
   attack: [Crosshair, "Fire at someone within weapon range. An unanswered hit costs one health."],
   shield: [Shield, "Play in response to dodge a shot."],
-  heal: [Bandage, "Restore one health. Unavailable in the final duel."],
+  heal: [Bandage, "Restore one health with at least three players alive."],
   saloon: [Wine, "Everyone living recovers one health."],
   draw: [Layers, "Draw # cards."],
   store: [ShoppingBag, "Reveal a card per living player. Take one each in turn."],
-  panic: [HandCoins, "Take a card from someone at distance one."],
-  strip: [Axe, "Discard a card belonging to another player."],
+  panic: [HandCoins, "At distance one, take chosen gear or a random hand card."],
+  strip: [Axe, "Discard another player's chosen gear or random hand card."],
   gatling: [Zap, "Everyone else must dodge or lose one health."],
   raid: [Users, "Everyone else must spend a shot or lose one health."],
   duel: [Swords, "Trade shots until someone stops and loses one health."],
   mustang: [Footprints, "Other players see you one step farther away."],
   scope: [Telescope, "Other players are one step closer to you."],
-  barrel: [CircleOff, "Make a chance check to dodge a shot."],
-  jail: [Lock, "A failed chance check costs the next turn."],
-  dynamite: [Bomb, "A bad chance check costs three health. Otherwise pass the fuse."],
+  barrel: [CircleOff, "Draw for cover. A heart gives one dodge."],
+  jail: [Lock, "Skip the next turn unless you draw a heart. The Marshal is immune."],
+  dynamite: [Bomb, "Lose three health on 2–9 of spades. Otherwise pass the fuse."],
   volcanic: [Zap, "Fire any number of shots at range one."],
   reach: [Target, "Set your weapon range to #."],
 };
@@ -134,11 +141,15 @@ export function design(c: Card): [LucideIcon, string] {
 }
 export function CardFace({ card }: { card: Card }) {
   const [Icon, text] = design(card);
+  const art = cardArt(card);
   return (
     <>
       <span className={"engraving " + card.effect}>
-        <i />
-        <Icon size={36} />
+        {art ?? <Icon size={36} />}
+        <span className="card-stamp" aria-hidden="true">
+          <Icon size={15} />
+          {["accuse", "draw", "reach"].includes(card.effect) && <b>{card.power}</b>}
+        </span>
       </span>
       <strong>{card.name}</strong>
       <small>{text}</small>
@@ -182,14 +193,10 @@ export function Trials({ names }: { names: (string | undefined)[] }) {
   return (
     <span className="trials">
       {names.map((name, i) => {
-        const Icon =
-          name?.toLowerCase() === "witch"
-            ? Skull
-            : name?.toLowerCase().includes("constable")
-              ? Badge
-              : Shield;
+        const kind = name === "Witch" ? "witch" : name === "Constable" ? "constable" : "safe";
+        const Icon = kind === "witch" ? WitchMark : kind === "constable" ? ConstableMark : SafeMark;
         return (
-          <span key={i} className={name ? "up" : ""} aria-label={name ?? "Face down"} role="img">
+          <span key={i} className={name ? "up " + kind : ""} aria-label={name ?? "Face down"} role="img">
             {name && <Icon size={13} strokeWidth={2.6} />}
           </span>
         );

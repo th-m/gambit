@@ -177,7 +177,15 @@ body:has(.skin-mission) {
   object-position: center 40%;
 }
 .scene .landscape.scene-classic {
-  width: 60%;
+  width: 62%;
+  background: repeating-linear-gradient(122deg, #162940 0 10%, #253950 10% 11%);
+}
+.scene .landscape.scene-classic img {
+  object-position: center 5%;
+}
+.shared-table .identity .spy-photo {
+  transform: scale(1.32);
+  transform-origin: center 30%;
 }
 .scene:after {
   content: "";
@@ -320,15 +328,58 @@ body:has(.skin-mission) {
 .shared-table .count svg {
   width: 1.25rem;
 }
-.shared-table .medal {
-  display: inline-grid;
-  place-items: center;
-  min-width: 2rem;
+.shared-table .character-art,
+.effect-art,
+.clue-art {
+  display: grid;
+  flex: none;
+  width: 2.35rem;
   aspect-ratio: 1;
-  border: 3px double var(--light);
+  background: var(--base);
   border-radius: 50%;
-  color: var(--light);
-  background: radial-gradient(var(--line), var(--base));
+  border: 1px solid var(--light);
+  box-shadow: 0 0 0 2px var(--base), 0 0 0 3px var(--line);
+  overflow: hidden;
+  place-items: center;
+}
+.shared-table .character-detail-row .character-art,
+.shared-table .identity .character-art {
+  width: clamp(3.8rem, 18vw, 5.25rem);
+}
+.shared-table .character-detail-row,
+.shared-table .identity {
+  gap: 1rem;
+}
+.shared-table .character-detail-row p {
+  margin-top: .25rem;
+}
+.shared-table .character-detail-row h3 {
+  font-weight: 650;
+}
+.shared-table .effect-art {
+  border-radius: .45rem;
+  width: 3rem;
+  border-color: var(--line);
+}
+.shared-table .name .character-art {
+  width: 2.15rem;
+  margin-right: .16rem;
+}
+.shared-table .profile .character-art {
+  width: 1.62rem;
+}
+.shared-table .name:has(.character-art) {
+  padding-block: .12rem;
+}
+.shared-table .trials > .up.witch {
+  color: #32163f;
+  background: #e5bcf6;
+  border-color: #dec1ee;
+}
+.shared-table .trials > .up.constable {
+  color: #0b3742;
+  background: #a5e3ea;
+  border-color: #8acbd4;
 }
 .shared-table .trials {
   display: inline-flex;
@@ -448,35 +499,54 @@ body:has(.skin-mission) {
 }
 .engraving {
   --gold: var(--light);
-  min-height: 5.5rem;
   position: relative;
-  isolation: isolate;
   display: grid;
   place-items: center;
-  border-radius: 0.36rem;
-  background:
-    radial-gradient(circle, var(--tile) 29%, transparent 30%),
-    repeating-conic-gradient(from 0deg, #fff1 0deg 5deg, transparent 5deg 10deg),
-    radial-gradient(ellipse, color-mix(in srgb, var(--gold) 65%, transparent), var(--base));
+  min-height: 5.5rem;
+  border-radius: 0.4rem;
   color: var(--gold);
   overflow: hidden;
+  background:
+    repeating-conic-gradient(from 0deg, #fff1 0deg 1deg, transparent 1deg 10deg),
+    radial-gradient(ellipse, color-mix(in srgb, var(--gold) 35%, transparent), var(--base) 85%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 30%, transparent);
 }
-.engraving i {
+.engraving .painted-tile {
+  width: min(100%, 6.3rem);
+  mask-image: linear-gradient(to right, transparent, black 13% 87%, transparent);
+}
+.card-stamp {
+  bottom: 0.24rem;
+  left: 0.24rem;
   position: absolute;
-  inset: 0.36rem;
+  padding: .2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .15rem;
+  font-size: .84rem;
+  line-height: 1;
+  background: var(--base);
   border: 1px solid currentColor;
-  border-radius: 0.3rem;
-  opacity: 0.56;
+  border-radius: .36rem;
 }
-.engraving:after,
-.engraving:before {
-  content: "✦";
-  position: absolute;
-  top: 0.37rem;
-  left: 0.6rem;
+.shared-table .options:has(.order-seal) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(30%, 7.5rem), 1fr));
 }
-.engraving:after {
-  inset: auto 0.6rem 0.37rem auto;
+.shared-table .options button:has(.order-seal) {
+  flex-direction: column;
+  padding: .5rem;
+  font: 600 1.1rem var(--face);
+}
+.shared-table .options:has(.order-seal) button:not(:has(.order-seal)) {
+  grid-column: 1 / -1;
+}
+.order-seal {
+  width: min(100%, 5.5rem);
+  display: block;
+  overflow: hidden;
+  border-radius: .35rem;
+  box-shadow: 0 3px 6px #0004;
 }
 .engraving:is(.accuse, .attack, .arson, .duel, .dynamite) {
   --gold: #ff9570;
@@ -593,9 +663,6 @@ body:has(.skin-mission) {
 .sheet-body > :not(:empty) + * {
   margin-top: 0.9rem;
 }
-.sheet-body .identity .medal {
-  width: 3.5rem;
-}
 .identity svg {
   width: 2rem;
   height: 2rem;
@@ -631,9 +698,11 @@ body:has(.skin-mission) {
   flex-basis: 35%;
 }
 .shared-table .pair button[aria-pressed="true"] {
-  background: var(--tile);
+  background: currentColor;
   border-color: currentColor;
-  box-shadow: inset 0 0 0 1px currentColor;
+}
+.shared-table .pair button[aria-pressed="true"] svg {
+  color: var(--base);
 }
 .shared-table .goals,
 .shared-table .guide,
@@ -644,7 +713,14 @@ body:has(.skin-mission) {
   padding: 0.9rem;
 }
 .shared-table .goals p {
-  margin-top: 0.55rem;
+  display: flex;
+  align-items: flex-start;
+  gap: .62rem;
+  margin-top: .55rem;
+}
+.shared-table .goals p svg {
+  margin-top: .1rem;
+  color: var(--light);
 }
 .shared-table .guide summary {
   display: flex;
@@ -773,11 +849,13 @@ body:has(.skin-mission) {
     animation: none;
   }
 }
-.shared-table .roster {
+/* The legacy themes style their lobby roster, including a paper background.
+   Use the selected table's own surface and spacing for all six presets. */
+.shared-table .felt > .roster {
   padding: 0;
-}
-.shared-table .profile .medal {
-  min-width: 1.6rem;
+  margin-inline: 0;
+  background: none;
+  gap: clamp(.4rem, 1.2vw, .65rem);
 }
 .shared-table .profile .name {
   gap: 0.2rem;
@@ -837,12 +915,6 @@ body:has(.skin-mission) {
   .shared-table .restore {
     font-size: 0.86rem;
   }
-}
-.shared-table .identity .character-art {
-  width: 4.5rem;
-  flex-shrink: 0;
-  border-radius: 50%;
-  border: 2px solid var(--light);
 }
 .shared-table .identity .character-art svg {
   width: 56%;
