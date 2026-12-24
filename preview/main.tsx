@@ -613,11 +613,14 @@ function RoomGate({ code, token, session }: { code: string; token?: string; sess
   const [joining, setJoining] = useState(false);
   // Joining here starts a new guest, who can't take over a seat this browser
   // already holds in the room. Offer that seat first.
-  const [held, setHeld] = useState(() => {
+  const seatHere = () => {
     const seat = heldSeat();
     return seat?.code === code ? seat : undefined;
-  });
+  };
+  const [held, setHeld] = useState(seatHere);
   const [lost, setLost] = useState("");
+  // Another tab can sign out while this one stays on the room.
+  useEffect(() => { if (!token) setHeld(seatHere()); }, [token, code]);
   if (token && !joining) return <Room key={session?.user.id} token={token} code={code} session={session} />;
   return <Landing>
     {lost && <Alert message={lost} />}

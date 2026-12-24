@@ -157,12 +157,17 @@ test("signing out in one tab signs out the guest's other tab", async ({ page }, 
   await page.goto(origin + "/game/" + room.code);
   await takeSeat(page);
   // Another tab clearing the shared session reaches this one as a storage event.
-  await page.evaluate(() => {
+  await page.evaluate(code => {
+    const { refresh_token } = JSON.parse(localStorage.getItem("sb-auth-auth-token")!);
+    localStorage.setItem("gambit-held-seat", JSON.stringify({ code, guest: refresh_token }));
     localStorage.removeItem("sb-auth-auth-token");
     dispatchEvent(new StorageEvent("storage", { key: "sb-auth-auth-token", newValue: null }));
-  });
+  }, room.code);
   await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
   await expect(page.locator(".seat-self")).toHaveCount(0);
+  await expect(page.getByTestId("join-room")).toHaveCount(0);
+  await page.getByTestId("return-to-seat").click();
+  await expect(page.locator(".seat-self")).toContainText("Jay");
 });
 
 test("a guest seat that can no longer be restored says so and frees the join form", async ({ page }, info) => {
