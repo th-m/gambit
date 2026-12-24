@@ -662,6 +662,55 @@ fn the_discards_return_as_soon_as_the_draw_pile_is_empty() {
     assert!(g["deck"].as_array().unwrap().len() > 60);
 }
 
+fn labels(g: &Value, i: usize) -> Vec<String> {
+    let all = g["prompts"][i]["options"].as_array().unwrap();
+    all.iter()
+        .map(|o| o["label"].as_str().unwrap().to_owned())
+        .collect()
+}
+#[test]
+fn a_draw_card_needs_something_to_draw() {
+    let mut g = plain(&FIVE);
+    let draws = [deck_name(&g, "draw"), deck_name(&g, "store")];
+    let ids = [
+        card(&g, &draws[0], 0),
+        card(&g, &draws[1], 0),
+        card(&g, &deck_name(&g, "scope"), 0),
+        card(&g, &deck_name(&g, "mustang"), 0),
+    ];
+    hand(&mut g, 0, &ids);
+    menu(&mut g, 0);
+    let gear = |g: &Value, effect: &str| format!("Put {} in play", deck_name(g, effect));
+    // Everyone else holds every other card.
+    let rest = g["deck"].take();
+    g["players"][1]["hand"] = rest;
+    g["deck"] = json!([]);
+    g["discard"] = json!([]);
+    let play = gear(&g, "scope");
+    choose(&mut g, 0, &play);
+    for name in &draws {
+        assert!(!labels(&g, 0).contains(name), "{name}");
+    }
+    // One discard is enough to make them worth playing again.
+    let back = g["players"][1]["hand"]
+        .as_array_mut()
+        .unwrap()
+        .pop()
+        .unwrap();
+    g["discard"] = json!([back]);
+    let play = gear(&g, "mustang");
+    choose(&mut g, 0, &play);
+    for name in &draws {
+        assert!(labels(&g, 0).contains(name), "{name}");
+    }
+}
+#[test]
+fn ten_seats_always_finish() {
+    // This deal used to play one draw card into an empty deck for ever.
+    let g = autoplay(&preset("marshal"), names(10), 940_000_319).unwrap();
+    assert!(!g["winner"].is_null());
+}
+
 #[test]
 fn a_barrel_check_can_be_declined() {
     for draw in [true, false] {

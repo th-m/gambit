@@ -399,6 +399,9 @@ impl Game {
             };
             match effect {
                 "shield" => (),
+                // With nothing left to draw, the card would only fetch itself
+                // back from the discards, and the turn might never end.
+                "draw" | "store" if self.deck.is_empty() && self.discard.is_empty() => (),
                 "heal" | "saloon" | "draw" | "store" | "gatling" | "raid" => {
                     aim(i, c.name.clone(), id)
                 }
