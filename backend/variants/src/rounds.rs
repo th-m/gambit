@@ -224,7 +224,7 @@ impl Game {
         } else {
             self.live().len()
         };
-        let needed = if number == 4 && table >= 7 { 2 } else { 1 };
+        let needed = seats::fails_needed(table, number - 1);
         self.data.ledger.altered = fail != self.ledger.adverse.len();
         if self.cast("fixer").is_some() {
             self.data.ledger.altered = fail > 0;

@@ -94,3 +94,26 @@ test("44 named stories and decoded portraits, 40 disguises and private ten-seat 
   }
   expect([names.size, stories.size, art.size, masks.size]).toEqual([44, 44, 44, 40]);
 });
+
+test("twenty seats wear twenty different disguises in every world", async ({ page }, info) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  let view: View;
+  await page.route("**/command", route => route.fulfill({ json: route.request().postDataJSON()?.type === "active" ? {code:null} : view }));
+  for (const theme of ["court", "orbit", "bay", "spy"] as const) {
+    const base = fixture(theme, "final");
+    view = { ...base, size: 20, players: Array.from({ length: 20 }, (_, i) => ({
+      ...base.players[i % 10], name: "Player " + (i + 1), disguise: i + 1, ...(i ? { role: undefined, team: undefined } : {}) })) };
+    await page.goto("/game/SAMPLE");
+    const seats = page.locator(`[data-theme="${theme}"] .seat-list .seat`);
+    await expect(seats).toHaveCount(20);
+    const shown = await seats.evaluateAll(rows => rows.map(row => {
+      const avatar = row.querySelector(".seat-avatar")!;
+      if (!avatar.querySelector<SVGSVGElement>("svg")?.getBoundingClientRect().width) throw Error("Missing disguise");
+      return avatar.innerHTML;
+    }));
+    expect(new Set(shown).size).toBe(20);
+    await checkLayout(page);
+    await page.screenshot({ path: info.outputPath(theme + "-twenty.png"), fullPage: true });
+  }
+});

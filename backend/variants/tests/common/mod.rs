@@ -3,8 +3,9 @@ use gambit_variants::{act, recommend, start, view};
 use serde_json::Value;
 
 pub const MODES: [&str; 5] = ["mission", "election", "hunt", "hearing", "marshal"];
-const NAMES: [&str; 10] = [
-    "Ada", "Beck", "Cy", "Dara", "Eli", "Finn", "Gia", "Hugo", "Ivy", "Jules",
+const NAMES: [&str; 20] = [
+    "Ada", "Beck", "Cy", "Dara", "Eli", "Finn", "Gia", "Hugo", "Ivy", "Jules", "Kit", "Lena",
+    "Max", "Nia", "Oren", "Pia", "Quin", "Rosa", "Sam", "Tess",
 ];
 pub fn names(n: usize) -> Vec<String> {
     NAMES[..n].iter().map(|s| s.to_string()).collect()

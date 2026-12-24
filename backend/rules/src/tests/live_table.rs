@@ -43,10 +43,14 @@ fn table(mode: &str) -> Game {
 
 #[test]
 fn play_each_preset_to_completion() {
-    for n in [8, 5, 10] {
+    for n in [8, 5, 10, 12, 20] {
         for mode in [
             "classic", "mission", "election", "hunt", "hearing", "marshal",
         ] {
+            let format = if mode == "classic" { "agents" } else { mode };
+            if n > seats::open_seats(format, 1) {
+                continue;
+            }
             let mut g = sized_room(mode, n);
             g.advance_at(45000).unwrap();
             for _ in 0..1500 {

@@ -40,13 +40,14 @@ pub extern "C" fn output() -> *const u8 {
 
 fn dispatch(mut req: Value) -> Result<Value, String> {
     let n = req["n"].as_u64().unwrap_or(0) as usize;
-    if !(5..=10).contains(&n) {
-        return Err("Choose 5–10 seats.".into());
+    if !(super::seats::MIN_SEATS..=super::seats::MAX_SEATS).contains(&n) {
+        return Err("Choose 5–20 seats.".into());
     }
     let seed = req["seed"].as_u64().unwrap_or(1) as u32;
     let names = || {
         [
-            "Ada", "Beck", "Cy", "Dara", "Eli", "Finn", "Gia", "Hugo", "Ivy", "Jules",
+            "Ada", "Beck", "Cy", "Dara", "Eli", "Finn", "Gia", "Hugo", "Ivy", "Jules", "Kit",
+            "Lena", "Max", "Nia", "Oren", "Pia", "Quin", "Rosa", "Sam", "Tess",
         ][..n]
             .iter()
             .map(|s| s.to_string())

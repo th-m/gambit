@@ -39,7 +39,7 @@ export type VariantConfig = VariantSummary & {
 };
 export type Card = {name:string; effect:string; power:number};
 export type Effect = Card & {kind:"accusation"|"gear"|"stocks"; from:number|null};
-export type Choice = {label:string;action:string;hand?:number;target?:number};
+export type Choice = {label:string;action:string;hand?:number;target?:number;group?:number[]};
 export type Mission = {number:number;leader:number;crew:number[];votes:(boolean|null)[];passed:boolean;executed:number;sabotaged:number};
 export type Decision = {id:number;kind:"opening"|"secret"|"public"|"finished";startedAt:number;closesAt:number|null;prompt:string;
   poll?:{at:number;count:number;yes:number;needed:number;mine:boolean|null;grace:number|null;consequence?:string}};
@@ -65,11 +65,13 @@ export type VariantView = {
   rules?: number; objective?: string; identity?: string;
   trials?: {name: string; revealed: boolean}[];
   table?: {
-    captain?: number; deputy?: number | null; crew?: number[]; crewSize?: number | null; rejections?: number; lantern?: number;
+    captain?: number; deputy?: number | null; crew?: number[]; failsNeeded?:number; crewSize?: number | null; rejections?: number; lantern?: number;
     mission?: number | null; board?: (boolean | null)[];
     open?: number; quiet?: number; failures?: number; deck?: number; discard?: number; veto?: boolean;
     sheriff?: number | null; turn?: number; marshal?: number;
   };
+  /** Living players who take a turn before this one. */
+  turnsAway?: number | null;
   winners?: number[]; stalled?: boolean;
   score?: {good: number; evil: number; strikes: number};
   personalWin?: boolean;
@@ -86,6 +88,8 @@ export type View = {
   host: number;
   me: number;
   size: number;
+  // The largest table each format may open. Only lobbies carry it.
+  maxSeats?: Record<string, number>;
   mode: Mode;
   theme: Theme;
   players: Player[];
@@ -95,6 +99,7 @@ export type View = {
   evil: number;
   rejections: number;
   missionSize: number;
+  failsNeeded?: number;
   team: number[];
   actions: string[];
   // Older matches and saved final views have no lobby or timer fields.
@@ -267,7 +272,7 @@ export async function command(token: string, action: GameAction, signal?: AbortS
     throw new Error("The game server returned an invalid table.");
   }
   if (!themeIds.includes(value.theme) || value.players.some((player: Player) =>
-    !Number.isInteger(player?.disguise) || player.disguise < 1 || player.disguise > 10) ||
+    !Number.isInteger(player?.disguise) || player.disguise < 1 || player.disguise > 20) ||
     new Set(value.players.map((player: Player) => player.disguise)).size !== value.players.length) {
     throw new Error("The game server returned an invalid theme or disguise.");
   }

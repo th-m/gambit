@@ -22,8 +22,8 @@ pub(super) fn get(id: &str) -> Option<&'static Role> {
     library().iter().find(|r| r.id == id)
 }
 fn draft(v: &Value, n: usize) -> Result<Config, String> {
-    if !(5..=10).contains(&n) || v.to_string().len() > 32768 {
-        return Err("Choose a setup for 5–10 seats within 32 KiB.".into());
+    if !(seats::MIN_SEATS..=seats::MAX_SEATS).contains(&n) || v.to_string().len() > 32768 {
+        return Err("Choose a setup for 5–20 seats within 32 KiB.".into());
     }
     let mut c: Config = serde_json::from_value(v.clone()).map_err(|_| "Incomplete setup.")?;
     if !matches!(
@@ -33,6 +33,10 @@ fn draft(v: &Value, n: usize) -> Result<Config, String> {
         || c.phases.len() > 24
     {
         return Err("Check format, round limit and phase count.".into());
+    }
+    let most = seats::most_seats(c.rules);
+    if n > most {
+        return Err(format!("This game seats up to {most}."));
     }
     if c.roles.is_empty() {
         c.roles = c.lineup(n)

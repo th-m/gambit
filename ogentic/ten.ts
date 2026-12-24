@@ -12,7 +12,8 @@ export type Goal = "good" | "evil";
 type Table = Awaited<ReturnType<typeof openTen>>;
 
 // No name may contain another. Options identify a player by name.
-const names = ["Adler", "Brook", "Coral", "Delta", "Elmer", "Fjord", "Golda", "Heath", "Ivory", "Jonas"];
+const names = ["Adler", "Brook", "Coral", "Delta", "Elmer", "Fjord", "Golda", "Heath", "Ivory", "Jonas",
+  "Karst", "Lumen", "Mirth", "Nyxie", "Orbit", "Perch", "Quill", "Rusty", "Sable", "Tully"];
 // The table sees these characters. Only the paired identity or trial cards are secret.
 const openCharacters = (mode: Format) => mode === "marshal" || mode === "hearing";
 

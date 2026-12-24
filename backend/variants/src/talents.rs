@@ -414,6 +414,17 @@ impl Game {
             || !matches!(self.talent(t), "unbound" | "recluse")
             || self.crew_mates(i, t)
     }
+    /// Every seat named by a choice of two or three players.
+    pub(super) fn group(&self, o: &OptionItem) -> Option<Vec<usize>> {
+        match o.action.as_str() {
+            "triple" => {
+                let [b, c] = seats::unpack_pair(self.players.len(), o.card);
+                Some(vec![o.target, b, c])
+            }
+            "pair" | "bond" | "crosswind" => Some(vec![o.target, o.card]),
+            _ => None,
+        }
+    }
     fn skill_menu(&self, i: usize, r: &str) -> Options {
         let mut opts = vec![skip()];
         let h = &self.players[i].history;
@@ -458,7 +469,7 @@ impl Game {
                             for &c in targets.iter().filter(|c| **c > b) {
                                 opts.push(
                                     OptionItem::new(self.names(&[a, b, c]), "triple", a)
-                                        .card(b * 10 + c),
+                                        .card(seats::pack_pair(self.players.len(), b, c)),
                                 )
                             }
                         } else {
@@ -587,11 +598,7 @@ impl Game {
                 } else {
                     p.role.clone()
                 };
-                let targets = match o.action.as_str() {
-                    "triple" => vec![o.target, o.card / 10, o.card % 10],
-                    "pair" => vec![o.target, o.card],
-                    _ => vec![o.target],
-                };
+                let targets = self.group(&o).unwrap_or_else(|| vec![o.target]);
                 Some(Cast {
                     actor: i,
                     role: r,
@@ -949,7 +956,8 @@ impl Game {
                 let r = self.talent(i).to_owned();
                 if let Some(t) = self.players[i].history.watch.take() {
                     if r == "crosswind" {
-                        let seen = active.contains(&(t / 10)) || active.contains(&(t % 10));
+                        let pair = seats::unpack_pair(self.players.len(), t);
+                        let seen = pair.iter().any(|j| active.contains(j));
                         self.report(i, format!("Crosswind · at least one acted · {}", yes(seen)))
                     } else {
                         self.report(i, format!("Tail · {} · {}", self.name(t), self.activity(t)))
@@ -1133,7 +1141,10 @@ impl Game {
                         self.pulse(*j, "Amber signal · at least one of you acted.")
                     }
                 }
-                "crosswind" => self.players[i].history.watch = Some(t * 10 + c.targets[1]),
+                "crosswind" => {
+                    let pair = seats::pack_pair(self.players.len(), t, c.targets[1]);
+                    self.players[i].history.watch = Some(pair)
+                }
                 "tail" => {
                     self.players[i].history.watch = Some(t);
                     self.report(i, format!("Tail · {} · {}", self.name(t), self.activity(t)))

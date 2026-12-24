@@ -897,3 +897,155 @@ fn the_town_deck_matches_the_standard_edition() {
     assert_eq!(have, want);
     assert_eq!(have.iter().map(|c| c.2).sum::<u64>(), 59);
 }
+
+// ---- The characters that only large tables deal ----
+fn cards_of(g: &Value, i: usize) -> usize {
+    g["players"][i]["hand"].as_array().unwrap().len()
+}
+fn dealt(n: usize, mut cast: Vec<&str>) -> Value {
+    let mut cfg = preset("hearing");
+    cast.resize(n, "villager");
+    cfg["roles"] = json!(cast);
+    deal(&cfg, n, 5)
+}
+#[test]
+fn the_quartermaster_starts_with_two_extra_cards() {
+    let g = dealt(8, vec!["quartermaster"]);
+    for i in 0..8 {
+        let extra = g["players"][i]["role"] == "quartermaster";
+        assert_eq!(cards_of(&g, i), if extra { 5 } else { 3 });
+    }
+}
+#[test]
+fn the_locksmith_never_misses_a_turn() {
+    for (role, next) in [("locksmith", 1), ("villager", 2)] {
+        let mut g = town(&[(1, role)]);
+        let first = card_named(&g, "Stocks");
+        for id in [first, first + 1] {
+            take(&mut g, id);
+        }
+        g["tryal"]["stocks"][1] = json!([first, first + 1]);
+        accuse(&mut g, "Whispered suspicion", "accuse", 3);
+        choose(&mut g, 0, "End your turn");
+        assert_eq!(g["tryal"]["seat"], next, "{role}");
+        let left = g["tryal"]["stocks"][1].as_array().unwrap().len();
+        assert_eq!(left, if role == "locksmith" { 0 } else { 1 });
+    }
+}
+#[test]
+fn the_advocates_alibi_clears_six_accusations() {
+    let mut g = town(&[(0, "advocate")]);
+    evidence(&mut g, 1, 6);
+    accuse(&mut g, "Alibi", "alibi", 1);
+    assert_eq!(view(&g, 0)["players"][1]["accusations"], 0);
+}
+#[test]
+fn the_pickpocket_takes_a_card_from_a_survivor_of_an_accusation() {
+    let mut g = town(&[(0, "pickpocket")]);
+    let theirs = g["players"][1]["hand"].clone();
+    accuse(&mut g, "Star witness", "accuse", 1);
+    let before = cards_of(&g, 0);
+    choose(&mut g, 0, "Trial card 1");
+    assert_eq!([cards_of(&g, 0), cards_of(&g, 1)], [before + 1, 2]);
+    let taken = g["players"][0]["hand"].as_array().unwrap().last().unwrap();
+    assert!(theirs.as_array().unwrap().contains(taken));
+    // Nobody else is told which card it was.
+    let name = "You took";
+    assert!(!public_log(&g).contains(name));
+
+    // The dead keep their hand for the estate.
+    let mut g = town(&[(0, "pickpocket")]);
+    for k in 1..4 {
+        g["tryal"]["trials"][1][k]["up"] = json!(true);
+    }
+    accuse(&mut g, "Star witness", "accuse", 1);
+    let before = cards_of(&g, 0);
+    choose(&mut g, 0, "Trial card 1");
+    assert_eq!(g["players"][1]["dead"], true);
+    assert_eq!(cards_of(&g, 0), before);
+}
+#[test]
+fn the_improviser_draws_after_emptying_their_hand() {
+    for (role, want) in [("improviser", 2), ("villager", 0)] {
+        let mut g = town(&[(0, role)]);
+        let safe = card_named(&g, "Whispered suspicion") + 20;
+        (safe..safe + 3).for_each(|id| stack(&mut g, id));
+        g["players"][0]["hand"] = json!([]);
+        accuse(&mut g, "Star witness", "accuse", 1);
+        choose(&mut g, 0, "Trial card 1");
+        choose(&mut g, 0, "End your turn");
+        assert_eq!(cards_of(&g, 0), want, "{role}");
+    }
+}
+#[test]
+fn two_decks_keep_one_night_one_conspiracy_and_one_black_cat() {
+    for (n, size) in [(12, 58), (13, 58 + 56), (20, 58 + 56)] {
+        for seed in 1..=10 {
+            let mut g = table(n, seed);
+            let mut ids: Vec<usize> = vec![];
+            let mut add = |v: &Value| {
+                ids.extend(
+                    v.as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|k| k.as_u64().unwrap() as usize),
+                )
+            };
+            add(&g["deck"]);
+            for p in g["players"].as_array().unwrap() {
+                add(&p["hand"])
+            }
+            let held = ids.len();
+            ids.sort_unstable();
+            ids.dedup();
+            assert_eq!([held, ids.len()], [size; 2], "{n}");
+            for effect in ["night", "conspiracy", "cat"] {
+                let one = card_id(&g, effect);
+                let copies = ids.iter().filter(|&&id| id % 59 == one).count();
+                assert_eq!(copies, usize::from(effect != "cat"), "{effect} at {n}");
+            }
+            // Second copies play like the first.
+            if n > 12 {
+                gambit_variants::advance_timeout(&mut g).unwrap();
+            }
+        }
+    }
+}
+#[test]
+fn new_characters_wait_for_tables_that_need_them() {
+    let new = [
+        "quartermaster",
+        "locksmith",
+        "advocate",
+        "pickpocket",
+        "improviser",
+    ];
+    for n in 5..=20 {
+        let mut met = std::collections::BTreeSet::new();
+        for seed in 1..=60 {
+            let g = table(n, seed);
+            let mut roles: Vec<_> = g["players"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|p| p["role"].as_str().unwrap().to_owned())
+                .collect();
+            met.extend(roles.iter().filter(|r| new.contains(&&***r)).cloned());
+            roles.sort();
+            roles.dedup();
+            assert_eq!(roles.len(), n);
+        }
+        assert_eq!(met.len(), if n > 15 { 5 } else { 0 }, "{n}");
+    }
+}
+#[test]
+fn everyone_sees_how_many_turns_come_before_theirs() {
+    let mut g = town(&[]);
+    g["players"][2]["dead"] = json!(true);
+    let away = |g: &Value, i: usize| view(g, i)["turnsAway"].clone();
+    assert_eq!(
+        [0, 1, 3, 7].map(|i| away(&g, i)),
+        [0, 1, 2, 6].map(|k| json!(k))
+    );
+    assert_eq!(away(&g, 2), Value::Null);
+}

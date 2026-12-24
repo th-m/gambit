@@ -10,6 +10,14 @@ pub(super) struct Variant {
     pub(super) since: u64,
 }
 
+/// How many people may join a room with this setup, or with none.
+pub(super) fn open_seats(config: &Value) -> usize {
+    match config["mode"].as_str() {
+        Some(mode) => seats::open_seats(mode, config["rules"].as_u64().unwrap_or(0) as u8),
+        None => seats::open_seats("agents", 1),
+    }
+}
+
 impl Variant {
     pub(super) fn new(config: &Value, size: usize) -> Result<Self, String> {
         if config["version"] != 1 {
@@ -42,11 +50,13 @@ impl Game {
         if !self.is_lobby() || self.seat(actor).ok() != Some(self.host_index()) {
             return Err("Only the lobby host can preview the character rules.".into());
         }
+        let config = &cmd["variant"];
+        let most = open_seats(config);
         let n = cmd["size"]
             .as_u64()
-            .filter(|n| (5..=10).contains(n))
-            .ok_or("Choose 5–10 seats.")? as usize;
-        let config = &cmd["variant"];
+            .map(|n| n as usize)
+            .filter(|n| (seats::MIN_SEATS..=most).contains(n))
+            .ok_or_else(|| format!("Choose 5–{most} seats."))?;
         if config["catalog"] != 1 || config["version"] != 1 || config.to_string().len() > 32_768 {
             return Err("Select an adaptive setup of 32 KiB or less.".into());
         }

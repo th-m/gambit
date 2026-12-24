@@ -662,6 +662,55 @@ fn the_discards_return_as_soon_as_the_draw_pile_is_empty() {
     assert!(g["deck"].as_array().unwrap().len() > 60);
 }
 
+fn labels(g: &Value, i: usize) -> Vec<String> {
+    let all = g["prompts"][i]["options"].as_array().unwrap();
+    all.iter()
+        .map(|o| o["label"].as_str().unwrap().to_owned())
+        .collect()
+}
+#[test]
+fn a_draw_card_needs_something_to_draw() {
+    let mut g = plain(&FIVE);
+    let draws = [deck_name(&g, "draw"), deck_name(&g, "store")];
+    let ids = [
+        card(&g, &draws[0], 0),
+        card(&g, &draws[1], 0),
+        card(&g, &deck_name(&g, "scope"), 0),
+        card(&g, &deck_name(&g, "mustang"), 0),
+    ];
+    hand(&mut g, 0, &ids);
+    menu(&mut g, 0);
+    let gear = |g: &Value, effect: &str| format!("Put {} in play", deck_name(g, effect));
+    // Everyone else holds every other card.
+    let rest = g["deck"].take();
+    g["players"][1]["hand"] = rest;
+    g["deck"] = json!([]);
+    g["discard"] = json!([]);
+    let play = gear(&g, "scope");
+    choose(&mut g, 0, &play);
+    for name in &draws {
+        assert!(!labels(&g, 0).contains(name), "{name}");
+    }
+    // One discard is enough to make them worth playing again.
+    let back = g["players"][1]["hand"]
+        .as_array_mut()
+        .unwrap()
+        .pop()
+        .unwrap();
+    g["discard"] = json!([back]);
+    let play = gear(&g, "mustang");
+    choose(&mut g, 0, &play);
+    for name in &draws {
+        assert!(labels(&g, 0).contains(name), "{name}");
+    }
+}
+#[test]
+fn ten_seats_always_finish() {
+    // This deal used to play one draw card into an empty deck for ever.
+    let g = autoplay(&preset("marshal"), names(10), 940_000_319).unwrap();
+    assert!(!g["winner"].is_null());
+}
+
 #[test]
 fn a_barrel_check_can_be_declined() {
     for draw in [true, false] {
@@ -840,4 +889,100 @@ fn all_eighty_cards_match_the_published_list() {
         assert_eq!(have, cards, "{effect} {power}");
     }
     assert_eq!(total, 80);
+}
+
+// ---- The characters that only large tables deal ----
+#[test]
+fn the_quartermaster_draws_three_cards() {
+    let g = next_turn("quartermaster", &[]);
+    assert_eq!(cards_in(&g, 1), 3);
+}
+#[test]
+fn the_medic_recovers_two_health_with_a_field_kit() {
+    let mut g = powered("medic", 0);
+    g["duel"]["health"][0] = json!(1);
+    let kit = card(&g, "Field kit", 0);
+    hand(&mut g, 0, &[kit]);
+    menu(&mut g, 0);
+    choose(&mut g, 0, "Field kit");
+    assert_eq!(g["duel"]["health"][0], 3);
+
+    // On the last life, one health cancels the hit and one is kept.
+    for (role, left) in [("medic", 2), ("villager", 1)] {
+        let mut g = plain(&FIVE);
+        g["players"][1]["role"] = json!(role);
+        g["duel"]["health"][1] = json!(1);
+        let (shot, kit) = (card(&g, "Warning shot", 0), card(&g, "Field kit", 0));
+        hand(&mut g, 0, &[shot]);
+        hand(&mut g, 1, &[kit]);
+        menu(&mut g, 0);
+        choose(&mut g, 0, "Beck");
+        choose(&mut g, 1, "Take the hit");
+        choose(&mut g, 1, "Play Field kit");
+        assert_eq!(g["duel"]["health"][1], left, "{role}");
+        assert_eq!(g["players"][1]["dead"], false);
+    }
+}
+#[test]
+fn the_undertaker_draws_two_when_another_player_falls() {
+    let mut g = plain(&FIVE);
+    g["players"][2]["role"] = json!("undertaker");
+    g["duel"]["health"][1] = json!(1);
+    let shot = card(&g, "Warning shot", 0);
+    hand(&mut g, 0, &[shot]);
+    menu(&mut g, 0);
+    choose(&mut g, 0, "Beck");
+    choose(&mut g, 1, "Take the hit");
+    choose(&mut g, 1, "Fall");
+    assert_eq!([cards_in(&g, 2), cards_in(&g, 3)], [2, 0]);
+}
+#[test]
+fn the_vigilante_plays_two_warning_shots() {
+    let mut g = powered("vigilante", 0);
+    let shots = [0, 1, 2].map(|k| card(&g, "Warning shot", k));
+    hand(&mut g, 0, &shots);
+    menu(&mut g, 0);
+    for left in [2, 1] {
+        choose(&mut g, 0, "Beck");
+        choose(&mut g, 1, "Take the hit");
+        assert_eq!(cards_in(&g, 0), left);
+    }
+    assert!(!labels(&g, 0).iter().any(|l| l.contains("Beck")));
+}
+#[test]
+fn large_tables_shuffle_in_more_decks() {
+    for (n, decks) in [(10, 1), (11, 2), (16, 2), (17, 3), (20, 3)] {
+        let g = table(n, 3);
+        let mut ids: Vec<u64> = vec![];
+        let mut add =
+            |v: &Value| ids.extend(v.as_array().unwrap().iter().map(|k| k.as_u64().unwrap()));
+        add(&g["deck"]);
+        for p in g["players"].as_array().unwrap() {
+            add(&p["hand"])
+        }
+        ids.sort_unstable();
+        assert_eq!(ids, (0..80 * decks).collect::<Vec<_>>(), "{n}");
+    }
+}
+#[test]
+fn new_characters_wait_for_tables_that_need_them() {
+    for n in 5..=20 {
+        let mut met = std::collections::BTreeSet::new();
+        for seed in 1..=60 {
+            for p in table(n, seed)["players"].as_array().unwrap() {
+                let role = p["role"].as_str().unwrap();
+                if ["quartermaster", "medic", "undertaker", "vigilante"].contains(&role) {
+                    met.insert(role.to_owned());
+                }
+            }
+        }
+        assert_eq!(met.len(), if n > 16 { 4 } else { 0 }, "{n}");
+    }
+}
+#[test]
+fn everyone_sees_how_many_turns_come_before_theirs() {
+    let mut g = plain(&FIVE);
+    g["players"][2]["dead"] = json!(true);
+    let away = |i: usize| view(&g, i)["turnsAway"].clone();
+    assert_eq!([0, 1, 3, 4].map(away), [0, 1, 2, 3].map(|k| json!(k)));
 }

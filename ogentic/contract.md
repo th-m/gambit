@@ -78,7 +78,7 @@ If the host intentionally leaves a lobby, transfer hosting to the earliest remai
 
 ### Match settings
 
-`size` is 5–10 including reservations. Classic Assassin `mode` is `single`, `double` or `final`. Shared `theme` is `court` (default), `orbit`, `bay` or `spy`. If supplied, `timers` must contain all three whole-second values between 5 and 300 inclusive. This example sets the defaults for the timers.
+`size` is 5 up to the format’s entry in the lobby’s `maxSeats`, including reservations. Setups on the frozen classic rules stop at 10. Classic Assassin `mode` is `single`, `double` or `final`. Shared `theme` is `court` (default), `orbit`, `bay` or `spy`. If supplied, `timers` must contain all three whole-second values between 5 and 300 inclusive. This example sets the defaults for the timers.
 
 ```json
 {"id":"setup-1","type":"settings","code":"ABCDEF","revision":4,"size":8,"theme":"bay","mode":"final","timers":{"vote":30,"team":60,"action":30}}

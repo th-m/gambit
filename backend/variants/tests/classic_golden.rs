@@ -154,3 +154,19 @@ fn reported_games_reproduce_their_original_results() {
         );
     }
 }
+
+/// Custom classic games may run past five missions, where one Fail is enough.
+#[test]
+fn long_custom_games_play_past_the_fifth_mission() {
+    let mut cfg = presets()["mission"].clone();
+    cfg["limit"] = json!(12);
+    for w in cfg["victory"].as_array_mut().unwrap() {
+        if w["kind"] == "points" {
+            w["threshold"] = json!(8);
+        }
+    }
+    for n in 7..=10 {
+        let long = (0..20).any(|seed| play(&cfg, n, seed).1["missions"].as_u64() > Some(5));
+        assert!(long, "{n} players never reached mission six");
+    }
+}

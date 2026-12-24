@@ -4,6 +4,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+pub mod seats;
 #[cfg(target_arch = "wasm32")]
 mod wasm;
 

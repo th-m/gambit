@@ -6,7 +6,7 @@ import type { TableProps } from "./lobby";
 import { ApproveMark, RejectMark, ExecuteMark, SabotageMark } from "./ballot-art";
 import { Emblem } from "./illustrations";
 import { CardFace } from "./table-art";
-import { missionNumber, PrivateInfo, who } from "./table-details";
+import { PrivateInfo, twoFails, who } from "./table-details";
 
 export type Draft = { seats: number[]; hand?: number; choice?: number; guard?: number };
 export function selection(v: View) {
@@ -125,15 +125,22 @@ export function Move({
                     : step === "tryalConfess"
                       ? "Reveal a Not guilty card?"
                       : vv?.prompt || "Your move";
-  const toggle = (i: number) =>
-    set({
-      seats: seats.includes(i)
-        ? seats.filter((x) => x !== i)
-        : seats.length < picking
-          ? [...seats, i]
-          : seats,
-    });
-  const pick = (c: Choice) => set({ choice: choices.indexOf(c) });
+  // Large tables name the players in each pair, so they are picked one by one.
+  const groups = choices.filter((c) => c.group);
+  const groupSize = Math.max(0, ...groups.map((c) => c.group!.length));
+  const toggle = (i: number) => {
+    const next = seats.includes(i)
+      ? seats.filter((x) => x !== i)
+      : seats.length < (picking || groupSize)
+        ? [...seats, i]
+        : seats;
+    if (!groupSize) return set({ seats: next });
+    const at = choices.findIndex(
+      (c) => c.group?.length === next.length && c.group.every((x) => next.includes(x)),
+    );
+    set({ seats: next, choice: at < 0 ? undefined : at });
+  };
+  const pick = (c: Choice) => set({ choice: choices.indexOf(c), ...(groupSize ? { seats: [] } : {}) });
   const option = (c: Choice) => (
     <button key={choices.indexOf(c)} aria-pressed={choice === choices.indexOf(c)} onClick={() => pick(c)}>
       {v.variant?.mode === "election" && (c.action === "discard" || c.action === "selectOrder") &&
@@ -219,15 +226,27 @@ export function Move({
             </h2>
             {picking > 0 &&
               pillList(v, vv ? choices.map((c) => c.target!) : playerIds, toggle, seats, picking)}
+            {groupSize > 0 && (
+              <>
+                <p>
+                  {seats.length} of {groupSize} players chosen
+                </p>
+                {pillList(
+                  v,
+                  [...new Set(groups.flatMap((c) => c.group!))].sort((a, b) => a - b),
+                  toggle,
+                  seats,
+                  groupSize,
+                )}
+              </>
+            )}
             {(crewVote || mission) && pillList(v, crew)}
             {ticket &&
               pillList(
                 v,
                 [leader, vv?.table?.deputy].filter((i): i is number => i != null),
               )}
-            {(mission || picking > 0 || crewVote) && missionNumber(v) === 4 && v.size >= 7 && (
-              <p>Two sabotages needed to fail.</p>
-            )}
+            {(mission || picking > 0 || crewVote) && twoFails(v) && <p>Two sabotages needed to fail.</p>}
             {(approve || mission) && (
               <div className="pair">
                 {pair(true)}
@@ -287,6 +306,7 @@ export function Move({
             {!showHand && !picking && (
               <div className="options">
                 {choices
+                  .filter((c) => !c.group)
                   .filter((c) =>
                     approve
                       ? !["yes", "no"].includes(c.action)

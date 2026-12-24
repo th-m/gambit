@@ -30,14 +30,6 @@ impl Quest {
         }
     }
 }
-const CREWS: [[usize; 5]; 6] = [
-    [2, 3, 2, 3, 3],
-    [2, 3, 4, 3, 4],
-    [2, 3, 3, 4, 4],
-    [3, 4, 4, 5, 5],
-    [3, 4, 4, 5, 5],
-    [3, 4, 4, 5, 5],
-];
 pub(super) const REJECTIONS: usize = 5;
 
 impl Game {
@@ -46,7 +38,7 @@ impl Game {
     }
     pub(super) fn quest_size(&self) -> usize {
         let able = (0..self.players.len()).filter(|&i| self.able(i)).count();
-        CREWS[self.players.len() - 5][self.quest_number()].min(able)
+        seats::crew(self.players.len(), self.quest_number()).min(able)
     }
     /// The mission being crewed, counted from zero.
     pub(super) fn quest_number(&self) -> usize {
@@ -90,7 +82,7 @@ impl Game {
                 .iter()
                 .map(|&k| {
                     self.data.quest.as_mut().unwrap().aim = Some(k);
-                    let twice = if k == 3 && self.players.len() > 6 {
+                    let twice = if seats::fails_needed(self.players.len(), k) > 1 {
                         ", needs two Fails"
                     } else {
                         ""
@@ -326,6 +318,8 @@ impl Game {
         let q = self.quest.as_ref().unwrap();
         v["table"] = json!({"captain":q.leader.unwrap_or(self.captain),"crew":self.crew,
             "crewSize":(self.step != "questPick").then(|| self.quest_size()),
+            "failsNeeded":(self.step != "questPick")
+                .then(|| seats::fails_needed(self.players.len(), self.quest_number())),
             "rejections":self.proposals,"results":q.results});
         if self.cfg.option("anyOrder") {
             let mut board = [None; 5];

@@ -3,7 +3,9 @@ use super::*;
 impl Game {
     // IDs belong to copies, not designs. Every physical copy lives in exactly
     // one of deck / discard / retired / hand / gear, even during a response.
+    // Large tables shuffle in more decks, whose IDs carry on from the first.
     pub(super) fn card(&self, id: usize) -> &config::Card {
+        let id = id % self.printed();
         let mut base = 0;
         for c in &self.cfg.cards.deck {
             base += c.copies;
@@ -12,6 +14,20 @@ impl Game {
             }
         }
         unreachable!("Unknown card in checkpoint")
+    }
+    /// Cards in one deck.
+    pub(super) fn printed(&self) -> usize {
+        self.cfg.cards.deck.iter().map(|c| c.copies).sum()
+    }
+    /// How many living players act before this seat does.
+    pub(super) fn turns_away(&self, seat: usize, now: usize) -> Option<usize> {
+        let ahead = !self.players[seat].dead && self.winner.is_none();
+        ahead.then(|| {
+            let n = self.players.len();
+            (0..(seat + n - now) % n)
+                .filter(|k| !self.players[(now + k) % n].dead)
+                .count()
+        })
     }
     pub(super) fn deal_cards(&mut self) {
         if !self.cfg.cards.enabled || self.cfg.separate_identity() {

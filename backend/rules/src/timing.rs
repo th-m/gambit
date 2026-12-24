@@ -142,8 +142,8 @@ impl Game {
         // Older checkpoints may not have deadlines. Give each open decision
         // its full time starting at the first server event after upgrade.
         changed |= self.refresh_deadlines(now_ms);
-        // Even 10 players, 5 rounds, 3 proposals each and all abilities fit below 256 steps.
-        for _ in 0..512 {
+        // Even 20 players, 5 rounds, 3 proposals each and all abilities fit below 512 steps.
+        for _ in 0..1024 {
             if self.finished() {
                 break;
             }

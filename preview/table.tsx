@@ -25,6 +25,12 @@ function WorldPicker({ selected, choose, busy }: { selected: Theme; choose: (nex
     </label>)}</div>
   </fieldset>;
 }
+// Each world draws ten disguises. Seats past the tenth wear them again in other
+// colors, with the seat's number, until they have art of their own.
+function SeatArt({ Disguise, slot }: { Disguise: World["Disguise"]; slot: number }) {
+  if (slot <= 10) return <Disguise slot={slot} />;
+  return <span className="seat-recolored"><Disguise slot={slot - 10} /><b>{slot}</b></span>;
+}
 function seatLabel(view: View, index: number) {
   const player = view.players[index];
   return player.name + (view.players.filter(p => p.name === player.name).length > 1 ? " · #" + (player.disguise ?? index + 1) : "");
@@ -91,7 +97,7 @@ function Roster({ view, world: { Disguise, Portrait, characters } }: { view: Vie
     <div className="panel-heading"><Users size={18} aria-hidden="true" /><h2>{{court:"The assembly", orbit:"Crew manifest", bay:"In the harbor", spy:"Field agents"}[view.theme ?? "court"]}</h2><span className="seat-total">{occupied}/{view.size}</span></div>
     <ul className="seat-list">
       {view.players.map((player, index) => <li key={player.disguise ?? index} data-disguise={player.disguise ?? index+1} className={`seat ${player.alive ? "" : "seat-eliminated"} ${index === view.me ? "seat-self" : ""}`}>
-        <span className="seat-avatar" aria-hidden="true"><Disguise slot={player.disguise ?? index+1} /></span>
+        <span className="seat-avatar" aria-hidden="true"><SeatArt Disguise={Disguise} slot={player.disguise ?? index+1} /></span>
         <div className="seat-name">
           <strong>{seatLabel(view,index)}{index === view.me && <span className="you">You</span>}</strong>
           <span className="seat-note">{[
@@ -129,7 +135,12 @@ function Roster({ view, world: { Disguise, Portrait, characters } }: { view: Vie
   </section>;
 }
 
-const seatCounts = [5, 6, 7, 8, 9, 10];
+const people = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+/** The largest table this setup may open. The server decides, and older ones stop at ten. */
+function seatLimit(view: View, config: { mode: string; rules?: number } | null) {
+  if (config && config.rules !== 1) return 10;
+  return view.maxSeats?.[config ? config.mode : "agents"] ?? 10;
+}
 
 // One draft spans the controls under the banner, the setup sections and the
 // save bar. It restarts when the server confirms different settings.
@@ -153,11 +164,12 @@ function useLobbyDraft({ view, inspect }: Pick<TableProps, "view" | "inspect">) 
   const { config } = draft;
   const reserved = view.reservations?.length ?? 0;
   const occupied = view.players.length + reserved;
-  const size = Math.max(current.size, occupied);
+  const limit = seatLimit(view, config);
+  const size = Math.max(Math.min(current.size, limit), occupied);
   // A server from before the day clock would refuse the extra field.
   const timers = { vote: Number(current.timers.vote), team: Number(current.timers.team), action: Number(current.timers.action),
     ...(saved.day === undefined ? {} : { day: Number(current.timers.day) }) };
-  const dirty = JSON.stringify(config) !== JSON.stringify(view.variant ?? null) || current.size !== view.size || mode !== view.mode || theme !== (view.theme ?? "court")
+  const dirty = JSON.stringify(config) !== JSON.stringify(view.variant ?? null) || size !== view.size || mode !== view.mode || theme !== (view.theme ?? "court")
     || timers.vote !== saved.vote || timers.team !== saved.team || timers.action !== saved.action || timers.day !== saved.day;
   function changeSetup(next: string | null) {
     const parsed = readSetup(next);
@@ -175,9 +187,10 @@ function useLobbyDraft({ view, inspect }: Pick<TableProps, "view" | "inspect">) 
     return result;
   }, [inspect]);
   const gap = config?.catalog === 1 && config.roles.length ? size - config.roles.length : 0;
-  const people = (count: number) => `${count} ${count === 1 ? "character" : "characters"}`;
-  const conflict = gap > 0 ? `Add ${people(gap)} or choose fewer players.`
-    : gap < 0 ? `Remove ${people(-gap)} or choose more players.`
+  const characters = (count: number) => people(count, "character", "characters");
+  const conflict = occupied > limit ? `This game seats up to ${limit}. ${people(occupied, "person is", "people are")} here.`
+    : gap > 0 ? `Add ${characters(gap)} or choose fewer players.`
+    : gap < 0 ? `Remove ${characters(-gap)} or choose more players.`
     : issue?.key === JSON.stringify([config,size]) ? issue.message : "";
   const pending = view.players.filter(player => player.confirmed === false).length;
   const blocked = draft.error || conflict || (dirty ? "Save your settings before starting."
@@ -186,7 +199,7 @@ function useLobbyDraft({ view, inspect }: Pick<TableProps, "view" | "inspect">) 
     : view.humanOnly && view.size > occupied ? `Waiting for ${view.size - occupied} more to join.`
     : !view.actions.includes("start") || view.canStart === false ? "Waiting for the table to be ready."
     : "");
-  return { size, occupied, mode, theme, raw, draft, config, inputs: current.timers, dirty, blocked, check, update, changeSetup,
+  return { size, limit, occupied, mode, theme, raw, draft, config, inputs: current.timers, dirty, blocked, check, update, changeSetup,
     savable: dirty && !draft.error && !conflict,
     settings: { type: "settings" as const, size, mode, ...(view.tableVersion===2 ? {} : {theme,timers}), variant: config } };
 }
@@ -197,7 +210,7 @@ function LobbyTop({ view, busy, draft }: { view: View; busy: boolean; draft?: Lo
     {draft ? <>
       <fieldset className="player-count" disabled={busy}>
         <legend>How many players?</legend>
-        <div>{seatCounts.map(seats => <label key={seats}>
+        <div>{Array.from({ length: Math.max(draft.limit, draft.size) - 4 }, (_, i) => i + 5).map(seats => <label key={seats}>
           <input type="radio" name="seats" value={seats} aria-label={`${seats} players`} checked={draft.size === seats}
             disabled={seats < draft.occupied} onChange={() => draft.update({ size: seats })} />
           <span>{seats}</span>
@@ -356,7 +369,7 @@ function GameActions({ view, busy, onAction, world: {Ballot, Disguise} }: TableP
           className="button button-secondary team-option" aria-pressed={selected.includes(seat)}
           disabled={busy || (selected.length >= view.missionSize && !selected.includes(seat))}
           onClick={() => setTeam((current) => current.includes(seat) ? current.filter((item) => item !== seat) : [...current, seat])}>
-          <span className="team-art" aria-hidden="true"><Disguise slot={player.disguise ?? seat+1} /></span>
+          <span className="team-art" aria-hidden="true"><SeatArt Disguise={Disguise} slot={player.disguise ?? seat+1} /></span>
           {selected.includes(seat) && <Check size={17} aria-hidden="true" />}{seatLabel(view,seat)}
         </button>)}
       </div>

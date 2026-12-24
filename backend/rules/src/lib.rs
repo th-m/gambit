@@ -18,6 +18,7 @@ mod table;
 mod timing;
 pub use table::receipt;
 mod variant;
+use gambit_variants::seats::{self, MAX_SEATS};
 use lobby::Reservation;
 use timing::Timers;
 #[cfg(test)]
@@ -141,7 +142,7 @@ impl Player {
 // Public identities must survive a lobby removal, which shifts seat indexes.
 // Never consume the private role shuffle's randomness to assign them.
 fn free_disguise(players: &[Player]) -> Option<u8> {
-    (1..=10).find(|id| players.iter().all(|p| p.disguise != *id))
+    (1..=MAX_SEATS as u8).find(|id| players.iter().all(|p| p.disguise != *id))
 }
 
 fn restore_players<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Player>, D::Error> {
@@ -156,7 +157,7 @@ fn restore_players<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Player>
             // Fill pre-theme checkpoints before the first lobby mutation.
             players[i].disguise =
                 free_disguise(&players).ok_or_else(|| D::Error::custom("No available disguise"))?;
-        } else if id > 10 || players[..i].iter().any(|p| p.disguise == id) {
+        } else if usize::from(id) > MAX_SEATS || players[..i].iter().any(|p| p.disguise == id) {
             return Err(D::Error::custom("Invalid or duplicate disguise"));
         }
     }
@@ -348,18 +349,19 @@ impl Game {
     }
 
     fn mission_size(&self) -> usize {
-        const SIZES: [[usize; 5]; 6] = [
-            [2, 3, 2, 3, 3],
-            [2, 3, 4, 3, 4],
-            [2, 3, 3, 4, 4],
-            [3, 4, 4, 5, 5],
-            [3, 4, 4, 5, 5],
-            [3, 4, 4, 5, 5],
-        ];
         if self.round == 0 {
             0
         } else {
-            SIZES[self.size - 5][self.round - 1]
+            seats::agents_crew(self.size, self.round - 1)
+        }
+    }
+
+    /// Fail votes that sink the current mission.
+    fn fails_needed(&self) -> usize {
+        if self.round == 0 {
+            1
+        } else {
+            seats::fails_needed(self.size, self.round - 1)
         }
     }
 
@@ -379,8 +381,9 @@ impl Game {
     }
 
     fn start(&mut self) -> Result<(), String> {
-        const NAMES: [&str; 10] = [
+        const NAMES: [&str; MAX_SEATS] = [
             "Ash", "Briar", "Cove", "Dusk", "Echo", "Flint", "Gale", "Haze", "Indigo", "Juniper",
+            "Kestrel", "Lark", "Moss", "North", "Onyx", "Pike", "Quill", "Reed", "Sage", "Thorn",
         ];
         if self.humans_required() && self.players.len() != self.size {
             return Err("Fill every seat with a player before starting.".into());
@@ -408,7 +411,7 @@ impl Game {
         for p in &mut self.players {
             p.suggestion = None;
         }
-        let evil = [2, 2, 3, 3, 3, 4][self.size - 5];
+        let evil = seats::agents_evil(self.size);
         let good = self.size - evil;
         let mut good_pool = [Oracle, Guardian, Tracker, Villager];
         let mut evil_pool = [Fixer, Phantom, Saboteur, Minion];
@@ -416,10 +419,13 @@ impl Game {
         self.shuffle(&mut evil_pool);
         let mut roles = vec![Seer, Assassin];
         roles.extend_from_slice(&good_pool[..(good - 1).min(good_pool.len())]);
-        if good == 6 {
+        // Every special character is dealt once before plain ones repeat.
+        if good >= 6 {
             roles.push(Soldier);
+            roles.extend(std::iter::repeat_n(Villager, good - 6));
         }
-        roles.extend_from_slice(&evil_pool[..evil - 1]);
+        roles.extend_from_slice(&evil_pool[..(evil - 1).min(evil_pool.len())]);
+        roles.extend(std::iter::repeat_n(Minion, evil.saturating_sub(5)));
         self.shuffle(&mut roles);
         for (seat, role) in self.players.iter_mut().zip(roles) {
             seat.role = Some(role);
@@ -535,7 +541,7 @@ impl Game {
             "humanOnly":self.humans_required(), "timers":self.timers, "canStart":false, "reservations":[],"waiters":[],
             "timeoutCount":me.timeout_count,"size":self.size,"mode":self.mode,"theme":self.theme,"players":players,
             "leader":self.leader,"round":self.round,"good":self.good,"evil":self.evil,
-            "rejections":self.rejections,"missionSize":self.mission_size(),"team":self.team,
+            "rejections":self.rejections,"missionSize":self.mission_size(),"failsNeeded":self.fails_needed(),"team":self.team,
             "actions":self.actions(i),"log":self.log});
         if let (Some(v), Some(projection)) = (&self.variant, projection) {
             view["variant"] = v.summary();
@@ -861,11 +867,7 @@ impl Game {
                 .count()
                 + usize::from(fx.sabotage)
         };
-        let threshold = if self.round == 4 && self.size >= 7 {
-            2
-        } else {
-            1
-        };
+        let threshold = self.fails_needed();
         let passed = failures < threshold;
         let ballots = self
             .team

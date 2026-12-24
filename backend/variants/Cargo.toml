@@ -18,3 +18,7 @@ lto = true
 opt-level = "s"
 strip = true
 panic = "abort"
+
+# The parity suites play thousands of full games; unoptimised they take most of the CI job.
+[profile.test]
+opt-level = 1
