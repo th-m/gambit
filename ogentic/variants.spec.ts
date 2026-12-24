@@ -97,7 +97,7 @@ test("import a classic guide setup and race seven guests against a mobile host a
   await expect(save).toBeDisabled();
   await expect(page.getByRole("alert")).toContainText("complete setup");
   await json.fill(JSON.stringify({config:{...classic.mission,title:"Night shift"},n:8}));
-  await expect(page.getByRole("radio",{name:"8 players"})).toBeChecked();
+  await expect(page.getByRole("radio",{name:"8 players",exact:true})).toBeChecked();
   await expect(page.getByTestId("ruleset")).toHaveValue("0");
   await page.getByLabel("Round limit").fill("3");
   const [download] = await Promise.all([
@@ -473,7 +473,7 @@ test("the host builds a lineup from cards with a pointer, a keyboard and a chang
   await expect(cards).toHaveCount(5);
   await chooseSize(page,6);
   await chooseSetup(page,"mission");
-  await expect(page.getByRole("radio",{name:"6 players"})).toBeChecked();
+  await expect(page.getByRole("radio",{name:"6 players",exact:true})).toBeChecked();
   await expect(cards).toHaveCount(6);
   await page.screenshot({path:info.outputPath("lineup.png"),fullPage:true});
   await save.click();
