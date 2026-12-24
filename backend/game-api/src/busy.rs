@@ -87,13 +87,13 @@ fn seat(i: usize) -> String {
     format!("00000000-0000-4000-8000-{i:012}")
 }
 
-/// A full Werewolf table on its first night, when all ten must answer.
-fn table() -> Game {
+/// A full Werewolf table on its first night, when everyone must answer.
+fn table(n: usize) -> Game {
     let mut game = Game::create_hosted_lobby(CODE, &seat(0), 7).unwrap();
-    let mut n = 0;
+    let mut sent = 0;
     let mut act = |game: &mut Game, i: usize, mut command: Value| {
-        n += 1;
-        command["id"] = json!(format!("setup-{n}"));
+        sent += 1;
+        command["id"] = json!(format!("setup-{sent}"));
         command["code"] = json!(CODE);
         command["revision"] = json!(game.revision);
         let now = chrono::Utc::now().timestamp_millis() as u64;
@@ -105,9 +105,9 @@ fn table() -> Game {
     act(
         &mut game,
         0,
-        json!({"type":"settings","size":10,"variant":setups["hunt"]}),
+        json!({"type":"settings","size":n,"variant":setups["hunt"]}),
     );
-    for i in 1..10 {
+    for i in 1..n {
         act(&mut game, i, json!({"type":"join"}));
         act(
             &mut game,
@@ -120,7 +120,11 @@ fn table() -> Game {
 }
 
 async fn open(old_database: bool) -> (Arc<Api>, Shared, Game) {
-    let game = table();
+    open_for(10, old_database).await
+}
+
+async fn open_for(n: usize, old_database: bool) -> (Arc<Api>, Shared, Game) {
+    let game = table(n);
     let room = Shared::new(Mutex::new(Room {
         state: serde_json::to_value(&game).unwrap(),
         old_database,
@@ -173,7 +177,7 @@ async fn look(api: &Api, actor: &str) -> Result<Value, ApiError> {
 }
 
 async fn all_answer(api: &Arc<Api>, game: &Game) {
-    let jobs: Vec<_> = (0..10)
+    let jobs: Vec<_> = (0..game.actors().len())
         .map(|i| {
             let (api, game) = (api.clone(), game.clone());
             tokio::spawn(async move { answer(&api, &game, i, "vote").await.unwrap() })
@@ -185,18 +189,20 @@ async fn all_answer(api: &Arc<Api>, game: &Game) {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn ten_simultaneous_answers_load_once_each_and_wake_the_match_once() {
-    let (api, room, game) = open(false).await;
-    all_answer(&api, &game).await;
-    let room = room.lock().await;
-    assert_eq!(room.state["revision"], game.revision + 10);
-    assert_eq!(room.receipts.len(), 10);
-    assert!(room.stale > 0, "the answers never raced");
-    assert_eq!(room.loads, 10, "a racing answer loaded the room again");
-    assert_eq!(
-        room.wakes, 1,
-        "only the answer that closes the round matters"
-    );
+async fn simultaneous_answers_load_once_each_and_wake_the_match_once() {
+    for n in [10, 20] {
+        let (api, room, game) = open_for(n, false).await;
+        all_answer(&api, &game).await;
+        let room = room.lock().await;
+        assert_eq!(room.state["revision"], game.revision + n as u64);
+        assert_eq!(room.receipts.len(), n);
+        assert!(room.stale > 0, "the answers never raced");
+        assert_eq!(room.loads, n, "a racing answer loaded the room again");
+        assert_eq!(
+            room.wakes, 1,
+            "only the answer that closes the round matters"
+        );
+    }
 }
 
 #[tokio::test(flavor = "multi_thread")]

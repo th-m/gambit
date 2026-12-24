@@ -67,7 +67,7 @@ fn lobby_membership_controls_and_stable_seats() {
     for (i, cmd) in [
         (1, json!({"type":"start"})),
         (1, json!({"type":"settings","mode":"double"})),
-        (0, json!({"type":"settings","size":11})),
+        (0, json!({"type":"settings","size":21})),
         (0, json!({"type":"settings","size":4})),
         (0, json!({"type":"settings","mode":"always"})),
         (1, json!({"type":"join","name":"repeat"})),
@@ -199,7 +199,7 @@ fn stable_disguises_survive_old_saves_lobby_churn_and_bot_fill() {
         ids.sort_unstable();
         assert_eq!(ids, (1..=10).collect::<Vec<_>>());
     }
-    for invalid in [2, 11] {
+    for invalid in [2, 21] {
         let mut bad = serde_json::to_value(&g).unwrap();
         bad["players"][0]["disguise"] = json!(invalid);
         assert!(serde_json::from_value::<Game>(bad).is_err());
@@ -704,5 +704,6 @@ fn solo_mixed_and_full_human_matches_finish_across_all_sizes_and_modes() {
     assert!(eliminated_solo);
 }
 
+mod large_rooms;
 mod live_table;
 mod lobby_changes;

@@ -113,7 +113,8 @@ impl Game {
             "host":self.host_index(), "me":seat.map_or(-1, |i| i as i32), "meMember":me.member,
             "humanOnly":self.humans_required(), "classicBots":!self.human_only,
             "variant":self.variant.as_ref().map(|v| if host { v.config.clone() } else { v.summary() }),
-            "tableVersion":if self.has_table(){2}else{1},"size":self.size, "mode":self.mode, "theme":self.theme, "timers":self.timers,
+            "tableVersion":if self.has_table(){2}else{1},"size":self.size, "maxSeats":seats::open_formats().into_iter().collect::<HashMap<_, _>>(),
+            "mode":self.mode, "theme":self.theme, "timers":self.timers,
             "players":players, "waiters":waiters, "reservations":self.reservations,
             "actions":actions, "canStart":self.ready(),
             "leader":0, "round":0, "good":0, "evil":0, "rejections":0,
@@ -176,7 +177,7 @@ impl Game {
             return Err("Already in this lobby.".into());
         }
         let waiting = self.occupied() >= self.size;
-        if waiting && (self.reservations.is_empty() || self.waiters.len() >= 10) {
+        if waiting && (self.reservations.is_empty() || self.waiters.len() >= seats::MAX_SEATS) {
             return Err("No open lobby seat.".into());
         }
         let mut p = Player::seat(Some(actor.to_owned()), String::new(), 0);
@@ -247,8 +248,22 @@ impl Game {
 
     fn configure(&mut self, cmd: &Value) -> Result<(), String> {
         let size = cmd.get("size").map(index).transpose()?.unwrap_or(self.size);
-        if !(5..=10).contains(&size) || size < self.occupied() {
-            return Err("Choose 5–10 seats, including every player and reservation.".into());
+        let config = cmd
+            .get("variant")
+            .or_else(|| self.variant.as_ref().map(|v| &v.config))
+            .filter(|c| !c.is_null())
+            .cloned();
+        let most = super::variant::open_seats(config.as_ref().unwrap_or(&Value::Null));
+        if self.occupied() > most {
+            return Err(format!(
+                "This game seats up to {most}. {} people are here.",
+                self.occupied()
+            ));
+        }
+        if !(seats::MIN_SEATS..=most).contains(&size) || size < self.occupied() {
+            return Err(format!(
+                "Choose 5–{most} seats, including every player and reservation."
+            ));
         }
         let mode = match cmd.get("mode") {
             None => self.mode,
@@ -268,12 +283,8 @@ impl Game {
             None => self.timers,
             Some(v) => super::timing::Timers::parse(v)?,
         };
-        let config = cmd
-            .get("variant")
-            .or_else(|| self.variant.as_ref().map(|v| &v.config));
         self.variant = config
-            .filter(|c| !c.is_null())
-            .map(|c| super::variant::Variant::new(c, size))
+            .map(|c| super::variant::Variant::new(&c, size))
             .transpose()?;
         self.size = size;
         self.mode = mode;

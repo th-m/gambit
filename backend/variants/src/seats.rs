@@ -17,11 +17,22 @@ pub(crate) fn most_seats(mode: &str, rules: u8) -> usize {
         _ => MAX_SEATS,
     }
 }
-/// The largest table players may open today. Raise a format here once people
-/// have played it at that size.
+/// The largest table players may open today. `agents` is the original Gambit
+/// game, which has no setup of its own. Lower a format here to close it.
 pub fn open_seats(mode: &str, rules: u8) -> usize {
-    let released = CLASSIC_SEATS;
+    let released = match mode {
+        "agents" | "mission" | "election" | "hunt" => MAX_SEATS,
+        "hearing" => 12,
+        _ => CLASSIC_SEATS,
+    };
     released.min(most_seats(mode, rules))
+}
+/// Every format's open size under the current rules, for the seat picker.
+pub fn open_formats() -> [(&'static str, usize); 6] {
+    [
+        "agents", "mission", "election", "hunt", "hearing", "marshal",
+    ]
+    .map(|mode| (mode, open_seats(mode, 1)))
 }
 
 /// Wolves and Minions.
@@ -62,13 +73,24 @@ pub(crate) fn crew(n: usize, mission: usize) -> usize {
     sizes[mission]
 }
 /// Fail votes that sink a mission counted from zero.
-pub(crate) fn fails_needed(n: usize, mission: usize) -> usize {
+pub fn fails_needed(n: usize, mission: usize) -> usize {
     match n {
         ..=6 => 1,
         7..=10 => [1, 1, 1, 2, 1][mission],
         11..=15 => [1, 1, 2, 2, 1][mission],
         _ => [1, 1, 2, 2, 2][mission],
     }
+}
+/// Secret Agents has more powers in play, so its largest crews are smaller.
+pub fn agents_crew(n: usize, mission: usize) -> usize {
+    if n > 15 {
+        [5, 6, 6, 7, 7][mission]
+    } else {
+        crew(n, mission)
+    }
+}
+pub fn agents_evil(n: usize) -> usize {
+    evil_count("mission", "", n)
 }
 
 #[derive(Debug, PartialEq)]
@@ -294,7 +316,12 @@ mod tests {
 
     #[test]
     fn nothing_opens_before_it_can_be_dealt() {
-        for mode in ["mission", "election", "hunt", "hearing", "marshal", "other"] {
+        assert_eq!(
+            open_formats().map(|(_, n)| n),
+            [20, 20, 20, 20, 12, 10],
+            "a format was opened or closed"
+        );
+        for (mode, _) in open_formats() {
             for rules in [0, 1] {
                 assert!(open_seats(mode, rules) <= most_seats(mode, rules));
                 assert!(open_seats(mode, rules) >= 10);
