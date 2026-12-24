@@ -1175,7 +1175,9 @@ impl Game {
         } else {
             "Townsperson"
         });
-        v["table"] = json!({"turn":c.seat,"deck":self.deck.len(),"discard":self.discard.len(),
-            "turnsAway":if c.started { self.turns_away(seat, c.seat) } else { None }});
+        v["table"] = json!({"turn":c.seat,"deck":self.deck.len(),"discard":self.discard.len()});
+        if c.started {
+            v["turnsAway"] = json!(self.turns_away(seat, c.seat));
+        }
     }
 }

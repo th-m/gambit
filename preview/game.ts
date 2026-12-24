@@ -68,8 +68,10 @@ export type VariantView = {
     captain?: number; deputy?: number | null; crew?: number[]; failsNeeded?:number; crewSize?: number | null; rejections?: number; lantern?: number;
     mission?: number | null; board?: (boolean | null)[];
     open?: number; quiet?: number; failures?: number; deck?: number; discard?: number; veto?: boolean;
-    sheriff?: number | null; turn?: number; turnsAway?: number | null; marshal?: number;
+    sheriff?: number | null; turn?: number; marshal?: number;
   };
+  /** Living players who take a turn before this one. */
+  turnsAway?: number | null;
   winners?: number[]; stalled?: boolean;
   score?: {good: number; evil: number; strikes: number};
   personalWin?: boolean;

@@ -346,12 +346,14 @@ test("a full table fits a small phone in every large format", async ({ request, 
   test.setTimeout(120_000);
   for (const [mode, size] of [["classic", 20], ["election", 20], ["hunt", 20], ["hearing", 20], ["marshal", 20]] as const) {
     const g = await create(request, mode, size);
-    const p = await g.tab(browser, 0, 320);
+    // Salem's Witches choose the Black Cat's owner instead of a plain Ready.
+    const seat = (await g.all()).findIndex((v) => !v.actions.length);
+    const p = await g.tab(browser, seat, 320);
     try {
       await p.getByRole("button", { name: "Ready", exact: true }).click();
       await expect(p.locator(".roster>button")).toHaveCount(size - 1);
       if (mode === "marshal") {
-        // Wait out the opening from the last seat before the Marshal plays.
+        // The seat on the Marshal’s right waits the longest.
         const marshal = g.start.variantView!.table!.marshal!;
         const last = await g.tab(browser, (marshal + size - 1) % size, 320);
         await expect(last.locator(".table-stats")).toContainText("19 turns until yours", { timeout: 60_000 });

@@ -983,6 +983,6 @@ fn new_characters_wait_for_tables_that_need_them() {
 fn everyone_sees_how_many_turns_come_before_theirs() {
     let mut g = plain(&FIVE);
     g["players"][2]["dead"] = json!(true);
-    let away = |i: usize| view(&g, i)["table"]["turnsAway"].clone();
+    let away = |i: usize| view(&g, i)["turnsAway"].clone();
     assert_eq!([0, 1, 3, 4].map(away), [0, 1, 2, 3].map(|k| json!(k)));
 }

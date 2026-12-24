@@ -159,8 +159,8 @@ function Status({ v, open }: { v: View; open: (p: Panel) => void }) {
         <>
           <Count icon={Layers} title="in deck" n={t.deck} />
           <small>{t.discard} discarded</small>
-          {!!t.turnsAway && (
-            <small>{t.turnsAway === 1 ? "You’re next" : `${t.turnsAway} turns until yours`}</small>
+          {!!v.variantView?.turnsAway && (
+            <small>{v.variantView.turnsAway === 1 ? "You’re next" : `${v.variantView.turnsAway} turns until yours`}</small>
           )}
         </>
       )}

@@ -1087,6 +1087,7 @@ impl Game {
         }
         v["identity"] = json!(self.players[seat].identity);
         v["table"] = json!({"turn":d.seat,"deck":self.deck.len(),"discard":self.discard.len(),
-            "marshal":self.captain,"turnsAway":self.turns_away(seat, d.seat)});
+            "marshal":self.captain});
+        v["turnsAway"] = json!(self.turns_away(seat, d.seat));
     }
 }
