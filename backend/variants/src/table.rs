@@ -431,6 +431,17 @@ impl Game {
                             o.target
                         })
                     }
+                    // Past ten seats there are too many pairs to list, so the
+                    // table lets the player pick people one at a time.
+                    if self.players.len() > 10
+                        && prompt.options.iter().any(|o| self.group(o).is_some())
+                    {
+                        if let Some(group) = self.group(o) {
+                            v["group"] = json!(group)
+                        } else if o.action == "single" {
+                            v["group"] = json!([o.target])
+                        }
+                    }
                     v
                 })
                 .collect();

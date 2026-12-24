@@ -116,9 +116,15 @@ pub(crate) fn frontier(n: usize) -> Frontier {
     }
 }
 
-/// Two seats that share one stored number are split by this base. Tables of
-/// ten or fewer keep the original one, so saved games still read correctly.
-pub(crate) fn pair_base(n: usize) -> usize {
+/// Store two seats as one number. Tables of ten or fewer keep the original
+/// base, so saved games still read correctly.
+pub(crate) fn pack_pair(n: usize, a: usize, b: usize) -> usize {
+    a * pair_base(n) + b
+}
+pub(crate) fn unpack_pair(n: usize, pair: usize) -> [usize; 2] {
+    [pair / pair_base(n), pair % pair_base(n)]
+}
+fn pair_base(n: usize) -> usize {
     if n <= 10 { 10 } else { 100 }
 }
 
@@ -259,6 +265,18 @@ mod tests {
                 }
                 assert!(Config::load(&setup, most_seats(mode, 1) + 1).is_err());
                 assert!(Config::load(&setup, MIN_SEATS - 1).is_err());
+            }
+        }
+    }
+
+    #[test]
+    fn stored_pairs_return_the_same_seats() {
+        assert_eq!(pack_pair(10, 3, 9), 39);
+        for n in MIN_SEATS..=MAX_SEATS {
+            for a in 0..n {
+                for b in 0..n {
+                    assert_eq!(unpack_pair(n, pack_pair(n, a, b)), [a, b]);
+                }
             }
         }
     }

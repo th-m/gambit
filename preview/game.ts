@@ -39,7 +39,7 @@ export type VariantConfig = VariantSummary & {
 };
 export type Card = {name:string; effect:string; power:number};
 export type Effect = Card & {kind:"accusation"|"gear"|"stocks"; from:number|null};
-export type Choice = {label:string;action:string;hand?:number;target?:number};
+export type Choice = {label:string;action:string;hand?:number;target?:number;group?:number[]};
 export type Mission = {number:number;leader:number;crew:number[];votes:(boolean|null)[];passed:boolean;executed:number;sabotaged:number};
 export type Decision = {id:number;kind:"opening"|"secret"|"public"|"finished";startedAt:number;closesAt:number|null;prompt:string;
   poll?:{at:number;count:number;yes:number;needed:number;mine:boolean|null;grace:number|null;consequence?:string}};
