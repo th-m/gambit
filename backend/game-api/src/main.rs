@@ -222,7 +222,7 @@ impl Api {
                     "Sign in with a host account to create a game.",
                 ));
             }
-            return self.create(&user, &id).await;
+            return self.create(&user, &id, command["tableVersion"] == 2).await;
         }
 
         let code = command
@@ -247,7 +247,32 @@ impl Api {
             let snapshot = self.store.load(&code, None).await?;
             let view = private_view(&snapshot, &actor, &code, &kind)?;
             let game = snapshot.game()?;
+            if game.has_table() && command["tableVersion"] != 2 {
+                return Err(ApiError::bad("Reload Gambit to view this table."));
+            }
             let now = chrono::Utc::now().timestamp_millis() as u64;
+            if game.needs_presence(now) {
+                let online = self
+                    .store
+                    .rpc::<Vec<String>>(
+                        "preview_table_presence",
+                        json!({"p_code":code,"p_actor":actor}),
+                    )
+                    .await?;
+                let mut next = game.clone();
+                next.observe_presence(&online, now).map_err(ApiError::bad)?;
+                if next.revision != game.revision {
+                    let saved:Snapshot=self.store.rpc("preview_game_advance",json!({
+                     "p_code":code,"p_from_revision":game.revision,"p_state":next,"p_revision":next.revision,"p_finished":next.finished()
+                    })).await?;
+                    if saved.status == "ok" {
+                        let _ = self
+                            .notify_match(&code, saved.game()?, snapshot.callback_id.as_deref())
+                            .await;
+                        return private_view(&saved, &actor, &code, &kind);
+                    }
+                }
+            }
             // The workflow closes a decision at its deadline. If it stopped, no
             // later answer is accepted, so a seated player's refresh restarts it.
             // The table is still worth showing when that fails; they refresh again.
@@ -262,7 +287,11 @@ impl Api {
         if matches!(kind.as_str(), "join" | "rejoin") {
             // Do not copy names, account details, claimed eligibility or
             // unrelated fields into admission receipts from older clients.
+            let supported = command["tableVersion"] == 2;
             command = admission(&kind, &id, Some(&code));
+            if supported {
+                command["tableVersion"] = json!(2)
+            }
         }
         if matches!(kind.as_str(), "join" | "rejoin")
             && !self
@@ -278,12 +307,15 @@ impl Api {
         self.submit(&code, &user, &id, &kind, &command).await
     }
 
-    async fn create(&self, user: &Actor, id: &str) -> Result<Value, ApiError> {
+    async fn create(&self, user: &Actor, id: &str, table: bool) -> Result<Value, ApiError> {
         let actor = user.id.to_string();
         let command = admission("create", id, None);
         for _ in 0..4 {
             let (code, seed) = new_invitation();
-            let game = Game::create_hosted_lobby(&code, &actor, seed).map_err(ApiError::bad)?;
+            let mut game = Game::create_hosted_lobby(&code, &actor, seed).map_err(ApiError::bad)?;
+            if table && std::env::var_os("GAMBIT_LEGACY_ROOMS").is_none() {
+                game.enable_table()
+            }
             let snapshot: Snapshot = self
                 .store
                 .rpc(
@@ -336,7 +368,7 @@ impl Api {
                 return Err(ApiError::missing());
             }
             if let Some(receipt) = previous.command.as_ref() {
-                if receipt != command {
+                if receipt != &gambit_rules::receipt(command) {
                     return Err(ApiError::new(
                         StatusCode::CONFLICT,
                         "Command ID was already used",
@@ -350,6 +382,10 @@ impl Api {
 
             let mut game = previous.game()?.clone();
             let revision = game.revision;
+            if game.has_table() && matches!(kind, "join" | "rejoin") && command["tableVersion"] != 2
+            {
+                return Err(ApiError::bad("Reload Gambit to join this table."));
+            }
             if !matches!(kind, "join" | "rejoin") {
                 game.view(actor).map_err(|_| ApiError::missing())?;
                 command
@@ -368,7 +404,7 @@ impl Api {
                 .rpc(
                     "preview_game_submit",
                     json!({
-                        "p_code": code, "p_actor": actor, "p_command_id": id, "p_command": command,
+                        "p_code": code, "p_actor": actor, "p_command_id": id, "p_command": gambit_rules::receipt(command),
                         "p_from_revision": revision, "p_state": game, "p_revision": game.revision,
                         "p_finished": game.finished(), "p_members": game.actors(),
                         "p_contact": if kind == "join" { user.lobby_contact() } else { None },
@@ -378,7 +414,10 @@ impl Api {
             match snapshot.status.as_str() {
                 "active" => return Err(ApiError::active()),
                 "expired" => return Err(ApiError::expired()),
-                "stale" if matches!(kind, "join" | "rejoin" | "vote" | "respond") => {
+                "stale"
+                    if game.has_table()
+                        || matches!(kind, "join" | "rejoin" | "vote" | "respond") =>
+                {
                     // The losing write waited its turn on the room's row lock, so
                     // its reply already holds the table to answer. Databases
                     // without that migration send no state and need a reload.
@@ -413,6 +452,14 @@ impl Api {
 /// ballot that neither closes the round nor changes that deadline does nothing
 /// except use a Lambda slot while the rest of the table is answering.
 fn still_waiting(kind: &str, before: &Game, after: &Game, now: u64) -> bool {
+    if before.has_table()
+        && after.has_table()
+        && !after.finished()
+        && before.deadline_ms() == after.deadline_ms()
+        && before.deadline_ms().is_none()
+    {
+        return true;
+    }
     if !matches!(kind, "vote" | "respond")
         || after.finished()
         || after.deadline_ms().is_none()

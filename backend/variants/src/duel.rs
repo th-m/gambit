@@ -518,6 +518,9 @@ impl Game {
         self.players[i].hand.retain(|k| *k != id);
         self.data.active.push(i);
         let c = self.card(id).clone();
+        if let Some(b) = &mut self.shared {
+            b.sources.insert(id, i);
+        }
         self.public(if t == i {
             format!("{} played {}.", self.name(i), c.name)
         } else {
@@ -1030,7 +1033,15 @@ impl Game {
         let d = self.arena_ref();
         let done = self.winner.is_some();
         for (i, p) in self.players.iter().enumerate() {
+            if self.shared.is_some() {
+                if i == seat {
+                    v["range"] = json!(self.gun_range(seat));
+                }
+            }
             let out = &mut v["players"][i];
+            if self.shared.is_some() && i != seat && !p.dead && !self.players[seat].dead {
+                out["distance"] = json!(self.steps(seat, i));
+            }
             out["health"] = json!(d.health[i]);
             out["maxHealth"] = json!(d.most[i]);
             out["wounded"] = json!(d.health[i] < d.most[i]);

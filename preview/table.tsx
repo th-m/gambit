@@ -9,6 +9,7 @@ import { CharacterLineup, ClassicLineup } from "./character-lineup";
 import { readSetup, identityName, SetupEditor, SetupOption, setupTitle, VariantActions, VariantBanner, VariantRole, VariantScore } from "./variants";
 import { scenes } from "./themes/scenes";
 import "./themes/table.css";
+const SharedTable = lazy(() => import("./shared-table"));
 
 const titles: Record<Theme, string> = {
   court: "The Velvet Court", orbit: "Dead Air", bay: "Bramble Bay", spy: "Secret Agents",
@@ -37,8 +38,8 @@ const modes: Record<Mode, string> = {
 const roleDescriptions: Record<string, string> = {
   Seer: "You know most of the evil players. Keep your knowledge quiet.",
   Oracle: "One of your marked players may be the Seer.",
-  Guardian: "Protect a living player, including yourself, during a mission.",
-  Tracker: "Mark a living player. The game pairs them with a player on the other side for a private signal.",
+  Guardian: "Once per game, protect a living player, including yourself, during a mission.",
+  Tracker: "Once during a mission, mark another living player. The game pairs them with a player on the other side for a private signal.",
   Villager: "Read the votes, talk to the table, and help good win three missions.",
   Soldier: "Help good complete three missions. You have no special ability.",
   Assassin: "Find the Seer and strike. One accurate guess can win the game.",
@@ -187,12 +188,12 @@ function useLobbyDraft({ view, inspect }: Pick<TableProps, "view" | "inspect">) 
     : "");
   return { size, occupied, mode, theme, raw, draft, config, inputs: current.timers, dirty, blocked, check, update, changeSetup,
     savable: dirty && !draft.error && !conflict,
-    settings: { type: "settings" as const, size, mode, theme, timers, variant: config } };
+    settings: { type: "settings" as const, size, mode, ...(view.tableVersion===2 ? {} : {theme,timers}), variant: config } };
 }
 type LobbyDraft = ReturnType<typeof useLobbyDraft>;
 
 function LobbyTop({ view, busy, draft }: { view: View; busy: boolean; draft?: LobbyDraft }) {
-  return <section className="lobby-top" aria-label="Players, world and invite">
+  return <section className="lobby-top" aria-label="Players and invite">
     {draft ? <>
       <fieldset className="player-count" disabled={busy}>
         <legend>How many players?</legend>
@@ -202,7 +203,7 @@ function LobbyTop({ view, busy, draft }: { view: View; busy: boolean; draft?: Lo
           <span>{seats}</span>
         </label>)}</div>
       </fieldset>
-      <WorldPicker selected={draft.theme} choose={theme => draft.update({ theme })} busy={busy} />
+      {view.tableVersion!==2 && <WorldPicker selected={draft.theme} choose={theme => draft.update({ theme })} busy={busy} />}
     </> : <p className="player-total"><UserRound size={18} aria-hidden="true" />A game for {view.size} players</p>}
     <Invite code={view.code} />
   </section>;
@@ -225,11 +226,11 @@ function LobbySettings({ view, busy, onAction, draft, world }: TableProps & { dr
     }}>
     <section className="panel action-panel lobby-section">
       <div className="panel-heading"><Swords size={20} aria-hidden="true" /><h2>Game setup</h2></div>
-      <SetupEditor raw={draft.raw} draft={draft.draft} change={draft.changeSetup} seats={size} busy={busy}>
+      <SetupEditor themed={view.tableVersion===2} raw={draft.raw} draft={draft.draft} change={draft.changeSetup} seats={size} busy={busy}>
         {!config && <label>Assassin mode<select value={mode} onChange={event => update({ mode: event.target.value as Mode })}>
           <option value="single">Single</option><option value="double">Double</option><option value="final">Final only</option>
         </select><span className="subtle">{modes[mode]}</span></label>}
-        <fieldset className="game-timers">
+        {view.tableVersion===2 ? <p className="subtle">45 seconds to prepare · 60 seconds for secret moves. Public turns wait for the table.</p> : <><fieldset className="game-timers">
           <legend>Timers, 5 to 300 seconds</legend>
           <div>{(Object.keys(clocks) as Array<keyof typeof inputs>).map(key =>
             <label key={key}>{clocks[key]}<input required type="number" inputMode="numeric" step={1} min={5} max={300}
@@ -237,7 +238,7 @@ function LobbySettings({ view, busy, onAction, draft, world }: TableProps & { dr
         </fieldset>
         <p className="subtle">{config || view.classicBots === false
           ? "Every seat needs a player. Missed decisions use the rules’ timeouts."
-          : "A bot handles only the move you miss."}</p>
+          : "A bot handles only the move you miss."}</p></>}
       </SetupEditor>
     </section>
     {!draft.draft.error && <section className="panel action-panel lobby-section">
@@ -288,11 +289,11 @@ function LeaveGame({ view, busy, onAction }: TableProps) {
   const [confirming, setConfirming] = useState(false);
   return <div className="panel leave-game">
     {confirming ? <>
-      <p>{view.humanOnly ? "You can rejoin your seat. Missed decisions use the rules’ timeouts." : "A bot will play as you until you rejoin."} The game can finish while you’re away.</p>
+      <p>{view.humanOnly || view.decision ? "You can rejoin your seat." : "A bot will play as you until you rejoin."} The game can finish while you’re away.</p>
       <div className="button-row">
         <button className="button button-secondary" disabled={busy} onClick={() => setConfirming(false)}>Stay</button>
         <button className="button button-risk" data-testid="confirm-leave" disabled={busy}
-          onClick={() => onAction({ type: "leave" })}>{view.humanOnly ? "Leave table" : "Leave with a bot"}</button>
+          onClick={() => onAction({ type: "leave" })}>{view.humanOnly || view.decision ? "Leave table" : "Leave with a bot"}</button>
       </div>
     </> : <button className="button button-secondary" disabled={busy} data-testid="leave-game"
       onClick={() => setConfirming(true)}>Leave game</button>}
@@ -458,15 +459,23 @@ function GameTable({ view, busy, onAction, world, inspect }: TableProps & { worl
       : <section className="panel action-panel lobby-section">
         <div className="panel-heading"><Swords size={20} aria-hidden="true" /><h2>Game setup</h2></div>
         <div className="setup-chosen">
-          <div className="picture-option"><SetupOption id={chosen} title={setupTitle(chosen, view.variant)} /></div>
+          <div className="picture-option"><SetupOption themed={view.tableVersion===2} id={chosen} title={setupTitle(chosen, view.variant)} /></div>
           <div>
             <p>The host is choosing the game.</p>
             {view.variant && <p className="subtle">{view.variant.rules === 1 ? "Reference rules" : "Gambit classic"}, up to {view.variant.limit} rounds.</p>}
             <p className="subtle">{view.humanOnly ? "Every seat needs a player." : "Empty seats fill with bots."}</p>
-            {view.timers && <p className="subtle">You get {view.timers.vote} seconds to vote, {view.timers.team} to pick a team and {view.timers.action} for other actions.{view.variant?.mode === "hunt" && view.variant.rules === 1 && view.timers.day && ` Each Werewolf discussion lasts up to ${view.timers.day}.`}</p>}
+            {view.tableVersion!==2 && view.timers && <p className="subtle">You get {view.timers.vote} seconds to vote, {view.timers.team} to pick a team and {view.timers.action} for other actions.{view.variant?.mode === "hunt" && view.variant.rules === 1 && view.timers.day && ` Each Werewolf discussion lasts up to ${view.timers.day}.`}</p>}
           </div>
         </div>
       </section>;
+  if (lobby && view.tableVersion === 2) {
+    return <div className="lobby-frame shared-lobby">
+      <div className="panel"><LobbyTop view={view} busy={busy} draft={host ? draft : undefined} /></div>
+      {controls}
+      <Roster view={view} world={world} />
+      {host && <LobbyDock {...props} draft={draft} />}
+    </div>;
+  }
   const stage = <Stage {...props} controls={controls} banner={<PhaseBanner view={view} />}
     lobby={lobby && <LobbyTop view={view} busy={busy} draft={host ? draft : undefined} />} score={!lobby && <Score view={view} />}
     roleCard={!lobby && <Role key={view.phase} view={view} world={world} />}
@@ -478,7 +487,10 @@ function GameTable({ view, busy, onAction, world, inspect }: TableProps & { worl
 function loadWorld(load: () => Promise<World>) {
   return lazy(async () => {
     const world = await load();
-    return { default: (props: TableProps) => <GameTable {...props} world={world} /> };
+    return { default: (props: TableProps) => props.view.decision?
+     <SharedTable {...props} Portrait={world.Portrait} descriptions={roleDescriptions}>
+      {props.view.phase!=="finished" && <LeaveGame {...props}/>}
+     </SharedTable>: <GameTable {...props} world={world} /> };
   });
 }
 const worlds = {
@@ -501,6 +513,6 @@ export function Table({ user, ...props }: TableProps & { user?: User }) {
     </div>}
     <Suspense fallback={<p role="status">Opening the table…</p>}><Active {...props} /></Suspense>
     {lobby && view.actions.includes("leave") && <LeaveRoom {...props} />}
-    {!lobby && view.phase !== "finished" && <LeaveGame {...props} />}
+    {!lobby && !view.decision && view.phase !== "finished" && <LeaveGame {...props} />}
   </>;
 }

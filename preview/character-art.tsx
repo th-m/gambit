@@ -14,7 +14,7 @@ import {
 import type { ComponentType } from "react";
 
 // One symbol per catalog character, so no two cards in a lineup look alike.
-const symbols: Record<string, LucideIcon> = {
+export const symbols: Record<string, LucideIcon> = {
   oathkeeper: Scale, "standard-bearer": Flag, seer: Eye, oracle: Sparkles, lamplighter: Lamp,
   surveyor: Compass, archivist: Archive, "writ-bearer": FileText, vigilante: Crosshair, guardian: Shield,
   soldier: ShieldHalf, ferryman: Ship, locksmith: Lock, "second-chair": Armchair, tracker: Radar,

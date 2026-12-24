@@ -184,6 +184,12 @@ impl Game {
         }
     }
     fn ballots(&mut self, a: Answers) {
+        let sabotaged = a
+            .iter()
+            .filter(|(_, o)| matches!(o.action.as_str(), "bonus" | "fail" | "betray"))
+            .count();
+        let executed = a.len() - sabotaged;
+        let leader = self.quest.as_ref().and_then(|q| q.leader);
         let mut fail = 0;
         let mut shots = Vec::new();
         for (i, choice) in a {
@@ -225,6 +231,9 @@ impl Game {
             fail = 0;
         }
         self.data.ledger.outcome = fail >= needed;
+        if let Some(board) = &mut self.shared {
+            board.missions.push(json!({"number":number,"leader":leader,"crew":self.data.crew,"votes":board.ballot,"executed":executed,"sabotaged":sabotaged,"passed":fail<needed}));
+        }
         self.point(fail < needed);
         self.public(format!(
             "Mission {number} {} · {fail} Fail votes.",

@@ -16,6 +16,7 @@ use uuid::Uuid;
 
 const IDLE_MS: u64 = 2 * 60 * 60 * 1000;
 struct Room {
+    seen: HashMap<String, u64>,
     game: Game,
     last_change: u64,
 }
@@ -115,7 +116,7 @@ impl Rooms {
         }
         let key = (actor.to_owned(), id.to_owned());
         if let Some((prior, code)) = self.receipts.get(&key) {
-            if prior != &cmd {
+            if prior != &gambit_rules::receipt(&cmd) {
                 return Err(reject("Conflicting retry"));
             }
             return self.response(actor, code, kind);
@@ -133,11 +134,15 @@ impl Rooms {
                 .map(|_| gambit_rules::room_code(Uuid::new_v4().as_fields().0))
                 .find(|c| !self.games.contains_key(c))
                 .ok_or_else(|| reject("Could not reserve a room code"))?;
-            let game = Game::create_lobby(&code, actor, Uuid::new_v4().as_u128() as u64)
+            let mut game = Game::create_lobby(&code, actor, Uuid::new_v4().as_u128() as u64)
                 .map_err(reject)?;
+            if cmd["tableVersion"] == 2 && std::env::var_os("GAMBIT_LEGACY_ROOMS").is_none() {
+                game.enable_table()
+            }
             self.games.insert(
                 code.clone(),
                 Room {
+                    seen: HashMap::new(),
                     game,
                     last_change: now,
                 },
@@ -148,6 +153,26 @@ impl Rooms {
                 .as_str()
                 .ok_or_else(|| reject("Missing code"))?
                 .to_ascii_uppercase();
+            if let Some(room) = self.games.get_mut(&code) {
+                if room.game.has_table()
+                    && matches!(kind, "view" | "join" | "rejoin")
+                    && cmd["tableVersion"] != 2
+                {
+                    return Err(reject("Reload Gambit to join this table."));
+                }
+                if room.game.has_table() && room.game.actors().iter().any(|a| a == actor) {
+                    room.seen.insert(actor.to_owned(), now);
+                    if room.game.needs_presence(now) {
+                        let online = room
+                            .seen
+                            .iter()
+                            .filter(|(_, at)| now.saturating_sub(**at) < 6000)
+                            .map(|(a, _)| a.clone())
+                            .collect::<Vec<_>>();
+                        room.game.observe_presence(&online, now).map_err(reject)?;
+                    }
+                }
+            }
             if kind == "view" {
                 return self.response(actor, &code, kind);
             }
@@ -178,7 +203,8 @@ impl Rooms {
             self.rejoin.remove(actor);
         }
         let result = self.response(actor, &code, kind);
-        self.receipts.insert(key, (cmd, code));
+        self.receipts
+            .insert(key, (gambit_rules::receipt(&cmd), code));
         result
     }
 }

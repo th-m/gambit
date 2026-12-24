@@ -445,7 +445,13 @@ impl Game {
         self.publish_ballot(a, "Elect", "Not this time");
         let t = self.data.suspect.take().unwrap();
         let yes = a.iter().filter(|(_, o)| o.action == "yes").count();
-        if 2 * yes <= self.live().len() {
+        if 2 * yes
+            <= (if self.shared.is_some() {
+                a.len()
+            } else {
+                self.live().len()
+            })
+        {
             self.public("There were not enough votes to elect a Sheriff.");
             return self.open_floor("candidate");
         }
@@ -554,7 +560,15 @@ impl Game {
                     .map(|(i, _)| self.weight(*i))
                     .sum();
                 let before = self.live().len();
-                self.convict(t, yes);
+                self.convict_by(
+                    t,
+                    yes,
+                    if self.shared.is_some() {
+                        a.len()
+                    } else {
+                        before
+                    },
+                );
                 if self.live().len() < before {
                     self.goto("lock")
                 } else {

@@ -1,0 +1,317 @@
+import type { World } from "./themes/shared";
+import { useRef } from "react";
+import { Shield, Skull, ThumbsUp, ThumbsDown, LockKeyhole, Layers } from "lucide-react";
+import type { GameAction, View, Choice } from "./game";
+import type { TableProps } from "./lobby";
+import { CardFace } from "./table-art";
+import { missionNumber, PrivateInfo, who } from "./table-details";
+
+export type Draft = { seats: number[]; hand?: number; choice?: number; guard?: number };
+export function selection(v: View) {
+  return v.variantView?.step === "crewPick"
+    ? (v.variantView.table?.crewSize ?? 0)
+    : v.phase === "team"
+      ? v.missionSize
+      : 0;
+}
+export function pillList(
+  v: View,
+  ids: number[],
+  pick?: (i: number) => void,
+  selected: number[] = [],
+  limit = 1,
+) {
+  return (
+    <div className="pills">
+      {ids.map((i) =>
+        pick ? (
+          <button
+            key={i}
+            disabled={limit > 1 && selected.length === limit && !selected.includes(i)}
+            aria-pressed={selected.includes(i)}
+            onClick={() => pick(i)}
+          >
+            {who(v, i)}
+          </button>
+        ) : (
+          <span key={i}>{who(v, i)}</span>
+        ),
+      )}
+    </div>
+  );
+}
+export function HandCards({ v, draft, select }: { v: View; draft: Draft; select: (i: number) => void }) {
+  return (
+    <div className="card-strip">
+      {v.variantView?.handCards?.map((c, i) => (
+        <button key={i} aria-pressed={draft.hand === i} onClick={() => select(i)}>
+          <CardFace card={c} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Move({
+  view: v,
+  busy,
+  onAction,
+  draft,
+  set,
+  now,
+  Portrait,
+  descriptions,
+  hide,
+}: TableProps & {
+  draft: Draft;
+  set: (patch: Partial<Draft>) => void;
+  now: number;
+  Portrait: World["Portrait"];
+  descriptions: Record<string, string>;
+  hide: () => void;
+}) {
+  const vv = v.variantView;
+  const ballot = useRef<HTMLHeadingElement>(null);
+  const targets = useRef<HTMLDivElement>(null);
+  const choices = vv?.choices ?? [];
+  const step = vv?.step ?? v.phase;
+  const allowed = v.actions;
+  const opening = v.decision?.kind === "opening";
+  const picking = selection(v);
+  const { seats, choice, guard, hand } = draft;
+  const crew = vv?.table?.crew ?? v.team;
+  const coven = vv?.coven;
+  const crewVote = step === "crewVote";
+  const ticket = step === "government";
+  const approve = crewVote || ticket || step === "leader" || step === "install";
+  const mission = vv ? step === "ballot" : v.phase === "mission" && allowed.includes("vote");
+  const leader = vv?.table?.captain ?? v.leader;
+  const canFail = vv ? choices.some((c) => c.action === "fail") : allowed.includes("fail");
+  const role = v.players[v.me].role;
+  const ability = allowed.includes("ability");
+  const target =
+    allowed.includes("guess") || (ability && ["Tracker", "Assassin", "Guardian"].includes(role ?? ""));
+  const playerIds = v.players.flatMap((p, i) => (p.alive ? [i] : []));
+  const handCards = vv?.handCards ?? [];
+  const showHand =
+    handCards.length > 0 &&
+    ["duelPlay", "duelDiscard", "tryalMenu", "duelDodge", "duelReturn", "duelRescue", "duelMend"].includes(
+      step,
+    );
+  const relevant = (o: Choice) =>
+    o.hand !== undefined && hand !== undefined && handCards[o.hand]?.name === handCards[hand]?.name;
+  const cards = choices.filter(relevant);
+  const missionLabel = canFail ? "Execute or sabotage?" : "Execute the mission";
+  const title = picking
+    ? "Choose " + picking + " players"
+    : crewVote
+      ? "Approve this crew?"
+      : ticket
+        ? "Approve this ticket?"
+        : step === "install"
+          ? vv?.prompt
+          : approve
+            ? "Elect " + who(v, leader) + "?"
+            : mission
+              ? missionLabel
+              : ability
+                ? role + " ability"
+                : target
+                  ? "Identify the Seer"
+                  : step === "tryalMenu"
+                    ? "Draw or play"
+                    : step === "tryalConfess"
+                      ? "Reveal a Not guilty card?"
+                      : vv?.prompt || "Your move";
+  const toggle = (i: number) =>
+    set({
+      seats: seats.includes(i)
+        ? seats.filter((x) => x !== i)
+        : seats.length < picking
+          ? [...seats, i]
+          : seats,
+    });
+  const pick = (c: Choice) => set({ choice: choices.indexOf(c) });
+  const option = (c: Choice) => (
+    <button key={choices.indexOf(c)} aria-pressed={choice === choices.indexOf(c)} onClick={() => pick(c)}>
+      {c.action === "drawTwo" && <Layers />}
+      {mission
+        ? c.label.replace(/Pass/g, "Execute").replace(/Fail/g, "Sabotage")
+        : c.label.replace("Not a Witch", "Not guilty")}
+    </button>
+  );
+  let cmd: GameAction | undefined;
+  const respond = { type: "respond", wave: vv?.wave } as const;
+  if (picking && seats.length === picking) cmd = vv ? { ...respond, seats } : { type: "team", seats };
+  else if (choice != null) {
+    if (vv && (!vv.protect || guard != null)) cmd = { ...respond, choice, guard };
+    if (!vv) {
+      if (approve || mission) cmd = { type: "vote", vote: choice === 1 };
+      else if (ability && choice === -1) cmd = { type: "skip" };
+      else if (ability || target)
+        cmd = { type: ability ? "ability" : "guess", ...(target ? { target: choice } : {}) };
+    }
+  }
+  const pair = (positive: boolean) => {
+    const id = vv
+      ? choices.findIndex(
+          (c) => c.action === (mission ? (positive ? "skip" : "fail") : positive ? "yes" : "no"),
+        )
+      : Number(positive);
+    if (id < 0) return null;
+    const Icon = mission ? (positive ? Shield : Skull) : positive ? ThumbsUp : ThumbsDown;
+    const title = mission ? (positive ? "Execute" : "Sabotage") : positive ? "Approve" : "Reject";
+    return (
+      <button
+        className={positive ? "good" : "bad"}
+        aria-label={title}
+        title={title}
+        aria-pressed={choice === id}
+        onClick={() => set({ choice: id })}
+      >
+        <Icon size={35} />
+      </button>
+    );
+  };
+  const controls = allowed.length > 0;
+  return (
+    <>
+      <div className="sheet-body">
+        {opening && <PrivateInfo Portrait={Portrait} v={v} descriptions={descriptions} />}
+        {coven && (
+          <section>
+            <h3>Witches · Choose a target</h3>
+            {coven.locked == null ? (
+              pillList(
+                v,
+                coven.targets,
+                (i) => {
+                  if (!busy) void onAction({ type: "target", wave: vv.wave, target: i });
+                },
+                [coven.picks[v.me]],
+              )
+            ) : (
+              <p className="row">
+                <LockKeyhole /> {who(v, coven.locked)}
+              </p>
+            )}
+            {Object.entries(coven.picks).map(([i, t]) => (
+              <div className="selection" key={i}>
+                {who(v, +i)} → {who(v, t)}
+              </div>
+            ))}
+            {coven.locked == null && coven.lockAt != null && (
+              <strong>Locks in {Math.max(0, Math.ceil((coven.lockAt - now) / 1000))}s</strong>
+            )}
+          </section>
+        )}
+        {controls && (
+          <>
+            <h2 tabIndex={-1} ref={ballot}>
+              {title}
+            </h2>
+            {picking > 0 &&
+              pillList(v, vv ? choices.map((c) => c.target!) : playerIds, toggle, seats, picking)}
+            {(crewVote || mission) && pillList(v, crew)}
+            {ticket &&
+              pillList(
+                v,
+                [leader, vv?.table?.deputy].filter((i): i is number => i != null),
+              )}
+            {(mission || picking > 0 || crewVote) && missionNumber(v) === 4 && v.size >= 7 && (
+              <p>Two sabotages needed to fail.</p>
+            )}
+            {(approve || mission) && (
+              <div className="pair">
+                {pair(true)}
+                {(!mission || canFail) && pair(false)}
+              </div>
+            )}
+            {ability && <p>{descriptions[role ?? ""]}</p>}
+            {target &&
+              pillList(
+                v,
+                playerIds.filter((i) => role === "Guardian" || i !== v.me),
+                (i) => set({ choice: i }),
+                choice != null ? [choice] : [],
+              )}
+            {ability && (
+              <div className="options">
+                {!target && (
+                  <button aria-pressed={choice === 1} onClick={() => set({ choice: 1 })}>
+                    Use ability
+                  </button>
+                )}
+                <button aria-pressed={choice === -1} onClick={() => set({ choice: -1 })}>
+                  Skip
+                </button>
+              </div>
+            )}
+            {vv?.protect && (
+              <>
+                <h3>Protect someone</h3>
+                {pillList(v, vv.protect, (i) => set({ guard: i }), guard != null ? [guard] : [])}
+              </>
+            )}
+            {showHand && (
+              <>
+                <div className="options">{choices.filter((o) => o.hand == null).map(option)}</div>
+                <HandCards
+                  v={v}
+                  draft={draft}
+                  select={(i) => {
+                    const list = choices.filter(
+                      (o) => o.hand != null && handCards[o.hand]?.name === handCards[i]?.name,
+                    );
+                    set({ hand: i, choice: list.length === 1 ? choices.indexOf(list[0]) : undefined });
+                    requestAnimationFrame(() => targets.current?.scrollIntoView({ block: "nearest" }));
+                  }}
+                />
+                {hand != null &&
+                  (cards.length ? (
+                    <div ref={targets} className="options targets">
+                      {cards.map(option)}
+                    </div>
+                  ) : (
+                    <p>This card can’t be played right now.</p>
+                  ))}
+              </>
+            )}
+            {!showHand && !picking && (
+              <div className="options">
+                {choices
+                  .filter((c) =>
+                    approve
+                      ? !["yes", "no"].includes(c.action)
+                      : mission
+                        ? !["skip", "fail"].includes(c.action)
+                        : true,
+                  )
+                  .map(option)}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+      {opening && controls && !cmd ? (
+        <button
+          className="submit"
+          onClick={() => {
+            ballot.current?.focus();
+            ballot.current?.scrollIntoView({ block: "start" });
+          }}
+        >
+          Choose Black Cat recipient
+        </button>
+      ) : controls ? (
+        <button className="submit" disabled={!cmd || busy} onClick={() => cmd && void onAction(cmd)}>
+          {mission ? "Commit" : opening ? "Place Black Cat" : "Submit"}
+        </button>
+      ) : (
+        <button className="submit" onClick={hide}>
+          {opening ? "Ready" : "Back to table"}
+        </button>
+      )}
+    </>
+  );
+}

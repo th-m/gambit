@@ -90,7 +90,7 @@ impl Game {
         Ok(())
     }
 
-    fn install_wave(&mut self, state: Value) {
+    pub(super) fn install_wave(&mut self, state: Value) {
         let v = self.variant.as_mut().unwrap();
         v.state = state;
         v.since = self.revision + 1;

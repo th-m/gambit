@@ -440,7 +440,9 @@ function Room({ token, code, session }: RoomProps) {
     void load();
     window.addEventListener("focus", load);
     const poll = window.setInterval(() => {
-      if (document.visibilityState === "visible" && Date.now() - last >= (connected ? 12_000 : 1900)) void load();
+      const d = phaseRef.current?.decision;
+      const watching = d?.poll && Date.now() >= d.poll.at - 32_000;
+      if (document.visibilityState === "visible" && Date.now() - last >= (connected && !watching ? 12_000 : 1500)) void load();
     }, 2000);
     // Batch revision notifications during ballots. Stagger reads across seats
     // and skip revisions already returned by the player's own command.
@@ -495,18 +497,18 @@ function Room({ token, code, session }: RoomProps) {
   async function deliver(unsent: Unsent, from: View) {
     const stop = new AbortController();
     sending.current = { unsent, timeouts: from.timeoutCount ?? 0, stop };
-    keepUnsent(code, unsent);
+    if (!from.decision || from.decision.kind === "public") keepUnsent(code, unsent);
     const notice = window.setTimeout(() => setWaiting(true), 500);
     try {
       const next = await command(token, unsent.action, stop.signal, unsent.until);
       publish(next);
-      setVoteRevision(unsent.action.type === "vote" ? next.revision : undefined);
+      setVoteRevision(!from.decision && unsent.action.type === "vote" ? next.revision : undefined);
       return true;
     } catch (error) {
       // The table moved on. The effect below explains it if time ran out.
       if (stop.signal.aborted) return false;
       if (Date.now() >= unsent.until && (!(error instanceof CommandError) || error.status === 503)) {
-        setProblem(late);
+        setProblem(from.decision ? "Checking whether your move arrived…" : late);
         void refresh();
         return false;
       }
@@ -551,6 +553,12 @@ function Room({ token, code, session }: RoomProps) {
         navigate("/", { replace: true });
       } else {
         const full = { ...action, id: crypto.randomUUID(), code, revision: view.revision };
+        if (isDecision(action) && view.decision) {
+          const { id, prompt, closesAt } = view.decision;
+          const until = Math.min(closesAt ?? Infinity, Date.now()+15_000);
+          return await deliver({ member:view.meMember, phase:view.phase, round:view.round, until,
+            action:{ ...full, decision:id, prompt } },view);
+        }
         if (isDecision(action) && view.deadline) {
           return await deliver({ member: view.meMember, phase: view.phase, round: view.round, until: view.deadline, action: full }, view);
         }
@@ -591,7 +599,7 @@ function Room({ token, code, session }: RoomProps) {
     {waiting && <p className="vote-confirmed" role="status">Sending your answer… Keep this page open.</p>}
     {cue && <div className="message private-cue" role="status">
       <span>{view.variantView
-        ? <><strong>Signal received.</strong> Check your role clues and the table log.</>
+        ? <><strong>Signal received.</strong> Check your roles and clues.</>
         : <><strong>Private signal.</strong> The Tracker’s cue reached you.</>}</span>
       <button type="button" className="button button-ghost" onClick={() => setCue(false)}>Dismiss</button>
     </div>}

@@ -145,6 +145,8 @@ mod quest;
 mod reference;
 mod rounds;
 mod skills;
+mod table;
+pub use table::{close_table, enable_table, is_public, lock, lock_time, table_action};
 mod tryal;
 mod village;
 
@@ -227,6 +229,8 @@ struct Session {
 
 #[derive(Debug, Serialize, Deserialize)]
 struct Game {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    shared: Option<table::Board>,
     cfg: Config,
     #[serde(flatten)]
     data: Session,
@@ -326,7 +330,11 @@ pub fn start(config: &Value, names: Vec<String>, seed: u32) -> Result<Value, Str
         village,
         ..Default::default()
     };
-    let mut game = Game { cfg, data };
+    let mut game = Game {
+        cfg,
+        data,
+        shared: None,
+    };
     game.deal();
     game.run()?;
     serde_json::to_value(game).map_err(|e| e.to_string())
@@ -469,6 +477,12 @@ impl Game {
     }
     fn public(&mut self, msg: impl Into<String>) {
         let text = msg.into();
+        if let Some(board) = &mut self.shared {
+            // The active actor already occupies the middle of the timeline.
+            if !text.ends_with(" takes a turn.") {
+                board.previous = text.clone();
+            }
+        }
         let keep = self.pinned();
         append(&mut self.data.log, 0, text.clone());
         for p in &mut self.data.players {
@@ -611,6 +625,9 @@ impl Game {
         }
         if self.cfg.rules == 1 {
             self.reference_view(seat, &mut v)
+        }
+        if let Some(b) = &self.shared {
+            self.table_projection(seat, &mut v, b)
         }
         v
     }

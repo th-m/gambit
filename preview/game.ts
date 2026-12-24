@@ -37,13 +37,23 @@ export type VariantConfig = VariantSummary & {
   roles: string[];
   phases: { type: string; reaction: string }[];
 };
+export type Card = {name:string; effect:string; power:number};
+export type Effect = Card & {kind:"accusation"|"gear"|"stocks"; from:number|null};
+export type Choice = {label:string;action:string;hand?:number;target?:number};
+export type Mission = {number:number;leader:number;crew:number[];votes:(boolean|null)[];passed:boolean;executed:number;sabotaged:number};
+export type Decision = {id:number;kind:"opening"|"secret"|"public"|"finished";startedAt:number;closesAt:number|null;prompt:string;
+  poll?:{at:number;count:number;yes:number;needed:number;mine:boolean|null;grace:number|null;consequence?:string}};
 export type VariantSeat = {
+  faces?:({name:string;by:number|null}|null)[]; ability?:string; effects?:Effect[]; distance?:number; range?:number;
   name: string; alive: boolean; wounded: boolean; equipment: string[];
   role?: string; roleName?: string; side?: string; personalWin?: boolean;
   identity?: string; health?: number; maxHealth?: number; handCount?: number;
   trialsHidden?: number; trialsShown?: string[]; accusations?: number; stocks?: number;
 };
 export type VariantView = {
+  approvedVotes?:(boolean|null)[]; winRules?:string[]; range?:number; idle?:boolean; step?:string; actor?:number; submitted?:number; previous?:string; choices?:Choice[]; missions?:Mission[];
+  handCards?:Card[]; clues?:[number,boolean][]; goals?:NonNullable<VariantConfig["victory"]>; protect?:number[];
+  coven?:{targets:number[];picks:Record<number,number>;lockAt:number|null;locked:number|null};
   character?: VariantCharacter;
   beep?: number;
   wave: number; phase: string; round: number;
@@ -65,6 +75,7 @@ export type VariantView = {
   personalWin?: boolean;
 };
 export type View = {
+  tableVersion?:number;decision?:Decision;previous?:string;missions?:Mission[];leaderVotes?:(boolean|null)[];submitted?:number;
   variant?: VariantConfig | VariantSummary | null;
   variantView?: VariantView;
   humanOnly?: boolean;
@@ -101,9 +112,10 @@ export type View = {
 };
 
 export type GameAction = {
+  tableVersion?:number;decision?:number;prompt?:string;guard?:number;
   id?: string;
   type: "create" | "join" | "view" | "leave" | "settings" | "start" | "vote" | "team" | "ability" | "skip" | "guess"
-    | "respond" | "confirm" | "suggest" | "reserve" | "release" | "request" | "withdraw" | "approve" | "deny" | "assign" | "remove" | "rejoin";
+    | "target" | "endVote" | "respond" | "confirm" | "suggest" | "reserve" | "release" | "request" | "withdraw" | "approve" | "deny" | "assign" | "remove" | "rejoin";
   timers?: Timers;
   variant?: VariantConfig | null;
   wave?: number;
@@ -162,7 +174,7 @@ export class CommandError extends Error {
 
 /** A decision this tab has sent but the server has not confirmed. */
 export type Unsent = { member?: number; phase: Phase; round: number; until: number; action: GameAction };
-const decisions: string[] = ["vote", "team", "ability", "skip", "guess", "respond"];
+const decisions: string[] = ["endVote", "target", "vote", "team", "ability", "skip", "guess", "respond"];
 const unsentKey = (code: string) => "gambit-unsent:" + code;
 
 export const isDecision = (action: GameAction) => decisions.includes(action.type);
@@ -185,6 +197,11 @@ export function readUnsent(code: string): Unsent | undefined {
 
 /** The same player still faces the same open decision. */
 export function stillOpen(unsent: Unsent, view: View) {
+  if(view.decision) {
+    const a=unsent.action;
+    return unsent.member===view.meMember && view.decision.id===a.decision &&
+      (a.type==="endVote" || a.type==="target" || (a.prompt===view.decision.prompt && view.actions.includes(a.type)));
+  }
   return unsent.member === view.meMember && unsent.phase === view.phase && unsent.round === view.round &&
     view.actions.includes(unsent.action.type) &&
     (unsent.action.type !== "respond" || unsent.action.wave === view.variantView?.wave);
@@ -205,7 +222,7 @@ export async function inspectCatalog(token:string, code:string, variant: Variant
 
 async function sendCommand(token: string, action: GameAction | InspectAction | { type: "active" }, signal?: AbortSignal, until?: number) {
   const url = commandEndpoint();
-  const body = JSON.stringify({ id: crypto.randomUUID(), ...action });
+  const body = JSON.stringify({ id: crypto.randomUUID(), ...(["create","view","join","rejoin"].includes(action.type) ? {tableVersion:2} : {}), ...action });
   const headers = { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
   // A decision keeps trying until its deadline. A fast device clock must not cost
   // it the attempts every other command gets.

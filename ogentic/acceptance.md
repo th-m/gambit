@@ -2,6 +2,23 @@
 
 Scope: serverless preview only. Based on `technical-plan.md` and `ogentic/contract.md`. The preview contract governs commands, phases, bot filling and filtered player views. The server owns all game transitions.
 
+## Shared table acceptance
+
+Use new rooms for these checks. Preserve the remaining checks for the earlier protocol.
+
+| Scenario | Pass condition |
+| --- | --- |
+| Presets | Six distinct scenes, no world picker or timing fields. Renaming a preset keeps its theme. |
+| Opening | All players see their own objective, character ability, team goals, game icons and clues. Ready hides private information. A 45-second opening cannot be shortened. Other seats cannot read the Black Cat ballots. |
+| Phone | At 320 and 390 pixels, a long hand or detail view scrolls above the two reachable footer controls. Minimize, inspect a player, return and confirm the same selection. Escape mirrors the visible control. |
+| Public turn | Use eight seats and two browsers. After 120 seconds everyone sees the prompt. Four votes preserve the move. Five resolve it once. Race the last vote against a real play and reload both browsers. |
+| Reconnect | Two tabs for one seat count once. Return before grace expires and retain the end vote. Otherwise remove the vote and the seat, recompute and keep the underlying game ballot. |
+| Secret phase | Commit every choice early. No counts, identities or results appear until 60 seconds. Other players cannot determine who sabotaged. |
+| Missions | Five numbered slots show completed results in mission order. Each detail row shows one player with all applicable duties and the public vote. Execute and sabotage appear only as aggregate totals. |
+| Night | Change a target just before seven seconds. Check that the uninterrupted period resets, only Witches see it and personal reveals continue after the lock. Check split, partial and missing picks. |
+| Cards | Verify attributed accusations, actual trial faces, anonymous opening Cat, quarter-heart overflow, distance, gear, unanswered shots and forced discards. |
+| Compatibility | Resume an older room, a new room and an imported preset. Reject obsolete clients joining new rooms. Check the service-only presence function with disposable PostgreSQL. |
+
 ## Player counts and missions
 
 Verify each configured size. Classic loopback tests can fill seats with bots. Mission columns give the required number of living players.

@@ -46,10 +46,16 @@ impl Timers {
 
 impl Game {
     pub fn deadline_ms(&self) -> Option<u64> {
+        if self.has_table() {
+            return self.table_wake();
+        }
         self.players.iter().filter_map(|p| p.deadline).min()
     }
 
     pub(super) fn refresh_deadlines(&mut self, now_ms: u64) -> bool {
+        if self.has_table() {
+            return false;
+        }
         if let Some(v) = &self.variant {
             // Only the transaction opening a wave assigns its deadline.
             if self.phase != Mission || v.since != self.revision + 1 {
@@ -125,6 +131,9 @@ impl Game {
     pub fn advance_at(&mut self, now_ms: u64) -> Result<(), String> {
         if matches!(self.phase, Lobby | Finished) {
             return Ok(());
+        }
+        if self.has_table() {
+            return self.table_tick(now_ms);
         }
         if self.variant.is_some() {
             return self.timeout_wave(now_ms);
