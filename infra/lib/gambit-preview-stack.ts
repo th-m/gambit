@@ -56,7 +56,7 @@ export class GambitPreviewStack extends Stack {
       resources:[workflow.version.functionArn+"/durable-execution/*"]
     }));
     const gateway=new http.HttpApi(this,"Commands",{corsPreflight:{
-      allowHeaders:["Authorization","Content-Type"],allowOrigins:[origin],allowMethods:[http.CorsHttpMethod.POST]
+      allowHeaders:["Authorization","Content-Type"],allowOrigins:[origin,"https://preview-flnn--gambit-preview-296s7k.amplify.app"],allowMethods:[http.CorsHttpMethod.POST]
     }});
     gateway.addRoutes({path:"/command",methods:[http.HttpMethod.POST],
       integration:new integrations.HttpLambdaIntegration("CommandHandler",api.version)});
