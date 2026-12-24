@@ -63,8 +63,8 @@ export function readSetup(raw: string | null): Draft {
     const parsed = JSON.parse(raw);
     const config = parsed?.config ?? parsed;
     const n = parsed?.config ? parsed.n : undefined;
-    if (n !== undefined && (!Number.isInteger(n) || n < 5 || n > 10))
-      return {config: null, error: "A setup needs 5–10 players."};
+    if (n !== undefined && (!Number.isInteger(n) || n < 5 || n > 20))
+      return {config: null, error: "A setup needs 5–20 players."};
     if (config?.version !== 1 || !modes.includes(config.mode) || typeof config.title !== "string" ||
         !Number.isInteger(config.limit) || typeof config.fallback !== "string" ||
         !Array.isArray(config.roles) || !config.roles.every((r: unknown) => typeof r === "string") ||

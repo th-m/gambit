@@ -37,7 +37,7 @@ Verify each configured size. Classic loopback tests can fill seats with bots. Mi
 | ID | Exercise | Expected player-visible outcome |
 |---|---|---|
 | G01 | Create, join and leave | Shareable uppercase code, host indicator and synchronized roster. Invalid codes, full lobbies without reservations and started games reject new joins. |
-| G02 | Configure and start | Only the host changes size, mode, theme or timers and starts once all names are confirmed. Sizes outside 5–10 are rejected. New hosted rooms require human players in every seat. Classic local tests may use a solo host with four bots at size 5. |
+| G02 | Configure and start | Only the host changes size, mode, theme or timers and starts once all names are confirmed. Sizes below 5 or above the format’s `maxSeats` are rejected, and so is a format too small for the people already in the room. New hosted rooms require human players in every seat. Classic local tests may use a solo host with four bots at size 5. |
 | G03 | Start multiple games | Roles are randomized with the configured team balance. Each player receives their own character, alignment and permitted information. |
 | G04 | Approve or reject the crown | Living players vote once. Submitted ballots show a waiting state. Approval opens team selection. Rejection rotates the crown and increments the visible rejection count. |
 | G05 | Reject three consecutive leaders | Evil gains exactly one point without a mission ballot. Rejections reset for the next round unless the game ends. Approval breaks the rejection streak. |

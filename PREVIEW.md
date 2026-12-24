@@ -11,7 +11,7 @@ npm ci --include=dev
 bun run preview:local
 ```
 
-Open [the table](http://127.0.0.1:4317/), choose **Create room**, confirm a name and choose 5–10 seats. Each setup includes its theme. Open **Rules** for the Assassin mode, alternate rules or an import. Save settings to update everyone. For solo play, choose Classic Gambit and let bots fill the other seats. For human play, use separate browser profiles and join by code.
+Open [the table](http://127.0.0.1:4317/), choose **Create room**, confirm a name and choose 5–20 seats. Each setup includes its theme. Open **Rules** for the Assassin mode, alternate rules or an import. Save settings to update everyone. For solo play, choose Classic Gambit and let bots fill the other seats. For human play, use separate browser profiles and join by code.
 
 Every player has 45 seconds to read their own role, goals and clues. Use the bottom-right player button to return to them. The bottom-left button restores a minimized move. Secret decisions run for 60 seconds. Public decisions stay open until complete or until a majority of connected players votes to end them after two minutes.
 

@@ -5,10 +5,11 @@ import defaults from "../preview/variant-defaults.json";
 import type { View } from "../preview/game";
 
 const { origin, apiOrigin } = ports(4417);
-const names = ["Maya", "Jules", "Robin", "Elliot", "Nina", "Theo", "Sam", "Finn"];
+const names = ["Maya", "Jules", "Robin", "Elliot", "Nina", "Theo", "Sam", "Finn", "Bartholomew", "Ines",
+  "Oscar", "Priya", "Quentin", "Rosalind", "Tobias", "Uma", "Vikram", "Wendy", "Xavier", "Yolanda"];
 
-async function create(request: APIRequestContext, mode: keyof typeof defaults | "classic") {
-  const ids = names.map(() => randomUUID());
+async function create(request: APIRequestContext, mode: keyof typeof defaults | "classic", size = 8) {
+  const ids = names.slice(0, size).map(() => randomUUID());
   let code: string | undefined;
   async function send(i: number, type: string, fields: object = {}): Promise<View> {
     const result = await request.post(apiOrigin + "/command", {
@@ -23,10 +24,10 @@ async function create(request: APIRequestContext, mode: keyof typeof defaults | 
   v = await send(0, "confirm", { name: names[0], revision: v.revision });
   v = await send(0, "settings", {
     variant: mode === "classic" ? null : defaults[mode],
-    size: 8,
+    size,
     revision: v.revision,
   });
-  for (let i = 1; i < 8; i++) {
+  for (let i = 1; i < size; i++) {
     v = await send(i, "join");
     v = await send(i, "confirm", { name: names[i], revision: v.revision });
   }
@@ -218,5 +219,78 @@ test("real opening, crew approval, secret clock and stalled card turn", async ({
     }
   } finally {
     await Promise.all([a.close(), b.close()]);
+  }
+});
+
+test("twenty phones choose a crew, vote together and return to their seats", async ({ request, browser }, info) => {
+  test.setTimeout(300_000);
+  const g = await create(request, "mission", 20);
+  const phones = await Promise.all(g.start.players.map((_, i) => g.tab(browser, i, 360)));
+  try {
+    await expect.poll(async () => (await g.read(0)).decision?.kind, { timeout: 60_000 }).toBe("public");
+    const captain = (await g.all()).find((v) => v.actions.length)!;
+    expect(captain.variantView!.table!.crewSize).toBe(6);
+    const c = phones[captain.me];
+    const pick = c.locator(".sheet .pills button");
+    await expect(pick).toHaveCount(20);
+    await c.screenshot({ path: info.outputPath("crew.png") });
+    for (let i = 0; i < 6; i++) await pick.nth(i).click();
+    await expect(pick.nth(7)).toBeDisabled();
+    await c.getByRole("button", { name: "Submit" }).click();
+
+    const began = Date.now();
+    await Promise.all(phones.slice(0, 18).map(async (p) => {
+      await expect(p.getByRole("dialog")).toContainText("Approve this crew?");
+      await p.getByRole("button", { name: "Approve" }).click();
+      await p.getByRole("button", { name: "Submit" }).click();
+      await expect(p.getByRole("dialog")).toHaveCount(0);
+    }));
+    await info.attach("eighteen votes", { body: `${Date.now() - began} ms` });
+    // Two people lose their phones before voting, then come back to vote.
+    const before = await g.read(18);
+    for (const i of [18, 19]) {
+      await phones[i].close();
+      phones[i] = await g.tab(browser, i, 360);
+      await expect(phones[i].getByRole("dialog")).toContainText("Approve this crew?");
+    }
+    expect((await g.read(18)).variantView!.role).toBe(before.variantView!.role);
+    await Promise.all(phones.slice(18).map(async (p) => {
+      await p.getByRole("button", { name: "Approve" }).click();
+      await p.getByRole("button", { name: "Submit" }).click();
+    }));
+    await expect.poll(async () => (await g.read(0)).decision?.kind).toBe("secret");
+    const mission = await g.all();
+    expect(mission.filter((v) => v.actions.length)).toHaveLength(6);
+    expect(mission[0].variantView!.approvedVotes!.filter((v) => v === true)).toHaveLength(20);
+    const watcher = phones[mission.find((v) => !v.actions.length)!.me];
+    await expect(watcher.locator(".roster>button")).toHaveCount(19);
+    await watcher.screenshot({ path: info.outputPath("table.png"), fullPage: true });
+    for (const p of phones)
+      expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  } finally {
+    await Promise.all(phones.map((p) => p.close()));
+  }
+});
+
+test("a full table fits a small phone in every large format", async ({ request, browser }, info) => {
+  test.setTimeout(120_000);
+  for (const [mode, size] of [["classic", 20], ["election", 20], ["hunt", 20], ["hearing", 12]] as const) {
+    const g = await create(request, mode, size);
+    const p = await g.tab(browser, 0, 320);
+    try {
+      await p.getByRole("button", { name: "Ready", exact: true }).click();
+      await expect(p.locator(".roster>button")).toHaveCount(size - 1);
+      const boxes = await p.locator(".roster>button").evaluateAll((all) =>
+        all.map((b) => ({ height: b.getBoundingClientRect().height, spills: b.scrollWidth > b.clientWidth + 1 })),
+      );
+      for (const box of boxes) {
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        expect(box.spills, mode).toBe(false);
+      }
+      expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+      await p.screenshot({ path: info.outputPath(mode + ".png"), fullPage: true });
+    } finally {
+      await p.close();
+    }
   }
 });

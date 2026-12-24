@@ -30,6 +30,9 @@ import { design, Hearts, presets, Trials } from "./table-art";
 export const label = (s: string) => s.replace(/-/g, " ").replace(/\b\w/g, (x) => x.toUpperCase());
 export const mode = (v: View) => v.variant?.mode ?? "classic";
 export const missionNumber = (v: View) => v.variantView?.table?.mission ?? v.round;
+// A server from before large tables only had the two-Fail fourth mission.
+export const twoFails = (v: View) =>
+  (v.variantView?.table?.failsNeeded ?? v.failsNeeded ?? (missionNumber(v) === 4 && v.size >= 7 ? 2 : 1)) > 1;
 export const tracking = (v: View) => !v.variant || v.variant.mode === "mission";
 export const who = (v: View, i: number) => {
   const name = v.players[i]?.name;

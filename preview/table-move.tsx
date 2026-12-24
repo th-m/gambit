@@ -4,7 +4,7 @@ import { Shield, Skull, ThumbsUp, ThumbsDown, LockKeyhole, Layers } from "lucide
 import type { GameAction, View, Choice } from "./game";
 import type { TableProps } from "./lobby";
 import { CardFace } from "./table-art";
-import { missionNumber, PrivateInfo, who } from "./table-details";
+import { PrivateInfo, twoFails, who } from "./table-details";
 
 export type Draft = { seats: number[]; hand?: number; choice?: number; guard?: number };
 export function selection(v: View) {
@@ -239,9 +239,7 @@ export function Move({
                 v,
                 [leader, vv?.table?.deputy].filter((i): i is number => i != null),
               )}
-            {(mission || picking > 0 || crewVote) && missionNumber(v) === 4 && v.size >= 7 && (
-              <p>Two sabotages needed to fail.</p>
-            )}
+            {(mission || picking > 0 || crewVote) && twoFails(v) && <p>Two sabotages needed to fail.</p>}
             {(approve || mission) && (
               <div className="pair">
                 {pair(true)}

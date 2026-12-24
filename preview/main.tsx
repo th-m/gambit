@@ -49,7 +49,7 @@ function Landing({ children }: { children: ReactNode }) {
         <p className="eyebrow">A game of hidden allegiances</p>
         <h1>Trust is a <em>gambit.</em></h1>
         <p className="welcome-copy">Choose your allies carefully. Three missions can save the realm, but one betrayal can turn the table.</p>
-        <div className="welcome-details"><span><Users size={16} aria-hidden="true" />5–10 seats</span><span><Shield size={16} aria-hidden="true" />Hidden roles</span></div>
+        <div className="welcome-details"><span><Users size={16} aria-hidden="true" />5–20 seats</span><span><Shield size={16} aria-hidden="true" />Hidden roles</span></div>
       </div>
     </div>
     <div className="welcome-controls">{children}</div>

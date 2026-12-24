@@ -38,6 +38,22 @@ for (const [label, mode, variant] of [...formats.map(mode => [mode, mode, defaul
     }));
   });
 
+for (const [label, mode, size, variant] of [["mission", "mission", 20, defaults.mission], ["election", "election", 20, defaults.election],
+  ["hunt", "hunt", 20, defaults.hunt], ["millers", "hunt", 20, millers], ["hearing", "hearing", 12, defaults.hearing]] as const)
+  test(`${size} players finish ${label} with a win for either side`, async ({}, info) => {
+    test.setTimeout(240_000);
+    for (const goal of ["good", "evil"] as const) {
+      const table = await openTen(endpoint, mode, { size, variant });
+      const began = Date.now();
+      await startTen(table);
+      const { views, answers } = await finishTen(table, goal);
+      expect(views).toHaveLength(size);
+      for (const v of views) expect(v.winner).toBe(goal);
+      await info.attach(goal, { body: JSON.stringify({ answers, seconds: (Date.now() - began) / 1000,
+        largestView: Math.max(...views.map(v => JSON.stringify(v).length)) }), contentType: "application/json" });
+    }
+  });
+
 for (const [index, mode] of formats.entries()) test(`ten browsers play ${mode} to an Evil win`, async ({ browser }, info) => {
   const table = await openTen(endpoint, mode, { theme: worlds[index] });
   const faults: string[] = [];
