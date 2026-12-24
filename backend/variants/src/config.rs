@@ -245,7 +245,10 @@ impl Config {
             && self.schedule_exists(&a.activate, &a.observe, &a.resolve, a.effect == "crosswind")
     }
     pub fn load(v: &Value, n: usize) -> Result<Self, String> {
-        ensure((5..=10).contains(&n), "Choose 5 to 10 players.")?;
+        ensure(
+            (seats::MIN_SEATS..=seats::MAX_SEATS).contains(&n),
+            "Choose 5 to 20 players.",
+        )?;
         ensure(
             v.to_string().len() <= 32_768,
             "This configuration is too large.",
@@ -277,6 +280,8 @@ impl Config {
             "Choose an end-of-game fallback.",
         )?;
         ensure(c.rules <= 1, "These rules are unavailable.")?;
+        let most = seats::most_seats(&c.mode, c.rules);
+        ensure(n <= most, &format!("This game seats up to {most}."))?;
         if c.rules == 1 {
             c.check_reference()?;
         } else {

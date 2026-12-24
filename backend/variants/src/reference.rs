@@ -67,25 +67,15 @@ pub(super) struct Errand {
 }
 
 pub(super) fn good_count(mode: &str, edition: &str, n: usize) -> usize {
-    n - match mode {
-        "hunt" if edition == "millers" => [1, 1, 1, 2, 2, 2][n - 5],
-        "hunt" => [1, 1, 1, 1, 2, 2][n - 5],
-        "mission" => [2, 2, 3, 3, 3, 4][n - 5],
-        _ => [2, 2, 3, 3, 4, 4][n - 5],
-    }
+    n - seats::evil_count(mode, edition, n)
 }
 
 pub(super) fn identities(n: usize) -> Vec<&'static str> {
-    // Five to seven seats follow the base game and eight follows Dodge City.
-    // Nine and ten have no reference and extend the same ratio.
-    let [deputies, outlaws, renegades] = [
-        [1, 2, 1],
-        [1, 3, 1],
-        [2, 3, 1],
-        [2, 3, 2],
-        [2, 4, 2],
-        [3, 4, 2],
-    ][n - 5];
+    let seats::Frontier {
+        deputies,
+        outlaws,
+        renegades,
+    } = seats::frontier(n);
     let mut all = vec!["marshal"];
     all.extend(std::iter::repeat_n("deputy", deputies));
     all.extend(std::iter::repeat_n("outlaw", outlaws));
@@ -410,21 +400,29 @@ impl Config {
             );
         }
         let good = good_count(&self.mode, &self.edition, n);
-        let mut seats = vec!["villager"; n];
-        seats[good..].fill(if self.mode == "hunt" {
+        let mut cast = vec!["villager"; n];
+        cast[good..].fill(if self.mode == "hunt" {
             "wolf"
         } else {
             "minion"
         });
+        if self.mode == "hunt" {
+            let (_, minions) = seats::pack(&self.edition, n);
+            cast[n - minions..].fill("minion");
+            // Larger villages need more to go on each night.
+            if n > 10 {
+                cast[1..4].copy_from_slice(&["hunter", "guardian", "hedge-witch"]);
+            }
+        }
         match self.mode.as_str() {
             "mission" => {
-                seats[0] = "seer";
-                seats[good] = "assassin";
+                cast[0] = "seer";
+                cast[good] = "assassin";
             }
-            "election" => seats[good] = "usurper",
-            _ => seats[0] = "seer",
+            "election" => cast[good] = "usurper",
+            _ => cast[0] = "seer",
         }
-        list(&seats)
+        list(&cast)
     }
     pub fn check_reference(&self) -> Result<(), String> {
         ensure(

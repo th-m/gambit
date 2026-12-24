@@ -108,8 +108,7 @@ impl Game {
     }
     pub(super) fn deal_tryal(&mut self) {
         let n = self.players.len();
-        let each = [5, 5, 5, 4, 4, 3][n - 5];
-        let witches = if n == 5 { 1 } else { 2 };
+        let seats::Trials { each, witches } = seats::trials(n);
         let mut pool = vec!["safe"; each * n];
         pool[..witches].fill("witch");
         pool[witches] = "constable";
