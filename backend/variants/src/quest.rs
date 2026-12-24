@@ -318,6 +318,8 @@ impl Game {
         let q = self.quest.as_ref().unwrap();
         v["table"] = json!({"captain":q.leader.unwrap_or(self.captain),"crew":self.crew,
             "crewSize":(self.step != "questPick").then(|| self.quest_size()),
+            "failsNeeded":(self.step != "questPick")
+                .then(|| seats::fails_needed(self.players.len(), self.quest_number())),
             "rejections":self.proposals,"results":q.results});
         if self.cfg.option("anyOrder") {
             let mut board = [None; 5];
