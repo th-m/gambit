@@ -14,7 +14,9 @@ pub fn room_code(entropy: u32) -> String {
 
 mod bot;
 mod lobby;
+mod table;
 mod timing;
+pub use table::receipt;
 mod variant;
 use lobby::Reservation;
 use timing::Timers;
@@ -189,6 +191,8 @@ pub struct Game {
     reservations: Vec<Reservation>,
     #[serde(default)]
     timers: Timers,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    table: Option<table::Table>,
     // Older saves retain their original bot and timeout policy. New hosted
     // rooms require human seats. Local classic rooms still permit test bots.
     #[serde(default)]
@@ -268,6 +272,7 @@ impl Game {
             reservations: Vec::new(),
             waiters: Vec::new(),
             timers: Timers::default(),
+            table: None,
             human_only: false,
             variant: None,
             leader: 0,
@@ -291,6 +296,9 @@ impl Game {
         let Some(expected) = cmd["revision"].as_u64() else {
             return false;
         };
+        if self.has_table() && !self.is_lobby() && cmd["type"] != "leave" {
+            return self.table_accepts(actor, cmd, expected);
+        }
         if cmd["type"] == "respond" {
             return self.accepts_response(actor, cmd, expected);
         }
@@ -437,7 +445,8 @@ impl Game {
             && !p.used
             && !p.declined
             && match (self.phase, p.role) {
-                (Team, Some(Tracker)) => true,
+                (Team, Some(Tracker)) => !self.has_table(),
+                (Mission, Some(Tracker)) => self.has_table(),
                 (Mission, Some(Guardian | Fixer)) => true,
                 (Mission, Some(Saboteur)) => self.team.contains(&i),
                 (Mission, Some(Assassin)) => self.mode != Mode::Final && self.team.contains(&i),
@@ -553,6 +562,9 @@ impl Game {
             view["winner"] = json!(winner);
             view["reason"] = json!(reason);
         }
+        if self.has_table() {
+            self.project_table(i, &mut view);
+        }
         view
     }
 
@@ -588,7 +600,7 @@ impl Game {
             .filter(|s| !s.trim().is_empty() && s.len() <= 128)
             .ok_or("A stable command ID is required.")?;
         if let Some((_, _, prior)) = self.receipts.iter().find(|(a, k, _)| a == actor && k == id) {
-            return if prior == cmd {
+            return if prior == &receipt(cmd) {
                 Ok(())
             } else {
                 Err("Command ID already used.".into())
@@ -611,6 +623,9 @@ impl Game {
         }
         if self.is_lobby() {
             self.lobby_action(actor, kind, cmd, eligible_host)?;
+            if kind == "start" && self.has_table() {
+                self.begin_opening(now_ms)?
+            }
         } else if kind == "rejoin" {
             let p = self
                 .players
@@ -619,12 +634,16 @@ impl Game {
                 .ok_or("No seat to reclaim.")?;
             p.actor = p.covered.take();
             p.vote_since = None;
+            self.connection(self.seat(actor)?, true, now_ms);
         } else {
             let i = self.seat(actor)?;
             if kind == "leave" {
                 let p = &mut self.players[i];
                 p.covered = p.actor.take();
                 p.vote_since = None;
+                self.connection(i, false, now_ms);
+            } else if self.has_table() {
+                self.table_action(i, cmd, now_ms)?
             } else {
                 if self.players[i]
                     .deadline
@@ -642,7 +661,7 @@ impl Game {
         }
         self.refresh_deadlines(now_ms);
         self.commit_revision();
-        self.receipts.push((actor.into(), id.into(), cmd.clone()));
+        self.receipts.push((actor.into(), id.into(), receipt(cmd)));
         Ok(())
     }
 
@@ -738,7 +757,9 @@ impl Game {
             _ => return Err("Invalid command.".into()),
         }
         // Resolve in the accepted command itself, before a concurrent ballot can arrive.
-        self.resolve_strike();
+        if !self.has_table() {
+            self.resolve_strike();
+        }
         Ok(())
     }
 
@@ -762,6 +783,7 @@ impl Game {
             .iter()
             .filter(|p| p.vote == Some(false))
             .count();
+        self.record_leader(yes > no);
         for p in &mut self.players {
             p.vote = None;
         }
@@ -856,6 +878,7 @@ impl Game {
             self.round,
             if passed { "passed" } else { "failed" }
         ));
+        self.record_mission(passed);
         self.score(passed);
     }
 

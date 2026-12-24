@@ -11,7 +11,24 @@ npm ci --include=dev
 bun run preview:local
 ```
 
-Open [the table](http://127.0.0.1:4317/). Choose **Create room** first, then enter and confirm a name in the lobby. Choose 5–10 players and a game world under the banner, then pick a game setup by its picture. The Assassin rule and timers are under **Rules and timers**. The Velvet Court is selected initially. Dead Air, Bramble Bay and Secret Agents are available in the host’s lobby. Save settings to update all seats. Disguises persist when a neighbor leaves. Private roles and character biographies appear in the reveal card and become public at game end. For solo play, start once you confirm your name. The game fills every open seat with a bot. For a second human, open another browser profile on the same computer and join by code before starting. Open the role card privately. Vote for a leader, choose a mission team when crowned and make the moves your seat offers.
+Open [the table](http://127.0.0.1:4317/), choose **Create room**, confirm a name and choose 5–10 seats. Each setup includes its theme. Open **Rules** for the Assassin mode, alternate rules or an import. Save settings to update everyone. For solo play, choose Classic Gambit and let bots fill the other seats. For human play, use separate browser profiles and join by code.
+
+Every player has 45 seconds to read their own role, goals and clues. Use the bottom-right player button to return to them. The bottom-left button restores a minimized move. Secret decisions run for 60 seconds. Public decisions stay open until complete or until a majority of connected players votes to end them after two minutes.
+
+| Preset | Theme |
+| --- | --- |
+| Classic Gambit | Secret Agents |
+| The silent crew | Dead Air |
+| Orders under seal | The Velvet Court |
+| The midnight watch | Bramble Bay |
+| The inquest | Wick Hollow |
+| Last train west | Red Mesa Junction |
+
+### Room compatibility and rollout
+
+Run `bun run preview:test:table` for the real-clock multiplayer checks and `bun run preview:test:legacy` for older room behavior. The combined `bun run preview:test` runs both. The two-minute check deliberately runs in real time.
+
+Before enabling new rooms on a hosted stack, apply `20261224010000_gambit_table_presence.sql` and deploy the updated match worker and API. Set `GAMBIT_LEGACY_ROOMS=1` on the API while updating readers, then publish the compatible client. Remove the variable to enable the new behavior on creation. Reapply it to stop assigning new rooms during rollback. Keep the compatible readers and worker running until every existing room finishes. The variable does not convert saved matches. Test six hosted tables before promoting a release.
 
 The local launcher builds the SPA and serves the actual Rust rules with an in-memory adapter on 127.0.0.1:4318. Each browser profile has a local seat ID. This mode skips hosted authentication and uses polling. Stop with Ctrl-C. Local rooms disappear on restart. Playwright uses 4417 and 4418. Set GAMBIT_LOCAL_PORT to use another loopback pair. The second port must also be available.
 
@@ -40,7 +57,7 @@ Apply the consent migration before updating the API and static site. Verify the 
 
 The Playwright build mode `sms-offline` tests the Auth exchange in isolation. It requires the test key and the reserved `.invalid` hosts in [the SMS tests](ogentic/sms-auth.spec.ts). The browser intercepts requests and blocks external connections. No test code is accepted by the app itself.
 
-Run `bun run preview:test --grep SMS` for consent, retries, throttling, session handling, room creation and sign-out. To play a match with real local Supabase Auth, keep ports 4417 and 4418 free and run
+Run `bun run preview:test:legacy --grep SMS` for consent, retries, throttling, session handling, room creation and sign-out. To play a match with real local Supabase Auth, keep ports 4417 and 4418 free and run
 
 ```sh
 bash ogentic/test-sms.sh

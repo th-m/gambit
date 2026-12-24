@@ -159,6 +159,16 @@ impl Game {
         let yes = a.iter().filter(|(_, o)| o.action == "yes").count();
         let approved = 2 * yes > a.len() && !veto;
         self.data.quest.as_mut().unwrap().leader = approved.then_some(self.captain);
+        if approved {
+            let n = self.players.len();
+            if let Some(board) = &mut self.shared {
+                let mut votes = vec![None; n];
+                for (i, o) in a {
+                    votes[*i] = Some(o.action == "yes")
+                }
+                board.ballot = votes;
+            }
+        }
         self.rotate(true);
         if approved {
             self.data.proposals = 0;

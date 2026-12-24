@@ -2,9 +2,38 @@
 
 The preview accepts JSON at `POST /command` with a Supabase bearer access token. A guest gets an anonymous session on joining by code. A non-anonymous account is required to create a game or inherit hosting. The server verifies the session and uses the authenticated UUID for ownership. Only the loopback adapter accepts test identities and simulated guest status.
 
+## Shared tables
+
+The room protocol is independent of the imported rules version. Clients send `tableVersion: 2` on create, join, rejoin and view. The server selects the room protocol at creation. Saved rooms without a table state keep their original rules and timers. An incompatible client must reload before joining a shared table. The settings form sends the preset and size. Its stable mode selects the artwork even when the host changes the title.
+
+Every active shared view includes `decision`. Use its `id`, `prompt`, `kind`, `startedAt` and nullable `closesAt` instead of inferring actionability from the presence of a deadline. Timestamps are server Unix milliseconds. The authorized seat's `actions` list decides whether a move is owed. A public decision has no expiry. The opening always lasts 45 seconds and each new secret decision lasts a full 60 seconds. Submission records a private choice until resolution.
+
+Send the current `decision.id` as `decision` and `decision.prompt` as `prompt` with the normal command ID, code and revision. A different seat's write can advance the revision while the decision remains open. An earlier decision cannot complete a later move. Retrying a table command uses the same ID. Server receipts compare its envelope and omit the actual choice. Reusing a receipt never replaces an answer. Public sends can resume after reload for up to 15 seconds. Keep secret and opening payloads out of browser storage.
+
+| Command | Additional data | Behavior |
+| --- | --- | --- |
+| `respond` | `wave` and `choice` | Index into this seat's choices. The Constable sends `guard` alongside the night reveal decision. |
+| `respond` during crew selection | `wave` and `seats` | Submit the complete eligible crew atomically. Tentative picks stay on the device. |
+| `target` | `wave` and `target` | A living Witch updates the coven's private selection. Continuous agreement for seven seconds locks the target. |
+| `endVote` | `vote` | Set or change the seat's vote on ending a public decision. The ordinary ballot is separate. |
+
+### Resolving a stalled table
+
+At `decision.poll.at`, 120 seconds from the start, each connected player can vote to end. The current move remains legal. A strict majority is `floor(count / 2) + 1`. Each human has one vote across tabs. The owner has no override. Bots have no vote. During the last 25 seconds before the prompt and while it is open, authenticated reads refresh presence. Six seconds without a heartbeat starts ten seconds of grace. Explicit departure starts grace immediately. On expiry remove the disconnected seat and its vote to end from the count. Recompute immediately and keep any game actions already submitted. A successful write closes a decision only once, even across a workflow wake and concurrent client commands.
+
+Count only submitted ballots. Skip an empty proposal or an incomplete crew, team or deputy selection without scoring or rejection. Draw two on an untouched Inquest turn when legal. Otherwise end that turn with the completed plays intact. Randomize a forced reveal or excess discards among legal cards. An unanswered shot deals damage. Sealed decisions follow the preset defaults.
+
+### Seat visibility
+
+A seat receives its own hand, actionable choices, clues and legal private targets. The roster shows public duties, effects and public characters only. A mission record has a number, leader, crew, public approval votes in seat order, result and two anonymous action totals. A missing vote is null. The previous event and the current decision replace public log history. Private clues stay in the seat view.
+
+The opening Black Cat vote is separate from night. Tally submitted picks only. Resolve ties among leaders at random and fall back to all eligible players on silence. Clear ballots at resolution and show no voter or tally, including to other Witches. At night, collect safe reveals, protection and Witch selections concurrently. Only the coven receives picks and lock time. At expiry honor a lock or take a plurality, randomizing ties and choosing an eligible victim if nobody picked. Resolve protection and reveals before the attack.
+
+The remaining sections document common room operations and the earlier protocol. Where their timing, world selector or retry behavior differs, the shared table rules above apply to version 2.
+
 ## Entry and recovery
 
-Every request has a string `id` and `type`. Give each new action a unique ID. Retry an uncertain submission with exactly the same ID and payload. A mutation counts once. Reusing its ID with different parameters is an error. Successful calls return HTTP 200 with the viewer's current filtered view, except for the discovery and departure responses below. Invalid requests return a 4xx with `{error: string}`.
+Every request has a string `id` and `type`. Give each new action a unique ID. Retry an uncertain submission with exactly the same ID and payload. A mutation counts once. A conflicting receipt envelope is an error. Successful calls return HTTP 200 with the viewer's current filtered view, except for the discovery and departure responses below. Invalid requests return a 4xx with `{error: string}`.
 
 | Command | Additional fields | Behavior |
 |---|---|---|
@@ -75,7 +104,7 @@ Send the zero-based option index and the exact wave from that view. Empty option
 
 Responses may share the revision where their wave opened. The server requires a pending prompt for this player, the same wave, and a revision within that window. Duplicate IDs replay without counting again. A different ID cannot alter an accepted choice. Clients resend an unconfirmed choice under its original ID until the deadline. An answer that neither closes the wave nor changes its deadline does not wake the match workflow. A seated player's refresh wakes it when a deadline is more than five seconds overdue. Each wave has one absolute deadline. A timeout fills only missing choices via the kernel. An optional `timeout` map in the configuration associates phase names with default option indexes.
 
-## Classic play and deadlines
+## Legacy Classic play and deadlines
 
 Gameplay uses **current zero-based seat indexes**. Every action requires `code` and `revision`. The game accepts a stale `vote` only while the same seat has continuously held that exact ballot and the deadline has not passed. A new proposal, changed ownership or resolved ballot ends eligibility. Other stale mutations require a refreshed view.
 

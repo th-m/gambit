@@ -125,7 +125,8 @@ test("restored accounts see editable local suggestions while the roster uses ser
     if (url.href === origin + "/command" && req.headers().authorization === "Bearer fixture-session") {
       const body = req.postDataJSON();
       // The profile and unsaved draft must never be part of discovery or room reads.
-      if (Object.keys(body).some(key => !["id", "type", "code"].includes(key))) failures.push("extra request fields");
+      const allowed = body.type === "view" && body.tableVersion === 2 ? ["id", "type", "code", "tableVersion"] : ["id", "type", "code"];
+      if (Object.keys(body).some(key => !allowed.includes(key))) failures.push("extra request fields");
       if (body.type === "active") return route.fulfill({ json: { code: "HARBOR" } });
       if (body.type === "view" && body.code === "HARBOR") return route.fulfill({ json: {
         code: body.code, revision, phase: "lobby", theme: "court", mode: "single", host: 0, me: 1, size: 5,

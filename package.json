@@ -15,7 +15,9 @@
     "preview:build": "bun --bun vite build --config preview/vite.config.ts",
     "preview:check": "bun --bun tsc -p preview/tsconfig.json --noEmit && bun --bun tsc -p infra/tsconfig.json --noEmit && bun --bun tsc -p ogentic/tsconfig.json --noEmit",
     "preview:synth": "bun infra/app.ts",
-    "preview:test": "bun --bun playwright test --config ogentic/playwright.config.ts"
+    "preview:test": "bun run preview:test:table && bun run preview:test:legacy",
+    "preview:test:table": "GAMBIT_TABLE_TEST=2 bun --bun playwright test --config ogentic/playwright.config.ts",
+    "preview:test:legacy": "bun --bun playwright test --config ogentic/playwright.config.ts"
   },
   "dependencies": {
     "@netlify/functions": "5.1.2",

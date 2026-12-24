@@ -1,0 +1,200 @@
+import { test, expect, type APIRequestContext, type Browser } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+import { ports } from "./ports";
+import defaults from "../preview/variant-defaults.json";
+import type { View } from "../preview/game";
+
+const { origin, apiOrigin } = ports(4417);
+const names = ["Maya", "Jules", "Robin", "Elliot", "Nina", "Theo", "Sam", "Finn"];
+
+async function create(request: APIRequestContext, mode: keyof typeof defaults | "classic") {
+  const ids = names.map(() => randomUUID());
+  let code: string | undefined;
+  async function send(i: number, type: string, fields: object = {}): Promise<View> {
+    const result = await request.post(apiOrigin + "/command", {
+      headers: { Authorization: "Bearer " + ids[i] },
+      data: { code, type, id: randomUUID(), tableVersion: 2, ...fields },
+    });
+    if (!result.ok()) throw Error(type + " " + (await result.text()));
+    return result.json();
+  }
+  let v = await send(0, "create");
+  code = v.code;
+  v = await send(0, "confirm", { name: names[0], revision: v.revision });
+  v = await send(0, "settings", {
+    variant: mode === "classic" ? null : defaults[mode],
+    size: 8,
+    revision: v.revision,
+  });
+  for (let i = 1; i < 8; i++) {
+    v = await send(i, "join");
+    v = await send(i, "confirm", { name: names[i], revision: v.revision });
+  }
+  v = await send(0, "start", { revision: v.revision });
+  expect(v.decision?.kind).toBe("opening");
+  expect(v.deadline! - v.decision!.startedAt).toBe(45000);
+  const read = (i: number) => send(i, "view");
+  const all = () => Promise.all(ids.map((_, i) => read(i)));
+  async function act(seat: View, type: string, fields: object) {
+    return send(seat.me, type, {
+      decision: seat.decision!.id,
+      prompt: seat.decision!.prompt,
+      wave: seat.variantView?.wave,
+      revision: seat.revision,
+      ...fields,
+    });
+  }
+  async function tab(b: Browser, i: number, width = 390) {
+    const p = await b.newPage({ viewport: { width, height: 740 } });
+    await p.addInitScript((id) => localStorage.setItem("gambit-test-seat", id), ids[i]);
+    await p.goto(origin + "/game/" + code);
+    await expect(p.locator(".dock")).toBeVisible();
+    return p;
+  }
+  return { send, read, all, tab, act, start: v };
+}
+
+test("the preset selects the artwork and pacing", async ({ page }) => {
+  await page.goto("/");
+  await page.getByTestId("create-room").click();
+  await expect(page.getByTestId("game-setup")).toBeVisible();
+  await expect(page.locator(".world-picker,.game-timers")).toHaveCount(0);
+  await expect(page.locator(".setup-picker small")).toHaveText([
+    "Secret Agents",
+    "Dead Air",
+    "The Velvet Court",
+    "Bramble Bay",
+    "Wick Hollow",
+    "Red Mesa Junction",
+  ]);
+  await expect(page.locator(".landscape img")).toHaveCount(8);
+});
+
+test("real opening, crew approval, secret clock and stalled card turn", async ({ request, browser }) => {
+  test.setTimeout(245000);
+  const [h, m, ...others] = await Promise.all(
+    (["hearing", "mission", "classic", "hunt", "marshal", "election"] as const).map((s) =>
+      create(request, s),
+    ),
+  );
+  for (const g of [m, ...others]) {
+    const p = await g.tab(browser, 0, 320);
+    try {
+      await expect(p.getByRole("dialog")).toContainText("You win");
+      await expect(p.locator(".sheet .guide")).toBeAttached();
+      await expect(p.locator(".sheet .submit")).toBeInViewport();
+      await p.getByRole("button", { name: "Ready", exact: true }).click();
+      await expect(p.locator(".roster>button")).toHaveCount(7);
+      await expect(p.locator(".dock")).toBeInViewport();
+      expect(await p.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    } finally {
+      await p.close();
+    }
+  }
+  const opening = await h.all();
+  for (const v of opening.filter((v) => v.actions.length)) {
+    expect(v.variantView!.identity).toBe("Witch");
+    await h.act(v, "respond", { choice: v.variantView!.choices!.findIndex((o) => o.target === 0) });
+  }
+  expect((await h.read(0)).decision?.kind).toBe("opening");
+  const a = await h.tab(browser, 0);
+  const b = await h.tab(browser, 1, 820);
+  try {
+    await expect(a.getByRole("dialog")).toContainText("How to win");
+    await expect(a.getByRole("dialog")).toContainText("Draw or play", { timeout: 53000 });
+    const before = await h.read(0);
+    expect(before.deadline).toBeUndefined();
+    expect(before.variantView?.players[0].effects?.find((c) => c.effect === "cat")?.from).toBeNull();
+    const first = a.locator(".sheet .card-strip button").first();
+    const name = await first.locator("strong").innerText();
+    await first.click();
+    await a.keyboard.press("Escape");
+    await a.locator(".roster button").first().click();
+    await expect(a.getByRole("dialog")).toContainText(names[1]);
+    await a.locator(".dock .profile").click();
+    await expect(a.getByRole("dialog")).toContainText("Placed in secret");
+    await a.locator(".restore").click();
+    await expect(first).toHaveAttribute("aria-pressed", "true");
+
+    const captain = (await m.all()).find((x) => x.actions.length)!;
+    const c = await m.tab(browser, captain.me);
+    try {
+      const seats = [0, 1, 2];
+      for (const i of seats)
+        await c.locator(".sheet .pills").getByRole("button", { name: names[i], exact: true }).click();
+      await c.getByRole("button", { name: "Submit" }).click();
+      await expect(c.getByRole("dialog")).toContainText("Approve this crew?");
+      await expect(c.locator(".sheet .pills span")).toHaveText(seats.map((i) => names[i]));
+      await c.getByRole("button", { name: "Approve" }).click();
+      await c.getByRole("button", { name: "Submit" }).click();
+      await expect(c.getByRole("dialog")).toHaveCount(0);
+      for (const v of await m.all())
+        if (v.actions.length)
+          await m.act(v, "respond", { choice: v.variantView!.choices!.findIndex((c) => c.action === "yes") });
+      const mission = await m.all();
+      expect(mission[0].decision?.kind).toBe("secret");
+      expect(mission[0].deadline! - mission[0].decision!.startedAt).toBe(60000);
+      const agent = await m.tab(browser, 0, 390);
+      try {
+        await expect(agent.getByRole("button", { name: "Commit", exact: true })).toBeDisabled();
+        await agent.getByRole("button", { name: "Execute", exact: true }).click();
+        await agent.getByRole("button", { name: "Commit", exact: true }).click();
+        await expect(agent.locator(".restore")).toContainText("Action committed");
+      } finally {
+        await agent.close();
+      }
+      for (const v of mission.filter((x) => x.me !== 0 && x.actions.length)) {
+        const execute = v.variantView!.choices!.findIndex((c) => c.action === "skip");
+        await m.act(v, "respond", { choice: execute });
+      }
+      expect((await m.read(0)).decision?.id).toBe(mission[0].decision!.id);
+      await expect
+        .poll(async () => (await m.read(0)).variantView!.missions?.length, {
+          timeout: 66000,
+          intervals: [2000],
+        })
+        .toBe(1);
+      await c.reload();
+      await expect(c.locator(".dock")).toBeVisible();
+      if (await c.getByRole("button", { name: "Minimize" }).count())
+        await c.getByRole("button", { name: "Minimize" }).click();
+      await c.getByRole("button", { name: /Mission 1 · Passed/ }).click();
+      await expect(c.locator(".record")).toHaveCount(8);
+      await expect(c.locator(".totals [aria-label='3 executed']")).toHaveCount(1);
+      await expect(c.locator(".record .good")).toHaveCount(8);
+    } finally {
+      await c.close();
+    }
+
+    const ticker = setInterval(() => {
+      void h.all().catch(() => {});
+    }, 1800);
+    try {
+      await h.all();
+      for (const p of [a, b])
+        await expect(p.getByRole("dialog", { name: "End this phase?" })).toBeVisible({ timeout: 75000 });
+      await a.getByRole("button", { name: "Keep playing" }).click();
+      await b.getByRole("button", { name: "Vote to end" }).click();
+      await expect(b.getByRole("dialog")).toHaveCount(0);
+      for (const i of [2, 3, 4]) await h.act(await h.read(i), "endVote", { vote: true });
+      expect((await h.read(0)).decision!.poll).toMatchObject({ count: 8, needed: 5, yes: 4 });
+      await expect(first).toContainText(name);
+      await expect(first).toHaveAttribute("aria-pressed", "true");
+      const final = await h.act(await h.read(5), "endVote", { vote: true });
+      expect(final.decision!.id).not.toBe(before.decision!.id);
+      await Promise.all([a.reload(), b.reload()]);
+      for (const p of [a, b]) await expect(p.locator(".dock")).toBeVisible();
+      const after = await h.read(0);
+      // Some draws immediately start a Conspiracy and pause the draw to resolve it.
+      if (after.variantView?.step === "tryalMenu")
+        expect(after.variantView!.handCards!.length).toBeGreaterThanOrEqual(
+          before.variantView!.handCards!.length + 2,
+        );
+      expect(after.decision?.id).toBe(final.decision?.id);
+    } finally {
+      clearInterval(ticker);
+    }
+  } finally {
+    await Promise.all([a.close(), b.close()]);
+  }
+});

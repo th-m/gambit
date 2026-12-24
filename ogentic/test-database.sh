@@ -148,6 +148,16 @@ begin
   joined := public.preview_game_submit('GAMBITAA',guest,'j1',j,0,'{"revision":1}',1,false,array[host,guest]);
   assert joined->>'status'='ok' and joined->>'revision'='1' and joined->>'callbackId'='wake-0';
   assert public.preview_game_submit('GAMBITAA',guest,'j1',j,0,'{}',1,false,array[host]) = joined;
+  assert not has_function_privilege('authenticated','public.preview_table_presence(text,uuid)','execute');
+  assert not has_function_privilege('anon','public.preview_table_presence(text,uuid)','execute');
+  assert has_function_privilege('service_role','public.preview_table_presence(text,uuid)','execute');
+  assert public.preview_table_presence('GAMBITAA',gen_random_uuid())='[]'::jsonb;
+  assert public.preview_table_presence('GAMBITAA',host)=jsonb_build_array(host);
+  assert public.preview_table_presence('GAMBITAA',host)=jsonb_build_array(host);
+  assert jsonb_array_length(public.preview_table_presence('GAMBITAA',guest))=2;
+  perform pg_sleep(6.05);
+  assert public.preview_table_presence('GAMBITAA',host)=jsonb_build_array(host);
+  assert public.preview_game_get('GAMBITAA',guest,'j1')->>'revision'='1';
   assert public.preview_game_submit('GAMBITAA',guest,'j1','{}',1,'{}',2,false,array[host])->>'status'='id-conflict';
   assert public.preview_game_submit('GAMBITAA',host,'s1','{}',0,'{}',1,false,array[host])->>'status'='stale';
   -- A losing write returns the current table and changes nothing.

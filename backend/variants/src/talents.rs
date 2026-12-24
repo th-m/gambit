@@ -1575,11 +1575,22 @@ impl Game {
     pub(super) fn sentence_extra(&mut self, a: Answers) {
         let count = a.iter().filter(|(_, o)| o.action == "yes").count();
         if let Some(t) = self.data.suspect.take() {
-            self.convict(t, count)
+            self.convict_by(
+                t,
+                count,
+                if self.shared.is_some() {
+                    a.len()
+                } else {
+                    self.live().len()
+                },
+            )
         }
     }
     pub(super) fn convict(&mut self, t: usize, count: usize) {
-        let mut needed = self.live().len() / 2 + 1;
+        self.convict_by(t, count, self.live().len())
+    }
+    pub(super) fn convict_by(&mut self, t: usize, count: usize, eligible: usize) {
+        let mut needed = eligible / 2 + 1;
         if self.talent(t) == "stonewall" {
             needed += 1;
             self.fired(t)

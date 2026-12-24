@@ -1,0 +1,849 @@
+.room:has(.shared-table) {
+  display: block;
+  padding: clamp(0.45rem, 2vw, 1.5rem) 0 0;
+  max-width: 60rem;
+}
+body:has(.shared-table) {
+  background: radial-gradient(ellipse at top, #243038, #090e15 75%) fixed;
+}
+body:has(.skin-election) {
+  background: radial-gradient(ellipse at top, #44202e, #100a10 70%) fixed;
+}
+body:has(.skin-hearing) {
+  background: radial-gradient(ellipse at top, #143732, #050e10 70%) fixed;
+}
+body:has(.skin-marshal) {
+  background: radial-gradient(ellipse at top, #4e271e, #180f0c 70%) fixed;
+}
+body:has(.skin-mission) {
+  background: radial-gradient(ellipse at top, #201946, #080b18 70%) fixed;
+}
+.room:has(.shared-table) > .message,
+.room:has(.shared-table) > .vote-confirmed {
+  position: fixed;
+  z-index: 100;
+  top: 0.25rem;
+  left: 5%;
+  right: 5%;
+  margin: auto;
+  width: min(90%, 36rem);
+  font-size: 0.9rem;
+}
+.shared-table {
+  --ink: #fff5df;
+  --dim: #cbbfc6;
+  --light: #ffcf78;
+  --base: #151019;
+  --page: #241924;
+  --tile: #32212c;
+  --line: #614352;
+  --face: Georgia, serif;
+  --bottom: calc(5.8rem + env(safe-area-inset-bottom, 0px));
+  color: var(--ink);
+  font:
+    400 1rem/1.42 system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+  padding-bottom: calc(var(--bottom) + 1.4rem);
+}
+.skin-mission {
+  --base: #0b1022;
+  --page: #151c34;
+  --tile: #19233e;
+  --line: #34505e;
+  --dim: #b4c0db;
+  --light: #85f6e2;
+  --ink: #f8f6ff;
+  --face: ui-monospace, monospace;
+}
+.skin-classic {
+  --base: #101c2b;
+  --page: #16283e;
+  --tile: #1d324b;
+  --line: #475871;
+  --light: #ffd378;
+  --dim: #bdcde0;
+  --face: Impact, "Arial Narrow", sans-serif;
+}
+.skin-marshal {
+  --base: #21150f;
+  --page: #382318;
+  --tile: #452a1c;
+  --line: #775135;
+  --dim: #edceae;
+  --light: #ffbd79;
+  --face: Rockwell, Georgia, serif;
+}
+.skin-hearing {
+  --base: #081b1a;
+  --page: #112a28;
+  --tile: #193531;
+  --line: #3a5a50;
+  --dim: #bdd6cc;
+  --light: #ffd389;
+}
+.skin-hunt {
+  --base: #0f2229;
+  --page: #18393f;
+  --tile: #20464a;
+  --line: #47717a;
+  --dim: #c4e2d8;
+  --light: #ffdc99;
+  --face: Georgia, serif;
+}
+.shared-table :where(h1, h2, h3, p) {
+  margin: 0;
+}
+.shared-table h1,
+.shared-table h2,
+.shared-table h3 {
+  font: 500 clamp(1.5rem, 4vw, 2.1rem)/1.15 var(--face);
+  letter-spacing: -0.025em;
+}
+.shared-table h1 {
+  font-size: clamp(2rem, 5.6vw, 3.8rem);
+  text-shadow: 0 1px 8px #0009;
+}
+.shared-table h3 {
+  font-size: 1.24rem;
+  color: var(--light);
+}
+.shared-table p,
+.shared-table small {
+  color: var(--dim);
+}
+.shared-table small {
+  font-size: 0.85rem;
+}
+.shared-table svg {
+  flex-shrink: 0;
+}
+.shared-table button:not(.button),
+.shared-table .pills span {
+  color: var(--ink);
+  background: var(--tile);
+  border: 1px solid var(--line);
+  border-radius: 0.68rem;
+  min-height: 44px;
+  padding: 0.55rem 0.8rem;
+  font-size: inherit;
+  font-family: inherit;
+  line-height: 1.3;
+}
+.shared-table button:not(:disabled):hover {
+  border-color: var(--light);
+}
+.shared-table button:focus-visible,
+.shared-table summary:focus-visible {
+  outline: 3px solid #84c5ff;
+  outline-offset: 2px;
+}
+.shared-table button:disabled {
+  cursor: default;
+  opacity: 0.58;
+}
+.shared-table button[aria-pressed="true"],
+.shared-table button[aria-expanded="true"],
+.shared-table button.turn {
+  border-color: var(--light);
+  background: color-mix(in srgb, var(--light) 16%, var(--tile));
+  box-shadow: inset 0 0 0 1px var(--light);
+}
+.shared-table .felt {
+  background: var(--base);
+  border: 1px solid var(--line);
+  border-radius: 1.15rem;
+  padding: 0 1rem 1rem;
+  overflow: hidden;
+}
+.scene {
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  gap: 0.8rem;
+  margin: 0 -1rem;
+  padding: 1.65rem 1.3rem 1rem;
+}
+.scene .landscape.option-art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  height: 100%;
+  width: 80%;
+  z-index: -2;
+  aspect-ratio: auto;
+}
+.scene .landscape img {
+  object-position: center 40%;
+}
+.scene .landscape.scene-classic {
+  width: 60%;
+}
+.scene:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(0deg, var(--base), transparent 66%),
+    linear-gradient(90deg, var(--base) 20%, transparent 105%);
+}
+.shared-table .intro,
+.sheet-top,
+.shared-table .table-stats,
+.shared-table .row,
+.shared-table .tracker,
+.shared-table .name,
+.shared-table .hearts,
+.shared-table .pills,
+.shared-table .metrics {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.shared-table .intro,
+.sheet-top {
+  color: var(--light);
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.shared-table .intro svg {
+  width: 19px;
+}
+.shared-table .tracker,
+.shared-table .pills,
+.shared-table .table-stats,
+.shared-table .metrics,
+.shared-table .name {
+  flex-wrap: wrap;
+}
+.shared-table .tracker {
+  gap: 0.32rem;
+}
+.shared-table .tracker button,
+.sheet-top button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--base) 85%, transparent);
+}
+.shared-table .tracker button.current {
+  color: var(--light);
+  border-color: var(--light);
+}
+.shared-table .tracker span {
+  color: var(--dim);
+  border: 1px dashed currentColor;
+  font-size: 0.85rem;
+  border-radius: 100%;
+  width: 25px;
+  line-height: 23px;
+}
+.shared-table .table-stats {
+  gap: 1.1rem;
+}
+.shared-table .good,
+.shared-table .pair .good {
+  color: #89f3ce;
+}
+.shared-table .bad,
+.shared-table .pair .bad {
+  color: #ff8d89;
+}
+.shared-table .poll-link {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+}
+.roster {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.1rem), 1fr));
+  gap: 0.55rem;
+  margin: 0.65rem 0 1rem;
+}
+.shared-table .roster button {
+  padding: 0.68rem 0.34rem;
+  background: linear-gradient(145deg, var(--tile), var(--page));
+}
+.shared-table .roster button.out {
+  opacity: 0.6;
+}
+.shared-table .name {
+  font: 600 1.15rem/1.25 var(--face);
+  gap: 0.38rem;
+  justify-content: center;
+}
+.shared-table .name svg,
+.shared-table .effect svg,
+.shared-table .record > svg {
+  color: var(--light);
+  width: 1.2rem;
+}
+.shared-table .metrics {
+  justify-content: center;
+  gap: 0.55rem;
+  margin-top: 0.55rem;
+  font-size: 0.9rem;
+}
+.shared-table .metrics > span,
+.shared-table .hearts {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+}
+.shared-table .count {
+  display: inline-flex;
+  position: relative;
+  min-width: 1.78rem;
+  min-height: 1.58rem;
+  justify-content: flex-start;
+  align-items: center;
+}
+.shared-table .count b {
+  position: absolute;
+  right: 0;
+  bottom: -0.05rem;
+  font: bold 0.83rem/1 system-ui;
+  padding: 0 0.1rem;
+  border-radius: 1rem;
+  background: var(--page);
+}
+.shared-table .count svg {
+  width: 1.25rem;
+}
+.shared-table .medal {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2rem;
+  aspect-ratio: 1;
+  border: 3px double var(--light);
+  border-radius: 50%;
+  color: var(--light);
+  background: radial-gradient(var(--line), var(--base));
+}
+.shared-table .trials {
+  display: inline-flex;
+  gap: 3px;
+}
+.trials > span {
+  width: 15px;
+  height: 21px;
+  border: 1px solid #9b855e;
+  border-radius: 3px;
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(45deg, #0d2325 0 3px, #625641 3px 4px);
+}
+.trials > span.up {
+  background: #ffda91;
+  color: #22190c;
+}
+.table-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+.sequence,
+.shared-table .hand,
+.shared-table .finish {
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  min-width: 0;
+  background: var(--page);
+  padding: 1rem;
+  flex: 1 1 15rem;
+}
+.shared-table .hand {
+  flex: 2 1 22rem;
+}
+.slides {
+  margin: 1rem 0 0.5rem;
+  display: grid;
+  gap: 0.85rem;
+  position: relative;
+  border-left: 1px solid var(--line);
+  padding: 0.3rem 0 0.3rem 1.22rem;
+}
+.slides > * {
+  position: relative;
+  animation: rise 0.34s ease-out both;
+}
+.slides > *:before {
+  content: "";
+  width: 0.56rem;
+  height: 0.56rem;
+  position: absolute;
+  top: 0.37em;
+  left: -1.53rem;
+  border-radius: 100%;
+  background: var(--line);
+}
+.slides strong:before {
+  background: var(--light);
+  box-shadow: 0 0 0.8rem var(--light);
+}
+.slides p {
+  font-size: 0.91rem;
+}
+.slides strong {
+  font-size: 1.06rem;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.35rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.shared-table .pills {
+  gap: 0.48rem;
+  margin-block: 0.6rem;
+}
+.shared-table .pills :is(span, button) {
+  color: var(--light);
+  border-radius: 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 500;
+  font-size: 0.96rem;
+  padding: 0.5rem 0.78rem;
+  background: var(--base);
+}
+.shared-table .card-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 0.62rem;
+  margin-top: 0.8rem;
+}
+.shared-table .card-strip button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  align-items: stretch;
+  text-align: left;
+  padding: 0.4rem 0.4rem 0.7rem;
+  min-width: 0;
+  background: linear-gradient(160deg, var(--tile), var(--base));
+  max-width: 16rem;
+}
+.card-strip strong {
+  font: 600 1rem/1.2 var(--face);
+  color: var(--light);
+  padding: 0 0.24rem;
+}
+.card-strip small {
+  padding: 0 0.24rem;
+}
+.engraving {
+  --gold: var(--light);
+  min-height: 5.5rem;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  border-radius: 0.36rem;
+  background:
+    radial-gradient(circle, var(--tile) 29%, transparent 30%),
+    repeating-conic-gradient(from 0deg, #fff1 0deg 5deg, transparent 5deg 10deg),
+    radial-gradient(ellipse, color-mix(in srgb, var(--gold) 65%, transparent), var(--base));
+  color: var(--gold);
+  overflow: hidden;
+}
+.engraving i {
+  position: absolute;
+  inset: 0.36rem;
+  border: 1px solid currentColor;
+  border-radius: 0.3rem;
+  opacity: 0.56;
+}
+.engraving:after,
+.engraving:before {
+  content: "✦";
+  position: absolute;
+  top: 0.37rem;
+  left: 0.6rem;
+}
+.engraving:after {
+  inset: auto 0.6rem 0.37rem auto;
+}
+.engraving:is(.accuse, .attack, .arson, .duel, .dynamite) {
+  --gold: #ff9570;
+}
+.engraving:is(.shield, .asylum, .alibi, .heal, .scope) {
+  --gold: #85e7ca;
+}
+.engraving:is(.matchmaker, .cat, .curse, .strip, .jail) {
+  --gold: #e0b6ff;
+}
+.shared-table .dock {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 60rem);
+  z-index: 55;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  background: var(--page);
+  box-shadow: 0 -0.5rem 2rem #0005;
+  border-radius: 1rem 1rem 0 0;
+  padding: 0.5rem 0.6rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  height: var(--bottom);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 39%);
+  gap: 0.5rem;
+}
+.shared-table .dock button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  min-height: 0;
+  overflow: auto;
+  opacity: 1;
+}
+.shared-table .dock .profile {
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.2rem;
+}
+.dock .profile .metrics {
+  margin-top: 0;
+  zoom: 0.8;
+}
+.dock .profile .name {
+  font-size: 1rem;
+}
+.shared-table .restore span {
+  display: grid;
+  text-align: left;
+  gap: 0.22rem;
+  min-width: 0;
+}
+.shared-table .restore strong {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.shared-table .restore b {
+  font-variant-numeric: tabular-nums;
+}
+.shared-table .dock .owed,
+.shared-table button.submit {
+  background: var(--light);
+  border-color: var(--light);
+  color: var(--base);
+  font-weight: 700;
+}
+.shared-table .owed small {
+  color: var(--base);
+}
+.shared-table .shade {
+  position: fixed;
+  inset: 0 0 var(--bottom);
+  z-index: 50;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  background: #02030aba;
+  backdrop-filter: blur(4px);
+  padding: 0.65rem;
+  overflow: hidden;
+}
+.shared-table .sheet {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(100dvh - var(--bottom) - 1.3rem);
+  width: min(100%, 38rem);
+  background: var(--page);
+  border: 1px solid color-mix(in srgb, var(--light) 55%, var(--line));
+  border-radius: 1.2rem;
+  box-shadow: 0 1.4rem 4rem #0008;
+  outline: none;
+  overflow: hidden;
+  padding: 0.6rem 1.12rem 1rem;
+}
+.sheet-top {
+  min-height: 44px;
+  justify-content: space-between;
+  margin-bottom: 0.42rem;
+}
+.shared-table .sheet-body {
+  overscroll-behavior: contain;
+  overflow: auto;
+  min-height: 0;
+  padding: 0.22rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.sheet-body > :not(:empty) + * {
+  margin-top: 0.9rem;
+}
+.sheet-body .identity .medal {
+  width: 3.5rem;
+}
+.identity svg {
+  width: 2rem;
+  height: 2rem;
+}
+.sheet-body .personal {
+  border-left: 3px solid var(--light);
+  padding: 0.52rem 0.82rem;
+  color: var(--ink);
+  background: var(--base);
+}
+.shared-table .submit {
+  margin-top: 0.9rem;
+  min-height: 3.2rem;
+  flex: none;
+}
+.shared-table .options,
+.shared-table .pair {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+.shared-table .options button,
+.shared-table .pair button {
+  flex: 1 1 9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+}
+.shared-table .pair button {
+  min-height: 4.4rem;
+  background: var(--base);
+  flex-basis: 35%;
+}
+.shared-table .pair button[aria-pressed="true"] {
+  background: var(--tile);
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.shared-table .goals,
+.shared-table .guide,
+.shared-table .explain,
+.shared-table .detail-metrics {
+  border-radius: 0.64rem;
+  background: var(--base);
+  padding: 0.9rem;
+}
+.shared-table .goals p {
+  margin-top: 0.55rem;
+}
+.shared-table .guide summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  color: var(--light);
+  flex-wrap: wrap;
+  min-height: 44px;
+}
+.guide summary:after {
+  content: "+";
+  margin-left: auto;
+}
+.guide[open] summary:after {
+  content: "−";
+}
+.guide div {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: 1fr 1fr;
+  padding-top: 0.68rem;
+}
+.guide span {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.guide svg {
+  width: 1.12rem;
+}
+.shared-table .record {
+  width: 100%;
+}
+.record span {
+  margin-left: auto;
+}
+.shared-table .totals {
+  gap: 1rem;
+}
+.shared-table .effect,
+.shared-table .clue {
+  border-top: 1px solid var(--line);
+  padding-top: 0.6rem;
+}
+.shared-table .detail-metrics {
+  gap: 0.35rem;
+}
+.shared-table .detail-metrics button {
+  min-width: 44px;
+  display: grid;
+  place-items: center;
+}
+.shared-table .leave-game {
+  margin-top: 1rem;
+  background: transparent;
+  border: 0;
+}
+@media (max-width: 600px) {
+  .room:has(.shared-table) {
+    width: calc(100% - 1rem);
+  }
+  .shared-table .felt {
+    padding: 0 0.5rem 0.5rem;
+  }
+  .scene {
+    padding: 1.6rem 1rem 0.68rem;
+    gap: 0.55rem;
+  }
+  .shared-table .roster {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+  .skin-mission .roster,
+  .skin-classic .roster,
+  .skin-hunt .roster,
+  .skin-election .roster {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .shared-table .name {
+    font-size: 1rem;
+    gap: 0.28rem;
+  }
+  .shared-table .sheet {
+    padding: 0.52rem 0.72rem 0.75rem;
+  }
+  .shared-table .shade {
+    padding: 0.36rem;
+    align-items: end;
+  }
+  .shared-table .card-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shared-table .metrics {
+    gap: 0.32rem;
+  }
+  .shared-table .dock {
+    padding-inline: 0.38rem;
+    gap: 0.3rem;
+  }
+  .dock .profile .metrics {
+    zoom: 0.72;
+  }
+  .shared-table .restore {
+    padding: 0.4rem;
+  }
+  .scene .intro {
+    max-width: 62%;
+  }
+  .shared-table .guide {
+    padding: 0.58rem;
+  }
+  .shared-table .guide summary {
+    gap: 0.46rem;
+  }
+  .shared-table .roster .metrics {
+    zoom: 0.9;
+  }
+  .shared-table .hand,
+  .shared-table .sequence {
+    padding: 0.7rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slides > * {
+    animation: none;
+  }
+}
+.shared-table .roster {
+  padding: 0;
+}
+.shared-table .profile .medal {
+  min-width: 1.6rem;
+}
+.shared-table .profile .name {
+  gap: 0.2rem;
+}
+.shared-table .profile .name svg {
+  width: 1rem;
+  height: 1rem;
+}
+.shared-table .profile .metrics {
+  flex-wrap: nowrap;
+  gap: 0.35rem;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  justify-content: safe center;
+  padding-block: 0.18rem;
+}
+.shared-table .profile .metrics > span {
+  flex: none;
+}
+.skin-hearing .roster .metrics {
+  gap: 0.28rem;
+}
+.shared-table .roster .count {
+  min-width: 1.6rem;
+}
+.skin-hearing .roster .trials {
+  gap: 2px;
+}
+.shared-table .roster .hearts {
+  flex-wrap: nowrap;
+}
+.shared-table .sheet-body h2:focus {
+  outline: none;
+}
+@media (max-width: 390px) {
+  .skin-hearing .roster .metrics {
+    zoom: 0.82;
+  }
+  .shared-table .dock {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 42%);
+  }
+  .shared-table .profile .name {
+    font-size: 0.88rem;
+  }
+  .shared-table .profile .metrics {
+    zoom: 0.67;
+  }
+}
+@media (max-width: 350px) {
+  .skin-hearing .roster .metrics {
+    zoom: 0.72;
+  }
+  .shared-table .profile .metrics {
+    zoom: 0.62;
+  }
+  .shared-table .restore {
+    font-size: 0.86rem;
+  }
+}
+.shared-table .identity .character-art {
+  width: 4.5rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid var(--light);
+}
+.shared-table .identity .character-art svg {
+  width: 56%;
+  height: 56%;
+}

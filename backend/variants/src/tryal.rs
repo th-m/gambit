@@ -25,9 +25,11 @@ pub(super) const EFFECTS: &[&str] = &[
 pub(super) struct Trial {
     pub kind: String,
     pub up: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub by: Option<usize>,
 }
 impl Trial {
-    fn label(&self) -> &'static str {
+    pub(super) fn label(&self) -> &'static str {
         match self.kind.as_str() {
             "witch" => "Witch",
             "constable" => "Constable",
@@ -119,6 +121,7 @@ impl Game {
                     .map(|k| Trial {
                         kind: k.to_string(),
                         up: false,
+                        by: None,
                     })
                     .collect()
             })
@@ -439,6 +442,9 @@ impl Game {
         let i = self.court_ref().seat;
         match o.action.as_str() {
             "drawTwo" => {
+                if self.shared.is_some() {
+                    self.public(format!("{} drew cards.", self.name(i)))
+                }
                 let extra = if self.town_has(i, "inkreader") {
                     self.court_ref().trials[i].iter().filter(|t| t.up).count()
                 } else {
@@ -478,6 +484,9 @@ impl Game {
             _ => (),
         }
         let (t, id) = (o.target, o.card);
+        if let Some(b) = &mut self.shared {
+            b.sources.insert(id, i);
+        }
         self.court().played = true;
         self.players[i].hand.retain(|k| *k != id);
         self.data.active.push(i);
@@ -639,6 +648,9 @@ impl Game {
     fn accused(&mut self, k: usize) {
         let (t, by) = (self.court_ref().accused, self.court_ref().seat);
         self.expose(t, k);
+        if self.shared.is_some() {
+            self.court().trials[t][k].by = Some(by);
+        }
         let mut cleared = std::mem::take(&mut self.court().red[t]);
         if self.town_has(by, "deflector") {
             cleared.extend(std::mem::take(&mut self.court().red[by]));
@@ -807,7 +819,12 @@ impl Game {
     // ---- Night ----
     pub(super) fn tryal_night(&mut self) {
         self.wake_coven();
-        self.coven_ballot(false, None)
+        if let Some(board) = &mut self.shared {
+            board.night = Some(Default::default());
+            self.call_confessions()
+        } else {
+            self.coven_ballot(false, None)
+        }
     }
     fn call_constable(&mut self) {
         let holder = self
@@ -830,7 +847,9 @@ impl Game {
         self.open("tryalConfess", "action");
         for i in self.live() {
             let mut options = vec![OptionItem::new("Stay silent", "skip", 0)];
-            options.extend(self.trial_options(i, i));
+            options.extend(self.trial_options(i, i).into_iter().filter(|o| {
+                self.shared.is_none() || self.court_ref().trials[i][o.target].kind == "safe"
+            }));
             if self.town_has(i, "sanctuary") && !self.players[i].spent("sanctuary") {
                 options.push(OptionItem::new(
                     "Claim sanctuary without revealing",
@@ -850,6 +869,9 @@ impl Game {
                 self.public(format!("{} claims sanctuary.", self.name(*i)))
             } else {
                 self.public(format!("{} confesses.", self.name(*i)));
+                if self.shared.is_some() {
+                    self.court().trials[*i][o.target].by = Some(*i)
+                }
                 self.expose(*i, o.target)
             }
         }
@@ -923,6 +945,9 @@ impl Game {
             "tryalCatPick" => {
                 let t = self.court_ref().accused;
                 self.expose(t, safe_one(a));
+                if self.shared.is_some() {
+                    self.court().trials[t][safe_one(a)].by = Some(a[0].0);
+                }
                 self.goto("tryalSwapOpen")
             }
             "tryalSwapOpen" => self.open_swap(),

@@ -14,7 +14,7 @@ function inventory() {
   const artwork = "spy/art";
   const vectors = readdirSync(join(root,artwork)).filter(name=>name.endsWith(".svg")).sort();
   if (vectors.length !== 11) throw Error("Expected all eleven agent portraits");
-  for (const name of [...inputs,...vectors.map(file=>artwork+"/"+file)]) {
+  for (const name of [...inputs,...vectors.map(file=>artwork+"/"+file),"scenery/wick.svg","scenery/mesa.svg"]) {
     const raw = readFileSync(join(root,name),"utf8");
     if (name.endsWith(".svg")) {
       if (/<script\b|<foreignObject\b|\son\w+\s*=|(?:xlink:)?href\s*=\s*["'](?!#|data:image\/png;base64,)/i.test(raw))

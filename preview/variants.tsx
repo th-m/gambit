@@ -3,6 +3,7 @@ import { BookOpen, Eye, ScrollText } from "lucide-react";
 import { Link } from "react-router";
 import type { VariantConfig, VariantView, View } from "./game";
 import { RuleSummary } from "./character-lineup";
+import { Backdrop, presets as artwork } from "./table-art";
 import { SetupArt, type SetupId } from "./setup-art";
 import type { TableProps } from "./lobby";
 import classic from "./variant-classic.json";
@@ -97,17 +98,17 @@ const kinds: Record<SetupId, string> = {
 export const setupTitle = (id: SetupId, config?: { mode: string; title: string } | null) =>
   id === "classic" ? "Classic Gambit" : config?.mode === id && config.title.trim() ? config.title : presets[id].title;
 
-export function SetupOption({id, title}: {id: SetupId; title: string}) {
-  return <><SetupArt id={id} /><span className="option-name"><strong>{title}</strong><small>{kinds[id]}</small></span></>;
+export function SetupOption({id, title, themed}: {id: SetupId; title: string;themed?:boolean}) {
+  return <>{themed ? <Backdrop id={id}/> : <SetupArt id={id} />}<span className="option-name"><strong>{title}</strong><small>{themed ? artwork[id].theme : kinds[id]}</small></span></>;
 }
 
-type SetupProps = {
+type SetupProps = { themed?:boolean;
   raw: string | null; draft: Draft; busy: boolean; seats: number;
   change: (next: string | null) => void;
 };
 
 // Pictures choose the game. The rule controls and JSON tools stay out of the way below.
-export function SetupEditor({raw, draft, busy, change, seats, children}: SetupProps & { children?: ReactNode }) {
+export function SetupEditor({themed,raw, draft, busy, change, seats, children}: SetupProps & { children?: ReactNode }) {
   const [uploadError, setUploadError] = useState("");
   const {config, error} = draft;
   // Keep drafts only for this open editor. Never write host data to storage.
@@ -136,14 +137,14 @@ export function SetupEditor({raw, draft, busy, change, seats, children}: SetupPr
       <legend className="visually-hidden">Game setup</legend>
       <div>{(["classic", ...modes] as const).map(id => <label key={id} className="picture-option">
         <input type="radio" name="setup" value={id} checked={chosen === id} onChange={() => selectPreset(id)} />
-        <SetupOption id={id} title={setupTitle(id, config)} />
+        <SetupOption themed={themed} id={id} title={setupTitle(id, config)} />
       </label>)}</div>
     </fieldset>
     <p className="setup-summary">{config ? descriptions[config.rules === 1 ? "reference" : "classic"][config.mode]
       : raw === null ? "Send crews on missions while the Assassin hunts for the Seer. Bots can fill empty seats in a local game." : "Finish editing this setup or choose a picture."}</p>
     {(error || uploadError) && <p className="name-warning" role="alert">{error || uploadError}</p>}
     <details className="setup-rules" data-testid="rules-and-timers">
-      <summary>Rules and timers</summary>
+      <summary>{themed ? "Rules" : "Rules and timers"}</summary>
       <fieldset disabled={busy} className="variant-editor">
         <legend className="visually-hidden">Rules</legend>
         {config && <>

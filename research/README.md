@@ -1,5 +1,9 @@
 # Gambit format research
 
+**Shared table QA** · [Interactive mockups](Gambit-shared-table/Gambit-QA.html) · [Phone reference](Gambit-shared-table/Gambit-QA.pdf)
+
+Download the HTML and open it locally to explore 55 examples across six presets. The mockups simulate players and timers. The PDF has a linked index and shows longer screens in full. For multiplayer checks, follow the [preview guide](../PREVIEW.md).
+
 **Mechanical parity is implemented.** Start with the [report](Gambit-mechanical-parity/REPORT.md), the [comparison matrix](Gambit-mechanical-parity/matrix.csv) and [guide v11](Gambit-ability-builder-v11/gambit-characters.html#formats). The notes below describe the earlier research, which stays frozen.
 
 [Open the offline v10 guide](Gambit-ability-builder-v10/gambit-characters.html#formats) · [Compare balance](Gambit-parity-study/index.html) · [Review character mappings](Gambit-parity-study/index.html#roles) · [Raw audit](Gambit-parity-study/reference-audit.csv)

@@ -1,0 +1,29 @@
+.landscape.option-art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 2.5;
+  background: #151626;
+}
+.landscape.option-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.landscape.option-art.scene-classic {
+  background: repeating-linear-gradient(122deg, #e8bd66 0 12%, #f9d995 12% 13%, #a7412e 13% 25%);
+}
+.landscape.option-art.scene-classic img {
+  width: 33.3%;
+  object-position: center 16%;
+  height: 115%;
+  transform: translateY(6%);
+}
+.landscape.option-art.scene-classic img:nth-child(2) {
+  transform: scale(1.16) translateY(5%);
+  z-index: 1;
+}

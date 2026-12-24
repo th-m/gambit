@@ -113,7 +113,7 @@ impl Game {
             "host":self.host_index(), "me":seat.map_or(-1, |i| i as i32), "meMember":me.member,
             "humanOnly":self.humans_required(), "classicBots":!self.human_only,
             "variant":self.variant.as_ref().map(|v| if host { v.config.clone() } else { v.summary() }),
-            "size":self.size, "mode":self.mode, "theme":self.theme, "timers":self.timers,
+            "tableVersion":if self.has_table(){2}else{1},"size":self.size, "mode":self.mode, "theme":self.theme, "timers":self.timers,
             "players":players, "waiters":waiters, "reservations":self.reservations,
             "actions":actions, "canStart":self.ready(),
             "leader":0, "round":0, "good":0, "evil":0, "rejections":0,
@@ -277,7 +277,20 @@ impl Game {
             .transpose()?;
         self.size = size;
         self.mode = mode;
-        self.theme = theme;
+        self.theme = if self.has_table() {
+            match self
+                .variant
+                .as_ref()
+                .and_then(|v| v.config["mode"].as_str())
+            {
+                Some("mission") => Theme::Orbit,
+                Some("hunt") => Theme::Bay,
+                None => Theme::Spy,
+                _ => Theme::Court,
+            }
+        } else {
+            theme
+        };
         self.timers = timers;
         self.reconcile_waiters();
         Ok(())

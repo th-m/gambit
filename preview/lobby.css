@@ -138,3 +138,6 @@ html:has(.lobby-dock) { scroll-padding-bottom: calc(7rem + var(--badge, 0px)); }
   .player-count > div { gap: .35rem; }
   .room .character-cards { grid-template-columns: repeat(auto-fill,minmax(min(100%,5.6rem),1fr)); gap: .5rem; }
 }
+.shared-lobby {display:grid;gap:1rem;min-width:0}
+.shared-lobby>.panel:first-child{padding:1rem}
+.shared-lobby .host-tools,.shared-lobby .game-settings{min-width:0}
