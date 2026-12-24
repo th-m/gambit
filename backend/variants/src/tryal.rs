@@ -108,7 +108,11 @@ impl Game {
     }
     pub(super) fn deal_tryal(&mut self) {
         let n = self.players.len();
-        let seats::Trials { each, witches } = seats::trials(n);
+        let seats::Trials {
+            each,
+            witches,
+            decks,
+        } = seats::trials(n);
         let mut pool = vec!["safe"; each * n];
         pool[..witches].fill("witch");
         pool[witches] = "constable";
@@ -142,11 +146,13 @@ impl Game {
                 catalog::get(&role).map_or("", |r| r.name.as_str())
             ))
         }
-        let total = self.cfg.cards.deck.iter().map(|c| c.copies).sum::<usize>();
+        let one = self.printed();
         let (mut aside, mut deck) = (vec![], vec![]);
-        for id in 0..total {
+        for id in 0..one * decks {
             match self.effect(id) {
                 "night" | "cat" => (),
+                // However many decks, there is one Conspiracy.
+                "conspiracy" if id >= one => (),
                 "conspiracy" => aside.push(id),
                 _ => deck.push(id),
             }
@@ -158,12 +164,19 @@ impl Game {
                 self.draw(i, 1)
             }
         }
+        for i in 0..n {
+            if self.town_has(i, "quartermaster") {
+                self.fired(i);
+                self.draw(i, 2)
+            }
+        }
         self.data.deck.extend(aside);
         self.stack_deck();
     }
     fn unique(&self, effect: &str) -> usize {
-        let total = self.cfg.cards.deck.iter().map(|c| c.copies).sum::<usize>();
-        (0..total).find(|&id| self.effect(id) == effect).unwrap()
+        (0..self.printed())
+            .find(|&id| self.effect(id) == effect)
+            .unwrap()
     }
     /// Shuffle, then slip Night into the bottom half.
     fn stack_deck(&mut self) {
@@ -240,6 +253,13 @@ impl Game {
             if self.players[i].dead {
                 self.court().seat = self.after(i);
                 continue;
+            }
+            if self.town_has(i, "locksmith") && !self.court_ref().stocks[i].is_empty() {
+                for id in std::mem::take(&mut self.court().stocks[i]) {
+                    self.spend(id)
+                }
+                self.fired(i);
+                self.public(format!("{} slips out of the stocks.", self.name(i)));
             }
             if let Some(id) = self.court().stocks[i].pop() {
                 self.spend(id);
@@ -456,6 +476,10 @@ impl Game {
             }
             "end" => {
                 self.court().ending = true;
+                if self.town_has(i, "improviser") && self.players[i].hand.is_empty() {
+                    self.fired(i);
+                    self.court().owed.push((i, 2))
+                }
                 return self.goto("tryalDraw");
             }
             "recover" => {
@@ -509,7 +533,11 @@ impl Game {
             "asylum" | "piety" | "matchmaker" | "cat" => self.players[t].gear.push(id),
             "alibi" => {
                 self.spend(id);
-                self.clear_accusations(t)
+                let room = if self.town_has(i, "advocate") { 6 } else { 3 };
+                if room > 3 {
+                    self.fired(i)
+                }
+                self.clear_accusations(t, room)
             }
             "arson" => {
                 self.spend(id);
@@ -552,11 +580,11 @@ impl Game {
         }
         self.tryal_menu()
     }
-    /// An alibi clears the heaviest set of accusations worth three or less.
-    fn clear_accusations(&mut self, t: usize) {
+    /// An alibi clears the heaviest accusations that fit, worth three in all
+    /// or six from the Advocate.
+    fn clear_accusations(&mut self, t: usize, mut room: usize) {
         let mut red = std::mem::take(&mut self.court().red[t]);
         red.sort_by_key(|&id| std::cmp::Reverse(self.accusations(id)));
-        let mut room = 3;
         for id in red {
             let p = self.accusations(id);
             if p <= room {
@@ -657,6 +685,24 @@ impl Game {
         }
         for id in cleared {
             self.spend(id)
+        }
+        if by != t
+            && !self.players[t].dead
+            && !self.players[t].hand.is_empty()
+            && self.town_has(by, "pickpocket")
+        {
+            let k = self.data.random.pick(self.players[t].hand.len());
+            let id = self.players[t].hand.remove(k);
+            let card = self.card(id).name.clone();
+            self.fired(by);
+            self.note(by, format!("You took {card} from {}.", self.name(t)));
+            self.note(t, format!("{} took your {card}.", self.name(by)));
+            self.public(format!(
+                "{} took a card from {}.",
+                self.name(by),
+                self.name(t)
+            ));
+            self.players[by].hand.push(id)
         }
         for i in self.live() {
             if i != t && self.town_has(i, "gallery-clerk") {
@@ -1129,6 +1175,7 @@ impl Game {
         } else {
             "Townsperson"
         });
-        v["table"] = json!({"turn":c.seat,"deck":self.deck.len(),"discard":self.discard.len()});
+        v["table"] = json!({"turn":c.seat,"deck":self.deck.len(),"discard":self.discard.len(),
+            "turnsAway":if c.started { self.turns_away(seat, c.seat) } else { None }});
     }
 }

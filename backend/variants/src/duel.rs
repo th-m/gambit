@@ -85,8 +85,7 @@ impl Game {
         }
         let m = self.captain;
         self.public(format!("{} is the Marshal.", self.name(m)));
-        let total = self.cfg.cards.deck.iter().map(|c| c.copies).sum::<usize>();
-        self.data.deck = (0..total).collect();
+        self.data.deck = (0..self.printed() * seats::frontier(n).decks).collect();
         self.data.random.shuffle(&mut self.data.deck);
         self.data.duel = Some(Duel {
             health: most.clone(),
@@ -126,6 +125,7 @@ impl Game {
         })
     }
     fn face(&mut self, id: usize) -> (usize, char) {
+        let id = id % self.printed();
         let mut base = 0;
         let mut found = None;
         for c in &self.cfg.cards.deck {
@@ -304,6 +304,11 @@ impl Game {
                 }
                 self.goto("duelMenu")
             }
+            "quartermaster" => {
+                self.fired(i);
+                self.draw(i, 3);
+                self.goto("duelMenu")
+            }
             _ => {
                 self.draw(i, 2);
                 self.goto("duelMenu")
@@ -382,7 +387,11 @@ impl Game {
         let mut out = vec![];
         let mut seen = vec![];
         let alive = self.live();
-        let unlimited = self.plays_as(i, "gunslinger") || self.holds(i, "volcanic");
+        let shots = if self.plays_as(i, "gunslinger") || self.holds(i, "volcanic") {
+            usize::MAX
+        } else {
+            1 + usize::from(self.plays_as(i, "vigilante"))
+        };
         for &id in &self.players[i].hand {
             let c = self.card(id);
             if seen.contains(&&c.name) {
@@ -420,10 +429,7 @@ impl Game {
                         let near = self.steps(i, t);
                         let p = &self.players[t];
                         let legal = match effect {
-                            "attack" => {
-                                (unlimited || self.arena_ref().shots == 0)
-                                    && near <= self.gun_range(i)
-                            }
+                            "attack" => self.arena_ref().shots < shots && near <= self.gun_range(i),
                             "jail" => !self.is(t, "marshal") && !self.holds(t, "jail"),
                             "panic" | "strip" => {
                                 let ok = effect == "strip" || near == 1;
@@ -566,7 +572,8 @@ impl Game {
                     self.fired(i);
                     self.arena().stack.last_mut().unwrap().n = 2
                 }
-                if self.plays_as(i, "gunslinger") && self.arena_ref().shots > 1 {
+                let quick = self.plays_as(i, "gunslinger") || self.plays_as(i, "vigilante");
+                if quick && self.arena_ref().shots > 1 {
                     self.fired(i)
                 }
             }
@@ -582,7 +589,10 @@ impl Game {
                 self.push("duel", i, t)
             }
             // With two players left it can be played, but restores nothing.
-            "heal" if self.live().len() > 2 => self.duel_mend(i, 1),
+            "heal" if self.live().len() > 2 => {
+                let kit = self.kit(i);
+                self.duel_mend(i, kit)
+            }
             "heal" => self.public(format!("{} recovers nothing.", self.name(i))),
             "saloon" => {
                 for x in self.live() {
@@ -647,6 +657,10 @@ impl Game {
                 new.then(|| OptionItem::new(format!("Discard {name}"), "drop", 0).card(id))
             })
             .collect()
+    }
+    /// Health one Field kit gives back.
+    fn kit(&self, i: usize) -> usize {
+        1 + usize::from(self.plays_as(i, "medic"))
     }
     fn mend_option(&self, i: usize) -> Option<OptionItem> {
         (self.plays_as(i, "survivor") && self.players[i].hand.len() > 1)
@@ -844,6 +858,12 @@ impl Game {
         if self.check("now") {
             return;
         }
+        let mut left = self.live().into_iter();
+        if let Some(i) = left.find(|&i| self.plays_as(i, "undertaker")) {
+            self.fired(i);
+            self.public(format!("{} draws two cards.", self.name(i)));
+            self.draw(i, 2)
+        }
         if let Some(f) = from.filter(|f| !self.players[*f].dead && *f != t) {
             if identity == "outlaw" {
                 self.public(format!("{} collects a three-card bounty.", self.name(f)));
@@ -985,7 +1005,13 @@ impl Game {
                 "rescue" => {
                     discard(self);
                     self.public(format!("{} recovers just in time.", self.name(i)));
-                    self.soften()
+                    for _ in 0..self.kit(i) {
+                        if self.arena_ref().stack.last().unwrap().n > 0 {
+                            self.soften()
+                        } else {
+                            self.duel_mend(i, 1)
+                        }
+                    }
                 }
                 "mend" => self.offer_mend(i),
                 _ => {
@@ -1061,6 +1087,6 @@ impl Game {
         }
         v["identity"] = json!(self.players[seat].identity);
         v["table"] = json!({"turn":d.seat,"deck":self.deck.len(),"discard":self.discard.len(),
-            "marshal":self.captain});
+            "marshal":self.captain,"turnsAway":self.turns_away(seat, d.seat)});
     }
 }

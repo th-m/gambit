@@ -39,7 +39,8 @@ for (const [label, mode, variant] of [...formats.map(mode => [mode, mode, defaul
   });
 
 for (const [label, mode, size, variant] of [["mission", "mission", 20, defaults.mission], ["election", "election", 20, defaults.election],
-  ["hunt", "hunt", 20, defaults.hunt], ["millers", "hunt", 20, millers], ["hearing", "hearing", 12, defaults.hearing]] as const)
+  ["hunt", "hunt", 20, defaults.hunt], ["millers", "hunt", 20, millers], ["hearing", "hearing", 20, defaults.hearing],
+  ["marshal", "marshal", 20, defaults.marshal]] as const)
   test(`${size} players finish ${label} with a win for either side`, async ({}, info) => {
     test.setTimeout(240_000);
     for (const goal of ["good", "evil"] as const) {

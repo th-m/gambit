@@ -280,7 +280,7 @@ impl Config {
             "Choose an end-of-game fallback.",
         )?;
         ensure(c.rules <= 1, "These rules are unavailable.")?;
-        let most = seats::most_seats(&c.mode, c.rules);
+        let most = seats::most_seats(c.rules);
         ensure(n <= most, &format!("This game seats up to {most}."))?;
         if c.rules == 1 {
             c.check_reference()?;

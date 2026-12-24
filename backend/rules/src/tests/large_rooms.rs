@@ -18,8 +18,8 @@ fn a_room_cannot_exceed_the_open_count() {
         (setup("mission"), 20),
         (setup("election"), 20),
         (setup("hunt"), 20),
-        (setup("hearing"), 12),
-        (setup("marshal"), 10),
+        (setup("hearing"), 20),
+        (setup("marshal"), 20),
     ] {
         let mut g = lobby(5, "single", 1, 3);
         act(&mut g, 0, settings(most, variant.clone()));
@@ -68,7 +68,9 @@ fn twenty_people_join_leave_and_rejoin() {
 fn switching_to_a_smaller_game_explains_itself() {
     let mut g = lobby(14, "single", 14, 5);
     let before = serde_json::to_value(&g).unwrap();
-    let error = submit_as(&mut g, 0, settings(10, setup("marshal"))).unwrap_err();
+    let mut classic = setup("mission");
+    classic["rules"] = json!(0);
+    let error = submit_as(&mut g, 0, settings(10, classic)).unwrap_err();
     assert_eq!(error, "This game seats up to 10. 14 people are here.");
     assert_eq!(serde_json::to_value(&g).unwrap(), before);
 }

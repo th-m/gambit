@@ -4,6 +4,10 @@
 use super::*;
 use config::ensure;
 
+/// The published characters come first. The last few are Gambit's own, and join
+/// the shuffle only when a table has more seats than published characters.
+const PUBLISHED_FRONTIER: usize = 16;
+const PUBLISHED_TOWN: usize = 15;
 pub(super) const FRONTIER: &[&str] = &[
     "soldier",
     "martyr",
@@ -21,6 +25,10 @@ pub(super) const FRONTIER: &[&str] = &[
     "improviser",
     "inheritor",
     "gunslinger",
+    "quartermaster",
+    "medic",
+    "undertaker",
+    "vigilante",
 ];
 pub(super) const TOWN: &[&str] = &[
     "deflector",
@@ -38,6 +46,11 @@ pub(super) const TOWN: &[&str] = &[
     "augur",
     "examiner",
     "sanctuary",
+    "quartermaster",
+    "locksmith",
+    "advocate",
+    "pickpocket",
+    "improviser",
 ];
 /// Characters whose classic power is an identity here. The table deals those
 /// identities separately, so these seats hold no extra power.
@@ -75,6 +88,7 @@ pub(super) fn identities(n: usize) -> Vec<&'static str> {
         deputies,
         outlaws,
         renegades,
+        ..
     } = seats::frontier(n);
     let mut all = vec!["marshal"];
     all.extend(std::iter::repeat_n("deputy", deputies));
@@ -161,6 +175,25 @@ impl Config {
                 turn("Take every card a fallen player held or had in play.")
             }
             ("marshal", "gunslinger") => turn("Play any number of Warning shots in your turn."),
+            ("marshal", "quartermaster") => {
+                turn("Draw three cards instead of two at the start of your turn.")
+            }
+            ("marshal", "medic") => turn("Your Field kits restore two health instead of one."),
+            ("marshal", "undertaker") => ("death", "Draw two cards whenever another player falls."),
+            ("marshal", "vigilante") => turn("Play up to two Warning shots in your turn."),
+            ("hearing", "quartermaster") => ("deal", "Start the game with two extra cards."),
+            ("hearing", "locksmith") => {
+                turn("Slip out of the Stocks. Discard them and take your turn as usual.")
+            }
+            ("hearing", "advocate") => {
+                turn("Your Alibis clear up to six accusations instead of three.")
+            }
+            ("hearing", "pickpocket") => turn(
+                "When you reveal a trial card of a player who survives it, take a card at random from their hand.",
+            ),
+            ("hearing", "improviser") => {
+                turn("If you end your turn with an empty hand, draw two cards.")
+            }
             ("hearing", "deflector") => turn(
                 "When your accusation reveals a trial card, discard the accusations against you as well.",
             ),
@@ -373,14 +406,13 @@ impl Config {
     /// BANG! and Salem shuffle every character and deal one to each player.
     /// A host who picks characters keeps exactly that cast.
     pub(super) fn shuffle_cast(&mut self, random: &mut Draw, n: usize) {
-        let mut all: Vec<String> = if self.mode == "marshal" {
-            FRONTIER
+        let (cast, published) = if self.mode == "marshal" {
+            (FRONTIER, PUBLISHED_FRONTIER)
         } else {
-            TOWN
-        }
-        .iter()
-        .map(|s| s.to_string())
-        .collect();
+            (TOWN, PUBLISHED_TOWN)
+        };
+        let pool = if n > published { cast.len() } else { published };
+        let mut all: Vec<String> = cast[..pool].iter().map(|s| s.to_string()).collect();
         random.shuffle(&mut all);
         all.truncate(n);
         self.roles = all

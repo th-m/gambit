@@ -7,25 +7,18 @@ pub const MAX_SEATS: usize = 20;
 /// The frozen classic rules never grow.
 const CLASSIC_SEATS: usize = 10;
 
-/// The largest table the rules can deal. BANG! and Salem need a different
-/// character for every seat.
-pub(crate) fn most_seats(mode: &str, rules: u8) -> usize {
-    match mode {
-        _ if rules != 1 => CLASSIC_SEATS,
-        "marshal" => crate::reference::FRONTIER.len().min(MAX_SEATS),
-        "hearing" => crate::reference::TOWN.len().min(MAX_SEATS),
-        _ => MAX_SEATS,
-    }
+/// The largest table the rules can deal.
+pub(crate) fn most_seats(rules: u8) -> usize {
+    if rules == 1 { MAX_SEATS } else { CLASSIC_SEATS }
 }
 /// The largest table players may open today. `agents` is the original Gambit
 /// game, which has no setup of its own. Lower a format here to close it.
 pub fn open_seats(mode: &str, rules: u8) -> usize {
     let released = match mode {
-        "agents" | "mission" | "election" | "hunt" => MAX_SEATS,
-        "hearing" => 12,
+        "agents" | "mission" | "election" | "hunt" | "hearing" | "marshal" => MAX_SEATS,
         _ => CLASSIC_SEATS,
     };
-    released.min(most_seats(mode, rules))
+    released.min(most_seats(rules))
 }
 /// Every format's open size under the current rules, for the seat picker.
 pub fn open_formats() -> [(&'static str, usize); 6] {
@@ -97,6 +90,7 @@ pub fn agents_evil(n: usize) -> usize {
 pub(crate) struct Trials {
     pub each: usize,
     pub witches: usize,
+    pub decks: usize,
 }
 pub(crate) fn trials(n: usize) -> Trials {
     Trials {
@@ -110,6 +104,7 @@ pub(crate) fn trials(n: usize) -> Trials {
             6..=12 => 2,
             _ => 4,
         },
+        decks: if n > 12 { 2 } else { 1 },
     }
 }
 
@@ -119,6 +114,7 @@ pub(crate) struct Frontier {
     pub deputies: usize,
     pub outlaws: usize,
     pub renegades: usize,
+    pub decks: usize,
 }
 pub(crate) fn frontier(n: usize) -> Frontier {
     // Five to seven seats follow the base game and eight follows Dodge City.
@@ -135,6 +131,11 @@ pub(crate) fn frontier(n: usize) -> Frontier {
         deputies: n - 1 - outlaws - renegades,
         outlaws,
         renegades,
+        decks: match n {
+            ..=10 => 1,
+            11..=16 => 2,
+            _ => 3,
+        },
     }
 }
 
@@ -186,6 +187,7 @@ mod tests {
             ]
         );
         for n in 5..=10 {
+            assert_eq!([trials(n).decks, frontier(n).decks], [1, 1]);
             for k in 0..5 {
                 let want = if k == 3 && n >= 7 { 2 } else { 1 };
                 assert_eq!(fails_needed(n, k), want);
@@ -244,6 +246,8 @@ mod tests {
             assert_eq!(each(0..=4, |k| crew(n, k)), crews);
             assert_eq!(each(0..=4, |k| fails_needed(n, k)), fails);
             assert_eq!(deal(n), [3, if n < 13 { 2 } else { 4 }]);
+            assert_eq!(trials(n).decks, if n < 13 { 1 } else { 2 });
+            assert_eq!(frontier(n).decks, if n < 17 { 2 } else { 3 });
         }
         assert_eq!(
             each(11..=20, people),
@@ -277,7 +281,7 @@ mod tests {
                     setup["edition"] = "millers".into();
                     setup["victory"][1]["kind"] = "goodGone".into();
                 }
-                for n in MIN_SEATS..=most_seats(mode, 1) {
+                for n in MIN_SEATS..=most_seats(1) {
                     let cfg = Config::load(&setup, n).unwrap_or_else(|e| panic!("{mode} {n}: {e}"));
                     assert_eq!(cfg.roles.len(), n, "{mode} {edition} {n}");
                     if !cfg.separate_identity() {
@@ -285,7 +289,7 @@ mod tests {
                         assert_eq!(evil.count(), evil_count(mode, edition, n), "{mode} {n}");
                     }
                 }
-                assert!(Config::load(&setup, most_seats(mode, 1) + 1).is_err());
+                assert!(Config::load(&setup, most_seats(1) + 1).is_err());
                 assert!(Config::load(&setup, MIN_SEATS - 1).is_err());
             }
         }
@@ -318,12 +322,12 @@ mod tests {
     fn nothing_opens_before_it_can_be_dealt() {
         assert_eq!(
             open_formats().map(|(_, n)| n),
-            [20, 20, 20, 20, 12, 10],
+            [20; 6],
             "a format was opened or closed"
         );
         for (mode, _) in open_formats() {
             for rules in [0, 1] {
-                assert!(open_seats(mode, rules) <= most_seats(mode, rules));
+                assert!(open_seats(mode, rules) <= most_seats(rules));
                 assert!(open_seats(mode, rules) >= 10);
             }
         }

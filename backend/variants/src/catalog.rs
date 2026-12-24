@@ -34,7 +34,7 @@ fn draft(v: &Value, n: usize) -> Result<Config, String> {
     {
         return Err("Check format, round limit and phase count.".into());
     }
-    let most = seats::most_seats(&c.mode, c.rules);
+    let most = seats::most_seats(c.rules);
     if n > most {
         return Err(format!("This game seats up to {most}."));
     }

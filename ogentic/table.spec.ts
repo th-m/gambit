@@ -274,12 +274,19 @@ test("twenty phones choose a crew, vote together and return to their seats", asy
 
 test("a full table fits a small phone in every large format", async ({ request, browser }, info) => {
   test.setTimeout(120_000);
-  for (const [mode, size] of [["classic", 20], ["election", 20], ["hunt", 20], ["hearing", 12]] as const) {
+  for (const [mode, size] of [["classic", 20], ["election", 20], ["hunt", 20], ["hearing", 20], ["marshal", 20]] as const) {
     const g = await create(request, mode, size);
     const p = await g.tab(browser, 0, 320);
     try {
       await p.getByRole("button", { name: "Ready", exact: true }).click();
       await expect(p.locator(".roster>button")).toHaveCount(size - 1);
+      if (mode === "marshal") {
+        // Wait out the opening from the last seat before the Marshal plays.
+        const marshal = g.start.variantView!.table!.marshal!;
+        const last = await g.tab(browser, (marshal + size - 1) % size, 320);
+        await expect(last.locator(".table-stats")).toContainText("19 turns until yours", { timeout: 60_000 });
+        await last.close();
+      }
       const boxes = await p.locator(".roster>button").evaluateAll((all) =>
         all.map((b) => ({ height: b.getBoundingClientRect().height, spills: b.scrollWidth > b.clientWidth + 1 })),
       );
