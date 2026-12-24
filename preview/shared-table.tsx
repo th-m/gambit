@@ -1,9 +1,11 @@
 import type { World } from "./themes/shared";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronUp, Clock, Layers, Minus, Moon, ScrollText, Shield, Skull, Timer, X } from "lucide-react";
+import { ChevronUp, Clock, Layers, Minus, Moon, Sun, Timer, X } from "lucide-react";
 import { Link } from "react-router";
 import type { View } from "./game";
 import type { TableProps } from "./lobby";
+import { ExecuteMark, SabotageMark } from "./ballot-art";
+import { TableArtLinks } from "./illustrations";
 import { Backdrop, presets } from "./table-art";
 import {
   actor,
@@ -137,7 +139,7 @@ function Status({ v, open }: { v: View; open: (p: Panel) => void }) {
               className={n === missionNumber(v) && !m && !v.winner ? "current" : ""}
               onClick={() => open({ mission: n })}
             >
-              {m ? m.passed ? <Shield className="good" /> : <Skull className="bad" /> : <span>{n}</span>}
+              {m ? m.passed ? <ExecuteMark className="good" /> : <SabotageMark className="bad" /> : <span>{n}</span>}
             </button>
           );
         })}
@@ -148,7 +150,7 @@ function Status({ v, open }: { v: View; open: (p: Panel) => void }) {
     <div className="table-stats">
       {t?.open != null && (
         <>
-          <Count icon={ScrollText} title="Open orders" n={t.open} />
+          <Count icon={Sun} title="Open orders" n={t.open} />
           <Count icon={Moon} title="Quiet orders" n={t.quiet ?? 0} />
           <small>{t.failures} rejected</small>
         </>
@@ -258,9 +260,10 @@ function Session(props: Props) {
   }, [panel]);
   return (
     <div className={"shared-table skin-" + id} ref={root}>
+      <TableArtLinks mode={id} />
       <div className="felt" inert={!!panel}>
         <header className="scene">
-          <Backdrop id={id} />
+          <Backdrop id={id} full />
           <div className="intro">
             <preset.icon />
             {preset.theme}
@@ -282,7 +285,7 @@ function Session(props: Props) {
                 className={(actor(v) === i ? "turn " : "") + (p.alive ? "" : "out")}
                 onClick={() => show({ player: i })}
               >
-                <Player v={v} i={i} />
+                <Player v={v} Portrait={Portrait} i={i} />
               </button>
             ),
           )}
@@ -404,14 +407,14 @@ function Session(props: Props) {
                 ) : panel === "profile" ? (
                   <>
                     <PrivateInfo Portrait={Portrait} v={v} descriptions={descriptions} />
-                    <Player v={v} i={v.me} details />
+                    <Player v={v} Portrait={Portrait} i={v.me} details />
                   </>
                 ) : (
                   typeof panel === "object" &&
                   ("mission" in panel ? (
                     <MissionDetails v={v} n={panel.mission} />
                   ) : (
-                    <Player v={v} i={panel.player} details />
+                    <Player v={v} Portrait={Portrait} i={panel.player} details />
                   ))
                 )}
               </div>
@@ -452,7 +455,7 @@ function Session(props: Props) {
           aria-label={"Your roles and clues · " + who(v, v.me)}
           onClick={() => show(panel === "profile" ? null : "profile")}
         >
-          <Player v={v} i={v.me} />
+          <Player v={v} Portrait={Portrait} i={v.me} />
         </button>
       </footer>
     </div>

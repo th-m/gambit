@@ -1,29 +1,34 @@
 import type { World } from "./themes/shared";
 import { useState, type ReactNode } from "react";
 import {
-  Badge,
   Cat,
-  Crown,
   Crosshair,
   Eye,
   Flame,
   Gavel,
   Hand,
+  House,
+  HeartHandshake,
+  PawPrint,
+  Split,
   Heart,
   Layers,
   MapPin,
   Moon,
+  Sun,
   ScrollText,
-  Shield,
   Skull,
-  Star,
-  ThumbsDown,
-  ThumbsUp,
   Users,
   VenetianMask,
   type LucideIcon,
 } from "lucide-react";
-import { symbols, CharacterArt } from "./character-art";
+import { CharacterArt } from "./character-art";
+import { symbols } from "./character-symbols";
+import { cardArt, Emblem } from "./illustrations";
+import { ApproveMark, RejectMark, ExecuteMark, SabotageMark } from "./ballot-art";
+import {
+  CaptainMark, DeputyMark, SheriffMark, MarshalMark, SafeMark, WitchMark, ConstableMark,
+} from "./office-art";
 import type { View, Mission, VariantSeat } from "./game";
 import { design, Hearts, presets, Trials } from "./table-art";
 
@@ -63,14 +68,14 @@ export function Count({
 
 type Stat = { title: string; mark: ReactNode; explanation: ReactNode };
 const offices = {
-  Leader: [Crown, "Selects the team after the vote."],
-  Captain: [Crown, "Proposes a crew for the mission."],
+  Leader: [CaptainMark, "Selects the team after the vote."],
+  Captain: [CaptainMark, "Proposes a crew for the mission."],
   Crew: [Users, "Chosen to carry out the mission."],
   Team: [Users, "Chosen to carry out the mission."],
-  Chair: [Crown, "Nominates a deputy and discards one of three sealed orders."],
-  Deputy: [Badge, "Chooses which of the two remaining orders becomes law."],
-  Sheriff: [Badge, "Holds the elected village badge."],
-  Marshal: [Star, "Protect the Marshal to keep the law in power."],
+  Chair: [CaptainMark, "Nominates a deputy and discards one of three sealed orders."],
+  Deputy: [DeputyMark, "Chooses which of the two remaining orders becomes law."],
+  Sheriff: [SheriffMark, "The Sheriff’s village vote counts twice."],
+  Marshal: [MarshalMark, "Protect the Marshal to keep the law in power."],
   Lantern: [Eye, "May inspect an allegiance when the lantern is passed."],
 } satisfies Record<string, [LucideIcon, string]>;
 function officeList(v: View, i: number) {
@@ -174,12 +179,19 @@ function stats(v: View, i: number): Stat[] {
   }
   return a;
 }
-export function Player({ v, i, details = false }: { v: View; i: number; details?: boolean }) {
+export function Player({ v, i, Portrait, details = false }: {
+  v: View; i: number; Portrait: World["Portrait"]; details?: boolean;
+}) {
   const [open, setOpen] = useState("");
   const p = v.variantView?.players[i];
-  const publicRole =
-    p?.role && (mode(v) === "marshal" || mode(v) === "hearing" || !v.players[i].alive || !!v.winner);
-  const Icon = symbols[p?.role ?? ""] ?? VenetianMask;
+  const game = mode(v);
+  const reference = (v.variantView?.rules ?? v.variant?.rules) === 1;
+  // Only these two formats deal public characters independently of identity.
+  // A fallen villager can be revealed by the server. Never read the local
+  // player's private profile or use their side as a fallback in the roster.
+  const visible = v.winner || (reference &&
+    (game === "marshal" || game === "hearing" || (game === "hunt" && !v.players[i].alive)));
+  const publicRole = visible ? (p?.role ?? v.players[i].role?.toLowerCase()) : undefined;
   const items = stats(v, i);
   const marks = officeList(v, i).map((key) => {
     const [Mark, text] = offices[key];
@@ -195,9 +207,7 @@ export function Player({ v, i, details = false }: { v: View; i: number; details?
     );
   });
   const face = publicRole && (
-    <span className="medal">
-      <Icon />
-    </span>
+    <CharacterArt id={publicRole} mode={reference ? game : undefined} Portrait={Portrait} />
   );
   if (!details)
     return (
@@ -227,14 +237,12 @@ export function Player({ v, i, details = false }: { v: View; i: number; details?
           Taking a turn
         </p>
       )}
-      {publicRole && (
-        <div className="row">
+      {publicRole && !(i === v.me && v.variantView?.identity) && (
+        <div className="row character-detail-row">
           {face}
           <div>
-            <h3>{p.roleName ?? label(p.role!)}</h3>
-            {p.role === "barrister" && mode(v) === "hearing"
-              ? "Automatic · Sworn evidence counts as one accusation instead of three."
-              : p.ability}
+            <h3>{p?.roleName ?? label(publicRole)}</h3>
+            {abilityText(v, publicRole, p?.ability)}
           </div>
         </div>
       )}
@@ -266,7 +274,7 @@ export function Player({ v, i, details = false }: { v: View; i: number; details?
         const [Mark, text] = design(c);
         return (
           <div className="row effect" key={k}>
-            <Mark />
+            <span className="effect-art">{cardArt(c) ?? <Mark />}</span>
             <div>
               <strong>{c.name}</strong>
               <div>
@@ -300,8 +308,8 @@ export function MissionDetails({ v, n }: { v: View; n: number }) {
       {result && (
         <div className="row totals">
           <strong>{result.passed ? "Passed" : "Failed"}</strong>
-          <Count icon={Shield} title="executed" tone="good" n={result.executed} />
-          <Count icon={Skull} title="sabotaged" tone="bad" n={result.sabotaged} />
+          <Count icon={ExecuteMark} title="executed" tone="good" n={result.executed} />
+          <Count icon={SabotageMark} title="sabotaged" tone="bad" n={result.sabotaged} />
         </div>
       )}
       {!result && !active ? (
@@ -309,7 +317,7 @@ export function MissionDetails({ v, n }: { v: View; n: number }) {
       ) : (
         v.players.map((_, i) => {
           const up = votes?.[i];
-          const Vote = up ? ThumbsUp : ThumbsDown;
+          const Vote = up ? ApproveMark : RejectMark;
           const duty = [
             leader === i && (v.variant ? "Captain" : "Leader"),
             crew.includes(i) && (v.variant ? "Crew" : "Team"),
@@ -325,7 +333,7 @@ export function MissionDetails({ v, n }: { v: View; n: number }) {
                 onClick={() => setRow(row === i ? undefined : i)}
               >
                 <strong>{who(v, i)}</strong>
-                {leader === i && <Crown aria-label={v.variant ? "Captain" : "Leader"} />}
+                {leader === i && <CaptainMark aria-label={v.variant ? "Captain" : "Leader"} />}
                 {crew.includes(i) && <Users aria-label={v.variant ? "Crew" : "Team"} />}
                 <span>
                   {up == null ? "—" : <Vote aria-label={decision} className={up ? "good" : "bad"} />}
@@ -378,49 +386,64 @@ export function Goals({ v }: { v: View }) {
       "Renegade · Stand alone with the Marshal last to fall.",
     ],
   };
+  const marks: Record<string, LucideIcon> = {
+    Good: ExecuteMark, Evil: SabotageMark, Open: Sun, Quiet: Moon,
+    Village: House, Pack: PawPrint, "Opposing Lovers": HeartHandshake,
+    Town: SafeMark, Witches: WitchMark, "Marshal and deputies": MarshalMark,
+    Outlaws: Skull, Renegade: Split,
+  };
   return (
     <div className="goals">
       <h3>How to win</h3>
-      {(v.variantView?.winRules ?? rules[mode(v)]).map((s) => (
-        <p key={s}>{s}</p>
-      ))}
+      {(v.variantView?.winRules ?? rules[mode(v)]).map((s) => {
+        const Mark = marks[s.split(" · ")[0]];
+        return <p key={s}>{Mark && <Mark size={19} aria-hidden="true" />}<span>{s}</span></p>;
+      })}
     </div>
   );
 }
 const legends: Record<string, [LucideIcon, string][]> = {
   classic: [
-    [Crown, "Leader"],
+    [CaptainMark, "Leader"],
     [Users, "Team"],
-    [Shield, "Execute"],
-    [Skull, "Sabotage"],
-    [ThumbsUp, "Approve"],
-    [ThumbsDown, "Reject"],
+    [ExecuteMark, "Execute"],
+    [SabotageMark, "Sabotage"],
+    [ApproveMark, "Approve"],
+    [RejectMark, "Reject"],
+  ],
+  mission: [
+    [CaptainMark, "Captain"],
+    [Users, "Crew"],
+    [ExecuteMark, "Execute"],
+    [SabotageMark, "Sabotage"],
+    [ApproveMark, "Approve"],
+    [RejectMark, "Reject"],
   ],
   election: [
-    [Crown, "Captain"],
-    [Badge, "Deputy"],
-    [ScrollText, "Open order"],
+    [CaptainMark, "Captain"],
+    [DeputyMark, "Deputy"],
+    [Sun, "Open order"],
     [Moon, "Quiet order"],
-    [ThumbsUp, "Approve"],
-    [ThumbsDown, "Reject"],
+    [ApproveMark, "Approve"],
+    [RejectMark, "Reject"],
   ],
   hunt: [
     [Moon, "Night"],
-    [Badge, "Sheriff"],
+    [SheriffMark, "Sheriff"],
     [Eye, "Private clue"],
     [Skull, "Eliminated"],
   ],
   hearing: [
     [Layers, "In hand"],
-    [Shield, "Not guilty"],
-    [Badge, "Constable"],
-    [Skull, "Witch"],
+    [SafeMark, "Not guilty"],
+    [ConstableMark, "Constable"],
+    [WitchMark, "Witch"],
     [ScrollText, "Accusations"],
     [Gavel, "Points"],
     [Cat, "Black Cat"],
   ],
   marshal: [
-    [Star, "Marshal"],
+    [MarshalMark, "Marshal"],
     [Heart, "Health"],
     [Layers, "In hand"],
     [MapPin, "Distance"],
@@ -428,6 +451,12 @@ const legends: Record<string, [LucideIcon, string][]> = {
     [Flame, "Danger"],
   ],
 };
+function abilityText(v: View, id: string, text?: string) {
+  return id === "barrister" && mode(v) === "hearing" && v.variantView?.rules === 1
+    ? "Automatic · Sworn evidence counts as one accusation instead of three."
+    : text;
+}
+
 export function PrivateInfo({
   v,
   Portrait,
@@ -441,12 +470,19 @@ export function PrivateInfo({
   const seat = v.players[v.me];
   const profile = vv?.character;
   const role = vv?.identity ?? profile?.name ?? vv?.role ?? seat.role ?? "";
-  const Icon = symbols[role.toLowerCase()] ?? (role === "Witch" ? Moon : VenetianMask);
+  const game = mode(v);
+  const artMode = vv?.rules === 1 ? game : undefined;
+  const isConstable = vv?.trials?.some((card) => card.name === "Constable" && !card.revealed);
+  const identity = role === "Townsperson" && isConstable ? "Constable" : role;
   const preset = presets[mode(v)];
   const guide = legends[mode(v)] ?? legends.classic;
   const clues = v.players.flatMap((p, i) => (p.hint ? [[i, p.hint] as const] : []));
   for (const [i, evil] of vv?.clues ?? [])
     clues.push([i, evil ? (mode(v) === "hearing" ? "Witch" : "Evil") : "Good"]);
+  // A team clue (including an apparent side or a possible Seer) never
+  // grants the specific character. Use a common faction mark for that hint.
+  const Ally = game === "election" ? Sun : game === "hunt" ? House : ExecuteMark;
+  const Rival = game === "election" ? Moon : game === "hunt" ? PawPrint : SabotageMark;
   const objective =
     vv?.objective ??
     profile?.objective ??
@@ -462,15 +498,15 @@ export function PrivateInfo({
       <p>{preset.intro}</p>
       <div className="row identity">
         {vv?.identity ? (
-          <span className="medal">
-            <Icon />
+          <span className="character-art" aria-hidden="true">
+            <Emblem name={identity}>{iconFor(role.toLowerCase())}</Emblem>
           </span>
         ) : (
-          <CharacterArt id={vv?.role ?? role.toLowerCase()} Portrait={Portrait} />
+          <CharacterArt id={vv?.role ?? role.toLowerCase()} mode={artMode} Portrait={Portrait} />
         )}
         <div>
           <small>{vv?.identity ? "Secret identity" : label(vv?.side ?? seat.team ?? "")}</small>
-          <h2>{label(role)}</h2>
+          <h2>{label(identity)}</h2>
         </div>
       </div>
       <p className="personal">
@@ -485,17 +521,18 @@ export function PrivateInfo({
               : "One attempt, on a mission or at the finale."}
         </p>
       )}
-      {vv?.identity && profile && (
-        <div className="row">
-          <span className="medal">{iconFor(profile.id)}</span>
-          <h3>{profile.name}</h3>
+      {vv?.identity && profile ? (
+        <div className="row character-detail-row">
+          <CharacterArt id={profile.id} mode={artMode} Portrait={Portrait} />
+          <div>
+            <small>Public character</small>
+            <h3>{profile.name}</h3>
+            <p>{abilityText(v, profile.id, profile.ability)}</p>
+          </div>
         </div>
+      ) : (
+        <p>{profile?.ability ?? descriptions[role]}</p>
       )}
-      <p>
-        {profile?.id === "barrister" && mode(v) === "hearing"
-          ? "Automatic · Sworn evidence against you counts as one accusation instead of three. You don’t need to act."
-          : (profile?.ability ?? descriptions[role])}
-      </p>
       {vv?.trials && (
         <div className="row">
           <Trials names={vv.trials.map((x) => x.name)} />
@@ -507,12 +544,14 @@ export function PrivateInfo({
       {vv?.identity === "Witch" && (
         <p>At night, agree on a target with the other Witches. Seven seconds of agreement locks your pick.</p>
       )}
-      {vv?.trials?.some((c) => /constable/i.test(c.name) && !c.revealed) && (
+      {isConstable && (
         <p>Constable · Protect one other player at night while this card stays hidden.</p>
       )}
       {clues.map(([i, clue]) => (
         <div key={i + clue} className="row clue">
-          {clue === "Evil" ? <Skull /> : clue === "Good" ? <Shield /> : clue === "Witch" ? <Moon /> : <Eye />}
+          {clue === "Evil" ? <Rival /> : clue === "Good" ? <Ally /> : clue === "Witch" ? (
+            <span className="clue-art"><Emblem name="witch" /></span>
+          ) : <Eye />}
           <b>{who(v, i)}</b> · {clue}
         </div>
       ))}
@@ -522,7 +561,11 @@ export function PrivateInfo({
             !/^Private · (You drew |Known Evil · |Known Good · )/.test(x) && !x.endsWith("is also a Witch."),
         )
         .map((x, i) => (
-          <p className="clue" key={i}>
+          <p className="row clue" key={i}>
+            {game === "election" && x.endsWith(" is the Usurper.") &&
+              <span className="clue-art"><Emblem name="usurper" /></span>}
+            {game === "hunt" && x.endsWith(" is the Minion.") &&
+              <CharacterArt id="minion" mode="hunt" Portrait={Portrait} />}
             {x.replace(/^Private · /, "")}
           </p>
         ))}

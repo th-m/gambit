@@ -1,8 +1,10 @@
 import type { World } from "./themes/shared";
 import { useRef } from "react";
-import { Shield, Skull, ThumbsUp, ThumbsDown, LockKeyhole, Layers } from "lucide-react";
+import { LockKeyhole, Layers } from "lucide-react";
 import type { GameAction, View, Choice } from "./game";
 import type { TableProps } from "./lobby";
+import { ApproveMark, RejectMark, ExecuteMark, SabotageMark } from "./ballot-art";
+import { Emblem } from "./illustrations";
 import { CardFace } from "./table-art";
 import { PrivateInfo, twoFails, who } from "./table-details";
 
@@ -141,6 +143,8 @@ export function Move({
   const pick = (c: Choice) => set({ choice: choices.indexOf(c), ...(groupSize ? { seats: [] } : {}) });
   const option = (c: Choice) => (
     <button key={choices.indexOf(c)} aria-pressed={choice === choices.indexOf(c)} onClick={() => pick(c)}>
+      {v.variant?.mode === "election" && (c.action === "discard" || c.action === "selectOrder") &&
+        (c.label === "Open" || c.label === "Quiet") && <span className="order-seal"><Emblem name={c.label} /></span>}
       {c.action === "drawTwo" && <Layers />}
       {mission
         ? c.label.replace(/Pass/g, "Execute").replace(/Fail/g, "Sabotage")
@@ -166,7 +170,7 @@ export function Move({
         )
       : Number(positive);
     if (id < 0) return null;
-    const Icon = mission ? (positive ? Shield : Skull) : positive ? ThumbsUp : ThumbsDown;
+    const Icon = mission ? (positive ? ExecuteMark : SabotageMark) : positive ? ApproveMark : RejectMark;
     const title = mission ? (positive ? "Execute" : "Sabotage") : positive ? "Approve" : "Reject";
     return (
       <button
@@ -214,7 +218,10 @@ export function Move({
         )}
         {controls && (
           <>
-            <h2 tabIndex={-1} ref={ballot}>
+            <h2 tabIndex={-1} ref={ballot} className="row">
+              {opening && v.variant?.mode === "hearing" && (
+                <span className="clue-art"><Emblem name="black-cat" /></span>
+              )}
               {title}
             </h2>
             {picking > 0 &&
