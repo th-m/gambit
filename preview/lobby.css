@@ -4,6 +4,7 @@
   grid-template-columns: minmax(0,1fr);
 }
 .return-seat { border-bottom: 1px solid var(--line); padding-bottom: 1rem; }
+.return-seat:last-child { border-bottom: 0; padding-bottom: 0; }
 .lobby-notice a { color: var(--gold); }
 .room :is(.seat-card, .host-seats, .leave-game) {
   padding: clamp(.85rem, 2vw, 1.2rem);
