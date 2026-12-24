@@ -1,5 +1,7 @@
 import { test, expect, type APIRequestContext, type Browser } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { symbols } from "../preview/character-symbols";
+import catalog from "../preview/variant-catalog.json";
 import { ports } from "./ports";
 import defaults from "../preview/variant-defaults.json";
 import type { View } from "../preview/game";
@@ -70,6 +72,70 @@ test("the preset selects the artwork and pacing", async ({ page }) => {
   await expect(page.locator(".landscape img")).toHaveCount(8);
 });
 
+test("every catalog character has a unique symbol", () => {
+  expect(Object.keys(symbols).sort()).toEqual(catalog.map((c) => c.id).sort());
+  expect(new Set(Object.values(symbols)).size).toBe(catalog.length);
+  expect(Object.values(symbols).every(Boolean)).toBe(true);
+});
+
+test("paintings follow the public character, hand effect and power, never allegiance", async ({ request, page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  let v: View;
+  await page.route("**/command", (route) => route.fulfill({
+    json: route.request().postDataJSON()?.type === "active" ? { code: null } : v,
+  }));
+  for (const game of ["hearing", "marshal"] as const) {
+    const room = await create(request, game);
+    v = room.start;
+    const vv = v.variantView!;
+    const roster = page.locator(".roster .painted-tile");
+    const profile = page.locator(".dock .painted-tile");
+    const tile = (el: typeof roster) => el.evaluateAll((tiles) =>
+      tiles.map((node) => getComputedStyle(node).backgroundPosition)
+    );
+    await page.goto("/game/" + v.code);
+    await expect(roster).toHaveCount(7);
+    await expect(profile).toHaveCount(1);
+    const positions = await tile(roster);
+    expect(new Set(positions.concat(await tile(profile))).size).toBe(8);
+    expect(await tile(page.locator(".sheet .character-detail-row .painted-tile"))).toEqual(await tile(profile));
+    const identity = await tile(page.locator(".identity .painted-tile"));
+    vv.identity = game === "marshal" ? (vv.identity === "outlaw" ? "deputy" : "outlaw")
+      : vv.identity === "Witch" ? "Townsperson" : "Witch";
+    await page.reload();
+    await expect(roster).toHaveCount(7);
+    expect(await tile(roster)).toEqual(positions);
+    expect(await tile(page.locator(".identity .painted-tile"))).not.toEqual(identity);
+    await page.keyboard.press("Escape");
+    await page.locator(".roster button").first().click();
+    const seat = vv.players[1];
+    await expect(page.locator(".sheet")).toContainText(seat.roleName!);
+    await expect(page.locator(".sheet")).toContainText(seat.role === "barrister" ? "Sworn evidence" : seat.ability!);
+    expect(await tile(page.locator(".sheet .character-detail-row .painted-tile"))).toEqual([positions[0]]);
+    // Exercise every legal design, including the three different accusation
+    // strengths and the four different weapon ranges, in one fixture.
+    v.decision!.kind = "public";
+    v.decision!.closesAt = null;
+    delete v.deadline;
+    v.actions = [];
+    vv.handCards = defaults[game].cards.deck;
+    await page.reload();
+    const deck = page.locator(".hand .engraving .painted-tile");
+    await expect(deck).toHaveCount(vv.handCards.length);
+    expect(new Set(await tile(deck)).size).toBe(vv.handCards.length);
+    const sheets = await page.locator(".painted-tile").evaluateAll((tiles) =>
+      [...new Set(tiles.map((node) => getComputedStyle(node).backgroundImage))]);
+    expect(sheets).toHaveLength(2);
+    for (const url of sheets) {
+      await page.evaluate(async (value) => {
+        const image = new Image();
+        image.src = value.slice(5, -2);
+        await image.decode();
+      }, url);
+    }
+  }
+});
+
 test("the hosting badge leaves both footer buttons free", async ({ request, browser }) => {
   const g = await create(request, "classic");
   const p = await g.tab(browser, 0, 320);
@@ -104,6 +170,10 @@ test("real opening, crew approval, secret clock and stalled card turn", async ({
     try {
       await expect(p.getByRole("dialog")).toContainText("You win");
       await expect(p.locator(".sheet .guide")).toBeAttached();
+      await expect(p.locator(".sheet .identity .character-art")).toBeVisible();
+      const cast = g.start.variant?.mode === "marshal";
+      await expect(p.locator(".roster .character-art")).toHaveCount(cast ? 7 : 0);
+      await expect(p.locator(".dock .character-art")).toHaveCount(cast ? 1 : 0);
       await expect(p.locator(".sheet .submit")).toBeInViewport();
       await p.getByRole("button", { name: "Ready", exact: true }).click();
       await expect(p.locator(".roster>button")).toHaveCount(7);

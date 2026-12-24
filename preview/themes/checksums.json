@@ -16,5 +16,10 @@
   "spy/art/sentinel.svg": "1b99a090782e9763521e292519778d7b8d1910fc3f252dbbf6182b58ab1844b4",
   "spy/art/wiretap.svg": "6e438b1c8a7a587a9be568744be4206b7442c622a7495879998e7528b5f2988f",
   "scenery/wick.svg": "4572ce7a28e6a7c295c85ca3bd129c1f93bf32dbbc5d2eed23d5a9a56aaac07f",
-  "scenery/mesa.svg": "0bf2820aa87e4d828d6534bddff59d702b28bdf87604d92f5d121494dd84a53b"
+  "scenery/mesa.svg": "0bf2820aa87e4d828d6534bddff59d702b28bdf87604d92f5d121494dd84a53b",
+  "table-art/identities.webp": "c61d07ac938f9b0d5a7f45ef039a93c23dc7c186eb145311f89fd8fdfa922784",
+  "table-art/mesa-cards.webp": "3b31c4ad942fac6c12b8b6e66395c913d130e0c09373ec064ada3ae4a7d10f6b",
+  "table-art/mesa-cast.webp": "7641df8d8fd879da70fadaa9fc5f0570165fa43e1a3686cc22703a8b8b65081d",
+  "table-art/wick-cards.webp": "3db486ca1afbbcc5d0345e24bd6c1e4be0deb77ddeaec8ef4cba7178ff0c9436",
+  "table-art/wick-cast.webp": "c4856446e95875499ea03aef1a6c03b8830ef76d97814e5f9afe71e0e857160b"
 }
