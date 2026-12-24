@@ -196,7 +196,7 @@ export function Trials({ names }: { names: (string | undefined)[] }) {
         const kind = name === "Witch" ? "witch" : name === "Constable" ? "constable" : "safe";
         const Icon = kind === "witch" ? WitchMark : kind === "constable" ? ConstableMark : SafeMark;
         return (
-          <span key={i} className={name ? "up " + kind : ""} aria-label={name ?? "Face down"} role="img">
+          <span key={i} className={name ? "up " + kind : ""} aria-label={name === "Not a Witch" ? "Not guilty" : name ?? "Face down"} role="img">
             {name && <Icon size={13} strokeWidth={2.6} />}
           </span>
         );

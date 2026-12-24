@@ -34,6 +34,11 @@ import { design, Hearts, presets, Trials } from "./table-art";
 
 export const label = (s: string) => s.replace(/-/g, " ").replace(/\b\w/g, (x) => x.toUpperCase());
 export const mode = (v: View) => v.variant?.mode ?? "classic";
+export function inquestSide(v: View, i: number) {
+  if (!v.winner || mode(v) !== "hearing") return;
+  const side = v.variantView?.players[i]?.side;
+  return side === "evil" ? "Witch" : side === "good" ? "Town" : undefined;
+}
 export const missionNumber = (v: View) => v.variantView?.table?.mission ?? v.round;
 // A server from before large tables only had the two-Fail fourth mission.
 export const twoFails = (v: View) =>
@@ -267,7 +272,7 @@ export function Player({ v, i, Portrait, details = false }: {
           <div>{active.explanation}</div>
         </div>
       )}
-      {p?.effects?.some((c) => c.kind === "accusation") && (
+      {!active?.title.endsWith("accusation cards") && p?.effects?.some((c) => c.kind === "accusation") && (
         <div>{items.find((item) => item.title.endsWith("accusation cards"))?.explanation}</div>
       )}
       {p?.effects?.map((c, k) => {
@@ -289,7 +294,7 @@ export function Player({ v, i, Portrait, details = false }: {
           </div>
         );
       })}
-      {v.winner && <p>{label(p?.identity ?? v.players[i].role ?? p?.side ?? "")}</p>}
+      {v.winner && <p>{inquestSide(v, i) ?? label(p?.identity ?? v.players[i].role ?? p?.side ?? "")}</p>}
     </>
   );
 }
@@ -457,6 +462,20 @@ function abilityText(v: View, id: string, text?: string) {
     : text;
 }
 
+function privateNote(entry: string, v: View) {
+  const text = entry.replace(/^Private · /, "");
+  if (mode(v) !== "hearing") return text;
+  if (text === "You took Not a Witch.") return "You took Not guilty.";
+  // A known coven member already has a named Witch clue. Other inspection
+  // results are impressions, so keep their uncertainty when translating them.
+  if (text.endsWith(" appears Evil.")) {
+    const name = text.slice(0, -" appears Evil.".length);
+    if (v.variantView?.log.includes("Private · " + name + " is also a Witch.")) return null;
+    return name + " appears to be a Witch.";
+  }
+  return text.replace(/ appears Good\.$/, " appears to be with the Town.");
+}
+
 export function PrivateInfo({
   v,
   Portrait,
@@ -478,7 +497,7 @@ export function PrivateInfo({
   const guide = legends[mode(v)] ?? legends.classic;
   const clues = v.players.flatMap((p, i) => (p.hint ? [[i, p.hint] as const] : []));
   for (const [i, evil] of vv?.clues ?? [])
-    clues.push([i, evil ? (mode(v) === "hearing" ? "Witch" : "Evil") : "Good"]);
+    clues.push([i, game === "hearing" ? (evil ? "Witch" : "Town") : (evil ? "Evil" : "Good")]);
   // A team clue (including an apparent side or a possible Seer) never
   // grants the specific character. Use a common faction mark for that hint.
   const Ally = game === "election" ? Sun : game === "hunt" ? House : ExecuteMark;
@@ -510,7 +529,7 @@ export function PrivateInfo({
         </div>
       </div>
       <p className="personal">
-        <strong>You win</strong> · {objective}
+        <strong>{v.winner ? "Your objective" : "You win"}</strong> · {objective}
       </p>
       {!vv && role === "Assassin" && (
         <p>
@@ -541,10 +560,10 @@ export function PrivateInfo({
           </small>
         </div>
       )}
-      {vv?.identity === "Witch" && (
+      {!v.winner && vv?.identity === "Witch" && (
         <p>At night, agree on a target with the other Witches. Seven seconds of agreement locks your pick.</p>
       )}
-      {isConstable && (
+      {!v.winner && isConstable && (
         <p>Constable · Protect one other player at night while this card stays hidden.</p>
       )}
       {clues.map(([i, clue]) => (
@@ -560,13 +579,15 @@ export function PrivateInfo({
           (x) =>
             !/^Private · (You drew |Known Evil · |Known Good · )/.test(x) && !x.endsWith("is also a Witch."),
         )
+        .map((entry) => privateNote(entry, v))
+        .filter((text) => text != null)
         .map((x, i) => (
           <p className="row clue" key={i}>
             {game === "election" && x.endsWith(" is the Usurper.") &&
               <span className="clue-art"><Emblem name="usurper" /></span>}
             {game === "hunt" && x.endsWith(" is the Minion.") &&
               <CharacterArt id="minion" mode="hunt" Portrait={Portrait} />}
-            {x.replace(/^Private · /, "")}
+            {x}
           </p>
         ))}
       <Goals v={v} />

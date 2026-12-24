@@ -5,7 +5,7 @@ import type { GameAction, View, Choice } from "./game";
 import type { TableProps } from "./lobby";
 import { ApproveMark, RejectMark, ExecuteMark, SabotageMark } from "./ballot-art";
 import { Emblem } from "./illustrations";
-import { CardFace } from "./table-art";
+import { CardFace, Trials } from "./table-art";
 import { PrivateInfo, twoFails, who } from "./table-details";
 
 export type Draft = { seats: number[]; hand?: number; choice?: number; guard?: number };
@@ -54,6 +54,11 @@ export function HandCards({ v, draft, select }: { v: View; draft: Draft; select:
   );
 }
 
+function turnTitle(choices: Choice[]) {
+  if (choices.some((c) => c.action === "drawTwo")) return "Draw or play";
+  return choices.length === 1 && choices[0].action === "end" ? "End your turn" : "Play or end turn";
+}
+
 export function Move({
   view: v,
   busy,
@@ -83,6 +88,11 @@ export function Move({
   const { seats, choice, guard, hand } = draft;
   const crew = vv?.table?.crew ?? v.team;
   const coven = vv?.coven;
+  const lockSeconds = coven?.lockAt == null ? null
+    : Math.min(7, Math.max(0, Math.ceil((coven.lockAt - Math.max(now, Date.now())) / 1000)));
+  const trialOwner = choices.find((c) => c.slot != null)?.target;
+  const faces = trialOwner == null ? undefined : vv?.players[trialOwner]?.faces;
+  const selected = choice == null ? undefined : choices[choice];
   const crewVote = step === "crewVote";
   const ticket = step === "government";
   const approve = crewVote || ticket || step === "leader" || step === "install";
@@ -121,7 +131,7 @@ export function Move({
                 : target
                   ? "Identify the Seer"
                   : step === "tryalMenu"
-                    ? "Draw or play"
+                    ? turnTitle(choices)
                     : step === "tryalConfess"
                       ? "Reveal a Not guilty card?"
                       : vv?.prompt || "Your move";
@@ -211,11 +221,12 @@ export function Move({
                 {who(v, +i)} → {who(v, t)}
               </div>
             ))}
-            {coven.locked == null && coven.lockAt != null && (
-              <strong>Locks in {Math.max(0, Math.ceil((coven.lockAt - now) / 1000))}s</strong>
+            {coven.locked == null && lockSeconds != null && (
+              <strong>{lockSeconds > 0 ? "Locks in " + lockSeconds + "s" : "Locking…"}</strong>
             )}
           </section>
         )}
+        {!controls && step === "tryalConfess" && <p>Night · Choice submitted</p>}
         {controls && (
           <>
             <h2 tabIndex={-1} ref={ballot} className="row">
@@ -303,10 +314,32 @@ export function Move({
                   ))}
               </>
             )}
+            {faces && (
+              <div className="trial-slots">
+                {faces.map((face, slot) => {
+                  const c = choices.find((o) => o.slot === slot);
+                  const name = face?.name === "Not a Witch" ? "Not guilty" : face?.name;
+                  return (
+                    <button
+                      key={slot}
+                      disabled={!c}
+                      aria-label={c ? c.label.replace("Not a Witch", "Not guilty")
+                        : "Card " + (slot + 1) + " · " + (name ?? "Unavailable")}
+                      aria-pressed={!!c && c === selected}
+                      onClick={() => c && pick(c)}
+                    >
+                      <Trials names={[name]} />
+                      {slot + 1}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
             {!showHand && !picking && (
               <div className="options">
                 {choices
                   .filter((c) => !c.group)
+                  .filter((c) => !faces || c.slot == null)
                   .filter((c) =>
                     approve
                       ? !["yes", "no"].includes(c.action)
@@ -320,6 +353,9 @@ export function Move({
           </>
         )}
       </div>
+      {controls && selected?.hand != null && selected.target != null && (
+        <strong className="chosen-play">{selected.label}</strong>
+      )}
       {opening && controls && !cmd ? (
         <button
           className="submit"

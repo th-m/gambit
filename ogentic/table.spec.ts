@@ -373,3 +373,118 @@ test("a full table fits a small phone in every large format", async ({ request, 
     }
   }
 });
+
+test("Inquest keeps a submitted Night private on reload and keeps trial slots in place", async ({ request, page }) => {
+  await page.setViewportSize({ width: 320, height: 650 });
+  const room = await create(request, "hearing");
+  const v = (await room.all()).find((s) => s.variantView!.identity === "Witch")!;
+  const vv = v.variantView!;
+  await page.route("**/command", (route) => route.fulfill({ json: v }));
+  const visit = () => page.goto("/game/" + v.code);
+  const move = page.locator(".restore");
+  const sheet = page.getByRole("dialog");
+  v.decision!.kind = "secret";
+  vv.step = "tryalConfess";
+  vv.players[v.me].faces = [{ name: "Not a Witch", by: 1 }, null, null, null];
+  vv.coven = { targets: [1, 2], picks: {}, locked: null, lockAt: Date.now() + 8500 };
+  vv.choices = [
+    { action: "skip", label: "Stay silent" },
+    { action: "expose", label: "Reveal Not a Witch · Card 2", target: v.me, slot: 1 },
+    { action: "expose", label: "Reveal Not a Witch · Card 4", target: v.me, slot: 3 },
+  ];
+  await visit();
+  await expect(sheet).toContainText(/Locks in [1-7]s/);
+  const cards = sheet.locator(".trial-slots button");
+  await expect(cards).toHaveText(["1", "2", "3", "4"]);
+  await expect(cards.nth(0)).toBeDisabled();
+  await expect(cards.nth(2)).toBeDisabled();
+  await cards.nth(3).click();
+  await expect(cards.nth(3)).toHaveAttribute("aria-pressed", "true");
+  await expect(sheet.getByRole("button", { name: "Submit" })).toBeEnabled();
+  v.actions = [];
+  delete vv.choices;
+  vv.coven.locked = 1;
+  await page.reload();
+  await expect(move).toContainText("Choice submitted");
+  await expect(sheet).toHaveCount(0);
+  const night = await move.locator("span").innerText();
+  await move.click();
+  await expect(sheet).toContainText("Witches");
+  delete vv.coven;
+  vv.identity = "Townsperson";
+  await page.reload();
+  await expect(move).toBeEnabled();
+  expect(await move.locator("span").innerText()).toEqual(night);
+  await move.click();
+  await expect(sheet).not.toContainText("Witches");
+  vv.step = "tryalSwap";
+  vv.log = [
+    "Private · You took Not a Witch.",
+    "Private · Sam is also a Witch.",
+    "Private · Sam appears Evil.",
+    "Private · Jules appears Good.",
+  ];
+  vv.clues = [[6, true]];
+  await page.reload();
+  await expect(move).toContainText("Conspiracy");
+  await expect(move).toContainText("Choice submitted");
+  await page.locator(".profile").click();
+  await expect(sheet).toContainText("You took Not guilty.");
+  await expect(sheet).toContainText("Jules appears to be with the Town.");
+  await expect(sheet.locator(".clue").filter({ hasText: "Sam" })).toHaveCount(1);
+  await expect(sheet).not.toContainText("appears Evil");
+});
+
+test("Inquest shows the saved play, one accusation count and the seat’s actual result", async ({ request, page }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  const v = (await create(request, "hearing")).start;
+  const vv = v.variantView!;
+  await page.route("**/command", (route) => route.fulfill({ json: v }));
+  v.decision!.kind = "public";
+  v.decision!.closesAt = null;
+  v.actions = ["respond"];
+  vv.step = "tryalMenu";
+  const card = { name: "Sworn evidence", effect: "accuse", power: 3 };
+  vv.handCards = [card];
+  vv.players[7].effects = [0, 1].map(() => ({ ...card, kind: "accusation", from: 0 }));
+  vv.choices = [
+    { action: "end", label: "End your turn" },
+    ...names.slice(1, v.size).map((name, i) => ({
+      action: "accuse", label: card.name + " → " + name, hand: 0, target: i + 1,
+    })),
+  ];
+  await page.goto("/game/" + v.code);
+  const sheet = page.getByRole("dialog");
+  await expect(sheet.locator("h2")).toHaveText("Play or end turn");
+  await sheet.locator(".card-strip button").click();
+  await sheet.locator(".targets button").last().click();
+  await page.keyboard.press("Escape");
+  await page.locator(".roster button").last().click();
+  await sheet.getByRole("button", { name: "2 accusation cards" }).click();
+  await expect(sheet.getByText("2 from Maya", { exact: true })).toHaveCount(1);
+  await page.locator(".restore").click();
+  await expect(sheet.locator(".chosen-play")).toHaveText("Sworn evidence → Finn");
+  await expect(sheet.locator(".chosen-play")).toBeInViewport({ ratio: 1 });
+  vv.choices = vv.choices.slice(0, 1);
+  vv.handCards = [];
+  await page.reload();
+  await expect(sheet.locator("h2")).toHaveText("End your turn");
+  v.actions = [];
+  v.players[0].alive = false;
+  await page.reload();
+  await expect(page.locator(".restore")).toContainText("Spectating");
+  v.decision!.kind = "finished";
+  v.phase = "finished";
+  v.winner = "evil";
+  vv.side = "evil";
+  // A player converted in the last Conspiracy is excluded from the winning side.
+  vv.winners = [1, 2];
+  await page.reload();
+  await expect(page.locator(".finish h2")).toHaveText("Witches win");
+  await expect(page.locator(".finish strong")).toHaveText("You lost");
+  await page.locator(".profile").click();
+  await expect(sheet.locator(".personal strong")).toHaveText("Your objective");
+  vv.winners = [0, 1, 2];
+  await page.reload();
+  await expect(page.locator(".finish strong")).toHaveText("You won");
+});

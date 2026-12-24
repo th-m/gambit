@@ -9,6 +9,7 @@ import { TableArtLinks } from "./illustrations";
 import { Backdrop, presets } from "./table-art";
 import {
   actor,
+  inquestSide,
   Count,
   Goals,
   missionNumber,
@@ -54,6 +55,7 @@ const stepTitle: Record<string, string> = {
   duelDodge: "Incoming shot",
   duelReturn: "Showdown",
   tryalConfess: "Night",
+  tryalSwap: "Conspiracy",
   badge: "Sheriff election",
   lynch: "Village vote",
 };
@@ -88,6 +90,7 @@ function sequence(v: View) {
     government: "Orders or new captain",
     discardOrder: "Deputy chooses",
     tryalConfess: "Dawn",
+    tryalSwap: "Exchange hidden cards",
     duelPlay: nextTurn,
     duelDiscard: nextTurn,
     tryalMenu: nextTurn,
@@ -187,8 +190,14 @@ function Session(props: Props) {
   const [draft, patch] = useState<Draft>({ seats: [] });
   const set = (p: Partial<Draft>) => patch((old) => ({ ...old, ...p }));
   const owed = !!v.actions.length;
-  const available = opening || owed || !!vv?.coven;
-  const [panel, show] = useState<Panel | null>(() => (available ? "action" : null));
+  const alive = v.players[v.me].alive;
+  const spectating = id === "hearing" && !alive && !v.winner;
+  const night = vv?.step === "tryalConfess" && alive && !v.winner;
+  const exchange = vv?.step === "tryalSwap" && alive && !v.winner;
+  // Every living seat can revisit Night. Never open the private picks on
+  // refresh once the personal decision has been submitted.
+  const available = opening || owed || night;
+  const [panel, show] = useState<Panel | null>(() => (opening || owed ? "action" : null));
   const [lastPrompt, remember] = useState(d.prompt);
   if (lastPrompt !== d.prompt) {
     remember(d.prompt);
@@ -207,6 +216,8 @@ function Session(props: Props) {
   const elapsed = Math.max(0, Math.floor((now - d.startedAt) / 1000));
   const timeline = sequence(v);
   const sub = vv?.submitted ?? v.submitted;
+  const inquestResult = id === "hearing" && (v.winner === "good" || v.winner === "evil");
+  const won = vv?.winners?.includes(v.me) ?? (vv?.side === v.winner);
   const committed =
     (vv?.step === "ballot" || (!vv && v.phase === "mission")) &&
     !owed &&
@@ -292,12 +303,19 @@ function Session(props: Props) {
         </div>
         {v.winner ? (
           <section className="finish">
-            <h2>{vv?.personalWin ? "You win" : v.winner === "draw" ? "Draw" : v.winner + " wins"}</h2>
+            {inquestResult ? (
+              <>
+                <h2>{v.winner === "good" ? "Town wins" : "Witches win"}</h2>
+                <strong>{won ? "You won" : "You lost"}</strong>
+              </>
+            ) : (
+              <h2>{vv?.personalWin ? "You win" : v.winner === "draw" ? "Draw" : v.winner + " wins"}</h2>
+            )}
             <p>{v.reason}</p>
             {v.players.map((_, i) => (
               <p key={i}>
                 {who(v, i)} · {vv?.players[i]?.roleName ?? vv?.players[i]?.role ?? v.players[i].role} ·{" "}
-                {vv?.players[i]?.identity ?? vv?.players[i]?.side ?? v.players[i].team}
+                {inquestSide(v, i) ?? vv?.players[i]?.identity ?? vv?.players[i]?.side ?? v.players[i].team}
               </p>
             ))}
             <Link to="/">Return home</Link>
@@ -431,16 +449,12 @@ function Session(props: Props) {
         >
           <span>
             <strong>
-              {opening
-                ? "Get ready"
-                : owed
-                  ? "Your move"
-                  : committed
-                    ? "Action committed"
-                    : vv?.coven
-                      ? "Night target"
-                      : timeline[1]}
+              {spectating ? "You’re out" : opening ? "Get ready" : night || exchange
+                ? timeline[1]
+                : owed ? "Your move" : committed ? "Action committed" : timeline[1]}
             </strong>
+            {spectating && <small>Spectating</small>}
+            {(night || exchange) && <small>{owed ? "Your move" : "Choice submitted"}</small>}
             {picking > 0 && owed && (
               <small>
                 {draft.seats.length} of {picking} selected

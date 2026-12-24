@@ -154,6 +154,7 @@ pub fn table_action(state: &mut Value, seat: usize, cmd: &Value, now: u64) -> Re
 pub fn close_table(state: &mut Value) -> Result<(), String> {
     let mut g = read(state)?;
     let phase = g.step.clone();
+    let before_night = (phase == "tryalConfess").then(|| g.live());
     let empty = !g.prompts.iter().any(|p| p.answer.is_some());
     match phase.as_str() {
         "tryalDawn" => {
@@ -239,6 +240,20 @@ pub fn close_table(state: &mut Value) -> Result<(), String> {
         _ => g.complete_missing(),
     }
     g.run()?;
+    // At dawn, keep the outcome above the next turn even when the interrupted
+    // draw resumes and logs deck maintenance. Never announce a protected target.
+    if let Some(alive) = before_night {
+        let lost: Vec<_> = alive
+            .into_iter()
+            .filter(|&i| g.players[i].dead)
+            .map(|i| g.name(i).to_string())
+            .collect();
+        g.shared.as_mut().unwrap().previous = match lost.as_slice() {
+            [] => "Nobody was eliminated overnight.".into(),
+            [name] => format!("{name} was eliminated overnight."),
+            _ => format!("Eliminated overnight · {}", lost.join(", ")),
+        };
+    }
     write(state, g)
 }
 
@@ -396,6 +411,10 @@ impl Game {
                 .iter()
                 .map(|o| {
                     let mut v = json!({"action":o.action,"label":o.label});
+                    if let Some((target, slot)) = self.trial_position(i, o) {
+                        v["target"] = json!(target);
+                        v["slot"] = json!(slot);
+                    }
                     let is_card = match self.step.as_str() {
                         "tryalMenu" => {
                             !matches!(o.action.as_str(), "drawTwo" | "end" | "recover" | "foresee")
@@ -575,7 +594,13 @@ mod tests {
                         .as_array()
                         .unwrap()
                         .iter()
-                        .all(|c| c["label"] != "Reveal Witch" && c["label"] != "Reveal Constable")
+                        .filter(|c| c["action"] == "expose")
+                        .all(|c| {
+                            let k = c["slot"].as_u64().unwrap() as usize;
+                            c["target"] == i
+                                && vv["trials"][k]["name"] == "Not a Witch"
+                                && vv["trials"][k]["revealed"] == false
+                        })
                 );
                 table_action(
                     &mut s,
@@ -594,9 +619,49 @@ mod tests {
             close_table(&mut s).unwrap();
             assert_ne!(s["step"], "tryalConfess");
             assert_eq!(s["players"][5]["dead"], true);
+            for i in 0..8 {
+                assert_eq!(
+                    view(&s, i)["previous"],
+                    "Player 5 was eliminated overnight."
+                );
+            }
             assert!(s["shared"]["night"].is_null());
         }
     }
+    #[test]
+    fn dawn_does_not_name_a_protected_target() {
+        let mut s = night(2);
+        pick(&mut s, 0, 5, 100);
+        table_action(
+            &mut s,
+            7,
+            &json!({"type":"respond","choice":0,"guard":5}),
+            110,
+        )
+        .unwrap();
+        close_table(&mut s).unwrap();
+        assert_eq!(s["players"][5]["dead"], false);
+        assert_eq!(view(&s, 0)["previous"], "Nobody was eliminated overnight.");
+    }
+
+    #[test]
+    fn conspiracy_keeps_the_visible_order_without_disclosing_hidden_faces() {
+        let mut s = night(2);
+        let mut g = read(&s).unwrap();
+        let trials = &mut g.tryal.as_mut().unwrap().trials[1];
+        trials.swap(0, 1);
+        trials[0].up = true;
+        g.tryal_step("tryalSwapOpen", &vec![]);
+        write(&mut s, g).unwrap();
+        let v = view(&s, 0);
+        assert_eq!(v["choices"][0]["target"], 1);
+        assert_eq!(v["choices"][0]["slot"], 1);
+        assert_eq!(v["choices"][0]["label"], "Trial card 2 of Player 1");
+        assert!(v["players"][1]["faces"][1].is_null());
+        table_action(&mut s, 0, &json!({"type":"respond","choice":0}), 100).unwrap();
+        assert!(view(&s, 0).get("choices").is_none());
+    }
+
     #[test]
     fn plurality_weights_only_submitted_picks_and_breaks_ties_with_saved_rng() {
         let mut g = read(&night(3)).unwrap();
