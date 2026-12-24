@@ -70,6 +70,28 @@ test("the preset selects the artwork and pacing", async ({ page }) => {
   await expect(page.locator(".landscape img")).toHaveCount(8);
 });
 
+test("the hosting badge leaves both footer buttons free", async ({ request, browser }) => {
+  const g = await create(request, "classic");
+  const p = await g.tab(browser, 0, 320);
+  try {
+    // Netlify pins this frame over the bottom right corner of the hosted site.
+    await p.evaluate(() => {
+      const badge = document.createElement("iframe");
+      badge.id = "nl-badge-frame";
+      badge.style.cssText = "position:fixed;bottom:0;right:0;border:0;width:202px;height:64px;z-index:2147483645";
+      document.body.append(badge);
+    });
+    const badge = (await p.locator("#nl-badge-frame").boundingBox())!;
+    for (const name of [".profile", ".restore"]) {
+      const button = (await p.locator(".dock " + name).boundingBox())!;
+      expect(button.y + button.height).toBeLessThanOrEqual(badge.y);
+    }
+    await expect(p.locator(".sheet .submit")).toBeInViewport({ ratio: 1 });
+  } finally {
+    await p.close();
+  }
+});
+
 test("real opening, crew approval, secret clock and stalled card turn", async ({ request, browser }) => {
   test.setTimeout(245000);
   const [h, m, ...others] = await Promise.all(

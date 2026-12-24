@@ -38,7 +38,8 @@ body:has(.skin-mission) {
   --tile: #32212c;
   --line: #614352;
   --face: Georgia, serif;
-  --bottom: calc(5.8rem + env(safe-area-inset-bottom, 0px));
+  /* --badge clears the hosting badge, as the lobby does. It is unset elsewhere. */
+  --bottom: calc(5.8rem + env(safe-area-inset-bottom, 0px) + var(--badge, 0px));
   color: var(--ink);
   font:
     400 1rem/1.42 system-ui,
@@ -498,7 +499,7 @@ body:has(.skin-mission) {
   background: var(--page);
   box-shadow: 0 -0.5rem 2rem #0005;
   border-radius: 1rem 1rem 0 0;
-  padding: 0.5rem 0.6rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  padding: 0.5rem 0.6rem calc(0.5rem + env(safe-area-inset-bottom, 0px) + var(--badge, 0px));
   height: var(--bottom);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 39%);
