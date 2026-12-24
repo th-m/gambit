@@ -6,7 +6,7 @@ import type { TableProps } from "./lobby";
 import { ApproveMark, RejectMark, ExecuteMark, SabotageMark } from "./ballot-art";
 import { Emblem } from "./illustrations";
 import { CardFace, Trials } from "./table-art";
-import { PrivateInfo, twoFails, who } from "./table-details";
+import { hasWitchPartner, PrivateInfo, twoFails, who } from "./table-details";
 
 export type Draft = { seats: number[]; hand?: number; choice?: number; guard?: number };
 export function selection(v: View) {
@@ -201,7 +201,7 @@ export function Move({
         {opening && <PrivateInfo Portrait={Portrait} v={v} descriptions={descriptions} />}
         {coven && (
           <section>
-            <h3>Witches · Choose a target</h3>
+            <h3>{hasWitchPartner(v) ? "Witches" : "Witch"} · Choose a target</h3>
             {coven.locked == null ? (
               pillList(
                 v,
