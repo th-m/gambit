@@ -65,14 +65,16 @@ pub(crate) fn crew(n: usize, mission: usize) -> usize {
     };
     sizes[mission]
 }
-/// Fail votes that sink a mission counted from zero.
+/// Fail votes that sink a mission counted from zero. Custom classic games can
+/// run past the fifth, where one is enough.
 pub fn fails_needed(n: usize, mission: usize) -> usize {
-    match n {
-        ..=6 => 1,
-        7..=10 => [1, 1, 1, 2, 1][mission],
-        11..=15 => [1, 1, 2, 2, 1][mission],
-        _ => [1, 1, 2, 2, 2][mission],
-    }
+    let fails = match n {
+        ..=6 => [1; 5],
+        7..=10 => [1, 1, 1, 2, 1],
+        11..=15 => [1, 1, 2, 2, 1],
+        _ => [1, 1, 2, 2, 2],
+    };
+    fails.get(mission).copied().unwrap_or(1)
 }
 /// Secret Agents has more powers in play, so its largest crews are smaller.
 pub fn agents_crew(n: usize, mission: usize) -> usize {
