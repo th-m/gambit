@@ -633,15 +633,35 @@ impl Game {
             self.tryal_menu()
         }
     }
+    // Choice indices are compact. Card slots include face-up cards, and a
+    // Conspiracy choice indexes only the remaining face-down cards.
+    pub(super) fn trial_position(&self, seat: usize, o: &OptionItem) -> Option<(usize, usize)> {
+        match (self.step.as_str(), o.action.as_str()) {
+            ("tryalConfess", "expose") => Some((seat, o.target)),
+            ("tryalExpose" | "tryalCatPick", "expose") => {
+                Some((self.court_ref().accused, o.target))
+            }
+            ("tryalSwap", "swap") => {
+                let left = self.after(seat);
+                Some((left, *self.hidden(left).get(o.target)?))
+            }
+            _ => None,
+        }
+    }
     fn trial_options(&self, t: usize, by: usize) -> Options {
         self.hidden(t)
             .into_iter()
-            .enumerate()
-            .map(|(k, x)| {
-                let label = if by == t {
+            .map(|x| {
+                let label = if by == t && self.shared.is_some() {
+                    format!(
+                        "Reveal {} · Card {}",
+                        self.court_ref().trials[t][x].label(),
+                        x + 1
+                    )
+                } else if by == t {
                     format!("Reveal {}", self.court_ref().trials[t][x].label())
                 } else {
-                    format!("Trial card {} of {}", k + 1, self.name(t))
+                    format!("Trial card {} of {}", x + 1, self.name(t))
                 };
                 OptionItem::new(label, "expose", x)
             })
@@ -809,10 +829,13 @@ impl Game {
         self.open("tryalSwap", "action");
         for i in self.live() {
             let left = self.after(i);
-            let options = (0..self.hidden(left).len())
-                .map(|k| {
+            let options = self
+                .hidden(left)
+                .into_iter()
+                .enumerate()
+                .map(|(k, slot)| {
                     OptionItem::new(
-                        format!("Trial card {} of {}", k + 1, self.name(left)),
+                        format!("Trial card {} of {}", slot + 1, self.name(left)),
                         "swap",
                         k,
                     )

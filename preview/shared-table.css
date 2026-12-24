@@ -673,6 +673,33 @@ body:has(.skin-mission) {
   color: var(--ink);
   background: var(--base);
 }
+.shared-table .chosen-play {
+  text-align: center;
+  padding-top: 0.7rem;
+  overflow-wrap: anywhere;
+  color: var(--light);
+}
+.shared-table .trial-slots {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.36rem;
+}
+.shared-table .trial-slots button {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0;
+}
+.trial-slots .trials > span {
+  width: 1.65rem;
+  height: 2.2rem;
+}
+.trial-slots .trials svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
 .shared-table .submit {
   margin-top: 0.9rem;
   min-height: 3.2rem;
