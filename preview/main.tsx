@@ -4,8 +4,9 @@ import { createRoot } from "react-dom/client";
 import { ArrowLeft, ArrowRight, CircleAlert, DoorOpen, KeyRound, MessageSquareText, Shield, Swords, Users } from "lucide-react";
 import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate, useParams, useLocation } from "react-router";
 import type { Session } from "@supabase/supabase-js";
-import { activeRoom, command, CommandError, inspectCatalog, isDecision, keepUnsent, leaveRoom, localGame, localIdentity, readUnsent, stillOpen, supabase, type Unsent } from "./game";
+import { activeRoom, command, CommandError, inspectCatalog, isDecision, keepUnsent, leaveRoom, localGame, localIdentity, readUnsent, sessionKey, stillOpen, supabase, type Unsent } from "./game";
 import type { GameAction, InspectCatalog, Membership, View } from "./game";
+import { forgetSeat, heldSeat, resumeGuest, SeatLostError, signOut, type HeldSeat } from "./held-seat";
 import { Table } from "./table";
 import "./styles.css";
 
@@ -15,11 +16,23 @@ function Mark({ size = 20 }: { size?: number }) {
   return <span className="mark" aria-hidden="true"><Swords size={size} strokeWidth={1.6} /></span>;
 }
 
-function Header({ signedIn }: { signedIn: boolean }) {
+function Header({ session }: { session?: Session | null }) {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [leaving, setLeaving] = useState(false);
+  async function leave() {
+    if (!session || leaving) return;
+    setLeaving(true);
+    try {
+      await signOut(session, /^\/game\/([A-Z2-9]+)$/i.exec(pathname)?.[1].toUpperCase());
+      navigate("/", { replace: true });
+    } catch { /* Still signed in, so the button stays available. */ }
+    setLeaving(false);
+  }
   return <header className="site-header">
     <div className="site-width header-inner">
       <Link to="/" className="brand" aria-label="Gambit home"><Mark /><span>Gambit</span></Link>
-      {signedIn && !localGame && <button className="button button-ghost sign-out" type="button" onClick={() => void supabase?.auth.signOut()}>
+      {session && <button className="button button-ghost sign-out" type="button" disabled={leaving} onClick={() => void leave()}>
         <DoorOpen size={17} aria-hidden="true" />Sign out
       </button>}
     </div>
@@ -73,8 +86,38 @@ function unfinishedSignIn() {
   );
 }
 
+function ReturnSeat({ seat, onLost, onDecline }: { seat: HeldSeat; onLost: (message: string) => void; onDecline?: () => void }) {
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function resume(token: string) {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await resumeGuest(token);
+      navigate("/game/" + seat.code, { replace: true });
+    } catch (error) {
+      if (error instanceof SeatLostError) return onLost(error.message);
+      setError(errorMessage(error));
+      setBusy(false);
+    }
+  }
+  return <div className="return-seat">
+    <p>You signed out of your seat in <strong>{seat.code}</strong>.{!seat.guest && " Sign in the same way as before to return to it."}</p>
+    {seat.guest
+      ? <button type="button" className="button button-primary" data-testid="return-to-seat" disabled={busy} onClick={() => void resume(seat.guest!)}>
+        {busy ? "Returning…" : "Return to your seat"}
+      </button>
+      : onDecline && <Link className="button button-primary" data-testid="sign-in-to-return" to="/">Sign in</Link>}
+    {onDecline && <button type="button" className="button button-ghost" disabled={busy} onClick={onDecline}>Join as someone else</button>}
+    {error && <Alert message={error} />}
+  </div>;
+}
+
 function SignIn() {
   const navigate = useNavigate();
+  const [held, setHeld] = useState(heldSeat);
   const [code, setCode] = useState("");
   const [email, setEmail] = useState("");
   const [pending, setPending] = useState<"google" | "email" | null>(null);
@@ -136,6 +179,7 @@ function SignIn() {
   return <Landing>
     <section className="panel entry-panel">
       <div className="panel-heading"><Users size={20} aria-hidden="true" /><h2>Join a game</h2></div>
+      {held && <ReturnSeat seat={held} onLost={(message) => { setHeld(undefined); setError(message); }} />}
       <form className="form-stack" onSubmit={continueToRoom}>
         <CodeField code={code} setCode={setCode} />
         <button className="button button-primary" data-testid="continue-room" type="submit">Continue<ArrowRight size={18} aria-hidden="true" /></button>
@@ -223,7 +267,7 @@ function EntryForm({ token, invitation, guest, onGuestStart, onJoined, rejoin }:
     {(!invitation || invitation !== rejoin) && <form className="form-stack" onSubmit={(event) => { event.preventDefault(); void enter("join"); }}>
       {!invitation && <CodeField code={code} setCode={setCode} />}
       <button className="button button-primary" type="submit" data-testid="join-room" disabled={!!busy}>{busy === "join" ? "Joining room…" : "Join room"}<ArrowRight size={18} aria-hidden="true" /></button>
-      {guest && <p className="subtle">{invitation ? "No email needed. Keep this browser signed in to return to your seat." : "To host, sign out of your guest seat and choose a host sign-in method."}</p>}
+      {guest && <p className="subtle">{invitation ? "No email needed. Use this browser to return to your seat." : "To host, sign out of your guest seat and choose a host sign-in method."}</p>}
       {!invitation && !guest && <>
         <div className="divider"><span>Hosting instead?</span></div>
         <button className="button button-secondary" type="button" data-testid="create-room" disabled={!!busy} onClick={() => void enter("create")}>{busy === "create" ? "Creating room…" : "Create room"}</button>
@@ -567,9 +611,21 @@ function RoomGate({ code, token, session }: { code: string; token?: string; sess
   // Auth publishes the new session before the join resolves. Keep the form
   // mounted through both operations so failed joins can retry the same identity.
   const [joining, setJoining] = useState(false);
+  // Joining here starts a new guest, who can't take over a seat this browser
+  // already holds in the room. Offer that seat first.
+  const [held, setHeld] = useState(() => {
+    const seat = heldSeat();
+    return seat?.code === code ? seat : undefined;
+  });
+  const [lost, setLost] = useState("");
   if (token && !joining) return <Room key={session?.user.id} token={token} code={code} session={session} />;
   return <Landing>
-    <EntryForm token={token} invitation={code} guest onGuestStart={() => setJoining(true)} onJoined={() => setJoining(false)} />
+    {lost && <Alert message={lost} />}
+    {held && !token ? <section className="panel entry-panel">
+      <div className="panel-heading"><Users size={20} aria-hidden="true" /><h2>Return to room {code}</h2></div>
+      <ReturnSeat seat={held} onLost={(message) => { setHeld(undefined); setLost(message); }} onDecline={() => setHeld(undefined)} />
+    </section> : <EntryForm token={token} invitation={code} guest onGuestStart={() => setJoining(true)} onJoined={() => setJoining(false)} />}
+    {!held && !token && <p className="subtle">Already seated with an account? <Link to="/">Sign in</Link> to return to your seat.</p>}
     <Link to="/" className="back-link change-code"><ArrowLeft size={16} aria-hidden="true" />Use another code</Link>
   </Landing>;
 }
@@ -584,14 +640,26 @@ function App() {
   useEffect(() => {
     const store = supabase;
     if (!store) return;
-    const { data } = store.auth.onAuthStateChange((_event, session) => setSession(session));
-    return () => data.subscription.unsubscribe();
+    const { data } = store.auth.onAuthStateChange((_event, session) => {
+      // An account finds its room from the server once it is signed in.
+      if (session && !session.user.is_anonymous && !heldSeat()?.guest) forgetSeat();
+      setSession(session);
+    });
+    // Setting a guest seat aside in one tab signs out the others too.
+    const cleared = (event: StorageEvent) => {
+      if (event.key === sessionKey && event.newValue === null) setSession(null);
+    };
+    window.addEventListener("storage", cleared);
+    return () => {
+      data.subscription.unsubscribe();
+      window.removeEventListener("storage", cleared);
+    };
   }, []);
   const token = identity ?? session?.access_token;
   const loading = !!supabase && session === undefined;
   const guest = session?.user.is_anonymous === true;
   return <>
-    <Header signedIn={!!token} />
+    <Header session={session} />
     <Routes>
       <Route path="/" element={loading ? <Loading /> : token
         ? <Home key={identity ?? session?.user.id} token={token} guest={guest} />
