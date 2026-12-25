@@ -242,6 +242,7 @@ input::placeholder { color: #a2ad9a; opacity: 1; }
 .history li { display: flex; align-items: baseline; gap: .65rem; color: #d4dbcd; font-size: .84rem; line-height: 1.45; }
 .history li::before { content: ""; width: .37rem; aspect-ratio: 1; flex: 0 0 auto; background: var(--gold); border-radius: .06rem; transform: rotate(45deg) translateY(-2px); }
 .private-cue { justify-content: space-between; }
+.private-cue .button { flex: 0 0 44px; min-height: 44px; padding: 0; color: inherit; }
 @media (min-width: 44rem) {
   .site-width { width: min(100% - 3rem, 68rem); }
   .table-layout { grid-template-columns: minmax(0, 1fr) minmax(14rem, 19rem); gap: 1rem; }

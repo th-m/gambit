@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { ArrowLeft, ArrowRight, CircleAlert, DoorOpen, KeyRound, MessageSquareText, Shield, Swords, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleAlert, DoorOpen, KeyRound, MessageSquareText, Shield, Swords, Users, X } from "lucide-react";
 import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate, useParams, useLocation } from "react-router";
 import type { Session } from "@supabase/supabase-js";
 import { activeRoom, command, CommandError, inspectCatalog, isDecision, keepUnsent, leaveRoom, localGame, localIdentity, readUnsent, sessionKey, stillOpen, supabase, type Unsent } from "./game";
@@ -601,7 +601,9 @@ function Room({ token, code, session }: RoomProps) {
       <span>{view.variantView
         ? <><strong>Signal received.</strong> Check your roles and clues.</>
         : <><strong>Private signal.</strong> The Tracker’s cue reached you.</>}</span>
-      <button type="button" className="button button-ghost" onClick={() => setCue(false)}>Dismiss</button>
+      <button type="button" className="button button-ghost" aria-label="Dismiss" onClick={() => setCue(false)}>
+        <X size={22} aria-hidden="true" />
+      </button>
     </div>}
     {voteRevision === view.revision && <p className="vote-confirmed" role="status">Your ballot was accepted.</p>}
     <Table view={view} busy={busy} onAction={act} inspect={inspect} user={session?.user} />

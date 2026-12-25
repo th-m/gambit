@@ -315,8 +315,8 @@ function Session(props: Props) {
       }
       if (e.key !== "Tab") return;
       const list = [
-        ...root.current!.querySelectorAll<HTMLElement>(
-          ".sheet button:not(:disabled),.sheet summary,.dock button:not(:disabled)",
+        ...(root.current!.closest(".room") ?? root.current!).querySelectorAll<HTMLElement>(
+          ".private-cue button,.sheet button:not(:disabled),.sheet summary,.dock button:not(:disabled)",
         ),
       ];
       const i = list.indexOf(document.activeElement as HTMLElement);

@@ -518,6 +518,43 @@ test("Inquest shows the saved play, one accusation count and the seat’s actual
   await expect(page.locator(".finish strong")).toHaveText("You won");
 });
 
+test("the Tracker cue has an icon-only dismiss button that leaves the move intact", async ({ request, page }) => {
+  const v = (await create(request, "classic")).start;
+  v.phase = "leader";
+  v.decision!.kind = "public";
+  v.decision!.closesAt = null;
+  v.actions = ["vote"];
+  await page.route("**/command", route => route.fulfill({ json: v }));
+  const cue = page.locator(".private-cue");
+  const dismiss = cue.getByRole("button", { name: "Dismiss", exact: true });
+  const vote = page.getByRole("dialog").getByRole("button", { name: "Approve" });
+  for (const width of [320, 390, 430]) {
+    await page.setViewportSize({ width, height: 740 });
+    v.beep = "tracker-" + width;
+    await page.goto("/game/" + v.code);
+    await expect(cue).toContainText("The Tracker’s cue reached you.");
+    await expect(dismiss).toHaveText("");
+    await expect(dismiss.locator("svg")).toBeVisible();
+    await expect(dismiss).toBeInViewport({ ratio: 1 });
+    const box = (await dismiss.boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    await vote.click();
+    if (width === 390) {
+      await page.getByRole("button", { name: "Minimize" }).focus();
+      await page.keyboard.press("Shift+Tab");
+      await expect(dismiss).toBeFocused();
+      await page.keyboard.press("Enter");
+    } else {
+      await dismiss.click();
+    }
+    await expect(cue).toHaveCount(0);
+    await expect(vote).toHaveAttribute("aria-pressed", "true");
+    await page.reload();
+    await expect(vote).toBeVisible();
+    await expect(cue).toHaveCount(0);
+  }
+});
+
 test("the narrow dock, private clues and public steps match the current game", async ({ request, page }) => {
   await page.setViewportSize({ width: 320, height: 680 });
   let v: View;
