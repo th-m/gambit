@@ -33,6 +33,9 @@ struct Player {
     injuries: Vec<Injury>,
     protected: [bool; 2],
     clues: Vec<(usize, bool)>,
+    /// A reading may be misleading even when it matches a player's actual side.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    impressions: Vec<usize>,
     hand: Vec<usize>,
     gear: Vec<usize>,
 }
@@ -472,6 +475,7 @@ impl Game {
     fn learn(&mut self, i: usize, t: usize) {
         let evil = self.players[t].evil;
         let p = &mut self.players[i];
+        p.impressions.retain(|&seat| seat != t);
         if !p.clues.iter().any(|(x, _)| *x == t) {
             p.clues.push((t, evil))
         }
@@ -664,6 +668,13 @@ impl Game {
         if self.cfg.rules == 0 {
             return;
         }
+        if self.village.is_some() {
+            let round = self.round;
+            if let Some(b) = &mut self.shared {
+                let (last, step) = b.village_clock;
+                b.village_clock = (round, if last == round { step + 1 } else { 1 });
+            }
+        }
         for i in self.live() {
             if self.prompts[i].options.is_empty() {
                 self.ask(
@@ -725,7 +736,7 @@ impl Game {
                 "advance" => self.advance(),
 
                 "skill" => self.offer_skills(),
-                "chosen" => self.select_skills(answers),
+                "chosen" | "villageNight" => self.select_skills(answers),
                 "lock" => self.resolve_skills(),
                 "attacks" => self.process_attack(),
                 "respond" => self.resolve_shields(answers),

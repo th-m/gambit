@@ -9,8 +9,8 @@ import { TableArtLinks } from "./illustrations";
 import { Backdrop, presets } from "./table-art";
 import {
   actor,
-  inquestSide,
-  label,
+  finalSide,
+  sideName,
   Count,
   Goals,
   missionNumber,
@@ -47,7 +47,25 @@ const stepTitle: Record<string, string> = {
   government: "Election",
   discardOrder: "Sealed orders",
   enactOrder: "Sealed orders",
+  vetoReply: "Veto request",
+  executive: "Captain’s decision",
   floor: "Village discussion",
+  seconding: "Second the nomination",
+  candidate: "Sheriff nomination",
+  backing: "Second the candidate",
+  install: "Sheriff vote",
+  successor: "Choose a successor",
+  lastShot: "Hunter’s last shot",
+  accusation: "Village nominations",
+  plurality: "Village vote",
+  extraVote: "Extra vote",
+  sentence: "Verdict",
+  day: "Day vote",
+  play: "Card play",
+  crew: "Crew selection",
+  approve: "Crew vote",
+  nominate: "Deputy nomination",
+  elect: "Election",
   tryalMenu: "Card turn",
   tryalExpose: "Trial reveal",
   tryalCatPick: "Black Cat",
@@ -55,32 +73,40 @@ const stepTitle: Record<string, string> = {
   duelDiscard: "Discard",
   duelDodge: "Incoming shot",
   duelReturn: "Showdown",
+  duelDraw: "Card draw",
+  duelRescue: "Last chance to recover",
+  duelMend: "Recover health",
+  duelGuard: "Defend your hand",
+  duelCover: "Take cover",
+  duelStore: "Choose a card",
+  tryalGive: "Give a card",
+  tryalEstate: "Distribute cards",
+  tryalSalvage: "Recover a card",
   tryalConfess: "Night",
   tryalSwap: "Conspiracy",
   badge: "Sheriff election",
   lynch: "Village vote",
 };
-function inquestResult(v: View) {
-  return mode(v) === "hearing" && (v.winner === "good" || v.winner === "evil");
+function resultTitle(v: View) {
+  if (!v.winner || v.winner === "draw") return "Draw";
+  const game = mode(v);
+  if (v.winner === "independent") {
+    if (game === "hunt") return "Lovers win";
+    if (game === "marshal") return "Renegade wins";
+    return "Independent win";
+  }
+  if (game === "hearing" && v.winner === "evil") return "Witches win";
+  return sideName(v, v.winner) + (game === "marshal" ? " win" : " wins");
 }
 function sequence(v: View) {
-  if (v.winner) {
-    const title = inquestResult(v)
-      ? v.winner === "good" ? "Town wins" : "Witches win"
-      : v.variantView?.personalWin ? "You win" : v.winner === "draw" ? "Draw" : label(v.winner) + " wins";
-    return ["", title, v.reason];
-  }
+  if (v.winner) return ["", resultTitle(v), v.reason];
+  if (v.decision?.kind === "opening") return ["Table ready", "Read your role", "Play begins"];
   const s = v.variantView?.step ?? v.phase;
   const player = actor(v);
-  const now =
-    v.decision?.kind === "opening"
-      ? "Read your role"
-      : (stepTitle[s] ??
-        (v.decision?.kind === "secret"
-          ? mode(v) === "hunt"
-            ? "Night"
-            : "Secret actions"
-          : "Table decision"));
+  const night = mode(v) === "hunt" && v.decision?.kind === "secret";
+  const step = v.variantView?.nightStep;
+  const now = night ? (step ? "Night · Step " + step : "Night")
+    : stepTitle[s] ?? (v.decision?.kind === "secret" ? "Secret actions" : "Table decision");
   const turn = v.variantView?.table?.turn;
   const following =
     turn == null
@@ -92,17 +118,35 @@ function sequence(v: View) {
   const next: Record<string, string> = {
     leader: "Team selection",
     team: "Mission",
+    final: "Game result",
+    finalGuess: "Game result",
+    questPick: "Crew selection",
     crewPick: "Crew vote",
     crewVote: "Mission or new captain",
     ticket: "Election",
     government: "Orders or new captain",
     discardOrder: "Deputy chooses",
+    enactOrder: "Order result",
+    vetoReply: "Resolve orders",
     tryalConfess: "Dawn",
     tryalSwap: "Exchange hidden cards",
     duelPlay: nextTurn,
     duelDiscard: nextTurn,
+    duelRescue: "Recovery or elimination",
+    duelCover: "Resolve shot",
+    duelDodge: "Resolve shot",
+    duelReturn: "Resolve showdown",
+    duelDraw: "Card turn",
     tryalMenu: nextTurn,
-    floor: "Village vote",
+    floor: "Nomination or night",
+    candidate: "Second a candidate",
+    backing: "Sheriff vote or discussion",
+    install: "Village discussion",
+    badge: "Village discussion",
+    seconding: "Village vote or discussion",
+    lynch: "Verdict",
+    accusation: "Village vote or night",
+    plurality: "Verdict",
     ballot: "Mission result",
     mission: "Mission result",
   };
@@ -110,10 +154,7 @@ function sequence(v: View) {
   return [
     previous?.replace("Not a Witch", "Not guilty") || "Table ready",
     player != null ? who(v, player) + " · " + now : now,
-    v.decision?.kind === "opening"
-      ? "Play begins"
-      : (next[s] ??
-        (mode(v) === "hunt" ? "Daybreak" : mode(v) === "election" ? "Next nomination" : "Resolve action")),
+    night ? "Dawn" : next[s] ?? (mode(v) === "election" ? "Next nomination" : "Resolve action"),
   ];
 }
 function consequence(v: View) {
@@ -175,7 +216,7 @@ function Status({ v, open }: { v: View; open: (p: Panel) => void }) {
       )}
       {mode(v) === "hunt" && (
         <strong>
-          {v.decision?.kind === "secret" ? "Night" : "Day"} {v.round}
+          {v.decision?.kind === "opening" ? "Opening" : (v.decision?.kind === "secret" ? "Night " : "Day ") + v.round}
         </strong>
       )}
     </div>
@@ -224,7 +265,8 @@ function Session(props: Props) {
   const elapsed = Math.max(0, Math.floor((now - d.startedAt) / 1000));
   const timeline = sequence(v);
   const sub = vv?.submitted ?? v.submitted;
-  const won = vv?.winners?.includes(v.me) ?? (vv?.side === v.winner);
+  const won = vv?.winners?.includes(v.me) ??
+    (vv?.personalWin || (vv?.side ?? v.players[v.me].team) === v.winner);
   const committed =
     (vv?.step === "ballot" || (!vv && v.phase === "mission")) &&
     !owed &&
@@ -312,7 +354,7 @@ function Session(props: Props) {
         {v.winner && (
           <section className="finish" ref={result} tabIndex={-1} aria-labelledby="outcome">
             <h2 id="outcome">{timeline[1]}</h2>
-            {inquestResult(v) && <strong>{won ? "You won" : "You lost"}</strong>}
+            {(v.winner !== "draw" || won) && <strong>{won ? "You won" : "You lost"}</strong>}
             <p>{v.reason}</p>
           </section>
         )}
@@ -334,7 +376,7 @@ function Session(props: Props) {
             {v.players.map((_, i) => (
               <p key={i}>
                 {who(v, i)} · {vv?.players[i]?.roleName ?? vv?.players[i]?.role ?? v.players[i].role} ·{" "}
-                {inquestSide(v, i) ?? vv?.players[i]?.identity ?? vv?.players[i]?.side ?? v.players[i].team}
+                {finalSide(v, i)}
               </p>
             ))}
             <Link to="/">Return home</Link>
@@ -403,6 +445,8 @@ function Session(props: Props) {
                     : panel === "action"
                       ? opening
                         ? "Get ready"
+                        : id === "hunt" && d.kind === "secret"
+                          ? "Night " + v.round + (vv?.nightStep ? " · Step " + vv.nightStep : "")
                         : tracking(v)
                           ? "Mission " + missionNumber(v)
                           : "Round " + v.round

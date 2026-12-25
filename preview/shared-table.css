@@ -619,6 +619,8 @@ body:has(.skin-mission) {
   -webkit-box-orient: vertical;
 }
 .shared-table .restore b {
+  flex: none;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .shared-table .dock .owed,
@@ -815,6 +817,11 @@ body:has(.skin-mission) {
   margin-top: 1rem;
   background: transparent;
   border: 0;
+}
+.shared-table .leave-game .button.button-secondary {
+  background: var(--tile);
+  color: var(--ink);
+  border-color: var(--line);
 }
 @media (max-width: 600px) {
   .room:has(.shared-table) {

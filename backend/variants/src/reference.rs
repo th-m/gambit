@@ -238,7 +238,13 @@ impl Config {
             ("hunt", "hunter") => ("death", "When you die, you may take one player with you."),
             ("hunt", "wolf") => (
                 "hunt",
-                if self.edition == "millers" {
+                if self.roles.iter().filter(|r| *r == "wolf").count() == 1 {
+                    if self.edition == "millers" {
+                        "Choose one victim each night."
+                    } else {
+                        "Choose one victim each night after the first."
+                    }
+                } else if self.edition == "millers" {
                     "Agree on one victim each night with the other wolves."
                 } else {
                     "Agree on one victim with the other wolves every night after the first."
@@ -864,7 +870,12 @@ impl Game {
         [open, settle]: [&str; 2],
         what: &str,
     ) {
-        let (mut step, mut title) = (open, format!("Agree on {what}"));
+        let mut step = open;
+        let mut title = if self.shared.is_some() && group.len() == 1 {
+            format!("Choose {what}")
+        } else {
+            format!("Agree on {what}")
+        };
         let mut options = self.targets(targets, action);
         if let Some(a) = first {
             step = settle;

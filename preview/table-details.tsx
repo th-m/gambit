@@ -40,10 +40,22 @@ export function hasWitchPartner(v: View) {
   return v.variantView?.clues?.some(([i, evil]) => evil && i !== v.me && v.players[i]?.alive);
 }
 
-export function inquestSide(v: View, i: number) {
-  if (!v.winner || mode(v) !== "hearing") return;
-  const side = v.variantView?.players[i]?.side;
-  return side === "evil" ? "Witch" : side === "good" ? "Town" : undefined;
+export function sideName(v: View, side: string) {
+  if (side !== "evil" && side !== "good") return label(side);
+  const evil = side === "evil";
+  switch (mode(v)) {
+    case "election": return evil ? "Quiet" : "Open";
+    case "hunt": return evil ? "Pack" : "Village";
+    case "hearing": return evil ? "Witch" : "Town";
+    case "marshal": return evil ? "Outlaws" : "Marshal and deputies";
+    default: return label(side);
+  }
+}
+
+export function finalSide(v: View, i: number) {
+  const p = v.variantView?.players[i];
+  if (mode(v) === "marshal" && p?.identity) return label(p.identity);
+  return sideName(v, p?.side ?? v.players[i].team ?? "");
 }
 export const missionNumber = (v: View) => v.variantView?.table?.mission ?? v.round;
 // A server from before large tables only had the two-Fail fourth mission.
@@ -300,7 +312,7 @@ export function Player({ v, i, Portrait, details = false }: {
           </div>
         );
       })}
-      {v.winner && <p>{inquestSide(v, i) ?? label(p?.identity ?? v.players[i].role ?? p?.side ?? "")}</p>}
+      {v.winner && <p>{finalSide(v, i)}</p>}
     </>
   );
 }
@@ -501,9 +513,24 @@ export function PrivateInfo({
   const identity = role === "Townsperson" && isConstable ? "Constable" : role;
   const preset = presets[mode(v)];
   const guide = legends[mode(v)] ?? legends.classic;
-  const clues = v.players.flatMap((p, i) => (p.hint ? [[i, p.hint] as const] : []));
-  for (const [i, evil] of vv?.clues ?? [])
-    clues.push([i, game === "hearing" ? (evil ? "Witch" : "Town") : (evil ? "Evil" : "Good")]);
+  const clues: [number, string, boolean][] = [];
+  v.players.forEach((p, i) => {
+    if (p.hint) clues.push([i, p.hint, false]);
+  });
+  // Keep one named row per reading. Older rooms only recorded uncertainty
+  // in private notes. Match entire messages so e.g. Sam never matches Samuel.
+  const represented = new Set<string>();
+  for (const [i, evil] of vv?.clues ?? []) {
+    const side = evil ? "Evil" : "Good";
+    const prefix = "Private · " + v.players[i].name;
+    const reading = prefix + " appears " + side + ".";
+    const confirmed = prefix + " is " + side + ".";
+    const impression = vv?.impressions?.includes(i) ||
+      (!!vv?.log.includes(reading) && !vv.log.includes(confirmed) && !vv.log.includes(prefix + " is also a Witch."));
+    represented.add(confirmed);
+    represented.add(reading);
+    clues.push([i, game === "hearing" ? sideName(v, side.toLowerCase()) : side, impression]);
+  }
   // A team clue (including an apparent side or a possible Seer) never
   // grants the specific character. Use a common faction mark for that hint.
   const Ally = game === "election" ? Sun : game === "hunt" ? House : ExecuteMark;
@@ -530,7 +557,7 @@ export function PrivateInfo({
           <CharacterArt id={vv?.role ?? role.toLowerCase()} mode={artMode} Portrait={Portrait} />
         )}
         <div>
-          <small>{vv?.identity ? "Secret identity" : label(vv?.side ?? seat.team ?? "")}</small>
+          <small>{vv?.identity ? "Secret identity" : sideName(v, vv?.side ?? seat.team ?? "")}</small>
           <h2>{label(identity)}</h2>
         </div>
       </div>
@@ -574,17 +601,21 @@ export function PrivateInfo({
       {!v.winner && isConstable && (
         <p>Constable · Protect one other player at night while this card stays hidden.</p>
       )}
-      {clues.map(([i, clue]) => (
+      {clues.map(([i, clue, impression]) => (
         <div key={i + clue} className="row clue">
           {clue === "Evil" ? <Rival /> : clue === "Good" ? <Ally /> : clue === "Witch" ? (
             <span className="clue-art"><Emblem name="witch" /></span>
           ) : <Eye />}
-          <b>{who(v, i)}</b> · {clue}
+          <span>
+            <b>{who(v, i)}</b> · {impression && (game === "hunt" ? "appears to be with the " : "appears ")}
+            {clue === "Good" || clue === "Evil" ? sideName(v, clue.toLowerCase()) : clue}
+          </span>
         </div>
       ))}
       {vv?.log
         .filter(
           (x) =>
+            !represented.has(x) &&
             !/^Private · (You drew |Known Evil · |Known Good · )/.test(x) && !x.endsWith("is also a Witch."),
         )
         .map((entry) => privateNote(entry, v))

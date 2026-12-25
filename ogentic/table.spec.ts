@@ -518,6 +518,75 @@ test("Inquest shows the saved play, one accusation count and the seat’s actual
   await expect(page.locator(".finish strong")).toHaveText("You won");
 });
 
+test("the narrow dock, private clues and public steps match the current game", async ({ request, page }) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  let v: View;
+  await page.route("**/command", route => route.fulfill({ json: v }));
+  for (const game of ["election", "hunt", "marshal"] as const) {
+    v = (await create(request, game)).start;
+    const vv = v.variantView!;
+    v.actions = [];
+    v.decision!.kind = "secret";
+    v.decision!.closesAt = Date.now() + 59000;
+    vv.step = "discardOrder";
+    vv.clues = [[1, true]];
+    const note = "Private · Jules " + (game === "hunt" ? "appears" : "is") + " Evil.";
+    vv.log = [note, note];
+    const visit = () => page.goto("/game/" + v.code);
+    if (game === "election") {
+      for (const step of ["discardOrder", "enactOrder", "executive"]) {
+        vv.step = step;
+        await visit();
+        const timer = page.locator(".restore [role=timer]");
+        await expect(timer).toBeInViewport({ ratio: 1 });
+        expect(await timer.evaluate(el => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const box = el.parentElement!.getBoundingClientRect();
+          const lines = [...range.getClientRects()];
+          return lines.length === 1 && lines[0].right <= box.right;
+        })).toBe(true);
+      }
+    } else {
+      v.decision!.kind = "public";
+      v.decision!.closesAt = null;
+      vv.step = game === "hunt" ? "seconding" : "duelRescue";
+      await visit();
+      const slides = page.locator(".slides");
+      await expect(slides).toContainText(game === "hunt" ? "Village vote" : "Last chance to recover");
+      await expect(slides).not.toContainText(/Table decision|Daybreak/);
+      if (game === "hunt") {
+        const contrast = await page.getByTestId("leave-game").evaluate(el => {
+          const rgb = (s: string) => s.match(/\d+/g)!.slice(0, 3).map(n => Number(n) / 255)
+            .map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4)
+            .reduce((sum, x, i) => sum + x * [.2126, .7152, .0722][i], .05);
+          const style = getComputedStyle(el);
+          return rgb(style.color) / rgb(style.backgroundColor);
+        });
+        expect(contrast).toBeGreaterThan(4.5);
+      }
+    }
+    if (game === "marshal") continue;
+    await page.locator(".profile").click();
+    const clue = page.locator(".sheet .clue").filter({ hasText: "Jules" });
+    await expect(clue).toHaveCount(1);
+    await expect(clue).toContainText(game === "hunt" ? "appears to be with the Pack" : "Quiet");
+    if (game === "hunt") {
+      vv.log = [];
+      vv.impressions = [1];
+      await visit();
+      await page.locator(".profile").click();
+      await expect(clue).toContainText("appears to be with the Pack");
+    }
+    v.winner = "evil";
+    v.decision!.kind = "finished";
+    vv.winners = [1];
+    await visit();
+    await expect(page.locator(".finish h2")).toHaveText(game === "hunt" ? "Pack wins" : "Quiet wins");
+    await expect(page.locator(".finish strong")).toHaveText("You lost");
+  }
+});
+
 test("a finished game brings the outcome above the phone dock, even from a long roster", async ({ request, page }) => {
   await page.setViewportSize({ width: 320, height: 680 });
   let v: View;
@@ -549,7 +618,8 @@ test("a finished game brings the outcome above the phone dock, even from a long 
     v.decision!.id++;
     v.decision!.kind = "finished";
     if (v.variantView) v.variantView.personalWin = false;
-    const title = mode === "hearing" ? "Town wins" : "Good wins";
+    const title = { hearing: "Town wins", mission: "Good wins", classic: "Good wins", election: "Open wins",
+      hunt: "Village wins", marshal: "Marshal and deputies win" }[mode];
     await page.evaluate(() => window.dispatchEvent(new Event("focus")));
     await visibleResult(title);
     await expect(page.locator(".roster > button")).toHaveCount(v.size - 1);
@@ -559,5 +629,17 @@ test("a finished game brings the outcome above the phone dock, even from a long 
     await visibleResult(title);
     await page.reload();
     await visibleResult(title);
+    if (mode === "marshal") {
+      v.winner = "evil";
+      v.variantView!.winners = [1, 2];
+      await page.reload();
+      await visibleResult("Outlaws win");
+      await expect(summary.locator("strong")).toHaveText("You lost");
+      v.winner = "independent";
+      v.variantView!.winners = [v.me];
+      await page.reload();
+      await visibleResult("Renegade wins");
+      await expect(summary.locator("strong")).toHaveText("You won");
+    }
   }
 });

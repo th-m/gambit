@@ -120,13 +120,19 @@ impl Game {
                 .into_iter()
                 .filter(|i| self.can_use(*i, a))
                 .collect::<Vec<_>>();
-            if participants.is_empty() {
+            // A saved game can already have a hunt in flight from the old
+            // two-ballot schedule. Never offer another attack in that case.
+            let hunt = a.effect == "investigate" && self.night.is_none() && self.shared_hunt();
+            if participants.is_empty() && !hunt {
                 if self.cfg.rules == 1 && self.may_hold(&a.role) {
                     return self.open_empty("chosen");
                 }
                 continue;
             }
-            self.open("chosen", "action");
+            self.open(if hunt { "villageNight" } else { "chosen" }, "action");
+            if hunt {
+                self.ask_hunter();
+            }
             for i in participants {
                 self.ask(
                     i,
@@ -145,6 +151,10 @@ impl Game {
     pub(super) fn select_skills(&mut self, answers: Answers) {
         let a = self.abilities()[self.ability - 1].clone();
         for (i, answer) in answers {
+            if answer.action == "prey" {
+                self.mark_prey(vec![i], answer.target);
+                continue;
+            }
             if answer.action == "skip" {
                 if self.village.is_some() && a.effect == "shield" {
                     // Only the night just before this one limits the next choice.
