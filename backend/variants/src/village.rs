@@ -136,7 +136,37 @@ impl Game {
             self.public("The first night passes without a hunt.");
             return self.witch_wakes();
         }
+        // On a plain table the hunt and inspection are independent. Ask both
+        // in the investigation window. The attack still lands at dawn.
+        if self.shared_hunt() {
+            return self.goto("lock");
+        }
         self.pack_ballot(None)
+    }
+    // Choose the schedule from the configured cast, never from who is still
+    // alive. A dead Seer must not shorten the night or cancel the hunt.
+    pub(super) fn shared_hunt(&self) -> bool {
+        let c = &self.cfg;
+        self.shared.is_some()
+            && self.village.is_some()
+            && self.round > 1
+            && !self.millers()
+            && c.options.is_empty()
+            && c.sides.is_empty()
+            && !c.cards.enabled
+            && c.phases.len() == 4
+            && c.abilities.is_empty()
+            && c.uses("seer")
+            && c.roles.iter().filter(|r| *r == "wolf").count() == 1
+            && c.roles
+                .iter()
+                .all(|r| matches!(r.as_str(), "seer" | "wolf" | "villager"))
+    }
+    pub(super) fn ask_hunter(&mut self) {
+        if let Some(wolf) = self.role("wolf") {
+            let prey: Vec<_> = self.live().into_iter().filter(|&i| i != wolf).collect();
+            self.ask(wolf, "Choose tonight’s victim", self.targets(&prey, "prey"));
+        }
     }
     /// The standard Minion is picked by the wolves instead of being dealt.
     fn recruit_ballot(&mut self, first: Option<&Answers>) {
@@ -181,7 +211,7 @@ impl Game {
         }
         self.pack_wakes()
     }
-    /// The pack always votes twice, so nobody outside learns whether it agreed.
+    /// Multiple wolves always vote twice, so nobody outside learns whether they agreed.
     fn pack_ballot(&mut self, first: Option<&Answers>) {
         let pack = self.pack();
         let prey: Vec<_> = self
@@ -191,6 +221,20 @@ impl Game {
             .collect();
         if pack.is_empty() || prey.is_empty() {
             return self.witch_wakes();
+        }
+        if self.shared.is_some()
+            && first.is_none()
+            && pack.len() == 1
+            && self.cfg.roles.iter().filter(|r| *r == "wolf").count() == 1
+            && !self.cfg.uses("changeling")
+        {
+            self.open("packSettle", "action");
+            self.ask(
+                pack[0],
+                "Choose tonight’s victim",
+                self.targets(&prey, "prey"),
+            );
+            return self.veil();
         }
         self.group_vote(
             &pack,
@@ -210,6 +254,10 @@ impl Game {
             }
             return self.witch_wakes();
         }
+        self.mark_prey(pack, t);
+        self.witch_wakes()
+    }
+    pub(super) fn mark_prey(&mut self, pack: Vec<usize>, t: usize) {
         for &i in &pack {
             self.fired(i)
         }
@@ -223,7 +271,6 @@ impl Game {
             power: 1,
             clock: String::new(),
         });
-        self.witch_wakes()
     }
     /// She is asked every night, even with both potions gone, so that nobody
     /// can tell when she used them.

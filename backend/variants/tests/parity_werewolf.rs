@@ -961,3 +961,82 @@ fn lovers_are_told_how_a_mixed_pair_wins_without_learning_that_they_are_one() {
         assert!(log.contains("opposing sides"), "{log}");
     }
 }
+
+#[test]
+fn one_live_table_clock_covers_hunt_and_investigation() {
+    use gambit_variants::{close_table, enable_table, is_public, table_action};
+    for n in 5..=8 {
+        let mut g = deal(&preset("hunt"), n, 17);
+        enable_table(&mut g).unwrap();
+        let wolf = holder(&g, "wolf");
+        let seer = holder(&g, "seer");
+        let victim = holder(&g, "villager");
+        assert_eq!(acting(&g), vec![seer]); // first night is peaceful
+        close_table(&mut g).unwrap();
+        assert_eq!(g["step"], "floor");
+        close_table(&mut g).unwrap();
+        assert_eq!(g["step"], "villageNight");
+        assert!(!is_public(&g));
+        assert_eq!(acting(&g).len(), 2);
+        assert_eq!(pending(&g).len(), n);
+        assert_eq!(view(&g, wolf)["prompt"], "Choose tonight’s victim");
+        assert_eq!(view(&g, victim)["idle"], true);
+        assert!(
+            !view(&g, wolf)["character"]["ability"]
+                .as_str()
+                .unwrap()
+                .contains("Agree")
+        );
+        for i in pending(&g) {
+            let ix = if i == wolf || i == seer {
+                let t = if i == wolf { victim } else { wolf };
+                g["prompts"][i]["options"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .position(|o| o["target"] == t && o["action"] != "skip")
+                    .unwrap()
+            } else {
+                0
+            };
+            table_action(&mut g, i, &json!({"type":"respond","choice":ix}), 1).unwrap();
+        }
+        // Even the last submission cannot end the night early.
+        assert_eq!(g["step"], "villageNight");
+        assert_eq!(view(&g, seer)["clues"], json!([]));
+        assert_eq!(view(&g, victim)["players"][victim]["alive"], true);
+        close_table(&mut g).unwrap();
+        assert_eq!(g["step"], "floor");
+        assert_eq!(view(&g, victim)["players"][victim]["alive"], false);
+        assert_eq!(view(&g, seer)["clues"], json!([[wolf, true]]));
+        assert_eq!(view(&g, seer)["impressions"], json!([wolf]));
+        assert_eq!(view(&g, victim)["impressions"], json!([]));
+        g["players"][seer]["dead"] = json!(true);
+        if n >= 7 {
+            close_table(&mut g).unwrap();
+            assert_eq!(g["step"], "villageNight");
+            assert_eq!(acting(&g), vec![wolf]);
+            close_table(&mut g).unwrap();
+            assert_eq!(g["step"], "floor");
+        }
+    }
+}
+
+#[test]
+fn larger_tables_keep_independent_pack_consensus() {
+    use gambit_variants::{close_table, enable_table};
+    let mut g = deal(&preset("hunt"), 10, 25);
+    enable_table(&mut g).unwrap();
+    close_table(&mut g).unwrap();
+    close_table(&mut g).unwrap();
+    assert_eq!(g["step"], "packVote");
+    assert_eq!(acting(&g).len(), 2);
+    close_table(&mut g).unwrap();
+    assert_eq!(g["step"], "packSettle");
+    for seat in pending(&g) {
+        assert_eq!(view(&g, seat)["nightStep"], 2);
+    }
+    close_table(&mut g).unwrap();
+    assert_eq!(g["step"], "chosen");
+    assert_eq!(view(&g, 0)["nightStep"], 3);
+}

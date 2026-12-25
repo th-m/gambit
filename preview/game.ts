@@ -51,6 +51,7 @@ export type VariantSeat = {
   trialsHidden?: number; trialsShown?: string[]; accusations?: number; stocks?: number;
 };
 export type VariantView = {
+  impressions?: number[]; nightStep?: number;
   approvedVotes?:(boolean|null)[]; winRules?:string[]; range?:number; idle?:boolean; step?:string; actor?:number; submitted?:number; previous?:string; choices?:Choice[]; missions?:Mission[];
   handCards?:Card[]; clues?:[number,boolean][]; goals?:NonNullable<VariantConfig["victory"]>; protect?:number[];
   coven?:{targets:number[];picks:Record<number,number>;lockAt:number|null;locked:number|null};

@@ -5,6 +5,8 @@ use std::collections::BTreeMap;
 
 #[derive(Debug, Default, Serialize, Deserialize)]
 pub(super) struct Board {
+    #[serde(default)]
+    pub village_clock: (usize, usize),
     pub sources: BTreeMap<usize, usize>,
     pub missions: Vec<Value>,
     pub ballot: Vec<Option<bool>>,
@@ -41,7 +43,11 @@ pub fn lock(state: &mut Value, now: u64) {
 
 pub fn enable_table(state: &mut Value) -> Result<(), String> {
     let mut g = read(state)?;
-    g.shared = Some(Board::default());
+    let mut board = Board::default();
+    if g.village.is_some() && !is_public(state) {
+        board.village_clock = (g.round, 1);
+    }
+    g.shared = Some(board);
     // No separate confirmation step for the Black Cat. The votes are never
     // copied into private notes, public history, or the next wave.
     if g.step == "tryalDawn" {
@@ -402,6 +408,10 @@ impl Game {
         }
         out["goals"] = json!(self.cfg.victory);
         out["clues"] = json!(p.clues);
+        out["impressions"] = json!(p.impressions);
+        if b.village_clock.0 == self.round && b.village_clock.1 > 1 {
+            out["nightStep"] = json!(b.village_clock.1);
+        }
         out["handCards"] = json!(p.hand.iter().copied().map(design).collect::<Vec<_>>());
         // Expose hand positions and labeled legal choices, never deck IDs or encoded
         // target offsets. Actions on duplicate copies share the same legal options.

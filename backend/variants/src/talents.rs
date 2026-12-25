@@ -776,9 +776,13 @@ impl Game {
         e
     }
     pub(super) fn record(&mut self, i: usize, t: usize, e: bool) {
-        let clues = &mut self.players[i].clues;
-        if !clues.iter().any(|(j, _)| *j == t) {
-            clues.push((t, e))
+        let shared = self.shared.is_some();
+        let p = &mut self.players[i];
+        if !p.clues.iter().any(|(j, _)| *j == t) {
+            p.clues.push((t, e));
+            if shared {
+                p.impressions.push(t);
+            }
         }
     }
     fn inspection(&mut self, i: usize, t: usize) {
