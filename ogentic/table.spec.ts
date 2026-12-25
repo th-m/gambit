@@ -1,4 +1,4 @@
-import { test, expect, type APIRequestContext, type Browser } from "@playwright/test";
+import { test, expect, type APIRequestContext, type Browser, type Route } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { symbols } from "../preview/character-symbols";
 import catalog from "../preview/variant-catalog.json";
@@ -517,6 +517,58 @@ test("Inquest shows the saved play, one accusation count and the seat’s actual
   await page.reload();
   await expect(page.locator(".finish strong")).toHaveText("You won");
 });
+
+for (const fault of ["stalled reply", "refused retry", "partial reply"] as const) {
+  test(`a ${fault} recovers with one saved Black Cat vote`, async ({ request, browser }) => {
+    const g = await create(request, "hearing");
+    const witch = (await g.all()).find(v => v.actions.includes("respond"))!;
+    const page = await g.tab(browser, witch.me);
+    const sent: string[] = [];
+    let original: Route | undefined;
+    try {
+      await page.route("**/command", async route => {
+        const req = route.request();
+        // A refresh would normally confirm the vote before a retry was needed.
+        const type = req.postDataJSON()?.type;
+        if (type === "view") return route.fulfill({ json: witch });
+        if (type !== "respond") return route.continue();
+        sent.push(req.postData()!);
+        if (sent.length === 1) {
+          original = route;
+          if (fault === "refused retry") return;
+          const response = await route.fetch();
+          expect(response.ok()).toBe(true);
+          if (fault === "partial reply") return route.fulfill({ response, body: '{"code":' });
+          return;
+        }
+        if (fault === "refused retry") return route.fulfill({ status: 503 });
+        return route.continue();
+      });
+      await page.locator(".sheet .options button").first().click();
+      await page.getByRole("button", { name: "Place Black Cat" }).click();
+      const sending = page.getByText("Sending your answer");
+      if (fault !== "partial reply") {
+        await expect(sending).toBeVisible();
+        expect(sent).toHaveLength(1);
+      }
+      await expect.poll(() => sent.length, { timeout: 5000 }).toBe(2);
+      if (fault === "refused retry") {
+        // The retry was refused. Only the original can still deliver the vote.
+        await expect(sending).toBeVisible();
+        await original!.continue();
+      }
+      await expect(sending).toBeHidden();
+      await expect(page.getByRole("alert")).toHaveCount(0);
+      expect(sent).toHaveLength(2);
+      expect(sent[1]).toBe(sent[0]);
+      const after = await g.read(witch.me);
+      expect(after.revision).toBe(witch.revision + 1);
+      expect(after.actions).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  });
+}
 
 test("the Tracker cue has an icon-only dismiss button that leaves the move intact", async ({ request, page }) => {
   const v = (await create(request, "classic")).start;

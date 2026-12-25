@@ -226,10 +226,36 @@ export async function inspectCatalog(token:string, code:string, variant: Variant
   return value;
 }
 
+// A stalled reply can hide an accepted move. Keep the first request alive and
+// reuse its exact command once. Both requests share the original time limit.
+async function sendDecision(post: (signal: AbortSignal) => Promise<View>, signal: AbortSignal, until: number) {
+  const stop = new AbortController();
+  const pending = AbortSignal.any([signal, stop.signal]);
+  const first = post(pending);
+  let timer: number | undefined;
+  try {
+    const slow = new Promise<undefined>(resolve => {
+      // Stagger phones that all voted at the same time.
+      timer = window.setTimeout(resolve, 2500 + Math.random() * 500);
+    });
+    const early = await Promise.race([first, slow]);
+    if (early !== undefined) return early;
+    if (pending.aborted || Date.now() >= until) return await first;
+
+    // Only a complete table can win. A failed retry must never preempt a valid first reply.
+    // If both fail, preserve the first error for normal retry handling.
+    return await Promise.any([first.then(tableView), post(pending).then(tableView)]).catch(() => first);
+  } finally {
+    clearTimeout(timer);
+    stop.abort();
+  }
+}
+
 async function sendCommand(token: string, action: GameAction | InspectAction | { type: "active" }, signal?: AbortSignal, until?: number) {
   const url = commandEndpoint();
   const body = JSON.stringify({ id: crypto.randomUUID(), ...(["create","view","join","rejoin"].includes(action.type) ? {tableVersion:2} : {}), ...action });
   const headers = { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
+  const decision = "decision" in action && action.decision !== undefined && action.id && isDecision(action);
   // A decision keeps trying until its deadline. A fast device clock must not cost
   // it the attempts every other command gets.
   const again = (attempt: number, limit: number) => attempt < limit || (until !== undefined && Date.now() < until);
@@ -239,35 +265,48 @@ async function sendCommand(token: string, action: GameAction | InspectAction | {
     signal?.throwIfAborted();
   };
   for (let attempt = 0; ; attempt++) {
-    let response: Response;
+    const post = async (requestSignal: AbortSignal) => {
+      const response = await fetch(url, { method: "POST", headers, body, signal: requestSignal });
+      if (response.status === 503 && again(attempt, 4)) {
+        await response.body?.cancel().catch(() => {});
+        throw new CommandError("The game is busy.", 503);
+      }
+      if (!response.ok) {
+        const value = await response.json().catch(() => null);
+        throw new CommandError(typeof value?.error === "string" ? value.error : "The game could not accept that action.", response.status);
+      }
+      // A connection can also drop after the headers arrive. A partial reply
+      // leaves a decision unconfirmed and must follow the same retry path.
+      return decision ? response.json() : response.json().catch(() => null);
+    };
     try {
       const timeout = AbortSignal.timeout(15_000);
-      response = await fetch(url, { method: "POST", headers, body, signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
+      const limit = signal ? AbortSignal.any([signal, timeout]) : timeout;
+      if (attempt === 0 && decision && until !== undefined) {
+        return await sendDecision(post, limit, until);
+      }
+      return await post(limit);
     } catch (error) {
       if (signal?.aborted) throw error;
+      if (error instanceof CommandError) {
+        if (error.status !== 503 || !again(attempt, 4)) throw error;
+        await pause(attempt);
+        continue;
+      }
       if (again(attempt, 1)) {
         if (until !== undefined) await pause(attempt);
         continue;
       }
       throw new Error("Could not reach the game. Check your connection and try again.");
     }
-    // A vote can wake every browser at once. Spread retries across the next
-    // few seconds and reuse the original command ID so a move runs only once.
-    if (response.status === 503 && again(attempt, 4)) {
-      await response.body?.cancel().catch(() => {});
-      await pause(attempt);
-      continue;
-    }
-    const value = await response.json().catch(() => null);
-    if (!response.ok) {
-      throw new CommandError(typeof value?.error === "string" ? value.error : "The game could not accept that action.", response.status);
-    }
-    return value;
   }
 }
 
 export async function command(token: string, action: GameAction, signal?: AbortSignal, until?: number): Promise<View> {
-  const value = await sendCommand(token, action, signal, until);
+  return tableView(await sendCommand(token, action, signal, until));
+}
+
+function tableView(value: View): View {
   if (typeof value?.code !== "string" || !Number.isInteger(value.revision) || !Array.isArray(value.players) ||
     !Array.isArray(value.actions) || !Array.isArray(value.team) || !Array.isArray(value.log)) {
     throw new Error("The game server returned an invalid table.");
@@ -277,7 +316,7 @@ export async function command(token: string, action: GameAction, signal?: AbortS
     new Set(value.players.map((player: Player) => player.disguise)).size !== value.players.length) {
     throw new Error("The game server returned an invalid theme or disguise.");
   }
-  return value as View;
+  return value;
 }
 
 export async function leaveRoom(token: string, code: string, revision: number) {
