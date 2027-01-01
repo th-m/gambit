@@ -8,6 +8,7 @@ import { activeRoom, command, CommandError, inspectCatalog, isDecision, keepUnse
 import type { GameAction, InspectCatalog, Membership, View } from "./game";
 import { forgetSeat, heldSeat, resumeGuest, SeatLostError, signOut, type HeldSeat } from "./held-seat";
 import { Table } from "./table";
+import { TableSound } from "./table-sound";
 import { ReturnByName, ReturnNotices } from "./comeback";
 import "./styles.css";
 
@@ -369,24 +370,6 @@ function useGameSignal(code: string, beep: string | undefined) {
   return [cue, setCue] as const;
 }
 
-/** Adding ?score=log to a game's address writes what the music would do to the console. Nothing plays. */
-function useScoreLog(view?: View) {
-  const [match, setMatch] = useState<{ update(view: View): void }>();
-  useEffect(() => {
-    if (new URLSearchParams(location.search).get("score") !== "log") return;
-    let gone = false;
-    let close: (() => void) | undefined;
-    void Promise.all([import("./score"), import("../sdk/log-player")]).then(([score, { logPlayer }]) => {
-      if (gone) return;
-      const next = score.followMatch(logPlayer(score.midnightWatch, line => console.info("[score] " + line)));
-      close = next.close;
-      setMatch(next);
-    }).catch(() => { /* The table never depends on its music. */ });
-    return () => { gone = true; close?.(); };
-  }, []);
-  useEffect(() => { if (view) match?.update(view); }, [match, view]);
-}
-
 const late = "Time ran out before your answer arrived. The table used the default choice.";
 
 type RoomProps = { token: string; code: string; session?: Session | null };
@@ -402,7 +385,6 @@ function Room({ token, code, session }: RoomProps) {
   const [offer, setOffer] = useState<Membership>();
   const [voteRevision, setVoteRevision] = useState<number>();
   const [cue, setCue] = useGameSignal(code, view?.beep);
-  useScoreLog(view);
   const tokenRef = useRef(token);
   const phaseRef = useRef<View | undefined>(undefined);
   tokenRef.current = token;
@@ -635,6 +617,7 @@ function Room({ token, code, session }: RoomProps) {
       </button>
     </div>}
     {voteRevision === view.revision && <p className="vote-confirmed" role="status">Your ballot was accepted.</p>}
+    <TableSound view={view} />
     <ReturnNotices view={view} busy={busy} onAction={act} />
     <Table view={view} busy={busy} onAction={act} inspect={inspect} user={session?.user} />
   </main>;

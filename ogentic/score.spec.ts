@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type APIRequestContext, type Browser } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
@@ -156,7 +156,8 @@ test("the stand-in reports sections, layers and words the song does not know", (
   expect(warnings).toEqual(["unknown_state toString", "unknown_cue toString"]);
 });
 
-test("a game with ?score=log follows a live match, and no other game mentions it", async ({ browser, request }) => {
+/** A lobby of five guests, ready to start. */
+async function seated(browser: Browser, request: APIRequestContext) {
   const ids = Array.from({ length: 5 }, () => randomUUID());
   let view: View | undefined;
   const send = async (i: number, type: string, fields: object = {}) => {
@@ -172,14 +173,20 @@ test("a game with ?score=log follows a live match, and no other game mentions it
     await send(i, "join");
     await send(i, "confirm", { name: "Player " + i });
   }
-  const open = async (i: number, query: string) => {
+  const open = async (i: number, query: string, frame?: string) => {
     const page = await browser.newPage();
     const lines: string[] = [];
     page.on("console", message => { if (message.text().startsWith("[score]")) lines.push(message.text().slice(8)); });
     await page.addInitScript(id => localStorage.setItem("gambit-test-seat", id), ids[i]);
+    await page.route("http://localhost:3061/**", route => frame ? route.fulfill({ contentType: "text/html", body: frame }) : route.abort());
     await page.goto(`${origin}/game/${view!.code}${query}`);
     return { page, lines };
   };
+  return { send, open };
+}
+
+test("a game with ?score=log follows a live match, and no other game mentions it", async ({ browser, request }) => {
+  const { send, open } = await seated(browser, request);
   const speaker = await open(0, "?score=log");
   const phone = await open(1, "");
   await expect.poll(() => speaker.lines).toContain("section silence -> lobby");
@@ -188,10 +195,41 @@ test("a game with ?score=log follows a live match, and no other game mentions it
     "section lobby -> briefing, resolves after 45s", "cue match.start plays opening-bell"]);
   await expect(phone.page.locator(".dock")).toBeVisible();
   expect(phone.lines).toEqual([]);
+  await expect(phone.page.locator("iframe")).toHaveCount(0);
   // A reload rejoins the briefing without ringing the bell again.
   speaker.lines.length = 0;
   await speaker.page.reload();
   await expect.poll(() => speaker.lines).toContain("mix bass 0%, drums 0%");
   expect(speaker.lines.filter(l => l !== "close")).toEqual(["section silence -> briefing, resolves after 45s", "mix bass 0%, drums 0%"]);
   await Promise.all([speaker.page.close(), phone.page.close()]);
+});
+
+// Stands in for SoundSculpt's page. Logs what it is told, and unlocks on a tap as a browser requires.
+const soundPage = `<button>Play table sound here</button><script>
+  onmessage = ({ data, ports: [port], source }) => {
+    if (data.type !== "score:hello" || data.version !== 1 || source !== parent) return;
+    const tell = (event, value) => port.postMessage({ event, value });
+    port.onmessage = ({ data }) => console.info("[score] " + (data.moment?.state ?? data.name));
+    document.querySelector("button").onclick = () => tell("status", "playing");
+    tell("status", "nonsense");
+    tell("section", { to: 1 });
+    tell("status", "locked");
+  };
+</script>`;
+
+test("a game with ?score=play tells a frame what to play", async ({ browser, request }) => {
+  const { send, open } = await seated(browser, request);
+  const speaker = await open(0, "?score=play", soundPage);
+  const silent = await open(1, "?score=play");
+  await expect.poll(() => speaker.lines).toEqual(["lobby"]);
+  await speaker.page.frameLocator("iframe").getByRole("button").click();
+  await send(0, "start");
+  await expect.poll(() => speaker.lines).toEqual(["lobby", "briefing", "match.start"]);
+  // Without an answer from the other site, the frame goes away and the game carries on.
+  await expect(silent.page.locator("iframe")).toHaveCount(0, { timeout: 15_000 });
+  await expect(silent.page.locator(".dock")).toBeVisible();
+  // So does a frame that loads again, because its sound is gone.
+  await speaker.page.locator("iframe").evaluate((frame: HTMLIFrameElement) => { frame.src += "&again"; });
+  await expect(speaker.page.locator("iframe")).toHaveCount(0);
+  await Promise.all([speaker.page.close(), silent.page.close()]);
 });
