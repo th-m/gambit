@@ -66,3 +66,21 @@ Exactly sixteen individual portraits on one square canvas. High craft, dignified
 ```
 
 </details>
+
+## Later portraits
+
+[Second atlas](../../../preview/themes/table-art/wick-more.webp) · 1200 × 1200 WebP · Three rows of three equal cells, the last four empty. These five join the town at tables of more than fifteen. The Quartermaster, Pickpocket and Improviser also live in Red Mesa as different people with different powers.
+
+| Cell | Character ID | Visible cue | Ability in The Inquest |
+| ---: | --- | --- | --- |
+| 0 | `quartermaster` | Two cards lifted from a supply crate | Start the game with two extra cards. |
+| 1 | `locksmith` | A pick in an open padlock | Slip out of the Stocks. |
+| 2 | `advocate` | A raised palm and a ribboned statement | Alibis clear up to six accusations instead of three. |
+| 3 | `pickpocket` | One card slid from a purse | Take a random card when revealing a trial card of a player who survives. |
+| 4 | `improviser` | An emptied satchel and two cards | End a turn with an empty hand to draw two. |
+
+Each portrait was generated on its own at 2048 × 2048 with Seedream 5.5, using [the first atlas](../../../preview/themes/table-art/wick-cast.webp) as the style reference. They were cropped so the faces match the earlier scale, reduced to 400 × 400 cells and packed at WebP quality 85. The prompt for each was the template below with the character from the table.
+
+```text
+The reference is a sheet of sixteen portraits from one 17th-century North Atlantic town. Paint ONE NEW person for the same series, a single full-bleed square portrait filling the whole canvas, not a grid. Match the reference exactly in style: bold intaglio woodcut ink linework and fine engraved hatching over painterly gouache blocks, plain dark forest-teal brushed background, ivory and umber cloth, warm amber light from one side. Same framing: close head and shoulders, face large and bright in the upper middle, one prop held beside the chest. New character: [character and prop]. No text, letters, numbers, border, star, badge or insignia. Original fictional adult, not any person in the reference.
+```

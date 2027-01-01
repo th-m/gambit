@@ -46,3 +46,20 @@ Bottom row: imposing bald man with long handlebar mustache, black leather collar
 
 Check exactly sixteen individual square full-bleed paintings. Perfect square overall. No duplication.
 ```
+
+## Later portraits
+
+[Second atlas](../../../preview/themes/table-art/mesa-more.webp) · 800 × 800 WebP · Two rows of two equal cells. These four join the frontier at tables of more than sixteen.
+
+| Cell | Character ID | Visible cue | Ability in Last train west |
+| ---: | --- | --- | --- |
+| 0 | `quartermaster` | Three fanned cards and stacked supplies | Draw three cards instead of two. |
+| 1 | `medic` | A doctor’s bag with two green bottles | Field kits restore two health instead of one. |
+| 2 | `undertaker` | A spade and a tall black hat | Draw two cards whenever another player falls. |
+| 3 | `vigilante` | A double-barrelled shotgun | Play up to two Warning shots in a turn. |
+
+Each portrait was generated on its own at 2048 × 2048 with Seedream 5.5, using [the first atlas](../../../preview/themes/table-art/mesa-cast.webp) as the style reference. They were cropped so the faces match the earlier scale, reduced to 400 × 400 cells and packed at WebP quality 85. The prompt for each was the template below with the character from the table.
+
+```text
+The reference is a sheet of sixteen portraits from one 1870s Southwestern railroad town. Paint ONE NEW person for the same series, a single full-bleed square portrait filling the whole canvas, not a grid. Match the reference exactly in style: bold dark contour ink, intaglio hatching and textured gouache, golden-hour side light, burnt sienna, saddle brown and dusty turquoise, sunset sky with sandstone bluffs behind. Same framing: close head and shoulders, face large and bright in the upper middle, one prop held beside the chest. New character: [character and prop]. No text, letters, numbers, border, star, badge or insignia. Original fictional adult, not any person in the reference.
+```

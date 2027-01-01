@@ -4,6 +4,8 @@ import type { SetupId } from "./setup-art";
 import identities from "./themes/table-art/identities.webp";
 import wickCast from "./themes/table-art/wick-cast.webp";
 import mesaCast from "./themes/table-art/mesa-cast.webp";
+import wickMore from "./themes/table-art/wick-more.webp";
+import mesaMore from "./themes/table-art/mesa-more.webp";
 import wickCards from "./themes/table-art/wick-cards.webp";
 import mesaCards from "./themes/table-art/mesa-cards.webp";
 import { extras } from "./themes/extras";
@@ -25,6 +27,10 @@ const frontier = [
   "recluse", "scavenger", "sniper", "survivor",
   "executioner", "improviser", "inheritor", "gunslinger",
 ];
+// Characters added for larger tables have sheets of their own, three across
+// in Wick Hollow and two across in Red Mesa.
+const townMore = ["quartermaster", "locksmith", "advocate", "pickpocket", "improviser"];
+const frontierMore = ["quartermaster", "medic", "undertaker", "vigilante"];
 const other = [
   "wolf", "hunter", "hedge-witch", "cupid",
   "changeling", "usurper", "open", "quiet",
@@ -53,22 +59,23 @@ const sheets: Record<SetupId, string[]> = {
   mission: [orbit, extras],
   election: [court, extras, identities],
   hunt: [bay, extras, identities],
-  hearing: [wickCast, wickCards, identities],
-  marshal: [mesaCast, mesaCards, identities],
+  hearing: [wickCast, wickMore, wickCards, identities],
+  marshal: [mesaCast, mesaMore, mesaCards, identities],
 };
 export function TableArtLinks({ mode }: { mode: SetupId }) {
   return sheets[mode].map((url, i) => <link key={i} rel="preload" as="image" href={url} />);
 }
 
-// All four-by-four paintings have equal cells. The fourth row of the Mesa
+// The first paintings are four by four and the later casts three by three and
+// two by two, all with equal cells. The fourth row of the Mesa
 // deck is shorter. Keep the image square, inset enough to avoid adjacent art.
 function Tile({ src, slot }: { src: string; slot: number }) {
   const mesa = src === mesaCards;
-  const n = mesa ? 5 : 4;
+  const n = mesa ? 5 : src === wickMore ? 3 : src === mesaMore ? 2 : 4;
   const x = (slot % n + 0.5) / n;
   const row = Math.floor(slot / n);
   const y = mesa ? [125.5, 376, 626, 868, 1119.5][row] / 1254 : (row + 0.5) / n;
-  const crop = mesa ? 226 / 1254 : 0.244;
+  const crop = mesa ? 226 / 1254 : 0.976 / n;
   const pos = (center: number) => (100 * (center - crop / 2)) / (1 - crop) + "%";
   return (
     <span className="painted-tile" aria-hidden="true" style={{
@@ -84,6 +91,8 @@ function Tile({ src, slot }: { src: string; slot: number }) {
 export function castArt(mode: SetupId | undefined, id: string) {
   if (mode === "hearing" && town.includes(id)) return <Tile src={wickCast} slot={town.indexOf(id)} />;
   if (mode === "marshal" && frontier.includes(id)) return <Tile src={mesaCast} slot={frontier.indexOf(id)} />;
+  if (mode === "hearing" && townMore.includes(id)) return <Tile src={wickMore} slot={townMore.indexOf(id)} />;
+  if (mode === "marshal" && frontierMore.includes(id)) return <Tile src={mesaMore} slot={frontierMore.indexOf(id)} />;
   const slot = other.indexOf(id);
   if ((mode === "hunt" && slot >= 0 && slot <= 4) || (mode === "election" && id === "usurper"))
     return <Tile src={identities} slot={slot} />;
