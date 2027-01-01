@@ -1,5 +1,5 @@
 import type { World } from "./themes/shared";
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   Cat,
   Crosshair,
@@ -202,6 +202,36 @@ function stats(v: View, i: number): Stat[] {
   }
   return a;
 }
+// Shrink a name until its longest word fits on one line. Below 11px the word
+// breaks instead, so an extreme name stays readable. Tapping a seat shows it in full.
+function SeatName({ name, children }: { name: string; children: ReactNode }) {
+  const box = useRef<HTMLSpanElement>(null);
+  const word = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const outer = box.current!, text = word.current!;
+    function fit() {
+      outer.style.fontSize = "";
+      const room = outer.getBoundingClientRect().width;
+      text.classList.add("measure");
+      const longest = text.getBoundingClientRect().width;
+      text.classList.remove("measure");
+      if (!room || longest <= room) return;
+      const size = parseFloat(getComputedStyle(outer).fontSize);
+      // Leave a little slack because glyph widths do not scale exactly.
+      outer.style.fontSize = Math.max(11, Math.floor((size * room * 9.8) / longest) / 10) + "px";
+    }
+    fit();
+    const resized = new ResizeObserver(fit);
+    resized.observe(outer.parentElement!);
+    return () => resized.disconnect();
+  }, [name]);
+  return (
+    <span className="name" ref={box}>
+      {children}
+      <span ref={word}>{name}</span>
+    </span>
+  );
+}
 export function Player({ v, i, Portrait, details = false }: {
   v: View; i: number; Portrait: World["Portrait"]; details?: boolean;
 }) {
@@ -235,12 +265,11 @@ export function Player({ v, i, Portrait, details = false }: {
   if (!details)
     return (
       <>
-        <span className="name">
+        <SeatName name={who(v, i)}>
           {actor(v) === i && <Hand aria-label="Taking a turn" />}
           {face}
           {marks}
-          {who(v, i)}
-        </span>
+        </SeatName>
         {!!items.length && (
           <span className="metrics">
             {items.map((s) => (
