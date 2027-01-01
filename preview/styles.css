@@ -170,6 +170,7 @@ input::placeholder { color: #a2ad9a; opacity: 1; }
 .message { display: flex; align-items: center; gap: .55rem; margin-block: .1rem; padding: .7rem .8rem; border-radius: .55rem; background: #30372a; color: #eddfbc; font-size: .88rem; line-height: 1.5; overflow-wrap: anywhere; }
 .error { background: #492824; color: #ffd7cd; }
 .room-loading { display: grid; align-content: start; gap: 1rem; max-width: 35rem; padding-block: 2.5rem 4rem; }
+.table-sound iframe { display: block; width: 100%; height: 56px; border: 0; }
 .back-link { display: inline-flex; align-items: center; gap: .4rem; width: fit-content; color: var(--muted); font-size: .9rem; text-decoration: none; }
 .back-link:hover { color: var(--ink); }
 .room { display: grid; gap: .85rem; padding-block: 1.15rem 3rem; }
