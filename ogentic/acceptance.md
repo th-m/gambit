@@ -88,6 +88,7 @@ Test each mode in a new game. The host selects the mode before starting.
 | L08 | Intentionally leave as host with guests and eligible players present. Repeat without a successor. | Earliest eligible seated member without a pending claim inherits hosting. Settings and reservations persist. With no eligible successor the lobby closes for everyone. |
 | L09 | Race two admissions for the same identity, including a waiting membership. Reopen the browser with the same restored session. | At most one active room. Automatic recovery returns the correct lobby or match, seat and private state. A different account never inherits the seat. |
 | L10 | Keep reading an idle lobby past two hours. Repeat after a real roster change. | Reads and duplicate retries do not refresh expiry. A successful change restarts the two-hour interval. Expiry releases all members and blocks stale joins, views and retries. An in-progress game does not expire as an idle lobby. |
+| L11 | As a guest in a running game, open the room on a second phone and ask for the seat by name. Refuse it from the first phone. Ask again and approve with a wrong number, then the right one, from the first phone and as host. | A refusal or wrong number changes nothing. The new phone gets the same name, role and moves, the old phone loses the seat, and everyone is told. No view shows the number. |
 
 ## Server clock and substitute play
 

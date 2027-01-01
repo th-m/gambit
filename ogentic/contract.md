@@ -42,11 +42,23 @@ Every request has a string `id` and `type`. Give each new action a unique ID. Re
 | `join` | `code` | Enters the lobby immediately as an unconfirmed member. Existing eight-character invitations also work. The server ignores legacy admission names. |
 | `view` | `code` | Returns the authorized player's latest view, including the same seat and accepted actions after reconnect. |
 | `rejoin` | `code` | Reclaims the same seat after explicit in-game departure, while the match and reclaim right remain active. |
+| `requestReturn` | `code, name` | Ask for a guest's seat from another browser. Returns the same body as `returnStatus`. Shares the join rate limit. |
+| `returnStatus` | `code` | Returns `{code, status, number}`, where `status` is `none`, `waiting` or `approved`. Once approved, `join` takes over the seat in a lobby or a running game. |
+| `approveReturn` | `code, revision, member, number` | The seat's own phone, or the host after 15 seconds, approves the request that shows this number. |
+| `refuseReturn` | `code, revision, member` | The same players can drop every request for that seat. |
 | `leave` | `code, revision` | Returns an empty roster. In a lobby, frees membership. During play, mark the seat away and keep pending deadlines. |
 
 One active membership per authenticated identity applies immediately, including waiting for a reservation. Simultaneous admissions across rooms must serialize. Removal, intentional departure, expiry and completion free that slot. Starting or entering a different room forfeits a previous reclaim right. Closing the page or losing connectivity never sends `leave`.
 
 A lobby expires after **two hours without an accepted change**. Reads, retries and background polling cannot extend it. Stale codes and prior receipts cannot revive it. Matches in progress follow action deadlines instead.
+
+### Moving a guest's seat
+
+A guest's identity exists only in one browser, so a seat changes owner only through `requestReturn`. A seat held by an account never does, because the account can sign in again. The claimant is not a member. They receive no view, no revision events and no hint of who can answer. The number goes only to the claimant and never appears in a view. Players who can answer see `returns`, a list of `{member, opensAt, closesAt}`.
+
+The seat's current browser can answer at once. The host waits 15 seconds so that browser can refuse, unless the seat was left. If the host has left, the first other seated player answers. Nothing changes until the claimant's own `join`, which swaps the owner, removes the old browser's access and its right to `rejoin`, and keeps the name, disguise, role and submitted moves. Every seat then sees `moved`, `{member, at}`. Requests and approvals lapse after ten minutes, and a room keeps at most 20.
+
+A host who cheats could still ask for a sleeping guest's seat and approve it. The guest's phone loses the seat and the whole table is told.
 
 ## Lobby commands
 

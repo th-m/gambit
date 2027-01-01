@@ -105,6 +105,10 @@ export type View = {
   actions: string[];
   // Older matches and saved final views have no lobby or timer fields.
   reservations?: Reservation[];
+  /** Seats someone wants back from another phone, shown only to whoever can answer. */
+  returns?: { member: number; opensAt: number; closesAt: number }[];
+  /** The last seat that changed phones. */
+  moved?: { member: number; at: number };
   waiters?: WaitingPlayer[];
   meMember?: number;
   timers?: Timers;
@@ -121,7 +125,8 @@ export type GameAction = {
   tableVersion?:number;decision?:number;prompt?:string;guard?:number;
   id?: string;
   type: "create" | "join" | "view" | "leave" | "settings" | "start" | "vote" | "team" | "ability" | "skip" | "guess"
-    | "target" | "endVote" | "respond" | "confirm" | "suggest" | "reserve" | "release" | "request" | "withdraw" | "approve" | "deny" | "assign" | "remove" | "rejoin";
+    | "target" | "endVote" | "respond" | "confirm" | "suggest" | "reserve" | "release" | "request" | "withdraw" | "approve" | "deny" | "assign" | "remove" | "rejoin" | "approveReturn" | "refuseReturn";
+  number?: string;
   timers?: Timers;
   variant?: VariantConfig | null;
   wave?: number;
@@ -251,7 +256,7 @@ async function sendDecision(post: (signal: AbortSignal) => Promise<View>, signal
   }
 }
 
-async function sendCommand(token: string, action: GameAction | InspectAction | { type: "active" }, signal?: AbortSignal, until?: number) {
+async function sendCommand(token: string, action: GameAction | InspectAction | ReturnAction | { type: "active" }, signal?: AbortSignal, until?: number) {
   const url = commandEndpoint();
   const body = JSON.stringify({ id: crypto.randomUUID(), ...(["create","view","join","rejoin"].includes(action.type) ? {tableVersion:2} : {}), ...action });
   const headers = { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
@@ -317,6 +322,18 @@ function tableView(value: View): View {
     throw new Error("The game server returned an invalid theme or disguise.");
   }
   return value;
+}
+
+type ReturnAction = { type: "requestReturn"; code: string; name: string } | { type: "returnStatus"; code: string };
+export type ReturnStatus = { status: "none" | "waiting" | "approved"; number?: string };
+
+/** Ask for a seat from another phone, or check on that request. */
+export async function returnRequest(token: string, action: ReturnAction, signal?: AbortSignal): Promise<ReturnStatus> {
+  const value = await sendCommand(token, action, signal);
+  if (!["none", "waiting", "approved"].includes(value?.status) || (value.status === "waiting" && !/^\d{4}$/.test(value.number))) {
+    throw new Error("Could not check your request. Please try again.");
+  }
+  return { status: value.status, number: value.number ?? undefined };
 }
 
 export async function leaveRoom(token: string, code: string, revision: number) {

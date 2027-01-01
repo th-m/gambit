@@ -8,6 +8,7 @@ import { activeRoom, command, CommandError, inspectCatalog, isDecision, keepUnse
 import type { GameAction, InspectCatalog, Membership, View } from "./game";
 import { forgetSeat, heldSeat, resumeGuest, SeatLostError, signOut, type HeldSeat } from "./held-seat";
 import { Table } from "./table";
+import { ReturnByName, ReturnNotices } from "./comeback";
 import "./styles.css";
 
 const errorMessage = (error: unknown) => error instanceof Error ? error.message : "The action could not be completed.";
@@ -227,6 +228,19 @@ function EntryForm({ token, invitation, guest, onGuestStart, onJoined, rejoin }:
   const [code, setCode] = useState(invitation ?? "");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const [returning, setReturning] = useState(false);
+  const [refused, setRefused] = useState("");
+
+  // Only a guest without a session needs a new identity.
+  async function identity() {
+    if (token) return token;
+    if (!invitation || !supabase) throw new Error("Could not start a guest session. Please try again.");
+    onGuestStart?.();
+    const { data, error } = await supabase.auth.signInAnonymously();
+    if (error) throw error;
+    if (!data.session) throw new Error("Could not start a guest session. Please try again.");
+    return data.session.access_token;
+  }
 
   async function enter(type: "create" | "join" | "rejoin") {
     if (busy) return;
@@ -234,19 +248,12 @@ function EntryForm({ token, invitation, guest, onGuestStart, onJoined, rejoin }:
     setBusy(type);
     setError("");
     try {
-      let accessToken = token;
-      if (!accessToken && type === "join" && invitation && supabase) {
-        onGuestStart?.();
-        const { data, error } = await supabase.auth.signInAnonymously();
-        if (error) throw error;
-        accessToken = data.session?.access_token;
-      }
-      if (!accessToken) throw new Error("Could not start a guest session. Please try again.");
-      const view = await command(accessToken, { type, code: type === "rejoin" ? rejoin : type === "join" ? code : undefined });
+      const view = await command(await identity(), { type, code: type === "rejoin" ? rejoin : type === "join" ? code : undefined });
       if (view.code === invitation && onJoined) onJoined(view);
       else navigate("/game/" + view.code);
     } catch (error) {
       setError(errorMessage(error));
+      if (type === "join" && !invitation && error instanceof CommandError) setRefused(code);
       // A second tab may have joined before this one finished.
       if (token && error instanceof CommandError && (error.status === 409 || /current room/i.test(error.message))) {
         const active = await activeRoom(token).catch(() => null);
@@ -264,16 +271,19 @@ function EntryForm({ token, invitation, guest, onGuestStart, onJoined, rejoin }:
       </button>
     </div>}
     {!guest && !localGame && <p className="subtle lobby-notice">Until you confirm a name, everyone in the lobby can see your full sign-in email or phone number unless the host assigns you a name. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p>}
-    {(!invitation || invitation !== rejoin) && <form className="form-stack" onSubmit={(event) => { event.preventDefault(); void enter("join"); }}>
+    {!returning && (!invitation || invitation !== rejoin) && <form className="form-stack" onSubmit={(event) => { event.preventDefault(); void enter("join"); }}>
       {!invitation && <CodeField code={code} setCode={setCode} />}
       <button className="button button-primary" type="submit" data-testid="join-room" disabled={!!busy}>{busy === "join" ? "Joining room…" : "Join room"}<ArrowRight size={18} aria-hidden="true" /></button>
-      {guest && <p className="subtle">{invitation ? "No email needed. Use this browser to return to your seat." : "To host, sign out of your guest seat and choose a host sign-in method."}</p>}
+      {guest && <p className="subtle">{invitation ? "No email needed. This browser keeps your seat." : "To host, sign out of your guest seat and choose a host sign-in method."}</p>}
       {!invitation && !guest && <>
         <div className="divider"><span>Hosting instead?</span></div>
         <button className="button button-secondary" type="button" data-testid="create-room" disabled={!!busy} onClick={() => void enter("create")}>{busy === "create" ? "Creating room…" : "Create room"}</button>
       </>}
     </form>}
     {error && <Alert message={error} />}
+    {refused && refused === code && <p className="subtle">Had a seat in {refused} on another phone? <Link to={"/game/" + refused}>Return to it</Link></p>}
+    {invitation && invitation !== rejoin && !busy && <ReturnByName code={invitation} token={token} identity={identity}
+      onWaiting={setReturning} onReturned={view => onJoined ? onJoined(view) : navigate("/game/" + view.code)} />}
   </section>;
 }
 
@@ -295,7 +305,7 @@ function Home({ token, guest }: { token: string; guest: boolean }) {
   return <Landing>
     {membership?.expired || state?.expired
       ? <p className="message" role="status">This lobby expired after two hours of inactivity. Choose another room.</p>
-      : state?.removed && <p className="message" role="status">Your seat is no longer available.</p>}
+      : state?.removed && <p className="message" role="status">Your seat is no longer available. If it moved to another phone without you, tell your host.</p>}
     {failure ? <section className="panel entry-panel">
       <Alert message={failure} />
       <button className="button button-secondary" onClick={() => setAttempt(n => n+1)}>Check room again</button>
@@ -606,6 +616,7 @@ function Room({ token, code, session }: RoomProps) {
       </button>
     </div>}
     {voteRevision === view.revision && <p className="vote-confirmed" role="status">Your ballot was accepted.</p>}
+    <ReturnNotices view={view} busy={busy} onAction={act} />
     <Table view={view} busy={busy} onAction={act} inspect={inspect} user={session?.user} />
   </main>;
 }

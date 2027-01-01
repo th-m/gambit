@@ -210,10 +210,7 @@ impl Api {
             .to_owned();
         let actor = user.id.to_string();
         if kind == "active" {
-            return Ok(self
-                .store
-                .rpc("preview_game_active", json!({"p_actor":actor}))
-                .await?);
+            return self.active(&actor).await;
         }
         if kind == "create" {
             if user.is_anonymous {
@@ -284,6 +281,22 @@ impl Api {
             return Ok(view);
         }
 
+        if kind == "returnStatus" {
+            let snapshot = self.store.load(&code, None).await?;
+            return return_status(&snapshot, &actor);
+        }
+        if kind == "requestReturn" {
+            let name = command["name"]
+                .as_str()
+                .ok_or_else(|| ApiError::bad("Enter your player name."))?
+                .to_owned();
+            command = admission(&kind, &id, Some(&code));
+            command["name"] = json!(name);
+            // Returning takes this identity's one room, so settle that before asking.
+            if !self.active(&actor).await?["code"].is_null() {
+                return Err(ApiError::active());
+            }
+        }
         if matches!(kind.as_str(), "join" | "rejoin") {
             // Do not copy names, account details, claimed eligibility or
             // unrelated fields into admission receipts from older clients.
@@ -293,7 +306,7 @@ impl Api {
                 command["tableVersion"] = json!(2)
             }
         }
-        if matches!(kind.as_str(), "join" | "rejoin")
+        if matches!(kind.as_str(), "join" | "rejoin" | "requestReturn")
             && !self
                 .store
                 .rpc::<bool>("preview_game_allow_join", json!({ "p_actor": actor }))
@@ -305,6 +318,25 @@ impl Api {
             ));
         }
         self.submit(&code, &user, &id, &kind, &command).await
+    }
+
+    /// A seat left earlier may since have moved to the player's other phone.
+    async fn active(&self, actor: &str) -> Result<Value, ApiError> {
+        let mut found: Value = self
+            .store
+            .rpc("preview_game_active", json!({"p_actor":actor}))
+            .await?;
+        if let Some(code) = found["rejoin"].as_str().map(str::to_owned) {
+            let snapshot = self.store.load(&code, None).await?;
+            if snapshot
+                .state
+                .as_ref()
+                .is_some_and(|g| !g.can_reclaim(actor))
+            {
+                found["rejoin"] = Value::Null;
+            }
+        }
+        Ok(found)
     }
 
     async fn create(&self, user: &Actor, id: &str, table: bool) -> Result<Value, ApiError> {
@@ -386,7 +418,7 @@ impl Api {
             {
                 return Err(ApiError::bad("Reload Gambit to join this table."));
             }
-            if !matches!(kind, "join" | "rejoin") {
+            if !matches!(kind, "join" | "rejoin" | "requestReturn") {
                 game.view(actor).map_err(|_| ApiError::missing())?;
                 command
                     .get("revision")
@@ -407,7 +439,7 @@ impl Api {
                         "p_code": code, "p_actor": actor, "p_command_id": id, "p_command": gambit_rules::receipt(command),
                         "p_from_revision": revision, "p_state": game, "p_revision": game.revision,
                         "p_finished": game.finished(), "p_members": game.actors(),
-                        "p_contact": if kind == "join" { user.lobby_contact() } else { None },
+                        "p_contact": if kind == "join" && game.is_lobby() { user.lobby_contact() } else { None },
                     }),
                 )
                 .await?;
@@ -416,7 +448,16 @@ impl Api {
                 "expired" => return Err(ApiError::expired()),
                 "stale"
                     if game.has_table()
-                        || matches!(kind, "join" | "rejoin" | "vote" | "respond") =>
+                        || matches!(
+                            kind,
+                            "join"
+                                | "rejoin"
+                                | "vote"
+                                | "respond"
+                                | "requestReturn"
+                                | "approveReturn"
+                                | "refuseReturn"
+                        ) =>
                 {
                     // The losing write waited its turn on the room's row lock, so
                     // its reply already holds the table to answer. Databases
@@ -499,6 +540,17 @@ fn new_invitation() -> (String, u64) {
     (code, rng.next_u64())
 }
 
+/// A claimant is not a member. Show them their own request and nothing of the room.
+fn return_status(snapshot: &Snapshot, actor: &str) -> Result<Value, ApiError> {
+    match snapshot.status.as_str() {
+        "expired" => return Err(ApiError::expired()),
+        "missing" => return Err(ApiError::missing()),
+        _ => {}
+    }
+    let now = chrono::Utc::now().timestamp_millis() as u64;
+    Ok(snapshot.game()?.return_status(actor, now))
+}
+
 fn private_view(
     snapshot: &Snapshot,
     actor: &str,
@@ -509,6 +561,9 @@ fn private_view(
         "expired" => return Err(ApiError::expired()),
         "missing" => return Err(ApiError::missing()),
         _ => {}
+    }
+    if kind == "requestReturn" {
+        return return_status(snapshot, actor);
     }
     let game = snapshot.game()?;
     if kind == "leave" {
