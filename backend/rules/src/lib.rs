@@ -13,6 +13,7 @@ pub fn room_code(entropy: u32) -> String {
 }
 
 mod bot;
+mod comeback;
 mod lobby;
 mod table;
 mod timing;
@@ -212,6 +213,11 @@ pub struct Game {
     // Bytes preserve all 64 bits through JSON consumers that use doubles.
     random: [u8; 8],
     receipts: Vec<(String, String, Value)>,
+    // Guests asking for their seat from another phone. Never projected with actors.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    claims: Vec<comeback::Claim>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    moved: Option<comeback::Moved>,
 }
 
 fn original_host() -> u64 {
@@ -287,6 +293,8 @@ impl Game {
             log: vec![],
             random: seed.to_le_bytes(),
             receipts: vec![],
+            claims: vec![],
+            moved: None,
         })
     }
 
@@ -297,6 +305,11 @@ impl Game {
         let Some(expected) = cmd["revision"].as_u64() else {
             return false;
         };
+        // These name one request by its number, so other players' moves can't change
+        // what is being answered.
+        if matches!(cmd["type"].as_str(), Some("approveReturn" | "refuseReturn")) {
+            return expected <= self.revision && self.seat(actor).is_ok();
+        }
         if self.has_table() && !self.is_lobby() && cmd["type"] != "leave" {
             return self.table_accepts(actor, cmd, expected);
         }
@@ -571,6 +584,9 @@ impl Game {
         if self.has_table() {
             self.project_table(i, &mut view);
         }
+        if !self.finished() {
+            self.project_returns(i, &mut view);
+        }
         view
     }
 
@@ -624,10 +640,21 @@ impl Game {
             return Err("Game has finished.".into());
         }
         let kind = cmd["type"].as_str().ok_or("Invalid command.")?;
-        if !matches!(kind, "join" | "rejoin") && !self.accepts_revision(actor, cmd) {
+        if !matches!(kind, "join" | "rejoin" | "requestReturn")
+            && !self.accepts_revision(actor, cmd)
+        {
             return Err("Stale revision. Refresh the game.".into());
         }
-        if self.is_lobby() {
+        if kind == "requestReturn" {
+            self.request_return(actor, cmd, now_ms)?;
+        } else if matches!(kind, "approveReturn" | "refuseReturn") {
+            self.answer_return(actor, cmd, now_ms)?;
+        } else if let Some(member) = self
+            .approved_claim(actor, now_ms)
+            .filter(|_| kind == "join")
+        {
+            self.take_back(actor, member, eligible_host.unwrap_or(false), now_ms)?;
+        } else if self.is_lobby() {
             self.lobby_action(actor, kind, cmd, eligible_host)?;
             if kind == "start" && self.has_table() {
                 self.begin_opening(now_ms)?
@@ -641,6 +668,8 @@ impl Game {
             p.actor = p.covered.take();
             p.vote_since = None;
             self.connection(self.seat(actor)?, true, now_ms);
+        } else if kind == "join" && self.seat(actor).is_err() {
+            return Err("This game has already started.".into());
         } else {
             let i = self.seat(actor)?;
             if kind == "leave" {

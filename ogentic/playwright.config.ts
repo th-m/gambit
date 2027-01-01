@@ -7,7 +7,7 @@ const chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const shared = process.env.GAMBIT_TABLE_TEST === "2";
 const cwd=resolve(__dirname,"..");
 export default defineConfig({
-  testDir:".", testMatch:shared?["**/table.spec.ts"]:["**/variants.spec.ts", "**/lobby.spec.ts", "**/game.spec.ts", "**/hosted-auth.spec.ts", "**/sms-auth.spec.ts", "**/worlds.spec.ts", "**/ten.spec.ts", "**/busy.spec.ts", "**/live.spec.ts", "**/rejoin.spec.ts"], timeout:90000, workers:1,
+  testDir:".", testMatch:shared?["**/table.spec.ts", "**/comeback.spec.ts"]:["**/variants.spec.ts", "**/lobby.spec.ts", "**/game.spec.ts", "**/hosted-auth.spec.ts", "**/sms-auth.spec.ts", "**/worlds.spec.ts", "**/ten.spec.ts", "**/busy.spec.ts", "**/live.spec.ts", "**/rejoin.spec.ts"], timeout:90000, workers:1,
   outputDir:resolve(cwd,shared?"test-results/table":"test-results/legacy"),
   use:{baseURL:origin,trace:"retain-on-failure",screenshot:"only-on-failure",
     launchOptions:existsSync(chrome)?{executablePath:chrome}:{}},

@@ -55,7 +55,7 @@ export async function signOut(session: Session, open?: string) {
 }
 
 export class SeatLostError extends Error {
-  constructor() { super("Your earlier seat can’t be restored on this browser. Ask your host about joining again."); }
+  constructor() { super("Your earlier seat can’t be restored on this browser. Enter the room code and choose “Return to my seat”."); }
 }
 
 /** Sign back in as the guest who held the seat. */
