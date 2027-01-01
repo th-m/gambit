@@ -10,8 +10,8 @@ const { origin, apiOrigin } = ports(4417);
 const names = ["Maya", "Jules", "Robin", "Elliot", "Nina", "Theo", "Sam", "Finn", "Bartholomew", "Ines",
   "Oscar", "Priya", "Quentin", "Rosalind", "Tobias", "Uma", "Vikram", "Wendy", "Xavier", "Yolanda"];
 
-async function create(request: APIRequestContext, mode: keyof typeof defaults | "classic", size = 8) {
-  const ids = names.slice(0, size).map(() => randomUUID());
+async function create(request: APIRequestContext, mode: keyof typeof defaults | "classic", size = 8, cast = names) {
+  const ids = cast.slice(0, size).map(() => randomUUID());
   let code: string | undefined;
   async function send(i: number, type: string, fields: object = {}): Promise<View> {
     const result = await request.post(apiOrigin + "/command", {
@@ -23,7 +23,7 @@ async function create(request: APIRequestContext, mode: keyof typeof defaults | 
   }
   let v = await send(0, "create");
   code = v.code;
-  v = await send(0, "confirm", { name: names[0], revision: v.revision });
+  v = await send(0, "confirm", { name: cast[0], revision: v.revision });
   v = await send(0, "settings", {
     variant: mode === "classic" ? null : defaults[mode],
     size,
@@ -31,7 +31,7 @@ async function create(request: APIRequestContext, mode: keyof typeof defaults | 
   });
   for (let i = 1; i < size; i++) {
     v = await send(i, "join");
-    v = await send(i, "confirm", { name: names[i], revision: v.revision });
+    v = await send(i, "confirm", { name: cast[i], revision: v.revision });
   }
   v = await send(0, "start", { revision: v.revision });
   expect(v.decision?.kind).toBe("opening");
@@ -372,6 +372,52 @@ test("a full table fits a small phone in every large format", async ({ request, 
       await p.close();
     }
   }
+});
+
+test("big rosters keep each name's words whole and the Leave controls in the table's colors", async ({ request, browser }, info) => {
+  test.setTimeout(120_000);
+  const long = ["Bartholomew", "Christopher", "Alexandria", "Maximiliana Montgomery", "Jean-Baptiste", "Constantinople",
+    "Priyadarshini", "ALEXANDRINE", "Gwendolynne"];
+  const cast = names.map((name, i) => long[i - 1] ?? name);
+  await Promise.all((["classic", "mission", "hunt", "election"] as const).map(async (mode) => {
+    const g = await create(request, mode, 20, cast);
+    const p = await g.tab(browser, 19, 390);
+    try {
+      await p.getByRole("button", { name: "Ready", exact: true }).click();
+      await expect(p.locator(".roster>button")).toHaveCount(19);
+      const split = () => p.locator(".roster .name").evaluateAll((all) => all.flatMap((name) => {
+        const text = document.createTreeWalker(name, NodeFilter.SHOW_TEXT);
+        const broken: string[] = [];
+        while (text.nextNode()) {
+          const node = text.currentNode as Text;
+          for (const word of node.data.matchAll(/[^\s-]+-?/g)) {
+            const range = document.createRange();
+            range.setStart(node, word.index);
+            range.setEnd(node, word.index + word[0].length);
+            if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1) broken.push(word[0]);
+          }
+        }
+        return broken;
+      }));
+      await expect.poll(split, { message: mode }).toEqual([]);
+      // The fit follows the column width, as when a phone is turned.
+      await p.setViewportSize({ width: 360, height: 740 });
+      await expect.poll(split, { message: mode + " narrow" }).toEqual([]);
+      const smallest = await p.locator(".roster .name").evaluateAll((all) =>
+        Math.min(...all.map((name) => parseFloat(getComputedStyle(name).fontSize))));
+      expect(smallest).toBeGreaterThanOrEqual(11);
+
+      await expect(p.locator(".leave-game")).toHaveCSS("box-shadow", "none");
+      const leave = p.getByTestId("leave-game");
+      const rest = await leave.evaluate((b) => getComputedStyle(b).backgroundColor);
+      await leave.hover();
+      await leave.evaluate((b) => Promise.all(b.getAnimations().map((a) => a.finished)));
+      await expect(leave).toHaveCSS("background-color", rest);
+      await p.screenshot({ path: info.outputPath(mode + "-names.png"), fullPage: true });
+    } finally {
+      await p.close();
+    }
+  }));
 });
 
 test("Inquest explains the seven-second lock to lone and partnered Witches", async ({ request, page }) => {
