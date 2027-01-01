@@ -290,6 +290,11 @@ body:has(.skin-mission) {
   gap: 0.38rem;
   justify-content: center;
 }
+.shared-table .name .measure {
+  flex: none;
+  width: min-content;
+  overflow-wrap: normal;
+}
 .shared-table .name svg,
 .shared-table .effect svg,
 .shared-table .record > svg {
@@ -817,11 +822,17 @@ body:has(.skin-mission) {
   margin-top: 1rem;
   background: transparent;
   border: 0;
+  box-shadow: none;
 }
-.shared-table .leave-game .button.button-secondary {
+/* Hover is listed because each world paints its own light hover color. */
+.shared-table .leave-game .button.button-secondary,
+.shared-table .leave-game .button.button-secondary:hover:not(:disabled) {
   background: var(--tile);
   color: var(--ink);
   border-color: var(--line);
+}
+.shared-table .leave-game .button.button-secondary:hover:not(:disabled) {
+  border-color: var(--light);
 }
 @media (max-width: 600px) {
   .room:has(.shared-table) {
@@ -843,6 +854,9 @@ body:has(.skin-mission) {
   .skin-hunt .roster,
   .skin-election .roster {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .shared-table .roster button {
+    padding-inline: 0.24rem;
   }
   .shared-table .name {
     font-size: 1rem;
