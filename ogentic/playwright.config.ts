@@ -13,6 +13,6 @@ export default defineConfig({
     launchOptions:existsSync(chrome)?{executablePath:chrome}:{}},
   webServer: {
     command: "bun run preview:local", cwd,
-    url: origin+"/version.json", env:{GAMBIT_LOCAL_PORT:String(web),...(shared?{}:{GAMBIT_LEGACY_ROOMS:"1"})}, timeout: 240000, reuseExistingServer: false,
+    url: origin+"/version.json", env:{GAMBIT_LOCAL_PORT:String(web),VITE_SOUNDSCULPT_KEY:"test-key",...(shared?{}:{GAMBIT_LEGACY_ROOMS:"1"})}, timeout: 240000, reuseExistingServer: false,
   }
 });

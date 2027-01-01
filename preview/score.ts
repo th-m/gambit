@@ -1,7 +1,6 @@
 // What the table's music may know about a match, and how The midnight watch uses it.
 import type { View } from "./game";
-import { createScore, type ScorePlayer, type Scene } from "../sdk/score";
-import type { ScoreMap } from "../sdk/log-player";
+import { createScore, type ScoreMap, type ScorePlayer, type Scene } from "@soundsculpt/sdk";
 
 /**
  * Facts the whole table can already see. Everything below reads only this, so a role, a

@@ -51,6 +51,22 @@ The hosted sign-in control uses [Google’s official web button](https://develop
 - Set the vote, team choice and character clocks separately from 5 to 300 seconds. Defaults are 30, 60 and 30. Reference Werewolf adds a day discussion clock, which defaults to 180 seconds. A missed required move gets one bot decision. Closing a tab leaves control with you. Reopen the home page with the same session to resume. A deliberate **Leave game** marks your seat as a bot until you rejoin. Joining another table ends the right to reclaim that seat.
 - Each player has one active room, including while waiting. **Leave lobby** frees your membership. If the host leaves, the next eligible signed-in player takes over. The lobby closes if nobody qualifies. After two hours without a change, a lobby expires even when tabs continue polling. The database checks expiry on access and clears expired memberships lazily.
 
+## Table sound
+
+Music for The midnight watch comes from the SoundSculpt SDK, `@soundsculpt/sdk`. [`preview/score.ts`](preview/score.ts) says what the music may know. Only the fields of `PublicTable` can reach it.
+
+- Add `?score=log` to a game's address and open the console to read what the music would do. It makes no sound and needs no key.
+- Add `?score=play` at a local table for a sound button. Hosted builds ignore it.
+
+`?score=play` needs an access key from SoundSculpt for this table's address, such as `http://127.0.0.1:4317`. Without one there is no button. For now it also needs SoundSculpt's prototype running on the same computer. In `sound-sculpt/mono-repo`, [make an issuer and a key](https://github.com/sound-sculpt/mono-repo/blob/claude/soundsculpt-sdk/business/public/sdk/util-access-key/README.md), then start both:
+
+```sh
+VITE_SDK_KEY_ISSUERS=<issuer> bun run prototype    # mono-repo, business/public/audio/host-score-playback
+VITE_SOUNDSCULPT_KEY=<key> bun run preview:local   # this checkout
+```
+
+The SDK is a file in `vendor/` until it is published. To update it, run `bun run pack` in the monorepo's `product/public/sdk/util-client`, copy the file here and run `npm install ./vendor/<file>`.
+
 ## Exercise SMS without sending a text
 
 The `/sms` registration form stays on-device. When paused, the separate hosted `/sms-preview` flow accepts only the displayed fictional number. Each explicit request calls the Rust API at `POST /sms/consent`. It validates the origin, request UUID, consent version, number and acceptance. A service-only database function writes the server time, release, wording, purpose, page, keyed number fingerprint and paused status. No player identity, raw number, code or session is stored in the receipt. Replaying the same request ID is idempotent. The server accepts up to 30 new preview requests per minute and 500 per day across the demo. Each new request removes test records older than seven days.

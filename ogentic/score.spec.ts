@@ -8,8 +8,7 @@ import { ports } from "./ports";
 import defaults from "../preview/variant-defaults.json";
 import type { View } from "../preview/game";
 import { cuesBetween, followMatch, midnightWatch, publicTable, sceneFor, type PublicTable } from "../preview/score";
-import { createScore, type Report, type ScorePlayer } from "../sdk/score";
-import { logPlayer } from "../sdk/log-player";
+import { createScore, logPlayer, type Report, type ScorePlayer } from "@soundsculpt/sdk";
 
 const { origin, apiOrigin } = ports(4417);
 
@@ -207,7 +206,7 @@ test("a game with ?score=log follows a live match, and no other game mentions it
 // Stands in for SoundSculpt's page. Logs what it is told, and unlocks on a tap as a browser requires.
 const soundPage = `<button>Play table sound here</button><script>
   onmessage = ({ data, ports: [port], source }) => {
-    if (data.type !== "score:hello" || data.version !== 1 || source !== parent) return;
+    if (data.type !== "score:hello" || data.version !== 1 || data.key !== "test-key" || source !== parent) return;
     const tell = (event, value) => port.postMessage({ event, value });
     port.onmessage = ({ data }) => console.info("[score] " + (data.moment?.state ?? data.name));
     document.querySelector("button").onclick = () => tell("status", "playing");
