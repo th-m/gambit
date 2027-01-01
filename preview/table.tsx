@@ -25,12 +25,6 @@ function WorldPicker({ selected, choose, busy }: { selected: Theme; choose: (nex
     </label>)}</div>
   </fieldset>;
 }
-// Each world draws ten disguises. Seats past the tenth wear them again in other
-// colors, with the seat's number, until they have art of their own.
-function SeatArt({ Disguise, slot }: { Disguise: World["Disguise"]; slot: number }) {
-  if (slot <= 10) return <Disguise slot={slot} />;
-  return <span className="seat-recolored"><Disguise slot={slot - 10} /><b>{slot}</b></span>;
-}
 function seatLabel(view: View, index: number) {
   const player = view.players[index];
   return player.name + (view.players.filter(p => p.name === player.name).length > 1 ? " · #" + (player.disguise ?? index + 1) : "");
@@ -97,7 +91,7 @@ function Roster({ view, world: { Disguise, Portrait, characters } }: { view: Vie
     <div className="panel-heading"><Users size={18} aria-hidden="true" /><h2>{{court:"The assembly", orbit:"Crew manifest", bay:"In the harbor", spy:"Field agents"}[view.theme ?? "court"]}</h2><span className="seat-total">{occupied}/{view.size}</span></div>
     <ul className="seat-list">
       {view.players.map((player, index) => <li key={player.disguise ?? index} data-disguise={player.disguise ?? index+1} className={`seat ${player.alive ? "" : "seat-eliminated"} ${index === view.me ? "seat-self" : ""}`}>
-        <span className="seat-avatar" aria-hidden="true"><SeatArt Disguise={Disguise} slot={player.disguise ?? index+1} /></span>
+        <span className="seat-avatar" aria-hidden="true"><Disguise slot={player.disguise ?? index+1} /></span>
         <div className="seat-name">
           <strong>{seatLabel(view,index)}{index === view.me && <span className="you">You</span>}</strong>
           <span className="seat-note">{[
@@ -369,7 +363,7 @@ function GameActions({ view, busy, onAction, world: {Ballot, Disguise} }: TableP
           className="button button-secondary team-option" aria-pressed={selected.includes(seat)}
           disabled={busy || (selected.length >= view.missionSize && !selected.includes(seat))}
           onClick={() => setTeam((current) => current.includes(seat) ? current.filter((item) => item !== seat) : [...current, seat])}>
-          <span className="team-art" aria-hidden="true"><SeatArt Disguise={Disguise} slot={player.disguise ?? seat+1} /></span>
+          <span className="team-art" aria-hidden="true"><Disguise slot={player.disguise ?? seat+1} /></span>
           {selected.includes(seat) && <Check size={17} aria-hidden="true" />}{seatLabel(view,seat)}
         </button>)}
       </div>

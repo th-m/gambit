@@ -110,9 +110,10 @@ test("twenty seats wear twenty different disguises in every world", async ({ pag
     const shown = await seats.evaluateAll(rows => rows.map(row => {
       const avatar = row.querySelector(".seat-avatar")!;
       if (!avatar.querySelector<SVGSVGElement>("svg")?.getBoundingClientRect().width) throw Error("Missing disguise");
-      return avatar.innerHTML;
+      // Gradient ids differ on every seat, so compare the drawing without them.
+      return avatar.innerHTML.replace(/(id="|url\(#)[^-)"]*-/g, "$1").replace(/data-mask="[^"]*"/, "");
     }));
-    expect(new Set(shown).size).toBe(20);
+    expect(new Set(shown).size, theme).toBe(20);
     await checkLayout(page);
     await page.screenshot({ path: info.outputPath(theme + "-twenty.png"), fullPage: true });
   }

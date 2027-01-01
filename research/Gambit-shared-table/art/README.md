@@ -10,8 +10,8 @@ Use the [55-screen design reference](../Gambit-QA.html) to compare the six prese
 | The silent crew | Dead Air | All 11 crew portraits are available. The default roster uses Seer, Assassin, Villager and Minion. The Saboteur shown in the design is optional. | [Crew](agents-and-crew.md) |
 | Orders under seal | The Velvet Court | 11 masks plus a crowned Usurper. The active Captain and Deputy have independent badges. Open and Quiet orders have different wax seals. | [Court](court-and-bay.md) |
 | The midnight watch | Bramble Bay | 11 village portraits plus Wolf, Hunter, Hedge Witch, Cupid and Changeling. A six-point badge identifies the elected Sheriff. | [Village](court-and-bay.md) |
-| The inquest | Wick Hollow | 15 public portraits stay fixed through trial changes. The private identity sits beside the public ability in the opening. | [Town](wick-cast.md) · [15 cards](cards.md#the-inquest--wick-hollow) |
-| Last train west | Red Mesa Junction | 16 public portraits describe powers. The Marshal’s five-point star identifies a public office. The remaining allegiances stay private during play. | [Frontier](mesa-cast.md) · [22 cards](cards.md#last-train-west--red-mesa-junction) |
+| The inquest | Wick Hollow | 20 public portraits stay fixed through trial changes. The private identity sits beside the public ability in the opening. | [Town](wick-cast.md) · [15 cards](cards.md#the-inquest--wick-hollow) |
+| Last train west | Red Mesa Junction | 20 public portraits describe powers. The Marshal’s five-point star identifies a public office. The remaining allegiances stay private during play. | [Frontier](mesa-cast.md) · [22 cards](cards.md#last-train-west--red-mesa-junction) |
 
 For custom lineups, see [all 109 character symbols](catalog.md). The symbol is a cue. Check the ability text for the current game when a role appears in multiple presets. The [character renderer](../../../preview/character-art.tsx) uses the preset and character ID to select an illustration.
 
@@ -26,12 +26,14 @@ For custom lineups, see [all 109 character symbols](catalog.md). The symbol is a
 
 ## Artwork and prompts
 
-Five original WebP sheets contain 84 assigned pictures. The remaining five cells are unused. The [sheet map](../../../preview/illustrations.tsx) contains the exact crop positions. The [checksums](../../../preview/themes/checksums.json) cover the runtime files.
+Seven original WebP sheets contain 93 assigned pictures. The remaining nine cells are unused. The [sheet map](../../../preview/illustrations.tsx) contains the exact crop positions. The [checksums](../../../preview/themes/checksums.json) cover the runtime files.
 
 | Runtime sheet | Assigned pictures | Generation record |
 | --- | ---: | --- |
 | [Wick Hollow cast](../../../preview/themes/table-art/wick-cast.webp) | 15 | [Portrait prompt](wick-cast.md#generation-record) |
 | [Red Mesa cast](../../../preview/themes/table-art/mesa-cast.webp) | 16 | [Portrait prompt](mesa-cast.md#final-prompt) |
+| [Wick Hollow, seats past fifteen](../../../preview/themes/table-art/wick-more.webp) | 5 | [Later portraits](wick-cast.md#later-portraits) |
+| [Red Mesa, seats past sixteen](../../../preview/themes/table-art/mesa-more.webp) | 4 | [Later portraits](mesa-cast.md#later-portraits) |
 | [Wick Hollow deck](../../../preview/themes/table-art/wick-cards.webp) | 15 | [Card prompt](cards.md#wick-hollow) |
 | [Red Mesa deck](../../../preview/themes/table-art/mesa-cards.webp) | 22 | [Card prompt](cards.md#red-mesa-junction) |
 | [Identities and orders](../../../preview/themes/table-art/identities.webp) | 16 | [Shared sheet prompt](#shared-sheet-prompt) |
