@@ -101,6 +101,16 @@ const equipment = [
   <><circle cx="20" cy="22" r="12"/><path d="M17 5h6M20 5v5m10 4 3-4M20 15v8l-5 2"/></>,
   <><path d="M7 28V17a13 13 0 0 1 26 0v11M6 18h8v13H6zm20 0h8v13h-8zM26 31l-5 4h-5"/></>,
   <><path d="M7 19V9h26v10M7 27v5h26v-5M11 19v8m5-8v8m6-8v8m7-8v8M7 14h26"/><circle cx="20" cy="9" r="4"/></>,
+  <><path d="M4 20a16 14 0 0 1 32 0q-4-4-8 0-4-4-8 0-4-4-8 0-4-4-8 0zM20 6V3m0 17v11q0 4 4 4t4-4"/></>,
+  <><circle cx="12" cy="12" r="8"/><circle cx="11" cy="11" r="1.5"/><path d="m18 18 16 16M26 26l4-4m0 8 4-4"/></>,
+  <><path d="M3 25q17 10 34 0M10 27l2-16q4-4 8-1 4-3 8 1l2 16M11 20q9 4 18 0"/></>,
+  <><path d="M4 15v-2q0-6 6-6h20q6 0 6 6v3h-7v-4H11v4H4zM13 17 7 33h26l-6-16"/><circle cx="20" cy="25" r="4"/></>,
+  <><circle cx="19" cy="19" r="14"/><circle cx="19" cy="11" r="3"/><circle cx="11" cy="19" r="3"/><circle cx="27" cy="19" r="3"/><circle cx="19" cy="27" r="3"/><path d="M19 33h17"/></>,
+  <><rect x="7" y="17" width="26" height="18" rx="3"/><path d="M12 17v-4a8 8 0 0 1 16 0v4M20 24v5"/></>,
+  <><path d="M4 17a16 13 0 0 1 32 0zM4 17l13 13m19-13L23 30M15 17l3 13m7-13-3 13M15 30h10v6H15z"/></>,
+  <><path d="M7 9a17 17 0 0 0 23 22zM18 20l8-8M17 31l-3 5m-6 0h17"/><circle cx="28" cy="10" r="3"/></>,
+  <><rect x="8" y="4" width="24" height="32" rx="3"/><circle cx="20" cy="16" r="7"/><path d="M13 16h14M20 9q-5 7 0 14 5-7 0-14M14 30h12"/></>,
+  <><path d="m25 4 11 11-15 15-15 5 5-15zM21 8l11 11M6 35l10-10"/></>,
 ];
 
 export function Disguise({ slot }: { slot: number }) {

@@ -352,6 +352,15 @@ test("a full table fits a small phone in every large format", async ({ request, 
     try {
       await p.getByRole("button", { name: "Ready", exact: true }).click();
       await expect(p.locator(".roster>button")).toHaveCount(size - 1);
+      if (mode === "hearing" || mode === "marshal") {
+        // Twenty seats deal every public character once, each with a painting.
+        const art = await p.locator(".roster .painted-tile").evaluateAll((tiles) => tiles.map((node) => {
+          const css = getComputedStyle(node);
+          return css.backgroundImage + css.backgroundPosition;
+        }));
+        expect(new Set(art).size).toBe(size - 1);
+        await expect(p.locator(".roster .character-symbol")).toHaveCount(0);
+      }
       if (mode === "marshal") {
         // The seat on the Marshal’s right waits the longest.
         const marshal = g.start.variantView!.table!.marshal!;
