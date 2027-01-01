@@ -80,6 +80,9 @@ impl Rooms {
 
     fn response(&self, actor: &str, code: &str, kind: &str) -> Result<Json<Value>, Error> {
         let game = &self.games.get(code).ok_or_else(missing)?.game;
+        if matches!(kind, "requestReturn" | "returnStatus") {
+            return Ok(Json(game.return_status(actor, clock())));
+        }
         if kind == "leave" {
             return Ok(Json(
                 json!({"code":code,"revision":game.revision,"phase":"lobby","host":0,"me":0,"size":0,"mode":"single","players":[],"leader":0,"round":0,"good":0,"evil":0,"rejections":0,"missionSize":0,"team":[],"actions":[],"log":[]}),
@@ -122,7 +125,7 @@ impl Rooms {
             return self.response(actor, code, kind);
         }
         let entering = matches!(kind, "create" | "join" | "rejoin");
-        if entering && self.active(actor).is_some() {
+        if (entering || kind == "requestReturn") && self.active(actor).is_some() {
             return Err(reject("Leave your current room first."));
         }
         let eligible = cmd["guest"] != true;
@@ -173,14 +176,14 @@ impl Rooms {
                     }
                 }
             }
-            if kind == "view" {
+            if matches!(kind, "view" | "returnStatus") {
                 return self.response(actor, &code, kind);
             }
             if kind == "rejoin" && self.rejoin.get(actor) != Some(&code) {
                 return Err(missing());
             }
             let room = self.games.get_mut(&code).ok_or_else(missing)?;
-            if !entering && !room.game.accepts_revision(actor, &cmd) {
+            if !entering && kind != "requestReturn" && !room.game.accepts_revision(actor, &cmd) {
                 return Err((
                     StatusCode::CONFLICT,
                     Json(json!({"error":"Stale revision"})),

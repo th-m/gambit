@@ -9,7 +9,7 @@ pub(super) struct Reservation {
     name: String,
 }
 
-fn key(label: &str) -> String {
+pub(super) fn key(label: &str) -> String {
     label
         .split_whitespace()
         .collect::<Vec<_>>()
@@ -108,7 +108,7 @@ impl Game {
         let actions = seat
             .map(|i| self.actions(i))
             .unwrap_or_else(|| vec!["leave"]);
-        Ok(json!({
+        let mut view = json!({
             "code":self.code, "revision":self.revision, "phase":self.phase,
             "host":self.host_index(), "me":seat.map_or(-1, |i| i as i32), "meMember":me.member,
             "humanOnly":self.humans_required(), "classicBots":!self.human_only,
@@ -119,7 +119,11 @@ impl Game {
             "actions":actions, "canStart":self.ready(),
             "leader":0, "round":0, "good":0, "evil":0, "rejections":0,
             "missionSize":0, "team":[], "log":[]
-        }))
+        });
+        if let Some(i) = seat {
+            self.project_returns(i, &mut view);
+        }
+        Ok(view)
     }
 
     /// Overlay only on already-authorized lobby rows, never in saved game state.

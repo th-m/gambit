@@ -141,3 +141,23 @@ html:has(.lobby-dock) { scroll-padding-bottom: calc(7rem + var(--badge, 0px)); }
 .shared-lobby {display:grid;gap:1rem;min-width:0}
 .shared-lobby>.panel:first-child{padding:1rem}
 .shared-lobby .host-tools,.shared-lobby .game-settings{min-width:0}
+.comeback .button { justify-self: start; }
+.return-number { font-size: 2.6rem; font-weight: 700; letter-spacing: .3em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.return-request { display: grid; gap: .75rem; padding: 1rem; overflow-wrap: anywhere; }
+.return-request p { margin: 0; }
+.return-answer { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; }
+.return-answer label { flex: 0 0 7rem; }
+.return-answer input { width: 100%; letter-spacing: .2em; font-variant-numeric: tabular-nums; }
+.return-bar { justify-content: space-between; }
+.return-bar .button { flex: none; min-height: 44px; }
+/* Errors sit at the top edge, so leave room for one above the open request. */
+.room:has(.shared-table) > .return-request {
+  position: fixed;
+  z-index: 99;
+  top: 4.6rem;
+  left: 5%;
+  right: 5%;
+  margin: auto;
+  width: min(90%, 36rem);
+  height: fit-content;
+}

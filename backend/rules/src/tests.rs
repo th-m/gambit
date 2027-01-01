@@ -704,6 +704,7 @@ fn solo_mixed_and_full_human_matches_finish_across_all_sizes_and_modes() {
     assert!(eliminated_solo);
 }
 
+mod comebacks;
 mod large_rooms;
 mod live_table;
 mod lobby_changes;
