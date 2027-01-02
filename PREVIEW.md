@@ -66,7 +66,7 @@ The midnight watch on the reference rules can have music, from the SoundSculpt S
 
 Day is silent until tension reaches 0.66, which is four of eight left alive. The text beside the button then says that the quiet is on purpose.
 
-To change the music, replace `score` and `score-music.ts` and keep the names in `game`. The SDK is a file from SoundSculpt, `vendor/soundsculpt-sdk-0.6.0.tgz`. It isn't in this repository, so put it there before `npm ci`. To update it, run `npm install ./vendor/<file>`. Browsers play the sound only on `https` or on this computer, so a phone needs a hosted build.
+To change the music, replace `score` and `score-music.ts` and keep the names in `game`. The SDK is a file from SoundSculpt, `vendor/soundsculpt-sdk-0.7.0.tgz`. It isn't in this repository, so put it there before `npm ci`. To update it, run `npm install ./vendor/<file>`. Browsers play the sound only on `https` or on this computer, so a phone needs a hosted build.
 
 To try a match alone, open a lobby of The midnight watch and run `bun ogentic/fill-seats.ts <room code> <guests>`. Simulated guests take the empty seats and answer at random until the match ends.
 

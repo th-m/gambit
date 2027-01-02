@@ -187,7 +187,7 @@ test("a game with ?score=play sounds after a tap, without a key or another site"
   await button.click();
   await expect.poll(peak, { timeout: 15_000 }).toBeGreaterThan(0.001);
   expect(outside).toEqual([]);
-  console.log(lines);
+  expect(lines).toEqual([]);
   await page.screenshot({ path: test.info().outputPath("table.png") });
   await page.close();
 });

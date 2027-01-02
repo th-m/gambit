@@ -20,6 +20,7 @@ export function TableSound({ view }: { view: View }) {
   const [match, setMatch] = useState<Match>();
   const [status, setStatus] = useState<ScoreStatus | "unavailable">("loading");
   const [attempt, setAttempt] = useState(0);
+  const [muted, setMuted] = useState(false);
   useEffect(() => {
     if (!mode) return;
     let gone = false;
@@ -31,6 +32,7 @@ export function TableSound({ view }: { view: View }) {
     ]).then(([rules, { Score }, sound]) => {
       if (gone) return;
       next = rules.followMatch(sound ? sound[0].createPlayer(sound[1].placeholderMusic) : Score.log(line => console.info("[score] " + line)));
+      next.live.muted = muted;
       next.live.on("status", setStatus);
       next.live.on("refused", ({ reason, subject }) => console.info(`[score] refused ${subject}: ${reason}`));
       setStatus(next.live.status);
@@ -52,17 +54,25 @@ export function TableSound({ view }: { view: View }) {
   const table = score?.publicTable(view);
   if (mode !== "play" || (score && !table)) return null;
   const broken = status === "failed" || status === "unavailable";
-  const on = status === "playing" || status === "interrupted";
+  const started = status === "playing" || status === "interrupted";
+  const on = started && !muted;
+  // A muted score keeps its place in the music. Only the first tap has to start it.
+  function toggle() {
+    if (broken) return setAttempt(attempt + 1);
+    if (!match) return;
+    match.live.muted = on;
+    setMuted(on);
+    if (!started) match.live.resume();
+  }
   return <div className="table-sound">
-    <button type="button" className="button button-secondary button-small" disabled={!match && !broken}
-      onClick={() => broken ? setAttempt(attempt + 1) : on ? match?.live.pause() : match?.live.resume()}>
+    <button type="button" className="button button-secondary button-small" disabled={!match && !broken} onClick={toggle}>
       {on ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
       {broken ? "Try the sound again" : on ? "Mute table sound" : "Play table sound"}
     </button>
     <span className="subtle" role="status">{
       broken ? "The sound stopped. The game goes on."
-      : status === "interrupted" ? "Another app or call has the sound."
-      : status === "playing" && table && score?.isQuietOnPurpose(score.factsOf(table)) ? "Quiet on purpose while the table talks."
+      : on && status === "interrupted" ? "Another app or call has the sound."
+      : on && table && score?.isQuietOnPurpose(score.factsOf(table)) ? "Quiet on purpose while the table talks."
       : on ? "Sound is on. This is test music."
       : ""}</span>
   </div>;
