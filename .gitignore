@@ -22,3 +22,6 @@ google-oauth-client.json
 /test-results/
 /playwright-report/
 /supabase/.temp/
+
+# The SoundSculpt SDK. This repository is public, and the SDK is not.
+/vendor/

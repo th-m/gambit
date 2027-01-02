@@ -29,6 +29,12 @@ body:has(.skin-mission) {
   width: min(90%, 36rem);
   font-size: 0.9rem;
 }
+.room:has(.shared-table) > .table-sound {
+  padding-block: 0.25rem;
+}
+.room:has(.shared-table) > .table-sound .subtle {
+  color: #cbbfc6;
+}
 .shared-table {
   --ink: #fff5df;
   --dim: #cbbfc6;
