@@ -17,8 +17,8 @@ const level = (id: string, stage: "role" | "section", name: string, value: numbe
   ({ type: "number", id, address: { kind: "mix", stage, id: name, parameter: "gain" }, unit: "ratio", min: 0, max: 1, default: value }) as const;
 const section = (id: typeof moments[number], half: 0 | 1) =>
   ({ id, composition: "placeholder", startTick: half * phrase, lengthTicks: phrase }) as const;
-/** A result plays twice and then rests. Its hit lands on its first beat, and moves with it. */
-const result = { passes: 2, ending: true, entryCues: ["final-hit"] } as const;
+/** A result plays twice and then rests. The event `match.end` has its hit, so a draw gets one too. */
+const result = { passes: 2, ending: true } as const;
 const into = (id: typeof moments[number], sound: string, beats: number, from?: typeof moments[number]) =>
   ({ id: `${from ?? "any"}-to-${id}`, ...(from && { from }), to: id, boundary: "beat",
     fadeOut: { kind: "ms", ms: 400 }, swell: { sound, length: { kind: "ticks", ticks: beats * beat } } }) as const;
@@ -30,7 +30,7 @@ const hit = (id: string, priority: number, gainDb: number) =>
 export const score = {
   contractVersion: 1,
   id: "midnight-watch",
-  revision: "placeholder-1",
+  revision: "placeholder-2",
   compositions: [{ id: "placeholder", beatsPerMinute: 120 }],
   sections: [
     section("lobby", 0), section("briefing", 1), section("night", 1), section("day", 0), section("vote", 1),
@@ -52,13 +52,14 @@ export const score = {
       set: [{ target: "day-level", value: constant(light), fade: { kind: "ms", ms: 1500 } }] },
   ],
   // Each swell sounds like the moment it leads into. Day and vote alternate, so theirs are short.
+  // Its length is also where the peak lies in its recording.
   transitions: [
-    into("vote", "swell-vote", 2, "day"), into("day", "swell-day", 2, "vote"),
+    into("vote", "swell-vote-short", 2, "day"), into("day", "swell-day-short", 2, "vote"),
     into("briefing", "swell-vote", 4), into("night", "swell-night", 4), into("day", "swell-day", 4),
     into("vote", "swell-vote", 4), into("good", "swell-day", 4), into("evil", "swell-night", 4),
   ],
   cueGroups: [{ id: "hits" }],
-  cues: [hit("opening-hit", 5, -8), hit("elimination", 10, -4), hit("final-hit", 20, 0)],
+  cues: [hit("opening-hit", 5, -8), hit("elimination", 10, -4), hit("final-hit", 20, -4)],
 } as const satisfies ScoreConfigInput;
 
 /** What the game says, and what each of those does. */

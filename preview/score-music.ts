@@ -30,6 +30,8 @@ export const placeholderMusic: Music = {
     ...starterMusic.recordings,
     "swell-night": () => swell(2, [33, 40, 45], 0.03), // Low and dark.
     "swell-day": () => swell(2, [64, 71, 76], 0.5), // High and open.
+    "swell-day-short": () => swell(1, [64, 71, 76], 0.5),
     "swell-vote": () => swell(2, [45, 52, 57], 0.15),
+    "swell-vote-short": () => swell(1, [45, 52, 57], 0.15),
   },
 };

@@ -68,6 +68,8 @@ Day is silent until tension reaches 0.66, which is four of eight left alive. The
 
 To change the music, replace `score` and `score-music.ts` and keep the names in `game`. The SDK is a file from SoundSculpt, `vendor/soundsculpt-sdk-0.6.0.tgz`. It isn't in this repository, so put it there before `npm ci`. To update it, run `npm install ./vendor/<file>`. Browsers play the sound only on `https` or on this computer, so a phone needs a hosted build.
 
+To try a match alone, open a lobby of The midnight watch and run `bun ogentic/fill-seats.ts <room code> <guests>`. Simulated guests take the empty seats and answer at random until the match ends.
+
 ## Exercise SMS without sending a text
 
 The `/sms` registration form stays on-device. When paused, the separate hosted `/sms-preview` flow accepts only the displayed fictional number. Each explicit request calls the Rust API at `POST /sms/consent`. It validates the origin, request UUID, consent version, number and acceptance. A service-only database function writes the server time, release, wording, purpose, page, keyed number fingerprint and paused status. No player identity, raw number, code or session is stored in the receipt. Replaying the same request ID is idempotent. The server accepts up to 30 new preview requests per minute and 500 per day across the demo. Each new request removes test records older than seven days.
