@@ -8,6 +8,7 @@ import { activeRoom, command, CommandError, inspectCatalog, isDecision, keepUnse
 import type { GameAction, InspectCatalog, Membership, View } from "./game";
 import { forgetSeat, heldSeat, resumeGuest, SeatLostError, signOut, type HeldSeat } from "./held-seat";
 import { Table } from "./table";
+import { TableSound } from "./table-sound";
 import { ReturnByName, ReturnNotices } from "./comeback";
 import "./styles.css";
 
@@ -616,6 +617,7 @@ function Room({ token, code, session }: RoomProps) {
       </button>
     </div>}
     {voteRevision === view.revision && <p className="vote-confirmed" role="status">Your ballot was accepted.</p>}
+    <TableSound view={view} />
     <ReturnNotices view={view} busy={busy} onAction={act} />
     <Table view={view} busy={busy} onAction={act} inspect={inspect} user={session?.user} />
   </main>;

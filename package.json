@@ -25,6 +25,7 @@
     "@radix-ui/react-slot": "^1.2.4",
     "@react-router/fs-routes": "^7.13.0",
     "@react-router/node": "^7.13.0",
+    "@soundsculpt/sdk": "file:vendor/soundsculpt-sdk-0.7.0.tgz",
     "@supabase/ssr": "^0.8.0",
     "@supabase/supabase-js": "^2.91.1",
     "class-variance-authority": "^0.7.1",

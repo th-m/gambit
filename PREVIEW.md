@@ -51,6 +51,25 @@ The hosted sign-in control uses [Google’s official web button](https://develop
 - Set the vote, team choice and character clocks separately from 5 to 300 seconds. Defaults are 30, 60 and 30. Reference Werewolf adds a day discussion clock, which defaults to 180 seconds. A missed required move gets one bot decision. Closing a tab leaves control with you. Reopen the home page with the same session to resume. A deliberate **Leave game** marks your seat as a bot until you rejoin. Joining another table ends the right to reclaim that seat.
 - Each player has one active room, including while waiting. **Leave lobby** frees your membership. If the host leaves, the next eligible signed-in player takes over. The lobby closes if nobody qualifies. After two hours without a change, a lobby expires even when tabs continue polling. The database checks expiry on access and clears expired memberships lazily.
 
+## Table sound
+
+The midnight watch on the reference rules can have music, from the SoundSculpt SDK, `@soundsculpt/sdk`. **The music is a placeholder**: SoundSculpt's test song, until Gambit has its own. Players don't see any of this unless they ask for it in a game's address. Classic Hunt and the other games have no music.
+
+- `?score=play` adds a sound button. The music loads with the page and starts with a tap. It needs no access key and asks no other site for anything.
+- `?score=log` writes what the music is told to the browser's console. It makes no sound.
+
+| File | What it says |
+| --- | --- |
+| [`preview/score.ts`](preview/score.ts) | What the music may know. Only the fields of `PublicTable` can reach it, so every seat's speaker is told the same. |
+| [`preview/score-files.ts`](preview/score-files.ts) | `score` is the composer's file: sections, parts, swells and hits. `game` joins Gambit's facts and events to it. |
+| [`preview/score-music.ts`](preview/score-music.ts) | The placeholder song and its swells. |
+
+Day is silent until tension reaches 0.66, which is four of eight left alive. The text beside the button then says that the quiet is on purpose.
+
+To change the music, replace `score` and `score-music.ts` and keep the names in `game`. The SDK is a file from SoundSculpt, `vendor/soundsculpt-sdk-0.7.0.tgz`. It isn't in this repository, so put it there before `npm ci`. To update it, run `npm install ./vendor/<file>`. Browsers play the sound only on `https` or on this computer, so a phone needs a hosted build.
+
+To try a match alone, open a lobby of The midnight watch and run `bun ogentic/fill-seats.ts <room code> <guests>`. Simulated guests take the empty seats and answer at random until the match ends.
+
 ## Exercise SMS without sending a text
 
 The `/sms` registration form stays on-device. When paused, the separate hosted `/sms-preview` flow accepts only the displayed fictional number. Each explicit request calls the Rust API at `POST /sms/consent`. It validates the origin, request UUID, consent version, number and acceptance. A service-only database function writes the server time, release, wording, purpose, page, keyed number fingerprint and paused status. No player identity, raw number, code or session is stored in the receipt. Replaying the same request ID is idempotent. The server accepts up to 30 new preview requests per minute and 500 per day across the demo. Each new request removes test records older than seven days.
